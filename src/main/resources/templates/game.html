@@ -13,6 +13,7 @@
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
                 <div><dt th:text="#{game.weight}">Weight</dt><dd th:text="${game.band} ? #{game.weight.with-band(${game.weight}, #{weight.__${game.band}__})} : #{weight.unknown}">1.8 (light)</dd></div>
                 <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd></div>
+                <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
                 <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
             </dl>
         </div>
@@ -25,6 +26,32 @@
 
     <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
 
+    <section class="tile" id="plays" th:if="${me.isOwner}">
+        <h2 th:text="#{plays.title}">Plays</h2>
+        <th:block th:each="play : ${plays}" th:if="${#strings.equals(param.logged, play.id)}">
+            <form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}">
+                <span th:text="#{plays.logged}">Logged.</span>
+                <a th:href="@{/plays/{id}(id=${play.id})}" th:text="#{plays.logged.details}">Add who played</a>
+                <button class="link" th:text="#{plays.logged.undo}">Undo</button>
+            </form>
+        </th:block>
+        <p th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
+        <form class="buttons" method="post" th:action="@{/games/{id}/plays/today(id=${game.id})}" th:unless="${countingStarts}">
+            <button th:text="#{plays.today}">Played today</button>
+            <a th:href="@{/games/{id}/plays/new(id=${game.id})}" th:text="#{plays.other}">Another day, or with details</a>
+        </form>
+        <ul class="plays">
+            <li th:each="play : ${plays}">
+                <div>
+                    <strong th:text="${#temporals.format(play.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.times > 1}" th:text="${play.times} + '×'">2×</span>
+                    <p class="quiet" th:unless="${play.players.isEmpty()}" th:text="${#strings.listJoin(play.players, ', ')}">Anna, Bram</p>
+                    <p class="quiet" th:unless="${play.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(play.expansions, ', ')})}">With Pearlbrook</p>
+                </div>
+                <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>
+            </li>
+        </ul>
+    </section>
+
     <section class="tile" th:if="${!expansions.isEmpty() or me.isOwner}">
         <h2 th:text="#{game.expansions}">Expansions</h2>
         <p class="quiet" th:if="${expansions.isEmpty()}" th:text="#{game.expansions.none}">None yet.</p>
@@ -32,6 +59,7 @@
             <li th:each="expansion : ${expansions}" th:id="'expansion-' + ${expansion.id}">
                 <strong th:text="${expansion.name}">Crystal Mosaic</strong>
                 <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
+                <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
                 <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                 <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
                 <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>

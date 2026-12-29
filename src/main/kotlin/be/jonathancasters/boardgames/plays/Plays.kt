@@ -1,0 +1,108 @@
+package be.jonathancasters.boardgames.plays
+
+import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.personMapper
+import be.jonathancasters.boardgames.toDb
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+import java.sql.ResultSet
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalDate
+
+@Repository
+class Plays(private val db: JdbcClient, private val clock: Clock) {
+
+    /** For base games and for expansions. */
+    fun summaries(): Map<Long, PlaySummary> =
+        db.sql(
+            """
+            select played.game_id, sum(times) as count, max(played_on) as last from (
+                select game_id, times, played_on from plays
+                union all
+                select e.expansion_id, p.times, p.played_on from plays p join play_expansions e on e.play_id = p.id
+            ) played group by played.game_id
+            """,
+        ).query { row, _ ->
+            row.getLong("game_id") to PlaySummary(row.getInt("count"), row.getObject("last", LocalDate::class.java))
+        }.list().toMap()
+
+    fun of(gameId: Long): List<Play> =
+        db.sql("$SELECT_PLAYS where p.game_id = :game order by p.played_on desc, p.id desc")
+            .param("game", gameId).query { row, _ -> playFrom(row) }.list()
+
+    fun find(id: Long): Play? =
+        db.sql("$SELECT_PLAYS where p.id = :id").param("id", id).query { row, _ -> playFrom(row) }.optional().orElse(null)
+
+    @Transactional
+    fun add(gameId: Long, details: PlayDetails): Long {
+        val id = db.sql("insert into plays (game_id, played_on, times, created_at) values (:game, :date, :times, :now) returning id")
+            .param("game", gameId).param("date", details.date).param("times", details.times)
+            .param("now", clock.instant().toDb()).query(Long::class.java).single()
+        saveExtras(id, gameId, details)
+        return id
+    }
+
+    /** A second tap right after the first one returns the same play. Locking the game keeps two taps apart. */
+    @Transactional
+    fun addUnlessJustAdded(gameId: Long, details: PlayDetails): Long {
+        db.sql("select id from games where id = :game for update").param("game", gameId).query(Long::class.java).single()
+        val justAdded = db.sql("select id from plays where game_id = :game and created_at > :recently order by id desc limit 1")
+            .param("game", gameId).param("recently", (clock.instant() - DOUBLE_TAP).toDb())
+            .query(Long::class.java).optional().orElse(null)
+        return justAdded ?: add(gameId, details)
+    }
+
+    @Transactional
+    fun change(play: Play, details: PlayDetails) {
+        db.sql("update plays set played_on = :date, times = :times where id = :id")
+            .param("date", details.date).param("times", details.times).param("id", play.id).update()
+        db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
+        db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
+        saveExtras(play.id, play.gameId, details)
+    }
+
+    fun delete(id: Long) {
+        db.sql("delete from plays where id = :id").param("id", id).update()
+    }
+
+    fun peopleByLastPlay(): List<Person> =
+        db.sql(
+            """
+            select person.* from people person
+            left join play_players pp on pp.person_id = person.id left join plays p on p.id = pp.play_id
+            group by person.id order by max(p.played_on) desc nulls last, person.is_owner desc, lower(person.name)
+            """,
+        ).query(personMapper).list()
+
+    private fun saveExtras(id: Long, gameId: Long, details: PlayDetails) {
+        details.expansionIds.forEach { expansion ->
+            db.sql("insert into play_expansions (play_id, expansion_id) select :id, id from games where id = :expansion and base_game_id = :game")
+                .param("id", id).param("expansion", expansion).param("game", gameId).update()
+        }
+        details.playerIds.forEach { player ->
+            db.sql("insert into play_players (play_id, person_id) select :id, id from people where id = :player")
+                .param("id", id).param("player", player).update()
+        }
+    }
+
+    private fun playFrom(row: ResultSet): Play {
+        fun ids(column: String) = (row.getArray(column).array as Array<*>).map { it as Long }.toSet()
+        return Play(
+            id = row.getLong("id"),
+            gameId = row.getLong("game_id"),
+            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players")),
+        )
+    }
+
+    private companion object {
+        val DOUBLE_TAP: Duration = Duration.ofSeconds(10)
+        const val SELECT_PLAYS = """
+            select p.*,
+                array(select expansion_id from play_expansions e where e.play_id = p.id) as expansions,
+                array(select person_id from play_players pp where pp.play_id = p.id) as players
+            from plays p
+        """
+    }
+}

@@ -80,6 +80,7 @@ a { color: var(--main); text-underline-offset: .18em; }
     border-radius: var(--radius);
     box-shadow: 0 var(--press) 0 var(--edge);
 }
+.tile > h2 { margin-bottom: .5rem; }
 .tile > :last-child, details > :last-child { margin-bottom: 0; }
 
 .done, .problem, .notice { padding: .75rem 1rem; border-radius: 10px; font-weight: 600; }
@@ -89,7 +90,7 @@ a { color: var(--main); text-underline-offset: .18em; }
 
 label { display: block; margin-bottom: .25rem; font-weight: 700; }
 .tile > h2 + label { margin-top: .75rem; }
-input:where([type=text], [type=password], [type=search], [type=number]), select, textarea {
+input:where([type=text], [type=password], [type=search], [type=number], [type=date]), select, textarea {
     width: 100%;
     min-height: 48px;
     margin-bottom: 1rem;
@@ -251,3 +252,13 @@ textarea { display: block; resize: vertical; }
 .opinions q, blockquote p { white-space: pre-line; overflow-wrap: anywhere; }
 blockquote { margin: 0 0 .75rem; padding-left: 1rem; border-left: 4px solid var(--wood); }
 blockquote p { margin: 0; }
+
+/* Plays */
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+.buttons button { margin-bottom: .75rem; }
+form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: .5rem 0 1rem; }
+.plays { margin: .75rem 0 0; padding: 0; list-style: none; }
+.plays li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .625rem; border-top: 2px solid var(--edge); }
+.plays p { margin: 0; }
+.plays .label { margin-left: .5rem; }
+.plays a { padding-block: .5rem; }

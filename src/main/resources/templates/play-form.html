@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{play-form.title}, ~{::main})}">
+<body>
+<main>
+    <p><a th:href="@{/games/{id}(id=${game.id})}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
+    <h1 th:text="${play == null} ? #{play-form.title} : #{play-form.change}">Log a play</h1>
+    <form class="tile" method="post" novalidate th:action="${play == null} ? @{/games/{id}/plays(id=${game.id})} : @{/plays/{id}(id=${play.id})}">
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{play-form.problem.__${problem}__(${#temporals.format(start, 'd MMMM yyyy', #locale)})}">Choose a day.</p>
+        <label for="date" th:text="#{play-form.date}">Day</label>
+        <input id="date" name="date" required th:max="${today}" th:min="${start}" th:value="${form.date}" type="date">
+        <label for="times" th:text="#{play-form.times}">How many times?</label>
+        <input id="times" inputmode="numeric" max="20" min="1" name="times" th:value="${form.times}" type="number">
+        <fieldset>
+            <legend th:text="#{play-form.players}">Who played? (you can skip this)</legend>
+            <label class="chip" th:each="person : ${people}"><input name="players" th:checked="${#sets.contains(form.players, person.id)}" th:value="${person.id}" type="checkbox"><span th:text="${person.name}">Anna</span></label>
+        </fieldset>
+        <fieldset th:unless="${expansions.isEmpty()}">
+            <legend th:text="#{play-form.expansions}">With which expansions?</legend>
+            <label class="chip" th:each="expansion : ${expansions}"><input name="expansions" th:checked="${#sets.contains(form.expansions, expansion.id)}" th:value="${expansion.id}" type="checkbox"><span th:text="${expansion.name}">Pearlbrook</span></label>
+        </fieldset>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+    <form method="post" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${play != null}">
+        <button class="danger" th:text="#{play-form.delete}">Delete this play</button>
+    </form>
+</main>
+</body>
+</html>

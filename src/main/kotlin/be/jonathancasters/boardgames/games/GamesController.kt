@@ -4,7 +4,6 @@ import arrow.core.flatMap
 import arrow.core.toEitherNel
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
-import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -23,7 +22,7 @@ import java.util.Locale
 class GamesController(
     private val games: Games,
     private val labels: Labels,
-    private val ratings: Ratings,
+    private val gameViews: GameViews,
     private val people: People,
     private val gamePage: GamePage,
 ) {
@@ -46,7 +45,7 @@ class GamesController(
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
         val found = baseGames.filter { filter.matches(it, expansions[it.id].orEmpty()) }
-        val views = GameViews(labels, ratings, me, locale)
+        val views = gameViews.seenBy(me, locale)
 
         addLabels(model, locale)
         model.addAttribute("filter", filter)

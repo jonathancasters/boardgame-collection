@@ -2,8 +2,11 @@ package be.jonathancasters.boardgames.games
 
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.plays.PlaySummary
+import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.GameRatings
 import be.jonathancasters.boardgames.ratings.Ratings
+import org.springframework.stereotype.Component
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
@@ -13,19 +16,27 @@ private const val COVER_COLOURS = 8
 data class RatingView(val name: String, val score: Int, val comment: String?)
 
 /** Turns games into what one person may see, in their language. */
-class GameViews(labels: Labels, ratings: Ratings, private val me: Person, private val locale: Locale) {
-    private val mechanics = labels.all(LabelKind.MECHANICS).associateBy { it.id }
-    private val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
-    private val ratings = ratings.perGame()
+@Component
+class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays) {
 
-    fun of(game: Game) = GameView(game, ratingsOf(game), mechanics, tags, me, locale)
+    fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
-    fun ratingsOf(game: Game): GameRatings = ratings[game.id] ?: GameRatings()
+    inner class SeenBy(private val me: Person, private val locale: Locale) {
+        private val mechanics = labels.all(LabelKind.MECHANICS).associateBy { it.id }
+        private val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
+        private val ratingsPerGame = ratings.perGame()
+        private val playsPerGame = plays.summaries()
+
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], mechanics, tags, me, locale)
+
+        fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
+    }
 }
 
 class GameView(
     game: Game,
     ratings: GameRatings,
+    val plays: PlaySummary?,
     mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
     me: Person,

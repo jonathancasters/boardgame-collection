@@ -14,6 +14,7 @@ services:
       OWNER_NAME: ${OWNER_NAME:?Set OWNER_NAME in .env}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       BEHIND_TUNNEL: ${BEHIND_TUNNEL:-false}
+      PLAYS_COUNT_FROM: ${PLAYS_COUNT_FROM:-2027-01-01}
     ports:
       # Only reachable from this machine. The public address goes through the tunnel.
       - "127.0.0.1:8080:8080"

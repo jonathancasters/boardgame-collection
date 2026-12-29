@@ -62,6 +62,7 @@ class TestClockConfig {
         "app.owner.name=Jonathan",
         "app.public-url=https://games.example.com",
         "app.behind-tunnel=true",
+        "app.plays-count-from=2027-01-01",
     ],
 )
 @AutoConfigureMockMvc
@@ -78,7 +79,7 @@ abstract class AppTest {
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 

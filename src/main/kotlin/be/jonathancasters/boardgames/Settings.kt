@@ -2,9 +2,15 @@ package be.jonathancasters.boardgames
 
 import be.jonathancasters.boardgames.people.PersonName
 import org.springframework.boot.context.properties.ConfigurationProperties
+import java.time.LocalDate
 
 @ConfigurationProperties("app")
-data class AppSettings(val publicUrl: String, val behindTunnel: Boolean, val owner: OwnerSettings) {
+data class AppSettings(
+    val publicUrl: String,
+    val behindTunnel: Boolean,
+    val playsCountFrom: LocalDate,
+    val owner: OwnerSettings,
+) {
     val usesHttps get() = publicUrl.startsWith("https://")
 
     fun linkTo(path: String) = publicUrl.trimEnd('/') + path
