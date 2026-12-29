@@ -1,0 +1,154 @@
+/*
+ * Game night at home: a warm wall, a lamp above the table, wooden shelves and thick cardboard.
+ * Light is an afternoon by the window, dark is an evening by the fire.
+ */
+@font-face { font-family: Fraunces; src: url("/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Nunito; src: url("/fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+:root {
+    color-scheme: light dark;
+    --wall: light-dark(#f4e6d0, #20150f);
+    --lamp: light-dark(#fff7e6, #4b2f1c);
+    --tile: light-dark(#fffaf1, #35251b);
+    --field: light-dark(#f9eedd, #261a13);
+    --edge: light-dark(#dcc19a, #150d08);
+    --wood: light-dark(#b9824c, #7a4e2b);
+    --wood-dark: light-dark(#94622f, #4c2f19);
+    --ink: light-dark(#3a2416, #f7e8d3);
+    --quiet: light-dark(#76553a, #cbad8e);
+    --main: light-dark(#a3432a, #f2aa63);
+    --main-edge: light-dark(#742b18, #a9662c);
+    --on-main: light-dark(#fff8ee, #2b1708);
+    --danger: light-dark(#9c2a1c, #ffa792);
+    --danger-tint: light-dark(#f9ddd2, #4a231a);
+    --good: light-dark(#40593a, #b9d3a6);
+    --good-tint: light-dark(#e1e9cf, #33402a);
+    --note-tint: light-dark(#fbe5b4, #4d3a1a);
+    --radius: 16px;
+    --press: 4px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(38rem 26rem at 50% -7rem, var(--lamp), transparent) no-repeat var(--wall);
+    color: var(--ink);
+    font: 500 1.0625rem/1.5 Nunito, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+
+.top, main, footer {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: calc(.75rem + env(safe-area-inset-top)) .75rem;
+}
+
+.brand { display: flex; align-items: center; gap: .625rem; font-size: 1.1875rem; font-weight: 600; color: inherit; text-decoration: none; }
+.brand img { border-radius: 9px; }
+.top nav a { display: inline-block; padding: .625rem .25rem; font-weight: 600; }
+
+main { flex: 1; padding-block: .5rem 2rem; }
+main.narrow { max-width: 30rem; }
+
+h1, h2, .brand { font-family: Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100; }
+h1 { font-size: 2.125rem; font-weight: 600; line-height: 1.12; letter-spacing: -.015em; margin: .5rem 0 1rem; overflow-wrap: anywhere; text-wrap: balance; }
+h2 { font-size: 1.3125rem; font-weight: 600; line-height: 1.3; margin: 0 0 .25rem; }
+p { margin: 0 0 1rem; overflow-wrap: anywhere; }
+a { color: var(--main); text-underline-offset: .18em; }
+
+.quiet { color: var(--quiet); font-size: .9375rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.tile {
+    display: block;
+    margin: 0 0 1.25rem;
+    padding: 1.125rem;
+    background: var(--tile);
+    border-radius: var(--radius);
+    box-shadow: 0 var(--press) 0 var(--edge);
+}
+.tile > :last-child, details > :last-child { margin-bottom: 0; }
+
+.done, .problem, .notice { padding: .75rem 1rem; border-radius: 10px; font-weight: 600; }
+.done { background: var(--good-tint); color: var(--good); }
+.notice { background: var(--note-tint); }
+.problem { background: var(--danger-tint); color: var(--danger); }
+
+label { display: block; margin-bottom: .25rem; font-weight: 700; }
+.tile > h2 + label { margin-top: .75rem; }
+input:where([type=text], [type=password]) {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 1rem;
+    padding: .625rem .75rem;
+    border: 2px solid var(--edge);
+    border-radius: 10px;
+    background: var(--field);
+    color: inherit;
+    font: inherit;
+}
+.check { display: flex; align-items: center; gap: .625rem; min-height: 44px; margin: 0; }
+.check input { width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--main); }
+
+button, .button {
+    display: inline-block;
+    min-height: 48px;
+    margin: 0 0 1.25rem;
+    padding: .6875rem 1.375rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--main);
+    color: var(--on-main);
+    box-shadow: 0 var(--press) 0 var(--main-edge);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.narrow button:not(.link) { width: 100%; }
+button:active, .button:active { transform: translateY(var(--press)); box-shadow: none; }
+button.second { background: var(--field); color: var(--ink); box-shadow: 0 var(--press) 0 var(--edge); }
+button.danger { background: var(--danger-tint); color: var(--danger); box-shadow: 0 var(--press) 0 var(--edge); }
+button.link { min-height: 44px; margin: 0; padding: .5rem; background: none; box-shadow: none; color: var(--main); font-weight: 600; text-decoration: underline; }
+
+:focus-visible { outline: 3px solid var(--main); outline-offset: 3px; }
+
+.list { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.list li { margin-bottom: .75rem; }
+.list a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: .875rem 1.125rem;
+    background: var(--tile);
+    border-radius: var(--radius);
+    box-shadow: 0 var(--press) 0 var(--edge);
+    color: inherit;
+    text-decoration: none;
+}
+.list strong { overflow-wrap: anywhere; }
+
+details { margin-top: 1rem; }
+summary { min-height: 44px; padding-block: .625rem; color: var(--main); font-weight: 600; cursor: pointer; }
+details form { display: inline-block; margin-right: .75rem; }
+
+footer { padding-block: 0 calc(1rem + env(safe-area-inset-bottom)); color: var(--quiet); font-size: .9375rem; }
+footer form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 6px solid var(--wood); border-image: linear-gradient(var(--wood) 60%, var(--wood-dark) 60%) 1; padding-top: .5rem; }
+
+.scene { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto 1rem; }

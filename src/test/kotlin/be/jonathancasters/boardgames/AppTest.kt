@@ -1,0 +1,105 @@
+package be.jonathancasters.boardgames
+
+import be.jonathancasters.boardgames.access.LoginLimiter
+import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.people.People
+import be.jonathancasters.boardgames.people.Person
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.MockMvc
+import org.testcontainers.postgresql.PostgreSQLContainer
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+const val OWNER_USERNAME = "jonathan"
+const val OWNER_PASSWORD = "a long test password"
+
+/** A clock that tests can move, so nothing depends on today's date. */
+class TestClock : Clock() {
+    private val start: Instant = Instant.parse("2027-01-10T19:00:00Z")
+    private var now = start
+
+    fun reset() { now = start }
+    fun forward(duration: Duration) { now += duration }
+
+    override fun instant(): Instant = now
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+    override fun withZone(zone: ZoneId): Clock = this
+}
+
+@TestConfiguration
+class TestClockConfig {
+    @Bean
+    @Primary
+    fun testClock() = TestClock()
+}
+
+/** Runs the whole app against a real PostgreSQL, and starts every test with only the owner in it. */
+@SpringBootTest(
+    properties = [
+        "app.owner.username=$OWNER_USERNAME",
+        "app.owner.password=$OWNER_PASSWORD",
+        "app.owner.name=Jonathan",
+        "app.public-url=https://games.example.com",
+        "app.behind-tunnel=true",
+    ],
+)
+@AutoConfigureMockMvc
+@Import(TestClockConfig::class)
+abstract class AppTest {
+    @Autowired lateinit var mvc: MockMvc
+    @Autowired lateinit var db: JdbcClient
+    @Autowired lateinit var clock: TestClock
+    @Autowired lateinit var people: People
+    @Autowired lateinit var invites: Invites
+    @Autowired lateinit var limiter: LoginLimiter
+
+    @BeforeEach
+    fun startClean() {
+        clock.reset()
+        listOf("sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        db.sql("update people set name = 'Jonathan'").update()
+    }
+
+    val owner: Person get() = people.owner()!!
+
+    fun friend(name: String = "Anna"): Person = people.add(name).also(invites::renewFor)
+
+    fun tokenOf(person: Person): String = invites.of(person.id)!!.token
+
+    /** A browser without any cookies. */
+    fun browser() = Browser(mvc)
+
+    fun browserOf(friend: Person) = browser().apply { post("/i/${tokenOf(friend)}") }
+
+    fun ownerBrowser() = browser().apply { post("/login", "username" to OWNER_USERNAME, "password" to OWNER_PASSWORD) }
+
+    companion object {
+        /** Set TEST_DB_URL to use a database that is already running instead of Docker. */
+        private val runningDatabase: String? = System.getenv("TEST_DB_URL")
+        /** Mutation testing runs several test processes at once, so each one gets its own tables. */
+        private val schema = "test_${ProcessHandle.current().pid()}"
+        private val container by lazy { PostgreSQLContainer("postgres:18").apply { start() } }
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun database(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { runningDatabase?.let { "$it?currentSchema=$schema" } ?: container.jdbcUrl }
+            if (runningDatabase != null) registry.add("spring.flyway.default-schema") { schema }
+            registry.add("spring.datasource.username") { if (runningDatabase != null) "postgres" else container.username }
+            registry.add("spring.datasource.password") { if (runningDatabase != null) "postgres" else container.password }
+        }
+    }
+}

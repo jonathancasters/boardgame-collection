@@ -24,7 +24,29 @@ Game information comes from the [BoardGameGeek XML API](https://boardgamegeek.co
 - BoardGameGeek data is not passed on to other applications or used to train AI models.
 - The API token is kept on the server and is never part of this repository.
 
-## Planned technology
+## Run it on your own computer
+
+You need Docker.
+
+```bash
+cp .env.example .env    # then fill in the passwords and names
+docker compose up --build
+```
+
+Open <http://localhost:8080> and sign in through "I'm the owner".
+
+## Work on the code
+
+You need Java 25 and Docker. The tests start their own database.
+
+```bash
+./gradlew build          # compile and run all tests
+./gradlew mutationTest   # check how good the tests are, takes several minutes
+```
+
+What the app does is described in [openspec](openspec), how it is built in [docs/architecture.md](docs/architecture.md), and what comes next in [docs/plan.md](docs/plan.md).
+
+## Technology
 
 - Kotlin and Spring Boot
 - PostgreSQL

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{people.title}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{people.title}">People</h1>
+    <p class="done" role="status" th:if="${done}" th:text="#{people.done.__${done}__}">Added.</p>
+    <ul class="list">
+        <li th:each="person : ${people}">
+            <a th:href="@{/people/{id}(id=${person.id})}">
+                <strong th:text="${person.name}">Anna</strong>
+                <span class="quiet" th:if="${person.isOwner}" th:text="#{people.owner}">Owner</span>
+                <span class="quiet" th:if="${!person.isOwner and person.link == null}" th:text="#{people.no-link}">No link</span>
+                <span class="quiet" th:if="${person.link != null and person.lastUsedAt == null}" th:text="#{people.link-unused}">Link not used yet</span>
+                <span class="quiet" th:if="${person.lastUsedAt != null}" th:text="#{people.link-used(${#temporals.format(person.lastUsedAt, 'd MMM yyyy', #locale)})}">Signed in on 3 Jan 2027</span>
+            </a>
+        </li>
+    </ul>
+    <form class="tile" id="add" method="post" th:action="@{/people}">
+        <h2 th:text="#{people.add.title}">Add someone</h2>
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That name is already used.</p>
+        <label for="name" th:text="#{people.name}">Name</label>
+        <input autocomplete="off" id="name" maxlength="50" name="name" required th:value="${enteredName}" type="text">
+        <label class="check"><input checked name="invite" type="checkbox" value="true"> <span th:text="#{people.add.invite}">Create an invite link</span></label>
+        <p class="quiet" th:text="#{people.add.help}">Without a link, someone can only be chosen as a player.</p>
+        <button th:text="#{people.add.button}">Add</button>
+    </form>
+</main>
+</body>
+</html>

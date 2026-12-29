@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{invite.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
+    <h1 th:text="#{invite.title}">You need an invite</h1>
+    <p th:text="#{invite.text}">This is a private collection.</p>
+    <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That link does not work.</p>
+    <form class="tile" method="post" th:action="@{/invite}">
+        <input name="to" th:value="${to}" type="hidden">
+        <h2 th:text="#{invite.paste.title}">Already invited?</h2>
+        <p id="paste-help" th:text="#{invite.paste.text}">Paste your personal link here once.</p>
+        <label for="link" th:text="#{invite.paste.label}">Your link</label>
+        <input aria-describedby="paste-help" autocapitalize="none" autocomplete="off" id="link" name="link" required spellcheck="false" type="text">
+        <button th:text="#{invite.paste.button}">Continue</button>
+    </form>
+    <p><a href="/login" th:href="@{/login(to=${to})}" th:text="#{invite.owner}">I am the owner</a></p>
+</main>
+</body>
+</html>

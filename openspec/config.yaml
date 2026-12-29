@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Purpose: a private web app for one board game collection. One owner, plus invited friends.
+  Stack: Kotlin, Spring Boot, PostgreSQL with Flyway, Thymeleaf with HTMX, Docker Compose. No separate frontend project.
+  Phones first: every page must work one-handed on a phone. Friends install nothing.
+  Fixed rules:
+  - Friends never see prices, the want list, sell suggestions or "what to bring".
+  - Nothing about the collection is visible without an invite or the owner's login.
+  - The owner's rating is shown first and on its own. It is never part of the friends' average.
+  - An expansion belongs to a base game and never counts as a separate game in totals.
+  - Scores and winners are not recorded.
+  - Every text the app shows exists in English and Dutch, from the first page on.
+  - Friends never see that a game is for sale. A sold game only shows friends that it left the collection.
+  - Secrets (database password, owner login, BGG token, tunnel token) never go in the repository.
+  Build order: docs/plan.md. Technical choices: docs/architecture.md.
+  BoardGameGeek rules:
+  - The app stays non-commercial: no ads, payments or donations.
+  - BGG data is shown unchanged. Our own tags and ratings are stored separately.
+  - Calls to BGG come from the server only, are cached and are kept to a minimum.
+  - Pages with BGG data link back to BGG and show the "Powered by BGG" logo.
+  - BGG data is not passed on to other applications or used to train AI models.
+
+rules:
+  proposal:
+    - Keep it under one page and say what is out of scope.
+  specs:
+    - Describe domain and feature behaviour only. Technology, hosting, testing and setup belong in docs/architecture.md or design.md.
+    - State who can do or see something (owner, friend, visitor) in every access-related requirement.
+  tasks:
+    - Every task that changes behaviour names the test that proves it.

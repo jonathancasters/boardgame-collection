@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/boardgames
+      DB_USERNAME: boardgames
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      OWNER_USERNAME: ${OWNER_USERNAME:?Set OWNER_USERNAME in .env}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
+      OWNER_NAME: ${OWNER_NAME:?Set OWNER_NAME in .env}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      BEHIND_TUNNEL: ${BEHIND_TUNNEL:-false}
+    ports:
+      # Only reachable from this machine. The public address goes through the tunnel.
+      - "127.0.0.1:8080:8080"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: boardgames
+      POSTGRES_USER: boardgames
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boardgames -d boardgames"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

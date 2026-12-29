@@ -1,0 +1,10 @@
+.env
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+.DS_Store
+# Written by `openspec init`, different for each developer
+.claude/
+.agents/

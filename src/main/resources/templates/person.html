@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${person.name}, ~{::main})}">
+<body>
+<main>
+    <p><a href="/people" th:text="#{person.back}">All people</a></p>
+    <h1 th:text="${person.name}">Anna</h1>
+    <p class="done" role="status" th:if="${done}" th:text="#{person.done.__${done}__}">Saved.</p>
+
+    <section class="tile" th:if="${person.link != null}">
+        <h2 th:text="#{person.link.title}">Invite link</h2>
+        <p th:text="#{person.link.text(${person.name})}">Send this link to Anna.</p>
+        <label class="hidden" for="link" th:text="#{person.link.title}">Invite link</label>
+        <input id="link" readonly th:value="${person.link}" type="text">
+        <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+        <p class="quiet" th:if="${person.lastUsedAt == null}" th:text="#{people.link-unused}">Not used yet</p>
+        <p class="quiet" th:if="${person.lastUsedAt != null}" th:text="#{person.link.last-used(${#temporals.format(person.lastUsedAt, 'd MMMM yyyy, HH:mm', #locale)})}">Last used to sign in</p>
+        <details>
+            <summary th:text="#{person.replace.title}">Replace or remove</summary>
+            <p th:text="#{person.replace.text(${person.name})}">Anna is signed out everywhere.</p>
+            <form method="post" th:action="@{/people/{id}/invite(id=${person.id})}">
+                <button class="second" th:text="#{person.replace.button}">Replace the link</button>
+            </form>
+            <form method="post" th:action="@{/people/{id}/invite/remove(id=${person.id})}">
+                <button class="danger" th:text="#{person.remove.button}">Remove access</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="tile" th:if="${!person.isOwner and person.link == null}">
+        <h2 th:text="#{person.link.title}">Invite link</h2>
+        <p th:text="#{person.no-link.text(${person.name})}">Anna cannot sign in.</p>
+        <form method="post" th:action="@{/people/{id}/invite(id=${person.id})}">
+            <button th:text="#{person.no-link.button}">Create a link</button>
+        </form>
+    </section>
+
+    <form class="tile" method="post" th:action="@{/people/{id}/name(id=${person.id})}">
+        <h2 th:text="#{person.rename.title}">Change name</h2>
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That name is already used.</p>
+        <label for="name" th:text="#{people.name}">Name</label>
+        <input autocomplete="off" id="name" maxlength="50" name="name" required th:value="${enteredName ?: person.name}" type="text">
+        <button class="second" th:text="#{person.rename.button}">Save</button>
+    </form>
+</main>
+</body>
+</html>

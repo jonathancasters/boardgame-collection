@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: boardgame-collection
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/boardgames}
+    username: ${DB_USERNAME:boardgames}
+    password: ${DB_PASSWORD:}
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 365d
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /**
+
+server:
+  # The tunnel says whether the visitor used HTTPS
+  forward-headers-strategy: native
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  public-url: ${PUBLIC_URL:http://localhost:8080}
+  behind-tunnel: ${BEHIND_TUNNEL:false}
+  owner:
+    username: ${OWNER_USERNAME:}
+    password: ${OWNER_PASSWORD:}
+    name: ${OWNER_NAME:}

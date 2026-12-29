@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{error.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <h1 th:text="#{error.title}">Something went wrong</h1>
+    <p th:text="#{error.text}">Please try again.</p>
+    <a class="button" href="/" th:text="#{error.home}">To the start</a>
+</main>
+</body>
+</html>

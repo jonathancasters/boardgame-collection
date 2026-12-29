@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{confirm.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
+    <h1 th:text="#{confirm.hello(${friend.name})}">Hi Anna</h1>
+    <p th:if="${me == null}" th:text="#{confirm.text}">Welcome to the collection.</p>
+    <p class="notice" th:if="${me != null}" th:text="#{confirm.someone-else(${me.name}, ${friend.name})}">You are signed in as Jonathan.</p>
+    <form method="post" th:action="@{/i/{token}(token=${token})}">
+        <button th:text="#{confirm.button(${friend.name})}">Continue as Anna</button>
+    </form>
+    <p><a href="/" th:if="${me != null}" th:text="#{confirm.stay(${me.name})}">Stay signed in as Jonathan</a></p>
+    <p class="quiet" th:if="${me == null}" th:text="#{confirm.browser-tip}">Opened this in a chat app?</p>
+</main>
+</body>
+</html>

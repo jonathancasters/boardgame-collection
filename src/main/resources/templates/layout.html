@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#f4e6d0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#20150f" media="(prefers-color-scheme: dark)">
+    <!-- What a chat app shows as a preview. Never put a name or a game here. -->
+    <meta property="og:title" th:content="#{app.name}">
+    <meta property="og:description" th:content="#{app.description}">
+    <title th:text="${title} + ' · ' + #{app.name}">Board games</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/icons/icon.svg}">
+    <link rel="apple-touch-icon" th:href="@{/icons/icon-180.png}">
+    <link rel="manifest" th:href="@{/icons/app.webmanifest}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="/">
+        <img alt="" height="32" th:src="@{/icons/icon.svg}" width="32">
+        <span th:text="#{app.name}">Board games</span>
+    </a>
+    <nav th:if="${me != null and me.isOwner}">
+        <a href="/people" th:text="#{nav.people}">People</a>
+    </nav>
+</header>
+<main th:replace="${content}"></main>
+<footer th:if="${me != null}">
+    <form method="post" th:action="@{/logout}">
+        <span th:text="#{nav.signed-in-as(${me.name})}">Signed in as Anna</span>
+        <button class="link" th:text="#{nav.sign-out}">Sign out</button>
+    </form>
+</footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{login.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <h1 th:text="#{login.title}">Owner login</h1>
+    <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That is not right.</p>
+    <form class="tile" method="post" th:action="@{/login}">
+        <input name="to" th:value="${to}" type="hidden">
+        <label for="username" th:text="#{login.username}">Username</label>
+        <input autocapitalize="none" autocomplete="username" id="username" name="username" required spellcheck="false" type="text">
+        <label for="password" th:text="#{login.password}">Password</label>
+        <input autocomplete="current-password" id="password" name="password" required type="password">
+        <button th:text="#{login.sign-in}">Sign in</button>
+    </form>
+    <p><a href="/invite" th:text="#{login.friend}">I have an invite link</a></p>
+</main>
+</body>
+</html>
