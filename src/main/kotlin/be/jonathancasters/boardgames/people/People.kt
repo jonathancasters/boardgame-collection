@@ -5,6 +5,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
 import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.language.Language
 import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -14,13 +15,14 @@ import java.time.Clock
 sealed interface Person {
     val id: Long
     val name: String
+    val language: Language?
     val isOwner: Boolean get() = this is Owner
 }
 
-data class Owner(override val id: Long, override val name: String) : Person
+data class Owner(override val id: Long, override val name: String, override val language: Language?) : Person
 
 /** Someone who plays along. They can only sign in when they have an invite. */
-data class Friend(override val id: Long, override val name: String) : Person
+data class Friend(override val id: Long, override val name: String, override val language: Language?) : Person
 
 enum class NameProblem { MISSING, TOO_LONG, TAKEN }
 
@@ -75,10 +77,16 @@ class People(private val db: JdbcClient, private val clock: Clock) {
         ).param("name", name.text).param("id", person.id).update()
         ensure(renamed == 1) { NameProblem.TAKEN }
     }
+
+    fun rememberLanguage(person: Person, language: Language) {
+        db.sql("update people set language = :language where id = :id")
+            .param("language", language.code).param("id", person.id).update()
+    }
 }
 
 val personMapper = RowMapper { row, _ ->
     val id = row.getLong("id")
     val name = row.getString("name")
-    if (row.getBoolean("is_owner")) Owner(id, name) else Friend(id, name)
+    val language = Language.of(row.getString("language"))
+    if (row.getBoolean("is_owner")) Owner(id, name, language) else Friend(id, name, language)
 }

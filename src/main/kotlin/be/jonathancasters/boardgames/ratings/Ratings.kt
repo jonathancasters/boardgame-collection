@@ -15,7 +15,7 @@ class Ratings(private val db: JdbcClient, private val clock: Clock) {
         db.sql("select r.game_id, r.score, r.comment, p.* from ratings r join people p on p.id = r.person_id order by r.rated_at desc")
             .query { row, number ->
                 row.getLong("game_id") to
-                    Rating(personMapper.mapRow(row, number)!!, Opinion(row.getInt("score"), row.getString("comment")))
+                    Rating(personMapper.mapRow(row, number), Opinion(row.getInt("score"), row.getString("comment")))
             }.list()
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, ratings) -> GameRatings(ratings) }

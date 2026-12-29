@@ -151,7 +151,10 @@ summary { min-height: 44px; padding-block: .625rem; color: var(--main); font-wei
 details form { display: inline-block; margin-right: .75rem; }
 
 footer { padding-block: 0 calc(1rem + env(safe-area-inset-bottom)); color: var(--quiet); font-size: .9375rem; }
-footer form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 6px solid var(--wood); border-image: linear-gradient(var(--wood) 60%, var(--wood-dark) 60%) 1; padding-top: .5rem; }
+footer form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+footer .languages { justify-content: start; gap: .25rem; margin-inline: -.5rem; }
+footer [aria-pressed=true] { color: var(--ink); text-decoration: none; }
+footer { border-top: 6px solid var(--wood); border-image: linear-gradient(var(--wood) 60%, var(--wood-dark) 60%) 1; padding-top: .5rem; }
 
 .scene { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto 1rem; }
 

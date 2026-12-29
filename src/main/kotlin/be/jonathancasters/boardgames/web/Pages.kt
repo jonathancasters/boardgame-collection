@@ -2,18 +2,14 @@ package be.jonathancasters.boardgames.web
 
 import be.jonathancasters.boardgames.access.person
 import be.jonathancasters.boardgames.people.Person
+import jakarta.servlet.RequestDispatcher
 import jakarta.servlet.http.HttpServletRequest
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
 import org.springframework.security.web.csrf.CsrfToken
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.server.ResponseStatusException
-import org.springframework.web.servlet.LocaleResolver
-import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver
 import org.springframework.web.servlet.view.RedirectView
-import java.util.Locale
 
 fun goTo(address: String) = RedirectView(address).apply {
     setStatusCode(HttpStatus.SEE_OTHER)
@@ -23,23 +19,24 @@ fun goTo(address: String) = RedirectView(address).apply {
 
 fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
+/** A form with a problem is shown at the address it was sent to, which cannot be opened by itself. */
+private val pageBehindForm = Regex("^/(?:(?:games|people)/\\d+|people|labels|login|invite|i/[^/]+)")
+
 @ControllerAdvice
 class EveryPage {
     @ModelAttribute("me")
     fun me(request: HttpServletRequest): Person? = request.person
 
+    /** Where the language switch returns to. */
+    @ModelAttribute("here")
+    fun here(request: HttpServletRequest): String {
+        val path = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) as String? ?: request.requestURI
+        return if (request.method == "GET") path + (request.queryString?.let { "?$it" } ?: "") else pageBehindForm.find(path)?.value ?: "/"
+    }
+
     /** Long pages are sent in pieces, so the cookie behind the forms has to be set before the first piece. */
     @ModelAttribute
     fun prepareForms(request: HttpServletRequest) {
         (request.getAttribute(CsrfToken::class.java.name) as CsrfToken?)?.token
-    }
-}
-
-@Configuration
-class LanguageConfig {
-    @Bean
-    fun localeResolver(): LocaleResolver = AcceptHeaderLocaleResolver().apply {
-        supportedLocales = listOf(Locale.ENGLISH, Locale.forLanguageTag("nl"))
-        setDefaultLocale(Locale.ENGLISH)
     }
 }

@@ -13,7 +13,7 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="icon" type="image/svg+xml" th:href="@{/icons/icon.svg}">
     <link rel="apple-touch-icon" th:href="@{/icons/icon-180.png}">
-    <link rel="manifest" th:href="@{/icons/app.webmanifest}">
+    <link rel="manifest" th:href="@{/app.webmanifest}">
     <!-- No code from texts, no pages kept in the browser's storage, and no style rules added by HTMX -->
     <meta content='{"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false}' name="htmx-config">
     <script defer th:src="@{/js/htmx-2.0.11.min.js}"></script>
@@ -30,8 +30,13 @@
     </nav>
 </header>
 <main th:replace="${content}"></main>
-<footer th:if="${me != null}">
-    <form method="post" th:action="@{/logout}">
+<footer>
+    <form class="languages" method="post" th:action="@{/language}">
+        <input name="to" th:value="${here}" type="hidden">
+        <button class="link" lang="en" name="language" th:aria-pressed="${#locale.language == 'en'}" value="ENGLISH">English</button>
+        <button class="link" lang="nl" name="language" th:aria-pressed="${#locale.language == 'nl'}" value="DUTCH">Nederlands</button>
+    </form>
+    <form method="post" th:action="@{/logout}" th:if="${me != null}">
         <span th:text="#{nav.signed-in-as(${me.name})}">Signed in as Anna</span>
         <button class="link" th:text="#{nav.sign-out}">Sign out</button>
     </form>

@@ -20,7 +20,7 @@ class PageAccessTest : AppTest() {
     @Qualifier("requestMappingHandlerMapping")
     lateinit var mappings: RequestMappingHandlerMapping
 
-    private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}")
+    private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}", "POST /language", "GET /app.webmanifest")
     private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "POST /logout", "POST /games/{id}/rating", "POST /games/{id}/rating/remove")
     private val forOwner = setOf(
         "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
@@ -72,7 +72,7 @@ class PageAccessTest : AppTest() {
 
     @Test
     fun `styles, icons and the health check are open`() {
-        listOf("/css/app.css", "/js/app.js", "/fonts/nunito.woff2", "/img/game-night.svg", "/icons/icon-192.png", "/icons/app.webmanifest").forEach {
+        listOf("/css/app.css", "/js/app.js", "/fonts/nunito.woff2", "/img/game-night.svg", "/icons/icon-192.png", "/app.webmanifest").forEach {
             assertEquals(200, browser().get(it).status, it)
         }
         val health = browser().get("/actuator/health")

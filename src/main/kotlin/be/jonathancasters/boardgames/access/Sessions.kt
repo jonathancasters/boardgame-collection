@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
 
-data class NewSession(val token: String, val duration: Duration)
+data class NewSession(val token: String, val person: Person, val duration: Duration)
 
 val Person.sessionDuration: Duration get() = Duration.ofDays(if (isOwner) 90 else 365)
 
@@ -17,7 +17,7 @@ class Sessions(private val db: JdbcClient, private val clock: Clock) {
 
     fun start(person: Person): NewSession {
         val now = clock.instant()
-        val session = NewSession(newToken(), person.sessionDuration)
+        val session = NewSession(newToken(), person, person.sessionDuration)
         db.sql("delete from sessions where expires_at <= :now").param("now", now.toDb()).update()
         db.sql("insert into sessions (token_hash, person_id, last_seen_at, expires_at) values (:hash, :person, :now, :expires)")
             .param("hash", sha256(session.token))

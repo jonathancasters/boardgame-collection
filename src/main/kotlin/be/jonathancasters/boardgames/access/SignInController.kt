@@ -1,6 +1,8 @@
 package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.language.languageOfDevice
+import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.web.goTo
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -18,6 +20,7 @@ class SignInController(
     private val ownerLogin: OwnerLogin,
     private val invites: Invites,
     private val sessions: Sessions,
+    private val people: People,
     private val settings: AppSettings,
 ) {
     @GetMapping("/login")
@@ -93,6 +96,9 @@ class SignInController(
 
     private fun startOnThisDevice(session: NewSession, to: String?, request: HttpServletRequest, response: HttpServletResponse): Any {
         request.deviceToken()?.let(sessions::end)
+        if (session.person.language == null) {
+            request.languageOfDevice()?.let { people.rememberLanguage(session.person, it) }
+        }
         response.setDeviceCookie(session.token, session.duration, settings.usesHttps)
         return goTo(safeReturnAddress(to))
     }

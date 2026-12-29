@@ -14,7 +14,7 @@ annotation class Covers(vararg val scenarios: String)
 
 class SpecCoverageTest {
     /** Specs that are written but not built yet. Remove a line when its feature is built. */
-    private val notBuiltYet = setOf("language-choice", "play-tracking", "qr-codes")
+    private val notBuiltYet = setOf("play-tracking", "qr-codes")
 
     /** Specs move from changes/ to specs/ when a change is archived. The archive itself holds old copies. */
     private val scenarios: Set<String> = File("openspec").walk()
