@@ -31,6 +31,10 @@
 </header>
 <main th:replace="${content}"></main>
 <footer>
+    <nav th:if="${me != null and me.isOwner}">
+        <a href="/labels" th:text="#{labels.title}">Mechanics and tags</a>
+        <a href="/qr-codes" th:text="#{qr.title}">QR codes</a>
+    </nav>
     <form class="languages" method="post" th:action="@{/language}">
         <input name="to" th:value="${here}" type="hidden">
         <button class="link" lang="en" name="language" th:aria-pressed="${#locale.language == 'en'}" value="ENGLISH">English</button>

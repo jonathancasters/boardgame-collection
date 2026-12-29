@@ -26,3 +26,10 @@ document.addEventListener("htmx:configRequest", (event) => {
         if (parameters[name] === "") delete parameters[name];
     }
 });
+
+document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-print]")) window.print();
+    const all = event.target.closest("[data-check-all]");
+    if (!all) return;
+    document.getElementsByName(all.dataset.checkAll).forEach((box) => { box.checked = true; });
+});

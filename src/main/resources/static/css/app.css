@@ -262,3 +262,5 @@ form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; ma
 .plays p { margin: 0; }
 .plays .label { margin-left: .5rem; }
 .plays a { padding-block: .5rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+footer nav a { padding-block: .625rem; font-weight: 600; }

@@ -22,6 +22,9 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     fun findByBggId(bggId: Int?): Game? =
         db.sql("$SELECT_GAMES where g.bgg_id = :id").param("id", bggId).query { row, _ -> gameFrom(row) }.optional().orElse(null)
 
+    fun findByCode(code: String): Game? =
+        db.sql("$SELECT_GAMES where g.code = :code").param("code", code).query { row, _ -> gameFrom(row) }.optional().orElse(null)
+
     fun expansionsOf(gameId: Long): List<Game> =
         db.sql("$SELECT_GAMES where g.base_game_id = :id order by lower(g.name)").param("id", gameId)
             .query { row, _ -> gameFrom(row) }.list()
@@ -94,6 +97,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         val most = int("max_players")
         return Game(
             id = row.getLong("id"),
+            code = row.getString("code"),
             baseGameId = long("base_game_id"),
             status = Status.valueOf(row.getString("status")),
             details = GameDetails(

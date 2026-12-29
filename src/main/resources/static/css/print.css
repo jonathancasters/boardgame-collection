@@ -1,0 +1,11 @@
+@font-face { font-family: Fraunces; src: url("/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 10mm; }
+body { margin: 0; background: #fff; color: #000; font-family: Fraunces, Georgia, serif; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #f4e6d0; }
+nav a { color: #a3432a; }
+nav button { min-height: 48px; padding: .5rem 1.5rem; border: 0; border-radius: 16px; background: #a3432a; color: #fff8ee; font: 600 1rem Fraunces, Georgia, serif; }
+ul { display: grid; grid-template-columns: repeat(auto-fill, 45mm); justify-content: center; margin: 0; padding: 0; list-style: none; }
+li { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; min-height: 52mm; padding: 2mm; border: .2mm dashed #bbb; break-inside: avoid; text-align: center; }
+svg { width: 38mm; height: 38mm; }
+strong { font-size: 10pt; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+@media print { nav { display: none; } }
