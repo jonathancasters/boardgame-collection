@@ -21,13 +21,13 @@ class PageAccessTest : AppTest() {
     lateinit var mappings: RequestMappingHandlerMapping
 
     private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}")
-    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "POST /logout")
+    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "POST /logout", "POST /games/{id}/rating", "POST /games/{id}/rating/remove")
     private val forOwner = setOf(
         "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
         "GET /games/{id}/expansions/new", "POST /games/{id}/expansions", "POST /games/{id}/status", "POST /games/{id}/delete",
         "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
         "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name",
-        "POST /people/{id}/invite", "POST /people/{id}/invite/remove",
+        "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove",
     )
 
     @Test

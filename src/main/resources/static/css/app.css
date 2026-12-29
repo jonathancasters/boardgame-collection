@@ -89,7 +89,7 @@ a { color: var(--main); text-underline-offset: .18em; }
 
 label { display: block; margin-bottom: .25rem; font-weight: 700; }
 .tile > h2 + label { margin-top: .75rem; }
-input:where([type=text], [type=password], [type=search], [type=number]), select {
+input:where([type=text], [type=password], [type=search], [type=number]), select, textarea {
     width: 100%;
     min-height: 48px;
     margin-bottom: 1rem;
@@ -175,11 +175,11 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .chip input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
 
 /* The shelf: boxes that stand on a plank, with what you want to know written below */
-.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr)); gap: 1.5rem 0; margin: 0 0 2rem; padding: 0; list-style: none; }
-.shelf li { display: flex; }
-.shelf a { display: flex; flex: 1; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
-.shelf .box { flex: 1; margin-inline: .625rem; }
-.shelf .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; min-height: 2.5rem; padding: .375rem .75rem 0; border-top: 10px solid; border-image: linear-gradient(var(--wood) 65%, var(--wood-dark) 65%) 1; color: var(--quiet); font-size: .875rem; font-weight: 600; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr)); margin: 0 0 1rem; padding: 0; list-style: none; }
+.shelf li, .shelf a { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; color: inherit; text-decoration: none; }
+.shelf .box { margin-inline: .625rem; }
+.shelf .facts { display: flex; flex-wrap: wrap; align-content: start; justify-content: space-between; gap: 0 .5rem; min-height: 3.5rem; padding: .375rem .75rem 1.25rem; border-top: 10px solid; border-image: linear-gradient(var(--wood) 65%, var(--wood-dark) 65%) 1; color: var(--quiet); font-size: .875rem; font-weight: 600; }
+.shelf .stars { display: flex; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; color: var(--ink); font-weight: 800; }
 .box {
     position: relative;
     display: flex;
@@ -225,3 +225,26 @@ dd { margin: 0; font-weight: 700; }
 h3 { margin: 1rem 0 .5rem; font-size: 1.0625rem; }
 footer span { min-width: 0; overflow-wrap: anywhere; }
 footer button { flex: none; }
+
+/* Ratings */
+.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: .625rem 0 .875rem; }
+.scores label { position: relative; margin: 0; }
+.scores input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.scores span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; background: var(--field); box-shadow: 0 3px 0 var(--edge); font: 600 1.25rem Fraunces, Georgia, serif; }
+.scores input:checked + span { background: var(--main); color: var(--on-main); box-shadow: 0 3px 0 var(--main-edge); }
+.scores input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
+textarea { display: block; resize: vertical; }
+.rating button:not(.link) { margin-bottom: .5rem; }
+.opinions { flex-basis: 100%; margin-top: .75rem; }
+.opinions dl { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 .75rem; }
+.opinions dl div { display: flex; flex-direction: row-reverse; align-items: center; gap: .5rem; }
+.opinions dd { display: grid; place-items: center; min-width: 3rem; min-height: 3rem; padding: 0 .375rem; border-radius: 12px; background: var(--note-tint); font: 600 1.375rem Fraunces, Georgia, serif; }
+.opinions dl div:first-child:not(:last-child) dd { font-size: 1.75rem; }
+.opinions ul { margin: 0; padding: 0; list-style: none; }
+.opinions li { display: flex; align-items: baseline; gap: .75rem; padding-block: .5rem; border: 0; border-top: 2px solid var(--edge); }
+.opinions li b { min-width: 1.5rem; text-align: right; }
+.opinions cite { display: block; font-style: normal; font-weight: 700; }
+.opinions q { quotes: none; }
+.opinions q, blockquote p { white-space: pre-line; overflow-wrap: anywhere; }
+blockquote { margin: 0 0 .75rem; padding-left: 1rem; border-left: 4px solid var(--wood); }
+blockquote p { margin: 0; }

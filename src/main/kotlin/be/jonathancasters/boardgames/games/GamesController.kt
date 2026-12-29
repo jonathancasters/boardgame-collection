@@ -2,7 +2,9 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.flatMap
 import arrow.core.toEitherNel
+import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -18,7 +20,13 @@ import java.text.Collator
 import java.util.Locale
 
 @Controller
-class GamesController(private val games: Games, private val labels: Labels) {
+class GamesController(
+    private val games: Games,
+    private val labels: Labels,
+    private val ratings: Ratings,
+    private val people: People,
+    private val gamePage: GamePage,
+) {
 
     @GetMapping("/")
     fun collection(
@@ -28,6 +36,7 @@ class GamesController(private val games: Games, private val labels: Labels) {
         @RequestParam players: Int?,
         @RequestParam tag: Set<Long>?,
         @RequestParam status: Status?,
+        @RequestParam sort: SortOrder?,
         @ModelAttribute("me") me: Person,
         model: Model,
         locale: Locale,
@@ -37,27 +46,26 @@ class GamesController(private val games: Games, private val labels: Labels) {
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
         val found = baseGames.filter { filter.matches(it, expansions[it.id].orEmpty()) }
-        val byName = compareBy(Collator.getInstance(locale)) { game: Game -> game.name }
+        val views = GameViews(labels, ratings, me, locale)
 
         addLabels(model, locale)
         model.addAttribute("filter", filter)
         model.addAttribute("total", baseGames.count { it.isInCollection })
-        model.addAttribute("games", views(found.sortedWith(byName), me, locale))
+        model.addAttribute("games", found.sortedWith((sort ?: SortOrder.NAME).comparator(views::ratingsOf, locale)).map(views::of))
+        model.addAttribute("sort", sort ?: SortOrder.NAME)
+        model.addAttribute("ownerName", people.owner().name)
         return "games"
     }
 
     @GetMapping("/games/{id:\\d+}")
     fun game(@PathVariable id: Long, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
         val game = games.find(id) ?: notFound()
-        if (game.baseGameId != null) return goTo("/games/${game.baseGameId}#expansion-${game.id}")
-        if (!me.isOwner && !game.isInCollection) {
+        if (game.baseGameId != null) return goTo(game.address)
+        if (!game.isVisibleTo(me)) {
             response.status = HttpStatus.GONE.value()
             return "game-sold"
         }
-        val expansions = games.expansionsOf(id).filter { me.isOwner || it.isInCollection }
-        model.addAttribute("game", views(listOf(game), me, locale).single())
-        model.addAttribute("expansions", views(expansions, me, locale))
-        return "game"
+        return gamePage.show(game, me, model, locale)
     }
 
     @GetMapping("/games/new")
@@ -95,7 +103,7 @@ class GamesController(private val games: Games, private val labels: Labels) {
     ): Any {
         val game = games.find(id) ?: notFound()
         games.setStatus(id, status, withExpansions && status == Status.SOLD)
-        return goTo("/games/${game.id}")
+        return goTo(game.address)
     }
 
     @PostMapping("/games/{id}/delete")
@@ -144,12 +152,6 @@ class GamesController(private val games: Games, private val labels: Labels) {
         bgg = details.bggId?.toString().orEmpty(),
         tags = details.tagIds,
     )
-
-    private fun views(list: List<Game>, me: Person, locale: Locale): List<GameView> {
-        val mechanics = labels.all(LabelKind.MECHANICS).associateBy { it.id }
-        val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
-        return list.map { GameView(it, mechanics, tags, locale, forOwner = me.isOwner) }
-    }
 
     private fun addLabels(model: Model, locale: Locale) {
         data class Choice(val id: Long, val name: String)

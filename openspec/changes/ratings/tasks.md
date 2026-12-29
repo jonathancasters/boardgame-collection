@@ -2,12 +2,12 @@
 
 ## 1. Store ratings
 
-- [ ] 1.1 Create the ratings table with its constraints, and verify range, comment length and uniqueness with repository tests
-- [ ] 1.2 Add rating logic, and verify replacing, removing, ownership and removed friends with tests
+- [x] 1.1 Create the ratings table with its constraints, and verify range, comment length and uniqueness with repository tests
+- [x] 1.2 Add rating logic, and verify replacing, removing, ownership and removed friends with tests
 
 ## 2. Show ratings
 
-- [ ] 2.1 Build the rating control and comment box, and verify saving and keeping the comment with web tests
-- [ ] 2.2 Show owner rating, friends' average and every rating, and verify the average scenario with a test
-- [ ] 2.3 Show expansion scores on the base game page, and verify with a test
-- [ ] 2.4 Add sorting to the collection list, and verify that unrated games come last
+- [x] 2.1 Build the rating control and comment box, and verify saving and keeping the comment with web tests
+- [x] 2.2 Show owner rating, friends' average and every rating, and verify the average scenario with a test
+- [x] 2.3 Show expansion scores on the base game page, and verify with a test
+- [x] 2.4 Add sorting to the collection list, and verify that unrated games come last

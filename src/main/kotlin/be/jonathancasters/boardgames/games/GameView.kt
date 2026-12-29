@@ -1,12 +1,36 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.Ratings
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 
 private const val COVER_COLOURS = 8
 
-class GameView(game: Game, mechanics: Map<Long, Label>, tags: Map<Long, Label>, locale: Locale, forOwner: Boolean) {
+data class RatingView(val name: String, val score: Int, val comment: String?)
+
+/** Turns games into what one person may see, in their language. */
+class GameViews(labels: Labels, ratings: Ratings, private val me: Person, private val locale: Locale) {
+    private val mechanics = labels.all(LabelKind.MECHANICS).associateBy { it.id }
+    private val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
+    private val ratings = ratings.perGame()
+
+    fun of(game: Game) = GameView(game, ratingsOf(game), mechanics, tags, me, locale)
+
+    fun ratingsOf(game: Game): GameRatings = ratings[game.id] ?: GameRatings()
+}
+
+class GameView(
+    game: Game,
+    ratings: GameRatings,
+    mechanics: Map<Long, Label>,
+    tags: Map<Long, Label>,
+    me: Person,
+    locale: Locale,
+) {
     val id = game.id
     val name = game.name
     val isExpansion = game.isExpansion
@@ -20,9 +44,14 @@ class GameView(game: Game, mechanics: Map<Long, Label>, tags: Map<Long, Label>, 
     val bggAddress = game.details.bggId?.let { "https://boardgamegeek.com/${if (isExpansion) "boardgameexpansion" else "boardgame"}/$it" }
 
     /** Friends may not learn that a game is for sale. */
-    val status = game.status.takeIf { forOwner && it != Status.OWNED }
+    val status = game.status.takeIf { me is Owner && it != Status.OWNED }
 
     val colour = "colour-${(mechanics.keys.indexOf(game.details.mechanicId) + COVER_COLOURS) % COVER_COLOURS}"
+
+    val ownerRating = ratings.owner
+    val friendsAverage = ratings.friendsAverage?.let { numberText(it, locale) }
+    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.opinion.score, it.opinion.comment) }
+    val myRating = ratings.of(me)
 }
 
 fun numberText(number: BigDecimal, locale: Locale): String = NumberFormat.getInstance(locale).apply {

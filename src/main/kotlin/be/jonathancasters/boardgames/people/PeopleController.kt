@@ -5,6 +5,7 @@ import arrow.core.raise.either
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invite
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -24,11 +25,12 @@ import java.time.ZonedDateTime
 class PeopleController(
     private val people: People,
     private val invites: Invites,
+    private val ratings: Ratings,
     private val settings: AppSettings,
 ) {
     data class PersonView(val id: Long, val name: String, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
 
-    enum class Done { ADDED, INVITED, RENAMED, REPLACED, REMOVED }
+    enum class Done { ADDED, INVITED, RENAMED, REPLACED, REMOVED, RATINGS_REMOVED }
 
     @GetMapping
     fun list(@RequestParam done: Done?, model: Model): String {
@@ -83,6 +85,15 @@ class PeopleController(
         return goTo("/people/$id?done=${Done.REMOVED}")
     }
 
+    /** Only after their access ended. Until then, a friend's ratings are their own. */
+    @PostMapping("/{id}/ratings/remove")
+    fun removeRatings(@PathVariable id: Long): Any {
+        val friend = friend(id)
+        if (invites.of(id) != null) notFound()
+        ratings.removeAllOf(friend)
+        return goTo("/people/$id?done=${Done.RATINGS_REMOVED}")
+    }
+
     private fun Either<NameProblem, Any>.orAskAgain(typed: String, model: Model, response: HttpServletResponse, page: () -> String): Any =
         fold(
             { problem ->
@@ -102,6 +113,7 @@ class PeopleController(
 
     private fun showPerson(person: Person, model: Model): String {
         model.addAttribute("person", view(person, invites.of(person.id)))
+        model.addAttribute("ratings", (person as? Friend)?.let(ratings::countOf) ?: 0)
         return "person"
     }
 

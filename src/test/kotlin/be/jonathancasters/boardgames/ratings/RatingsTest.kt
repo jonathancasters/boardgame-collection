@@ -1,0 +1,170 @@
+package be.jonathancasters.boardgames.ratings
+
+import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Browser
+import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.people.Person
+import org.springframework.beans.factory.annotation.Autowired
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class RatingsTest : AppTest() {
+    @Autowired
+    lateinit var ratings: Ratings
+
+    private val anna by lazy { friend("Anna") }
+    private val phone by lazy { browserOf(anna) }
+
+    private fun Browser.rate(game: Long, score: Any, comment: String = "") =
+        post("/games/$game/rating", "score" to "$score", "comment" to comment)
+
+    private fun opinionOf(person: Person, game: Long): Opinion? = ratings.perGame()[game]?.of(person)
+
+    @Test
+    @Covers("ratings / Quick rating")
+    fun `a friend rates a game under their own name`() {
+        val azul = game()
+        assertEquals("/games/$azul", phone.rate(azul, 8).redirectedUrl)
+        assertEquals(Opinion(8, null), opinionOf(anna, azul))
+    }
+
+    @Test
+    @Covers("ratings / Invalid score")
+    fun `only whole numbers from 1 to 10 are accepted`() {
+        val azul = game()
+        listOf("0", "11", "7.5", "good").forEach { assertEquals(422, phone.rate(azul, it).status, it) }
+        assertNull(opinionOf(anna, azul))
+        listOf(1, 10).forEach { phone.rate(azul, it); assertEquals(it, opinionOf(anna, azul)?.score) }
+    }
+
+    @Test
+    @Covers("ratings / Comment only")
+    fun `a comment needs a score, and is not lost`() {
+        val azul = game()
+        val response = phone.rate(azul, "", "Lovely tiles")
+        assertEquals(422, response.status)
+        assertContains(response.contentAsString, "Choose a score first")
+        assertContains(response.contentAsString, ">Lovely tiles</textarea>")
+        assertNull(opinionOf(anna, azul))
+    }
+
+    @Test
+    fun `a comment has at most 1000 characters`() {
+        val azul = game()
+        assertEquals(422, phone.rate(azul, 8, "a".repeat(1001)).status)
+        phone.rate(azul, 8, "a".repeat(999) + "\r\n" + " ")
+        assertEquals(999, opinionOf(anna, azul)?.comment?.length)
+    }
+
+    @Test
+    @Covers("ratings / Change of mind")
+    fun `the form starts with the current rating, and a new one replaces it`() {
+        val azul = game()
+        phone.rate(azul, 6, "Not for me")
+        val page = phone.get("/games/$azul").contentAsString
+        assertContains(page, Regex("value=\"6\"[^>]*checked|checked[^>]*value=\"6\""))
+        assertContains(page, ">Not for me</textarea>")
+
+        phone.rate(azul, 8, "Not for me")
+        assertEquals(listOf(Opinion(8, "Not for me")), ratings.perGame()[azul]?.all?.map { it.opinion })
+    }
+
+    @Test
+    @Covers("ratings / Someone else's rating")
+    fun `people only change or remove their own rating`() {
+        val azul = game()
+        val bram = friend("Bram")
+        phone.rate(azul, 6)
+        browserOf(bram).post("/games/$azul/rating", "score" to "1", "person" to "${anna.id}", "personId" to "${anna.id}")
+        browserOf(bram).post("/games/$azul/rating/remove", "person" to "${anna.id}")
+        assertEquals(6, opinionOf(anna, azul)?.score)
+        assertNull(opinionOf(bram, azul))
+        assertEquals(404, ownerBrowser().post("/people/${anna.id}/ratings/remove").status)
+
+        phone.post("/games/$azul/rating/remove")
+        assertNull(opinionOf(anna, azul))
+    }
+
+    @Test
+    @Covers("ratings / Average", "ratings / No friends yet")
+    fun `the owner's rating stays out of the friends' average`() {
+        val azul = game()
+        ownerBrowser().rate(azul, 9)
+        val before = scores(phone.get("/games/$azul").contentAsString)
+        assertEquals(listOf("Jonathan" to "9"), before)
+
+        phone.rate(azul, 6)
+        browserOf(friend("Bram")).rate(azul, 7)
+        assertEquals(listOf("Jonathan" to "9", "2 friends" to "6.5"), scores(phone.get("/games/$azul").contentAsString))
+        assertContains(phone.get("/").contentAsString, "Friends 6.5")
+    }
+
+    @Test
+    @Covers("ratings / Read opinions")
+    fun `everyone reads each rating with its name and comment`() {
+        val azul = game()
+        phone.rate(azul, 6, "Too dry")
+        browserOf(friend("Bram")).rate(azul, 7, "Pretty")
+        val page = browserOf(friend("Cato")).get("/games/$azul").contentAsString
+        listOf("Anna", "Too dry", "Bram", "Pretty").forEach { assertContains(page, it) }
+    }
+
+    @Test
+    @Covers("ratings / Compare")
+    fun `an expansion has its own rating next to that of the base game`() {
+        val everdell = game("Everdell")
+        val pearlbrook = expansion(everdell, "Pearlbrook")
+        val owner = ownerBrowser()
+        owner.rate(everdell, 7)
+        assertEquals("/games/$everdell#expansion-$pearlbrook", owner.rate(pearlbrook, 9).redirectedUrl)
+        phone.rate(everdell, 5)
+        phone.rate(pearlbrook, 8)
+        assertEquals(
+            listOf("Jonathan" to "7", "1 friend" to "5.0", "Jonathan" to "9", "1 friend" to "8.0"),
+            scores(phone.get("/games/$everdell").contentAsString),
+        )
+        assertContains(phone.rate(pearlbrook, "").contentAsString, "Choose a score first")
+    }
+
+    @Test
+    @Covers("ratings / Friend leaves")
+    fun `ratings of a friend who left count until the owner deletes them`() {
+        val azul = game()
+        phone.rate(azul, 6)
+        val owner = ownerBrowser()
+        owner.post("/people/${anna.id}/invite/remove")
+        assertEquals(listOf("1 friend" to "6.0"), scores(owner.get("/games/$azul").contentAsString))
+        assertContains(owner.get("/people/${anna.id}").contentAsString, "Their 1 rating still counts")
+
+        owner.post("/people/${anna.id}/ratings/remove")
+        assertNull(opinionOf(anna, azul))
+    }
+
+    @Test
+    @Covers("ratings / Unrated games")
+    fun `sorts by rating with unrated games last`() {
+        val (azul, root) = game("Azul") to game("Root")
+        game("Codenames")
+        phone.rate(azul, 6)
+        phone.rate(root, 9)
+        ownerBrowser().rate(azul, 10)
+        fun shelf(sort: String) = Regex("<strong>([^<]+)<").findAll(phone.get("/?sort=$sort").contentAsString).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("Root", "Azul", "Codenames"), shelf("FRIENDS"))
+        assertEquals(listOf("Azul", "Codenames", "Root"), shelf("OWNER"))
+    }
+
+    @Test
+    fun `a rated game cannot be deleted, and friends cannot rate a sold one`() {
+        val azul = game()
+        phone.rate(azul, 6)
+        val owner = ownerBrowser()
+        assertEquals(409, owner.post("/games/$azul/delete").status)
+        owner.post("/games/$azul/status", "status" to "SOLD")
+        assertEquals(404, phone.rate(azul, 7).status)
+    }
+
+    private fun scores(page: String): List<Pair<String, String>> =
+        Regex("<dt>([^<]+)</dt><dd>([\\d.]+)</dd></div>").findAll(page.substringAfter("id=\"rating\"")).map { it.groupValues[1] to it.groupValues[2] }.toList()
+}

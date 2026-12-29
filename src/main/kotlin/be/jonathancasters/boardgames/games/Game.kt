@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.Person
 import java.math.BigDecimal
 
 enum class Status { OWNED, FOR_SALE, SOLD }
@@ -24,9 +26,12 @@ data class GameDetails(
 
 data class Game(val id: Long, val baseGameId: Long?, val status: Status, val details: GameDetails) {
     val isExpansion get() = baseGameId != null
+    val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD
     val name get() = details.name
     val weightBand get() = details.weight?.let(::bandOf)
+
+    fun isVisibleTo(person: Person) = person is Owner || isInCollection
 }
 
 data class CollectionFilter(

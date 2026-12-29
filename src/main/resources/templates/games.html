@@ -18,8 +18,8 @@
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="change, submit, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
-            <details th:open="${filter.mechanicId != null or filter.band != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null}">
-                <summary th:text="#{filter.more}">Filters</summary>
+            <details th:open="${filter.mechanicId != null or filter.band != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'NAME'}">
+                <summary th:text="#{filter.more}">Filter and sort</summary>
                 <div class="fields">
                     <div>
                         <label for="players" th:text="#{filter.players}">Number of players</label>
@@ -37,6 +37,14 @@
                         <select id="mechanic" name="mechanic">
                             <option th:text="#{filter.any}" value="">Any</option>
                             <option th:each="mechanic : ${mechanics}" th:selected="${mechanic.id == filter.mechanicId}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sort" th:text="#{sort}">Sort by</label>
+                        <select id="sort" name="sort">
+                            <option th:text="#{sort.NAME}" value="">Name</option>
+                            <option th:selected="${sort.name() == 'OWNER'}" th:text="#{sort.OWNER(${ownerName})}" value="OWNER">Rating by Jonathan</option>
+                            <option th:selected="${sort.name() == 'FRIENDS'}" th:text="#{sort.FRIENDS}" value="FRIENDS">Rating by friends</option>
                         </select>
                     </div>
                     <div th:if="${me.isOwner}">
@@ -61,7 +69,7 @@
                 <li th:each="game : ${games}">
                     <a th:href="@{/games/{id}(id=${game.id})}">
                         <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em></span>
-                        <span class="facts"><span th:if="${game.fewestPlayers}" th:text="${game.fewestPlayers == game.mostPlayers} ? #{game.players.short.exact(${game.mostPlayers})} : #{game.players.short(${game.fewestPlayers}, ${game.mostPlayers})}">2–4 players</span><span th:if="${game.band}" th:text="#{weight.__${game.band}__}">Light</span></span>
+                        <span class="facts"><span class="stars" th:if="${game.ownerRating != null or game.friendsAverage != null}"><span th:if="${game.ownerRating != null}" th:text="${ownerName} + ' ' + ${game.ownerRating.score}">Jonathan 9</span><span th:if="${game.friendsAverage != null}" th:text="#{rating.friends.short(${game.friendsAverage})}">Friends 6.5</span></span><span th:if="${game.fewestPlayers}" th:text="${game.fewestPlayers == game.mostPlayers} ? #{game.players.short.exact(${game.mostPlayers})} : #{game.players.short(${game.fewestPlayers}, ${game.mostPlayers})}">2–4 players</span><span th:if="${game.band}" th:text="#{weight.__${game.band}__}">Light</span></span>
                     </a>
                 </li>
             </ul>

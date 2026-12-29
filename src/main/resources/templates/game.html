@@ -17,6 +17,12 @@
             </dl>
         </div>
     </div>
+    <section class="tile" id="rating">
+        <h2 th:text="#{rating.title}">What did you think?</h2>
+        <form th:replace="~{fragments :: rating(${game})}"></form>
+        <div th:replace="~{fragments :: scores(${game}, ${ownerName})}"></div>
+    </section>
+
     <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
 
     <section class="tile" th:if="${!expansions.isEmpty() or me.isOwner}">
@@ -28,6 +34,12 @@
                 <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
                 <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                 <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
+                <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
+                <details th:open="${ratedGame == expansion.id}">
+                    <summary th:text="${expansion.myRating == null} ? #{rating.expansion.add} : #{rating.expansion.change}">Rate it</summary>
+                    <p class="quiet" th:text="#{rating.expansion.text}">How good is the game with this expansion?</p>
+                    <form th:replace="~{fragments :: rating(${expansion})}"></form>
+                </details>
             </li>
         </ul>
         <a class="button second" th:href="@{/games/{id}/expansions/new(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.expansions.add}">Add an expansion</a>
