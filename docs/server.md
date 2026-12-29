@@ -4,9 +4,10 @@ The app runs in Docker on its own Linux VM on Proxmox. Cloudflare Tunnel makes i
 
 ## 1. The VM
 
-In Proxmox, make a VM with Debian 13: 2 cores, 4 GB memory, 32 GB disk, and "Start at boot" on. Then install [Docker Engine](https://docs.docker.com/engine/install/debian/) and git, and set the clock to Belgian time so backups run at the right hour:
+In Proxmox, make a VM with Debian 13: 2 cores, 4 GB memory, 32 GB disk, and "Start at boot" on. Then install [Docker Engine](https://docs.docker.com/engine/install/debian/) and git, allow yourself to use Docker, and set the clock to Belgian time so backups run at the right hour:
 
 ```bash
+sudo usermod -aG docker $USER    # log out and in again after this
 sudo timedatectl set-timezone Europe/Brussels
 ```
 
@@ -17,6 +18,7 @@ This needs the domain to be active at Cloudflare.
 1. In the Cloudflare dashboard, go to **Networking > Tunnels** and create a tunnel named `home`.
 2. Choose **Docker** and copy only the token, the long text that starts with `eyJ`.
 3. On the tunnel's **Routes** tab, add a **Published application**: subdomain `games`, domain `jonathancasters.be`, service URL `http://app:8080`.
+4. For the domain, turn on **SSL/TLS > Edge Certificates > Always Use HTTPS**. Without it, someone who types the address by hand cannot sign in.
 
 Whoever has the token can take over the address. Keep it in `.env` and nowhere else.
 
@@ -48,12 +50,14 @@ Start it with `docker compose up -d --build`, and open <https://games.jonathanca
 
 A backup on the same machine does not survive a broken disk, so copy the folder elsewhere. Two ways:
 
-- **From the laptop**, into a folder that Proton Drive syncs: `scp "server:boardgames-backups/*" <folder>`, as a scheduled task in Windows.
+- **From the laptop**, into a folder that Proton Drive syncs: `scp "you@<address of the VM>:boardgames-backups/*" <folder>`, as a scheduled task in Windows. This needs an SSH key without a password prompt, and a fixed address for the VM.
 - **From the server**, every night: set up any [rclone](https://rclone.org) storage and put `BACKUP_REMOTE=name:folder` in front of the script in the crontab. rclone's support for Proton Drive is unreliable, so choose another storage for this.
+
+A failed backup does not warn you, so look at the date of the newest copy now and then.
 
 A backup holds the invite links of your friends, so treat it like a password.
 
-To go back to a backup: `server/restore.sh <file>`. It keeps the old data as a second database. Do this once before you invite people.
+To go back to a backup: `server/restore.sh <file>`. Try this once before you invite people. It keeps the old data as a second database, and tells you its name. Remove that when all is well: `docker compose exec db dropdb -U boardgames <name>`.
 
 ## Update
 

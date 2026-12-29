@@ -151,6 +151,11 @@ class PlaysTest : AppTest() {
         assertEquals(listOf(8, 5), listOf(latest, earlier).map { it.details.date.dayOfMonth })
         assertContains(browser.get("/games/$azul").contentAsString, Regex("5 January 2027.*2×.*Anna", RegexOption.DOT_MATCHES_ALL))
 
+        val form = browser.get("/plays/${earlier.id}").contentAsString
+        listOf("value=\"2027-01-05\"", "value=\"2\"").forEach { assertContains(form, it) }
+        assertContains(form, Regex("<input[^>]*name=\"players\"[^>]*checked[^>]*><span>Anna|<input[^>]*checked[^>]*name=\"players\"[^>]*><span>Anna"))
+        assertContains(browser.get("/games/$azul/plays/new").contentAsString, "value=\"2027-01-10\"")
+
         browser.post("/plays/${latest.id}", "date" to "2027-01-09", "times" to "1", "players" to "${anna.id}")
         assertEquals(PlayDetails(LocalDate.of(2027, 1, 9), 1, emptySet(), setOf(anna.id)), plays.find(latest.id)?.details)
 

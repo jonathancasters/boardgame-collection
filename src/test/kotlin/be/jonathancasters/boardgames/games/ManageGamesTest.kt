@@ -56,6 +56,13 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    fun `the page of a game shows what was filled in`() {
+        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, tagIds = setOf(tag("Family"))))
+        val page = browser.get("/games/$azul").contentAsString
+        listOf("2–4", "45 min", "Tile placement", "Family").forEach { assertContains(page, "<dd>$it</dd>") }
+    }
+
+    @Test
     fun `a game can be changed without retyping it`() {
         val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, weight = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString
@@ -75,6 +82,7 @@ class ManageGamesTest : AppTest() {
     @Covers("game-collection / Expansion of an expansion")
     fun `an expansion cannot have expansions`() {
         val everdell = game("Everdell")
+        assertContains(browser.get("/games/$everdell/expansions/new").contentAsString, "For Everdell")
         val page = browser.post("/games/$everdell/expansions", "name" to "Pearlbrook").redirectedUrl!!
         val pearlbrook = games.expansionsOf(everdell).single()
         assertEquals("/games/$everdell#expansion-${pearlbrook.id}", browser.get(page).redirectedUrl)

@@ -14,8 +14,8 @@ in_db createdb -U boardgames restored
 input="$file" in_db pg_restore -U boardgames -d restored --exit-on-error
 
 old="before_restore_$(date +%Y%m%d%H%M%S)"
+trap 'docker compose start app' EXIT
 docker compose stop app
-in_db psql -U boardgames -d postgres -v ON_ERROR_STOP=1 \
+in_db psql -U boardgames -d postgres -v ON_ERROR_STOP=1 --single-transaction \
     -c "alter database boardgames rename to $old" -c "alter database restored rename to boardgames"
-docker compose start app
 echo "Restored. The old data is still there as the database $old."

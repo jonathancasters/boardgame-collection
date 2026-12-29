@@ -23,7 +23,7 @@ mv "$file.part" "$file"
 find "$folder" -name 'boardgames-*.dump' -mtime +30 -delete
 
 if [ -n "${BACKUP_REMOTE:-}" ]; then
-    rclone copy "$file" "$BACKUP_REMOTE"
+    rclone copy "$folder" "$BACKUP_REMOTE"
     echo "Backup of $games games made, checked and copied to $BACKUP_REMOTE: $file"
 else
     echo "Backup of $games games made and checked: $file"

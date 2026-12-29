@@ -49,6 +49,7 @@ if (address.searchParams.has("saved") || address.searchParams.has("logged")) {
     address.searchParams.delete("saved");
     address.searchParams.delete("logged");
     history.replaceState(null, "", address);
+    document.querySelector(".languages [name=to]").value = address.pathname + address.search;
 }
 
 document.querySelectorAll("[data-print], [data-check-all]").forEach((button) => { button.hidden = false; });
