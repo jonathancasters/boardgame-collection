@@ -1,8 +1,8 @@
 package be.jonathancasters.boardgames.access
 
-import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.personMapper
-import be.jonathancasters.boardgames.people.toDb
+import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -26,37 +26,33 @@ class Invites(private val db: JdbcClient, private val sessions: Sessions, privat
             )
         }.list().associateBy { it.personId }
 
-    fun personFor(token: String): Person? =
+    fun friendWith(token: String): Friend? =
         db.sql("select p.* from people p join invites i on i.person_id = p.id where i.token = :token")
-            .param("token", token).query(personMapper).optional().orElse(null)
+            .param("token", token).query(personMapper).optional().orElse(null) as Friend?
 
-    /** Creates a link, or replaces the current one. The old link and every device that used it stop working. */
     @Transactional
-    fun renewFor(person: Person) {
-        require(!person.isOwner) { "The owner signs in with a password" }
-        remove(person)
-        db.sql("insert into invites (person_id, token, created_at) values (:person, :token, :now)")
-            .param("person", person.id)
-            .param("token", newToken())
-            .param("now", clock.instant().toDb())
-            .update()
+    fun replaceFor(friend: Friend) {
+        db.sql(
+            """
+            insert into invites (person_id, token, created_at) values (:friend, :token, :now)
+            on conflict (person_id) do update
+                set token = excluded.token, created_at = excluded.created_at, last_used_at = null
+            """,
+        ).param("friend", friend.id).param("token", newToken()).param("now", clock.instant().toDb()).update()
+        sessions.endAllOf(friend)
     }
 
     @Transactional
-    fun remove(person: Person) {
-        require(!person.isOwner) { "The owner cannot be removed" }
-        db.sql("delete from invites where person_id = :person").param("person", person.id).update()
-        sessions.endAllOf(person)
+    fun removeAccess(friend: Friend) {
+        db.sql("delete from invites where person_id = :friend").param("friend", friend.id).update()
+        sessions.endAllOf(friend)
     }
 
-    /**
-     * Signs in with a link and returns the new session, or null when the link does not work.
-     * The update locks the invite, so replacing it at the same moment cannot leave a session behind.
-     */
+    /** The update locks the invite, so replacing it at the same moment cannot leave a session behind. */
     @Transactional
     fun signIn(token: String): NewSession? {
-        val used = db.sql("update invites set last_used_at = :now where token = :token")
+        db.sql("update invites set last_used_at = :now where token = :token")
             .param("now", clock.instant().toDb()).param("token", token).update()
-        return if (used == 0) null else personFor(token)?.let(sessions::start)
+        return friendWith(token)?.let(sessions::start)
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.http.ResponseCookie
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
 
@@ -19,19 +20,18 @@ const val FRIEND_ROLE = "FRIEND"
 
 private const val SIGNED_IN_PERSON = "signedInPerson"
 
-/** The person using this device, or null for a visitor. */
 var HttpServletRequest.person: Person?
     get() = getAttribute(SIGNED_IN_PERSON) as Person?
     private set(value) = setAttribute(SIGNED_IN_PERSON, value)
 
 fun HttpServletRequest.deviceToken(): String? = cookies?.firstOrNull { it.name == DEVICE_COOKIE }?.value
 
-/** Recognises people by the cookie on their device, and renews it when they visit. */
 class DeviceSignIn(private val sessions: Sessions, private val settings: AppSettings) : OncePerRequestFilter() {
+    private val openFileMatchers = openFiles.map(PathPatternRequestMatcher.withDefaults()::matcher)
 
-    // Pictures and styles need no person, and the health check must also answer when the database is down
+    // The health check must also answer when the database is down
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        openFiles.any { request.requestURI.startsWith(it.removeSuffix("**")) }
+        openFileMatchers.any { it.matches(request) }
 
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
         val token = request.deviceToken()
@@ -51,7 +51,6 @@ class DeviceSignIn(private val sessions: Sessions, private val settings: AppSett
     }
 }
 
-/** Sets the cookie that keeps a device signed in. A duration of zero removes it. */
 fun HttpServletResponse.setDeviceCookie(token: String, duration: Duration, secure: Boolean) {
     val cookie = ResponseCookie.from(DEVICE_COOKIE, token)
         .path("/").httpOnly(true).secure(secure).sameSite("Lax").maxAge(duration).build()

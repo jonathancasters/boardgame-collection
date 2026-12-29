@@ -20,8 +20,6 @@ spring:
             paths: /**
 
 server:
-  # The tunnel says whether the visitor used HTTPS
-  forward-headers-strategy: native
   compression:
     enabled: true
 

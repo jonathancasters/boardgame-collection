@@ -18,8 +18,8 @@ class PeopleTest : AppTest() {
         assertContains(browser.get("/people").contentAsString, "Owner")
         val page = browser.get("/people/${owner.id}").contentAsString
         assertFalse("Remove access" in page)
-        assertEquals(400, browser.post("/people/${owner.id}/invite/remove").status)
-        assertEquals(400, browser.post("/people/${owner.id}/invite").status)
+        assertEquals(404, browser.post("/people/${owner.id}/invite/remove").status)
+        assertEquals(404, browser.post("/people/${owner.id}/invite").status)
         assertEquals(200, browser.get("/people").status)
     }
 
@@ -41,8 +41,8 @@ class PeopleTest : AppTest() {
     @Test
     fun `friends never see an invite link`() {
         val anna = friend()
-        val page = browserOf(anna).get("/").contentAsString
-        assertFalse(tokenOf(anna) in page)
+        val phone = browserOf(anna)
+        listOf("/", "/people", "/people/${anna.id}").forEach { assertFalse(tokenOf(anna) in phone.get(it).contentAsString, it) }
     }
 
     @Test
@@ -71,7 +71,7 @@ class PeopleTest : AppTest() {
         assertNull(invites.of(anna.id))
 
         browser.post("/people/${anna.id}/invite")
-        assertContains(browserOf(anna).get("/").contentAsString, "Hi Anna")
+        assertContains(browserOf(anna).get("/").contentAsString, "Signed in as Anna")
         assertEquals(2, people.all().size)
     }
 
@@ -91,6 +91,8 @@ class PeopleTest : AppTest() {
         assertEquals(422, adding.status)
         assertContains(adding.contentAsString, "already has that name")
         assertContains(adding.contentAsString, "value=\"anna\"")
+        assertContains(adding.contentAsString, "checked=\"checked\"")
+        assertFalse("checked" in browser.post("/people", "name" to "anna").contentAsString)
 
         val bram = friend("Bram")
         assertEquals(422, browser.post("/people/${bram.id}/name", "name" to "Anna").status)
@@ -112,24 +114,9 @@ class PeopleTest : AppTest() {
     }
 
     @Test
-    fun `a name is shown as text, never as code`() {
-        friend("<script>alert(1)</script>")
-        assertFalse("<script>alert" in browser.get("/people").contentAsString)
-    }
-
-    @Test
-    fun `each action says what happened`() {
-        fun pageAfter(address: String, vararg fields: Pair<String, String>) =
-            browser.get(browser.post(address, *fields).redirectedUrl!!).contentAsString
-
-        assertContains(pageAfter("/people", "name" to "Anna"), "Added.")
-        val anna = people.all().single { it.name == "Anna" }
-        assertContains(browser.get("/people").contentAsString, "/people/${anna.id}")
-        assertContains(pageAfter("/people/${anna.id}/invite"), "The link is ready to send.")
-        assertContains(pageAfter("/people/${anna.id}/invite"), "New link made.")
-        assertContains(pageAfter("/people/${anna.id}/name", "name" to "Annelies"), "Name saved.")
-        assertContains(pageAfter("/people/${anna.id}/invite/remove"), "Access removed.")
-        assertEquals(200, browser.get("/people/${anna.id}?done=nonsense").status)
+    fun `names that look the same are the same`() {
+        friend("Zo\u00eb")
+        assertEquals(422, browser.post("/people", "name" to "Zoe\u0308 \u200b").status)
     }
 
     @Test

@@ -1,9 +1,17 @@
 package be.jonathancasters.boardgames
 
-import be.jonathancasters.boardgames.access.LoginLimiter
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.people.Friend
+import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.PersonName
+import arrow.core.getOrElse
+import arrow.core.flatMap
+import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.LabelKind
+import be.jonathancasters.boardgames.games.Labels
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -64,20 +72,31 @@ abstract class AppTest {
     @Autowired lateinit var clock: TestClock
     @Autowired lateinit var people: People
     @Autowired lateinit var invites: Invites
-    @Autowired lateinit var limiter: LoginLimiter
+    @Autowired lateinit var games: Games
+    @Autowired lateinit var labels: Labels
 
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 
-    val owner: Person get() = people.owner()!!
+    val owner: Owner get() = people.owner()
 
-    fun friend(name: String = "Anna"): Person = people.add(name).also(invites::renewFor)
+    fun friend(name: String = "Anna"): Friend = PersonName.of(name).flatMap { people.add(it) }.getOrElse { error("$it") }.also(invites::replaceFor)
 
     fun tokenOf(person: Person): String = invites.of(person.id)!!.token
+
+    fun mechanic(name: String = "Tile placement"): Long = labels.all(LabelKind.MECHANICS).single { it.english == name }.id
+
+    fun tag(name: String): Long = labels.all(LabelKind.TAGS).single { it.english == name }.id
+
+    fun game(details: GameDetails): Long = games.add(details.copy(mechanicId = details.mechanicId ?: mechanic())).getOrElse { error("$it") }
+
+    fun game(name: String = "Azul"): Long = game(GameDetails(name))
+
+    fun expansion(base: Long, name: String): Long = games.add(GameDetails(name), base).getOrElse { error("$it") }
 
     /** A browser without any cookies. */
     fun browser() = Browser(mvc)

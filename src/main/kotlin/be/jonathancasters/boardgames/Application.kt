@@ -2,11 +2,10 @@ package be.jonathancasters.boardgames
 
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
-import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
-import org.springframework.context.ApplicationListener
 import org.springframework.context.annotation.Bean
 import java.time.Clock
+import kotlin.system.exitProcess
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
@@ -16,9 +15,15 @@ class Application {
 }
 
 fun main(args: Array<String>) {
-    val application = SpringApplication(Application::class.java)
-    application.addListeners(
-        ApplicationListener<ApplicationEnvironmentPreparedEvent> { checkSettings(it.environment::getProperty) },
-    )
-    application.run(*args)
+    val settings = System.getenv()
+    val problems = problemsIn(settings)
+    if (problems.isNotEmpty()) {
+        problems.forEach { System.err.println("Cannot start: $it") }
+        exitProcess(1)
+    }
+    SpringApplication(Application::class.java).apply {
+        if (settings["BEHIND_TUNNEL"] == "true") {
+            setDefaultProperties(mapOf("server.forward-headers-strategy" to "native"))
+        }
+    }.run(*args)
 }

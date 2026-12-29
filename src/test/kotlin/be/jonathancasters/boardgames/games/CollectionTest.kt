@@ -1,0 +1,137 @@
+package be.jonathancasters.boardgames.games
+
+import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Browser
+import be.jonathancasters.boardgames.Covers
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+
+/** What the owner and friends see on the shelf. */
+class CollectionTest : AppTest() {
+    private val friend by lazy { browserOf(friend()) }
+    private val ownerBrowser by lazy { ownerBrowser() }
+
+    private fun Browser.shelf(filters: String = ""): List<String> =
+        Regex("<strong>([^<]+)</strong>").findAll(get("/$filters").contentAsString).map { it.groupValues[1] }.toList()
+
+    @Test
+    @Covers("game-collection / Expansion in totals")
+    fun `expansions do not count as games`() {
+        val everdell = game("Everdell")
+        expansion(everdell, "Pearlbrook")
+        expansion(everdell, "Spirecrest")
+        assertContains(friend.get("/").contentAsString, ">1 game<")
+        assertEquals(listOf("Everdell"), friend.shelf())
+        assertContains(friend.get("/games/$everdell").contentAsString, "Pearlbrook")
+    }
+
+    @Test
+    @Covers("game-collection / Combine filters")
+    fun `filters work together and the list is sorted by name`() {
+        game(GameDetails("everdell", players = 1..4, weight = "2.82".toBigDecimal()))
+        game(GameDetails("Dominion", players = 2..4, weight = "2.35".toBigDecimal()))
+        game(GameDetails("Azul", players = 2..4, weight = "1.76".toBigDecimal()))
+        game(GameDetails("Patchwork", players = 2..2, weight = "2.1".toBigDecimal()))
+        assertEquals(listOf("Dominion", "everdell"), friend.shelf("?players=4&weight=MEDIUM"))
+    }
+
+    @Test
+    fun `filters on the main mechanic`() {
+        game(GameDetails("Pandemic", mechanicId = mechanic("Cooperative")))
+        game("Azul")
+        assertEquals(listOf("Pandemic"), friend.shelf("?mechanic=${mechanic("Cooperative")}"))
+    }
+
+    @Test
+    @Covers("game-collection / Search for an expansion")
+    fun `searching for an expansion finds its base game`() {
+        expansion(game("Everdell"), "Pearlbrook")
+        game("Azul")
+        assertEquals(listOf("Everdell"), friend.shelf("?q=pearl"))
+        assertEquals(listOf("Azul"), friend.shelf("?q=AZU"))
+    }
+
+    @Test
+    @Covers("game-collection / Several tags")
+    fun `a game needs all the chosen tags`() {
+        val (family, party) = tag("Family") to tag("Party")
+        game(GameDetails("Codenames", tagIds = setOf(family, party)))
+        game(GameDetails("Azul", tagIds = setOf(family)))
+        assertEquals(listOf("Codenames"), friend.shelf("?tag=$family&tag=$party"))
+    }
+
+    @Test
+    @Covers("game-collection / Unknown value")
+    fun `a game without a player count is not found by player count`() {
+        game("Skull King")
+        assertEquals(emptyList(), friend.shelf("?players=4"))
+    }
+
+    @Test
+    @Covers("game-collection / Nothing found")
+    fun `says when nothing matches`() {
+        game()
+        val page = friend.get("/?q=zzz").contentAsString
+        assertContains(page, "No game matches")
+        assertContains(page, "Clear the filters")
+    }
+
+    @Test
+    @Covers("game-collection / For sale")
+    fun `friends do not learn that a game is for sale`() {
+        val azul = game("Azul")
+        ownerBrowser.post("/games/$azul/status", "status" to "FOR_SALE")
+        listOf("/", "/games/$azul", "/?status=FOR_SALE").forEach { assertFalse("or sale" in friend.get(it).contentAsString, it) }
+        assertEquals(listOf("Azul"), friend.shelf())
+        assertContains(ownerBrowser.get("/games/$azul").contentAsString, "For sale")
+        assertEquals(listOf("Azul"), ownerBrowser.shelf("?status=FOR_SALE"))
+    }
+
+    @Test
+    @Covers("game-collection / Sell a game", "game-collection / Sold")
+    fun `a sold game leaves the shelf, but not the owner's history`() {
+        val everdell = game("Everdell")
+        expansion(everdell, "Pearlbrook")
+        ownerBrowser.post("/games/$everdell/status", "status" to "SOLD", "withExpansions" to "true")
+
+        assertEquals(emptyList(), ownerBrowser.shelf())
+        assertEquals(listOf("Everdell"), ownerBrowser.shelf("?status=SOLD"))
+        assertEquals(setOf(Status.SOLD), games.all().map { it.status }.toSet())
+
+        assertEquals(emptyList(), friend.shelf("?status=SOLD"))
+        val page = friend.get("/games/$everdell")
+        assertContains(page.contentAsString, "no longer in the collection")
+        assertFalse("Everdell" in page.contentAsString)
+    }
+
+    @Test
+    fun `an expansion can stay when its base game is sold, or leave on its own`() {
+        val everdell = game("Everdell")
+        val pearlbrook = expansion(everdell, "Pearlbrook")
+        ownerBrowser.post("/games/$everdell/status", "status" to "SOLD")
+        assertEquals(Status.OWNED, games.find(pearlbrook)!!.status)
+
+        ownerBrowser.post("/games/$everdell/status", "status" to "OWNED")
+        ownerBrowser.post("/games/$pearlbrook/status", "status" to "SOLD")
+        assertFalse("Pearlbrook" in friend.get("/games/$everdell").contentAsString)
+        assertEquals(emptyList(), friend.shelf("?q=pearl"))
+    }
+
+    @Test
+    @Covers("game-collection / Game with a number")
+    fun `links to BoardGameGeek when the number is known`() {
+        val azul = game(GameDetails("Azul", bggId = 230802))
+        assertContains(friend.get("/games/$azul").contentAsString, "https://boardgamegeek.com/boardgame/230802")
+        assertFalse("boardgamegeek.com" in friend.get("/games/${game("Root")}").contentAsString)
+    }
+
+    @Test
+    @Covers("game-collection / No weight known")
+    fun `shows the weight with its band, or that it is unknown`() {
+        val everdell = game(GameDetails("Everdell", weight = "3.0".toBigDecimal()))
+        assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Medium")
+        assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
+    }
+}

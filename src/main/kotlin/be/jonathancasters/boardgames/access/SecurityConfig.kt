@@ -14,25 +14,22 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.util.UriComponentsBuilder
-import java.time.Clock
 import java.time.Duration
 
-/** Files without any collection information, plus the health check. */
 val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/actuator/health")
 
-/** The only pages a visitor can open. */
 val openPages = arrayOf("/login", "/invite", "/i/*", "/error")
 
-/** Pages for the owner. Everything not listed here or above is for the owner and friends. */
-val ownerPages = arrayOf("/people/**")
+/** Everything that is not listed here or above is only for the owner. */
+val friendPages: Map<HttpMethod, Array<String>> = mapOf(
+    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}"),
+    HttpMethod.POST to arrayOf("/logout"),
+)
 
 @Configuration
 class SecurityConfig {
 
-    @Bean
-    fun loginLimiter(clock: Clock) = LoginLimiter(clock)
-
-    /** Stops Spring Boot from creating a default user. People sign in through [Sessions]. */
+    /** Without this, Spring Boot creates a default user. */
     @Bean
     fun noDefaultUser() = UserDetailsService { throw UsernameNotFoundException("Not used") }
 
@@ -52,8 +49,10 @@ class SecurityConfig {
             .authorizeHttpRequests {
                 it.requestMatchers(*openFiles).permitAll()
                 it.requestMatchers(*openPages).permitAll()
-                it.requestMatchers(*ownerPages).hasRole(OWNER_ROLE)
-                it.anyRequest().hasAnyRole(OWNER_ROLE, FRIEND_ROLE)
+                friendPages.forEach { (method, pages) ->
+                    it.requestMatchers(method, *pages).hasAnyRole(OWNER_ROLE, FRIEND_ROLE)
+                }
+                it.anyRequest().hasRole(OWNER_ROLE)
             }
             .exceptionHandling {
                 it.authenticationEntryPoint { request, response, _ ->

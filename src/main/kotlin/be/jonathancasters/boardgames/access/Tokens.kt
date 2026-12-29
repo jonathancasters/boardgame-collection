@@ -15,6 +15,5 @@ fun newToken(): String =
 fun sha256(text: String): String =
     MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
-/** Finds the token in whatever a friend pastes: a link, a whole chat message, or only the token. */
 fun tokenFromPastedText(text: String): String? =
     tokenInLink.find(text)?.groupValues?.get(1) ?: text.trim().takeIf(token::matches)

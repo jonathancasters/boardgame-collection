@@ -1,22 +1,42 @@
 package be.jonathancasters.boardgames.people
 
-import org.springframework.dao.DuplicateKeyException
+import arrow.core.Either
+import arrow.core.raise.either
+import arrow.core.raise.ensure
+import arrow.core.raise.ensureNotNull
+import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.time.Clock
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
 
-const val MAX_NAME_LENGTH = 50
+sealed interface Person {
+    val id: Long
+    val name: String
+    val isOwner: Boolean get() = this is Owner
+}
 
-data class Person(val id: Long, val name: String, val isOwner: Boolean)
+data class Owner(override val id: Long, override val name: String) : Person
 
-class NameTakenException(name: String) : RuntimeException("The name $name is already used")
+/** Someone who plays along. They can only sign in when they have an invite. */
+data class Friend(override val id: Long, override val name: String) : Person
 
-/** The Postgres driver takes no Instant, so times go in and out as OffsetDateTime. */
-fun Instant.toDb(): OffsetDateTime = atOffset(ZoneOffset.UTC)
+enum class NameProblem { MISSING, TOO_LONG, TAKEN }
+
+@JvmInline
+value class PersonName private constructor(val text: String) {
+    companion object {
+        const val MAX_LENGTH = 50
+
+        fun of(typed: String): Either<NameProblem, PersonName> = either {
+            val name = typed.cleanLine()
+            ensure(name.isNotEmpty()) { NameProblem.MISSING }
+            ensure(name.length <= MAX_LENGTH) { NameProblem.TOO_LONG }
+            PersonName(name)
+        }
+    }
+}
 
 @Repository
 class People(private val db: JdbcClient, private val clock: Clock) {
@@ -27,31 +47,38 @@ class People(private val db: JdbcClient, private val clock: Clock) {
     fun find(id: Long): Person? =
         db.sql("select * from people where id = :id").param("id", id).query(personMapper).optional().orElse(null)
 
-    fun owner(): Person? =
-        db.sql("select * from people where is_owner").query(personMapper).optional().orElse(null)
+    fun owner(): Owner =
+        db.sql("select * from people where is_owner").query(personMapper).single() as Owner
 
-    fun add(name: String, isOwner: Boolean = false): Person = refusingDuplicates(name) {
-        db.sql("insert into people (name, is_owner, created_at) values (:name, :isOwner, :now) returning *")
-            .param("name", name)
-            .param("isOwner", isOwner)
-            .param("now", clock.instant().toDb())
-            .query(personMapper).single()
+    fun addOwnerIfMissing(name: PersonName) {
+        db.sql("insert into people (name, is_owner, created_at) values (:name, true, :now) on conflict (is_owner) where is_owner do nothing")
+            .param("name", name.text).param("now", clock.instant().toDb()).update()
     }
 
-    fun rename(id: Long, name: String) {
-        refusingDuplicates(name) {
-            db.sql("update people set name = :name where id = :id").param("name", name).param("id", id).update()
-        }
+    fun add(name: PersonName): Either<NameProblem, Friend> = either {
+        val added = db.sql(
+            """
+            insert into people (name, is_owner, created_at) values (:name, false, :now)
+            on conflict (lower(name)) do nothing returning *
+            """,
+        ).param("name", name.text).param("now", clock.instant().toDb())
+            .query(personMapper).optional().orElse(null)
+        ensureNotNull(added as Friend?) { NameProblem.TAKEN }
     }
 
-    private fun <T> refusingDuplicates(name: String, action: () -> T): T =
-        try {
-            action()
-        } catch (_: DuplicateKeyException) {
-            throw NameTakenException(name)
-        }
+    fun rename(person: Person, name: PersonName): Either<NameProblem, Unit> = either {
+        val renamed = db.sql(
+            """
+            update people set name = :name
+            where id = :id and not exists (select from people where lower(name) = lower(:name) and id <> :id)
+            """,
+        ).param("name", name.text).param("id", person.id).update()
+        ensure(renamed == 1) { NameProblem.TAKEN }
+    }
 }
 
 val personMapper = RowMapper { row, _ ->
-    Person(id = row.getLong("id"), name = row.getString("name"), isOwner = row.getBoolean("is_owner"))
+    val id = row.getLong("id")
+    val name = row.getString("name")
+    if (row.getBoolean("is_owner")) Owner(id, name) else Friend(id, name)
 }

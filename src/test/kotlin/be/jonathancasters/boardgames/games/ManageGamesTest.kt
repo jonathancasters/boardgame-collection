@@ -1,0 +1,128 @@
+package be.jonathancasters.boardgames.games
+
+import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Covers
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+/** What the owner can change. */
+class ManageGamesTest : AppTest() {
+    private val browser by lazy { ownerBrowser() }
+
+    @Test
+    @Covers("game-collection / Add with the minimum")
+    fun `a name and a main mechanic are enough`() {
+        val page = browser.post("/games", "name" to "Azul", "mechanic" to "${mechanic()}").redirectedUrl!!
+        assertContains(browser.get(page).contentAsString, "Azul")
+        assertEquals(Status.OWNED, games.all().single().status)
+    }
+
+    @Test
+    @Covers("game-collection / Missing main mechanic")
+    fun `asks for the main mechanic`() {
+        val response = browser.post("/games", "name" to "Azul")
+        assertEquals(422, response.status)
+        assertContains(response.contentAsString, "Choose the main mechanic")
+        assertEquals(0, games.all().size)
+    }
+
+    @Test
+    @Covers("game-collection / Players the wrong way round")
+    fun `keeps what was typed when something needs a correction`() {
+        val page = browser.post(
+            "/games", "name" to "Azul", "mechanic" to "${mechanic()}", "minPlayers" to "5", "maxPlayers" to "2", "playtime" to "45",
+        ).contentAsString
+        assertContains(page, "The first number can’t be higher")
+        listOf("Azul", "5", "2", "45").forEach { assertContains(page, "value=\"$it\"") }
+        assertEquals(0, games.all().size)
+    }
+
+    @Test
+    @Covers("game-collection / Same number twice")
+    fun `refuses a BoardGameGeek number twice and links to the game that has it`() {
+        val azul = game(GameDetails("Azul", bggId = 230802))
+        val page = browser.post("/games", "name" to "Azul again", "mechanic" to "${mechanic()}", "bgg" to "230802").contentAsString
+        assertContains(page, "already have a game with this number")
+        assertContains(page, "href=\"/games/$azul\"")
+
+        val root = game("Root")
+        browser.post("/games/$root/edit", "name" to "Root", "mechanic" to "${mechanic()}", "bgg" to "230802")
+        assertNull(games.find(root)!!.details.bggId)
+    }
+
+    @Test
+    fun `a game can be changed without retyping it`() {
+        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, weight = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
+        val form = browser.get("/games/$azul/edit").contentAsString
+        listOf("Azul", "2", "4", "45", "1.76", "230802").forEach { assertContains(form, "value=\"$it\"") }
+
+        browser.post("/games/$azul/edit", "name" to "Azul (mini)", "mechanic" to "${mechanic("Drafting")}", "bgg" to "230802", "tags" to "${tag("Party")}")
+        assertEquals(
+            GameDetails("Azul (mini)", mechanic("Drafting"), bggId = 230802, tagIds = setOf(tag("Party"))),
+            games.find(azul)!!.details,
+        )
+    }
+
+    @Test
+    @Covers("game-collection / Expansion of an expansion")
+    fun `an expansion cannot have expansions`() {
+        val everdell = game("Everdell")
+        val page = browser.post("/games/$everdell/expansions", "name" to "Pearlbrook").redirectedUrl!!
+        val pearlbrook = games.expansionsOf(everdell).single()
+        assertEquals("/games/$everdell#expansion-${pearlbrook.id}", browser.get(page).redirectedUrl)
+
+        assertEquals(404, browser.post("/games/${pearlbrook.id}/expansions", "name" to "Too deep").status)
+        assertEquals(2, games.all().size)
+    }
+
+    @Test
+    @Covers("game-collection / Game in use")
+    fun `only a game that nothing refers to can be deleted`() {
+        val everdell = game(GameDetails("Everdell", tagIds = setOf(tag("Family"))))
+        val pearlbrook = expansion(everdell, "Pearlbrook")
+
+        val response = browser.post("/games/$everdell/delete")
+        assertEquals(409, response.status)
+        assertContains(response.contentAsString, "mark it as sold")
+        assertNotNull(games.find(everdell))
+
+        assertEquals("/games/$everdell", browser.post("/games/$pearlbrook/delete").redirectedUrl)
+        assertEquals("/", browser.post("/games/$everdell/delete").redirectedUrl)
+        assertEquals(0, games.all().size)
+    }
+
+    @Test
+    @Covers("game-collection / Delete a mechanic in use")
+    fun `a mechanic or tag that is used cannot be deleted`() {
+        game(GameDetails("Azul", tagIds = setOf(tag("Family"))))
+        val mechanicPage = browser.post("/labels/MECHANICS/${mechanic()}/delete").contentAsString
+        assertContains(mechanicPage, "Games that use it: 1.")
+        assertContains(browser.post("/labels/TAGS/${tag("Family")}/delete").contentAsString, "Games that use it: 1.")
+        mechanic()
+        tag("Family")
+    }
+
+    @Test
+    @Covers("game-collection / Only one name filled in")
+    fun `shows the only name there is, whatever the language`() {
+        browser.post("/labels/TAGS", "english" to "", "dutch" to "Regenachtige dag")
+        val rainy = labels.all(LabelKind.TAGS).last()
+        assertContains(browser.get("/games/new").contentAsString, "Regenachtige dag")
+
+        browser.post("/labels/TAGS/${rainy.id}", "english" to "Rainy day", "dutch" to "Regenachtige dag")
+        assertContains(browser.get("/games/new").contentAsString, "Rainy day")
+        browser.post("/labels/TAGS/${rainy.id}/delete")
+        assertEquals(5, labels.all(LabelKind.TAGS).size)
+    }
+
+    @Test
+    fun `a mechanic or tag needs a new name`() {
+        fun add(english: String) = browser.post("/labels/TAGS", "english" to english, "dutch" to "").contentAsString
+        assertContains(add(" "), "Fill in at least one name")
+        assertContains(add("family"), "already in the list")
+        assertContains(add("a".repeat(51)), "at most 50 characters")
+    }
+}

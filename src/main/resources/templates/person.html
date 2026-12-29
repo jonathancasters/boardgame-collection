@@ -36,9 +36,9 @@
 
     <form class="tile" method="post" th:action="@{/people/{id}/name(id=${person.id})}">
         <h2 th:text="#{person.rename.title}">Change name</h2>
-        <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That name is already used.</p>
+        <p class="problem" id="name-problem" role="alert" th:if="${problem}" th:text="#{people.name.__${problem}__}">That name is already used.</p>
         <label for="name" th:text="#{people.name}">Name</label>
-        <input autocomplete="off" id="name" maxlength="50" name="name" required th:value="${enteredName ?: person.name}" type="text">
+        <input aria-describedby="name-problem" autocomplete="off" id="name" th:attrappend="aria-invalid=${problem != null}" maxlength="50" name="name" required th:value="${typedName ?: person.name}" type="text">
         <button class="second" th:text="#{person.rename.button}">Save</button>
     </form>
 </main>

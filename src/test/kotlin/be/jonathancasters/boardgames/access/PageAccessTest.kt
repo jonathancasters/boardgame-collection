@@ -1,15 +1,18 @@
 package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class PageAccessTest : AppTest() {
@@ -17,43 +20,36 @@ class PageAccessTest : AppTest() {
     @Qualifier("requestMappingHandlerMapping")
     lateinit var mappings: RequestMappingHandlerMapping
 
-    private enum class Access { EVERYONE, SIGNED_IN, OWNER }
-
-    /** A new page makes the first test fail until someone decides here who may open it. */
-    private val expected = mapOf(
-        "/error" to Access.EVERYONE,
-        "/login" to Access.EVERYONE,
-        "/invite" to Access.EVERYONE,
-        "/i/{token}" to Access.EVERYONE,
-        "/" to Access.SIGNED_IN,
-        "/logout" to Access.SIGNED_IN,
-        "/people" to Access.OWNER,
-        "/people/{id}" to Access.OWNER,
-        "/people/{id}/name" to Access.OWNER,
-        "/people/{id}/invite" to Access.OWNER,
-        "/people/{id}/invite/remove" to Access.OWNER,
+    private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}")
+    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "POST /logout")
+    private val forOwner = setOf(
+        "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
+        "GET /games/{id}/expansions/new", "POST /games/{id}/expansions", "POST /games/{id}/status", "POST /games/{id}/delete",
+        "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
+        "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name",
+        "POST /people/{id}/invite", "POST /people/{id}/invite/remove",
     )
 
     @Test
     fun `somebody decided for every page who may open it`() {
-        val pages = mappings.handlerMethods.keys.flatMap { it.patternValues }.toSet()
-        assertEquals(expected.keys, pages)
+        val pages = mappings.handlerMethods.keys
+            .flatMap { page -> page.methodsCondition.methods.flatMap { method -> page.patternValues.map { "$method $it" } } }
+        assertEquals(forEveryone + forFriends + forOwner, pages.toSet())
     }
 
     @Test
     @Covers("access-control / Friend tries an owner page")
     fun `visitors and friends are refused where they should be`() {
         val friend = browserOf(friend())
-        // Everything is sent as a form with a wrong person number, so nothing changes when it is let through
-        expected.forEach { (page, access) ->
-            val address = page.replace(Regex("\\{\\w+}"), "0")
-            val asVisitor = browser().post(address)
-            val visitorRefused = asVisitor.redirectedUrl?.startsWith("/invite?to=") == true
-            assertEquals(access != Access.EVERYONE, visitorRefused, "visitor on $page")
-            if (page != "/logout") {
-                assertEquals(access == Access.OWNER, friend.post(address).status == 403, "friend on $page")
-            }
-        }
+        (forFriends + forOwner).forEach { page -> assertTrue(browser().open(page).redirectedUrl!!.startsWith("/invite?to="), "visitor on $page") }
+        forOwner.forEach { page -> assertEquals(403, friend.open(page).status, "friend on $page") }
+        (forFriends - "POST /logout").forEach { page -> assertNotEquals(403, friend.open(page).status, "friend on $page") }
+    }
+
+    private fun Browser.open(page: String): MockHttpServletResponse {
+        val (method, pattern) = page.split(" ")
+        val address = pattern.replace("{kind}", "TAGS").replace(Regex("\\{[^}]+}"), "0")
+        return if (method == "GET") get(address) else post(address)
     }
 
     @Test

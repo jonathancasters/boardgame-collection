@@ -2,7 +2,7 @@ package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
-import be.jonathancasters.boardgames.people.toDb
+import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -12,7 +12,6 @@ data class NewSession(val token: String, val duration: Duration)
 
 val Person.sessionDuration: Duration get() = Duration.ofDays(if (isOwner) 90 else 365)
 
-/** Remembers which devices are signed in. Only a hash of the cookie is stored. */
 @Service
 class Sessions(private val db: JdbcClient, private val clock: Clock) {
 
@@ -34,7 +33,7 @@ class Sessions(private val db: JdbcClient, private val clock: Clock) {
             .param("hash", sha256(token)).param("now", clock.instant().toDb())
             .query(personMapper).optional().orElse(null)
 
-    /** Moves the end date after a visit. Returns false when this was already done in the past hour. */
+    /** Does nothing within an hour of the last visit, to save writes. */
     fun renew(token: String, person: Person): Boolean {
         val now = clock.instant()
         return db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and last_seen_at <= :hourAgo")

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{game-sold.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <h1 th:text="#{game-sold.title}">This game has moved on</h1>
+    <p th:text="#{game-sold.text}">It is no longer in the collection.</p>
+    <a class="button" href="/" th:text="#{game-sold.home}">See the games</a>
+</main>
+</body>
+</html>

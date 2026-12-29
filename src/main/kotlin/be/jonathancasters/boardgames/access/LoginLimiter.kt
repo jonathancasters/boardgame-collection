@@ -4,7 +4,6 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 
-/** Refuses a visitor for a while after too many wrong passwords. Kept in memory: a restart clears it. */
 class LoginLimiter(private val clock: Clock) {
     private class Attempts(val failures: MutableList<Instant> = mutableListOf(), var refusedUntil: Instant? = null)
 
@@ -30,8 +29,6 @@ class LoginLimiter(private val clock: Clock) {
     fun signedIn(visitor: String) {
         visitors.remove(visitor)
     }
-
-    val rememberedVisitors: Int @Synchronized get() = visitors.size
 
     private fun forgetOldVisitors(now: Instant) {
         visitors.values.removeIf { attempts ->

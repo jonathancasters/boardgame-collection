@@ -14,6 +14,9 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/icons/icon.svg}">
     <link rel="apple-touch-icon" th:href="@{/icons/icon-180.png}">
     <link rel="manifest" th:href="@{/icons/app.webmanifest}">
+    <!-- No code from texts, no pages kept in the browser's storage, and no style rules added by HTMX -->
+    <meta content='{"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false}' name="htmx-config">
+    <script defer th:src="@{/js/htmx-2.0.11.min.js}"></script>
     <script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>

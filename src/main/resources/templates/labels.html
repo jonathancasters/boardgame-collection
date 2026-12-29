@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{labels.title}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{labels.title}">Mechanics and tags</h1>
+    <p th:text="#{labels.text}">Give each one a name in English, Dutch, or both.</p>
+    <section class="tile labels" th:each="list : ${lists}" th:with="kind=${list.key}">
+        <h2 th:text="#{labels.__${kind}__}">Main mechanics</h2>
+        <details th:each="label : ${list.value}" th:open="${problem != null and problemKind == kind and problemId == label.id}">
+            <summary th:text="${label.name(#locale)}">Dice</summary>
+            <p class="problem" role="alert" th:if="${problem != null and problemKind == kind and problemId == label.id}" th:text="#{${problem}(${gamesInUse})}">In use.</p>
+            <form method="post" th:action="@{/labels/{kind}/{id}(kind=${kind},id=${label.id})}">
+                <input maxlength="50" name="english" th:attr="aria-label=#{labels.english}" th:value="${label.english}" type="text">
+                <input maxlength="50" name="dutch" th:attr="aria-label=#{labels.dutch}" th:value="${label.dutch}" type="text">
+                <button class="link" th:text="#{labels.save}">Save</button>
+                <button class="link" th:formaction="@{/labels/{kind}/{id}/delete(kind=${kind},id=${label.id})}" th:text="#{labels.delete}">Delete</button>
+            </form>
+        </details>
+        <h3 th:text="#{labels.add}">Add one</h3>
+        <p class="problem" role="alert" th:if="${problem != null and problemKind == kind and problemId == null}" th:text="#{${problem}(0)}">Fill in a name.</p>
+        <form method="post" th:action="@{/labels/{kind}(kind=${kind})}">
+            <input maxlength="50" name="english" th:attr="aria-label=#{labels.english}" th:placeholder="#{labels.english}" type="text">
+            <input maxlength="50" name="dutch" th:attr="aria-label=#{labels.dutch}" th:placeholder="#{labels.dutch}" type="text">
+            <button class="second" th:text="#{labels.add.button}">Add</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

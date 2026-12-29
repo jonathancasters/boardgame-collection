@@ -1,0 +1,68 @@
+package be.jonathancasters.boardgames.games
+
+import arrow.core.getOrElse
+import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.games.GameProblem.BGG_INVALID
+import be.jonathancasters.boardgames.games.GameProblem.MECHANIC_MISSING
+import be.jonathancasters.boardgames.games.GameProblem.NAME_MISSING
+import be.jonathancasters.boardgames.games.GameProblem.NAME_TOO_LONG
+import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INCOMPLETE
+import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INVALID
+import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_REVERSED
+import be.jonathancasters.boardgames.games.GameProblem.PLAYTIME_INVALID
+import be.jonathancasters.boardgames.games.GameProblem.WEIGHT_INVALID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class GameFormTest {
+    private val azul = GameForm(name = "Azul", mechanic = "4")
+
+    private fun problems(form: GameForm, isExpansion: Boolean = false): List<GameProblem> =
+        form.toDetails(isExpansion).fold({ it }, { emptyList() })
+
+    private fun details(form: GameForm) = form.toDetails(isExpansion = false).getOrElse { error("$it") }
+
+    @Test
+    fun `reads everything that was filled in`() {
+        val form = GameForm(" Azul ", "4", "2", "4", "45", "1,76", "230802", setOf(1, 2))
+        assertEquals(GameDetails("Azul", 4, 2..4, 45, "1.76".toBigDecimal(), 230802, setOf(1, 2)), details(form))
+    }
+
+    @Test
+    fun `needs a name, and a mechanic unless it is an expansion`() {
+        assertEquals(listOf(NAME_MISSING, MECHANIC_MISSING), problems(GameForm(name = " ")))
+        assertEquals(emptyList(), problems(GameForm(name = "Pearlbrook"), isExpansion = true))
+        assertEquals(listOf(NAME_TOO_LONG), problems(azul.copy(name = "a".repeat(151))))
+        assertEquals(emptyList(), problems(azul.copy(name = "a".repeat(150))))
+    }
+
+    @Test
+    fun `checks the player counts`() {
+        assertEquals(listOf(PLAYERS_REVERSED), problems(azul.copy(minPlayers = "5", maxPlayers = "2")))
+        assertEquals(listOf(PLAYERS_INCOMPLETE), problems(azul.copy(minPlayers = "2")))
+        assertEquals(listOf(PLAYERS_INCOMPLETE), problems(azul.copy(maxPlayers = "2")))
+        listOf("0", "100", "two").forEach { assertEquals(listOf(PLAYERS_INVALID), problems(azul.copy(minPlayers = it, maxPlayers = "4")), it) }
+        assertEquals(1..99, details(azul.copy(minPlayers = "1", maxPlayers = "99")).players)
+    }
+
+    @Test
+    fun `checks the playtime and the weight`() {
+        listOf("0", "6001", "1.5").forEach { assertEquals(listOf(PLAYTIME_INVALID), problems(azul.copy(playtime = it)), it) }
+        listOf("0.99", "5.01", "2.345", "heavy").forEach { assertEquals(listOf(WEIGHT_INVALID), problems(azul.copy(weight = it)), it) }
+        listOf("1", "5.0").forEach { assertEquals(emptyList(), problems(azul.copy(weight = it, playtime = "6000")), it) }
+    }
+
+    @Test
+    fun `accepts a BoardGameGeek number or address`() {
+        assertEquals(230802, details(azul.copy(bgg = "https://boardgamegeek.com/boardgame/230802/azul")).bggId)
+        assertEquals(199793, details(azul.copy(bgg = "https://boardgamegeek.com/boardgameexpansion/199793")).bggId)
+        listOf("0", "azul", "https://example.com/boardgame/3").forEach { assertEquals(listOf(BGG_INVALID), problems(azul.copy(bgg = it)), it) }
+    }
+
+    @Test
+    @Covers("game-collection / Boundary value")
+    fun `weight bands meet at 2 and 3`() {
+        val bands = listOf("1.99", "2", "3.0", "3.01").map { bandOf(it.toBigDecimal()) }
+        assertEquals(listOf(WeightBand.LIGHT, WeightBand.MEDIUM, WeightBand.MEDIUM, WeightBand.HEAVY), bands)
+    }
+}

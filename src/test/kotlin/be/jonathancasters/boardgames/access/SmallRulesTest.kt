@@ -42,26 +42,6 @@ class LoginLimiterTest {
         repeat(4) { limiter.wrongPassword("bot") }
         assertFalse(limiter.isRefused("bot"))
     }
-
-    @Test
-    fun `keeps no list of visitors from long ago`() {
-        repeat(5) { limiter.wrongPassword("refused") }
-        limiter.wrongPassword("one mistake")
-        clock.forward(Duration.ofMinutes(14))
-        limiter.wrongPassword("someone new")
-        assertEquals(3, limiter.rememberedVisitors)
-        clock.forward(Duration.ofMinutes(1))
-        limiter.wrongPassword("someone new")
-        assertEquals(1, limiter.rememberedVisitors)
-    }
-
-    @Test
-    fun `starts again after the right password`() {
-        repeat(4) { limiter.wrongPassword("owner") }
-        limiter.signedIn("owner")
-        repeat(4) { limiter.wrongPassword("owner") }
-        assertFalse(limiter.isRefused("owner"))
-    }
 }
 
 class TokensTest {

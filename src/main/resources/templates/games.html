@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{games.title}, ~{::main})}">
+<body>
+<main>
+    <div class="heading">
+        <h1 th:text="#{games.title}">The game shelf</h1>
+        <a class="button" href="/games/new" th:if="${me.isOwner}" th:text="#{games.add}">Add a game</a>
+    </div>
+
+    <section class="tile" th:if="${total == 0 and filter.isEmpty()}">
+        <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
+        <h2 th:text="#{games.empty.title}">The shelf is still empty</h2>
+        <p th:text="${me.isOwner} ? #{games.empty.owner} : #{games.empty.friend}">The first games will appear here soon.</p>
+    </section>
+
+    <th:block th:unless="${total == 0 and filter.isEmpty()}">
+        <form action="/" class="filters" data-hx-get="/" data-hx-push-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
+              data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="change, submit, input changed delay:300ms from:#q" method="get" role="search">
+            <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
+            <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
+            <details th:open="${filter.mechanicId != null or filter.band != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null}">
+                <summary th:text="#{filter.more}">Filters</summary>
+                <div class="fields">
+                    <div>
+                        <label for="players" th:text="#{filter.players}">Number of players</label>
+                        <input id="players" inputmode="numeric" max="99" min="1" name="players" th:value="${filter.players}" type="number">
+                    </div>
+                    <div>
+                        <label for="weight" th:text="#{filter.weight}">Weight</label>
+                        <select id="weight" name="weight">
+                            <option th:text="#{filter.any}" value="">Any</option>
+                            <option th:each="band : ${T(be.jonathancasters.boardgames.games.WeightBand).values()}" th:selected="${band == filter.band}" th:text="#{weight.__${band}__}" th:value="${band}">Light</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mechanic" th:text="#{filter.mechanic}">Main mechanic</label>
+                        <select id="mechanic" name="mechanic">
+                            <option th:text="#{filter.any}" value="">Any</option>
+                            <option th:each="mechanic : ${mechanics}" th:selected="${mechanic.id == filter.mechanicId}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
+                        </select>
+                    </div>
+                    <div th:if="${me.isOwner}">
+                        <label for="status" th:text="#{filter.status}">Status</label>
+                        <select id="status" name="status">
+                            <option th:text="#{filter.status.collection}" value="">In the collection</option>
+                            <option th:each="status : ${T(be.jonathancasters.boardgames.games.Status).values()}" th:selected="${status == filter.status}" th:text="#{status.__${status}__}" th:value="${status}">Owned</option>
+                        </select>
+                    </div>
+                </div>
+                <fieldset>
+                    <legend th:text="#{filter.tags}">Good for</legend>
+                    <label class="chip" th:each="tag : ${tags}"><input name="tag" th:checked="${#sets.contains(filter.tagIds, tag.id)}" th:value="${tag.id}" type="checkbox"><span th:text="${tag.name}">Family</span></label>
+                </fieldset>
+                <noscript><button th:text="#{filter.apply}">Show games</button></noscript>
+            </details>
+        </form>
+
+        <div id="results">
+            <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${games.size() == 1} ? #{games.found.one} : #{games.found(${games.size()})})">12 games</p>
+            <ul class="shelf" th:unless="${games.isEmpty()}">
+                <li th:each="game : ${games}">
+                    <a th:href="@{/games/{id}(id=${game.id})}">
+                        <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em></span>
+                        <span class="facts"><span th:if="${game.fewestPlayers}" th:text="${game.fewestPlayers == game.mostPlayers} ? #{game.players.short.exact(${game.mostPlayers})} : #{game.players.short(${game.fewestPlayers}, ${game.mostPlayers})}">2–4 players</span><span th:if="${game.band}" th:text="#{weight.__${game.band}__}">Light</span></span>
+                    </a>
+                </li>
+            </ul>
+            <section class="tile" th:if="${games.isEmpty()}">
+                <h2 th:text="#{games.none.title}">No game matches</h2>
+                <p th:text="#{games.none.text}">Try fewer filters.</p>
+                <a class="button" href="/" th:text="#{games.none.clear}">Clear the filters</a>
+            </section>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

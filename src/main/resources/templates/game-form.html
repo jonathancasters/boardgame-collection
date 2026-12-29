@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${game != null} ? ${game.name} : (${base != null} ? #{form.expansion.title} : #{form.title}), ~{::main})}">
+<body>
+<main>
+    <p th:with="around=${base ?: game}"><a th:href="${around == null} ? '/' : @{/games/{id}(id=${around.id})}" th:text="${around == null} ? #{game.back} : #{form.back(${around.name})}">Back to Azul</a></p>
+    <h1 th:text="${game != null} ? ${game.name} : (${base != null} ? #{form.expansion.title} : #{form.title})">Add a game</h1>
+    <p th:if="${game == null and base != null}" th:text="#{form.expansion.text(${base.name})}">Only a name is needed.</p>
+    <p th:if="${game == null and base == null}" th:text="#{form.text}">A name and a main mechanic are enough.</p>
+
+    <form class="tile" method="post" novalidate
+          th:action="${game != null} ? @{/games/{id}/edit(id=${game.id})} : (${base != null} ? @{/games/{id}/expansions(id=${base.id})} : @{/games})">
+        <label for="name" th:text="#{form.name}">Name</label>
+        <p class="problem" id="name-problem" th:if="${problems['name']}" th:text="#{game.problem.__${problems['name']}__}">Fill in a name.</p>
+        <input aria-describedby="name-problem" autocomplete="off" id="name" maxlength="150" name="name" required th:value="${form.name}" type="text">
+
+        <label for="mechanic" th:text="${base != null} ? #{form.mechanic.optional} : #{game.mechanic}">Main mechanic</label>
+        <p class="problem" id="mechanic-problem" th:if="${problems['mechanic']}" th:text="#{game.problem.__${problems['mechanic']}__}">Choose one.</p>
+        <select aria-describedby="mechanic-problem" id="mechanic" name="mechanic">
+            <option th:text="#{form.choose}" value="">Choose…</option>
+            <option th:each="mechanic : ${mechanics}" th:selected="${form.mechanic == '' + mechanic.id}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
+        </select>
+
+        <fieldset class="pair">
+            <legend th:text="#{form.players}">Players, from and up to</legend>
+            <p class="problem" id="players-problem" th:if="${problems['players']}" th:text="#{game.problem.__${problems['players']}__}">Check the player counts.</p>
+            <input aria-describedby="players-problem" inputmode="numeric" name="minPlayers" th:attr="aria-label=#{form.players.fewest}" th:value="${form.minPlayers}" type="text">
+            <span aria-hidden="true">–</span>
+            <input aria-describedby="players-problem" inputmode="numeric" name="maxPlayers" th:attr="aria-label=#{form.players.most}" th:value="${form.maxPlayers}" type="text">
+        </fieldset>
+
+        <label for="playtime" th:text="#{form.playtime}">Playtime in minutes</label>
+        <p class="problem" id="playtime-problem" th:if="${problems['playtime']}" th:text="#{game.problem.__${problems['playtime']}__}">Check the playtime.</p>
+        <input aria-describedby="playtime-problem" id="playtime" inputmode="numeric" name="playtime" th:value="${form.playtime}" type="text">
+
+        <label for="weight" th:text="#{form.weight}">Weight, from 1 to 5</label>
+        <p class="problem" id="weight-problem" th:if="${problems['weight']}" th:text="#{game.problem.__${problems['weight']}__}">Check the weight.</p>
+        <input aria-describedby="weight-problem" id="weight" inputmode="decimal" name="weight" th:value="${form.weight}" type="text">
+
+        <label for="bgg" th:text="#{form.bgg}">BoardGameGeek number or address</label>
+        <p class="problem" id="bgg-problem" th:if="${problems['bgg']}"><span th:text="#{game.problem.__${problems['bgg']}__}">Already used.</span> <a th:href="@{/games/{id}(id=${sameNumber.id})}" th:if="${sameNumber}" th:text="${sameNumber.name}">Azul</a></p>
+        <input aria-describedby="bgg-problem" autocapitalize="none" autocomplete="off" id="bgg" name="bgg" th:value="${form.bgg}" type="text">
+
+        <fieldset>
+            <legend th:text="#{game.tags}">Good for</legend>
+            <label class="chip" th:each="tag : ${tags}"><input name="tags" th:checked="${#sets.contains(form.tags, tag.id)}" th:value="${tag.id}" type="checkbox"><span th:text="${tag.name}">Family</span></label>
+        </fieldset>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+
+    <form class="tile" method="post" th:action="@{/games/{id}/status(id=${game.id})}" th:if="${game != null}">
+        <h2 th:text="#{form.status.title}">Is it still yours?</h2>
+        <p class="quiet" th:text="#{form.status.text}">Friends do not see that a game is for sale.</p>
+        <label class="hidden" for="status" th:text="#{filter.status}">Status</label>
+        <select id="status" name="status">
+            <option th:each="status : ${T(be.jonathancasters.boardgames.games.Status).values()}" th:selected="${status == game.status}" th:text="#{status.__${status}__}" th:value="${status}">Owned</option>
+        </select>
+        <label class="check" th:if="${ownedExpansions > 0}"><input checked name="withExpansions" type="checkbox" value="true"> <span th:text="#{form.status.expansions}">When sold, the expansions go with it</span></label>
+        <button class="second" th:text="#{form.status.save}">Save status</button>
+    </form>
+
+    <form class="tile" method="post" th:action="@{/games/{id}/delete(id=${game.id})}" th:if="${game != null}">
+        <h2 th:text="#{form.delete.title}">Added by mistake?</h2>
+        <p class="problem" role="alert" th:if="${problems['delete']}" th:text="#{game.problem.__${problems['delete']}__}">It is in use.</p>
+        <p class="quiet" th:text="#{form.delete.text}">Did you sell it? Then mark it as sold instead.</p>
+        <button class="danger" th:text="#{form.delete.button}">Delete</button>
+    </form>
+    <p><a href="/labels" th:text="#{labels.title}">Mechanics and tags</a></p>
+</main>
+</body>
+</html>

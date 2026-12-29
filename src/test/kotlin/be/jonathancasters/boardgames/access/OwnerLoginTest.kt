@@ -15,8 +15,13 @@ import kotlin.test.assertEquals
 
 class OwnerLoginTest : AppTest() {
 
+    /** The app remembers wrong passwords longer than one test. */
     @BeforeEach
-    fun forgetWrongPasswords() = listOf("203.0.113.7", "198.51.100.1").forEach(limiter::signedIn)
+    fun forgetWrongPasswords() = listOf("203.0.113.7", "198.51.100.1").forEach { visitor ->
+        clock.forward(Duration.ofMinutes(15))
+        browser().apply { address = visitor }.login()
+        db.sql("delete from sessions").update()
+    }
 
     private fun Browser.login(password: String = OWNER_PASSWORD, to: String = "/people"): MockHttpServletResponse =
         post("/login", "username" to OWNER_USERNAME, "password" to password, "to" to to)
@@ -25,9 +30,15 @@ class OwnerLoginTest : AppTest() {
     @Covers("access-control / Correct login")
     fun `the right password leads to the page the owner first tried to open`() {
         val browser = browser()
-        assertEquals("/people", browser.login().redirectedUrl)
+        val invitePage = browser.get(browser.get("/people").redirectedUrl!!).contentAsString
+        val loginPage = browser.get(linkIn(invitePage, "/login")).contentAsString
+        val address = Regex("name=\"to\"[^>]*value=\"([^\"]+)\"").find(loginPage)!!.groupValues[1]
+        assertEquals("/people", browser.login(to = address).redirectedUrl)
         assertEquals(200, browser.get("/people").status)
+        assertContains(linkIn(loginPage, "/invite"), "to=/people")
     }
+
+    private fun linkIn(page: String, start: String) = Regex("href=\"($start[^\"]*)\"").find(page)!!.groupValues[1]
 
     @Test
     fun `never sends the owner to another website`() {
@@ -81,12 +92,6 @@ class OwnerLoginTest : AppTest() {
     fun `signing in again replaces the session on that device`() {
         ownerBrowser().login()
         assertEquals(1, db.sql("select count(*) from sessions").query(Int::class.java).single())
-    }
-
-    @Test
-    fun `the login page keeps the address the owner wanted`() {
-        assertContains(browser().get("/login?to=/people").contentAsString, "value=\"/people\"")
-        assertEquals(303, browser().login().status)
     }
 
     @Test

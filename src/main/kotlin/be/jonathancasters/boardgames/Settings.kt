@@ -1,33 +1,29 @@
 package be.jonathancasters.boardgames
 
+import be.jonathancasters.boardgames.people.PersonName
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 @ConfigurationProperties("app")
-data class AppSettings(
-    val publicUrl: String,
-    /** True when every request arrives through the Cloudflare Tunnel, so Cloudflare's headers can be trusted. */
-    val behindTunnel: Boolean,
-    val owner: Owner,
-) {
-    data class Owner(val username: String, val password: String, val name: String)
-
+data class AppSettings(val publicUrl: String, val behindTunnel: Boolean, val owner: OwnerSettings) {
     val usesHttps get() = publicUrl.startsWith("https://")
+
+    fun linkTo(path: String) = publicUrl.trimEnd('/') + path
 }
 
-const val MIN_PASSWORD_LENGTH = 14
+data class OwnerSettings(val username: String, val password: String, val name: String)
 
-private val requiredSettings = mapOf(
-    "spring.datasource.password" to "DB_PASSWORD",
-    "app.owner.username" to "OWNER_USERNAME",
-    "app.owner.password" to "OWNER_PASSWORD",
-    "app.owner.name" to "OWNER_NAME",
-)
+private const val MIN_PASSWORD_LENGTH = 14
 
-/** Stops the start with the name of the setting, instead of a stack trace about something further on. */
-fun checkSettings(setting: (String) -> String?) {
-    val missing = requiredSettings.filterKeys { setting(it).isNullOrBlank() }.values
-    check(missing.isEmpty()) { "Missing settings: ${missing.joinToString()}. Set them in .env, see .env.example." }
-    check(setting("app.owner.password")!!.length >= MIN_PASSWORD_LENGTH) {
-        "OWNER_PASSWORD needs at least $MIN_PASSWORD_LENGTH characters."
+fun problemsIn(settings: Map<String, String>): List<String> = buildList {
+    listOf("DB_PASSWORD", "OWNER_USERNAME", "OWNER_PASSWORD", "OWNER_NAME").forEach { name ->
+        val value = settings[name].orEmpty()
+        if (value.isBlank()) add("$name is missing, see .env.example")
+        // Spring would try to fill this in, and print the whole password when that fails
+        if ("\${" in value) add("$name cannot contain \${")
     }
+    val password = settings["OWNER_PASSWORD"].orEmpty()
+    if (password.isNotBlank() && password.length < MIN_PASSWORD_LENGTH) {
+        add("OWNER_PASSWORD needs at least $MIN_PASSWORD_LENGTH characters")
+    }
+    settings["OWNER_NAME"]?.takeIf { it.isNotBlank() }?.let(PersonName::of)?.onLeft { add("OWNER_NAME cannot be used: $it") }
 }

@@ -7,27 +7,21 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
 import org.springframework.security.web.csrf.CsrfToken
-import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.ControllerAdvice
-import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.LocaleResolver
 import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver
 import org.springframework.web.servlet.view.RedirectView
 import java.util.Locale
 
-/** Sends the browser to another page of this app after a form. */
 fun goTo(address: String) = RedirectView(address).apply {
     setStatusCode(HttpStatus.SEE_OTHER)
     setExpandUriTemplateVariables(false)
     setExposeModelAttributes(false)
 }
 
-@Controller
-class HomeController {
-    @GetMapping("/")
-    fun home() = "home"
-}
+fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
 @ControllerAdvice
 class EveryPage {
@@ -43,7 +37,6 @@ class EveryPage {
 
 @Configuration
 class LanguageConfig {
-    /** Follows the language of the phone: Dutch when it prefers Dutch, otherwise English. */
     @Bean
     fun localeResolver(): LocaleResolver = AcceptHeaderLocaleResolver().apply {
         supportedLocales = listOf(Locale.ENGLISH, Locale.forLanguageTag("nl"))

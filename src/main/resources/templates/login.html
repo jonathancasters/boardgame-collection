@@ -3,7 +3,7 @@
 <body>
 <main class="narrow">
     <h1 th:text="#{login.title}">Owner login</h1>
-    <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That is not right.</p>
+    <p class="problem" role="alert" th:if="${problem}" th:text="#{login.__${problem}__}">That is not right.</p>
     <form class="tile" method="post" th:action="@{/login}">
         <input name="to" th:value="${to}" type="hidden">
         <label for="username" th:text="#{login.username}">Username</label>
@@ -12,7 +12,7 @@
         <input autocomplete="current-password" id="password" name="password" required type="password">
         <button th:text="#{login.sign-in}">Sign in</button>
     </form>
-    <p><a href="/invite" th:text="#{login.friend}">I have an invite link</a></p>
+    <p><a href="/invite" th:href="@{/invite(to=${to})}" th:text="#{login.friend}">I have an invite link</a></p>
 </main>
 </body>
 </html>

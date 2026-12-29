@@ -15,12 +15,12 @@
             </a>
         </li>
     </ul>
-    <form class="tile" id="add" method="post" th:action="@{/people}">
+    <form class="tile" method="post" th:action="@{/people}">
         <h2 th:text="#{people.add.title}">Add someone</h2>
-        <p class="problem" role="alert" th:if="${problem}" th:text="#{${problem}}">That name is already used.</p>
+        <p class="problem" id="name-problem" role="alert" th:if="${problem}" th:text="#{people.name.__${problem}__}">That name is already used.</p>
         <label for="name" th:text="#{people.name}">Name</label>
-        <input autocomplete="off" id="name" maxlength="50" name="name" required th:value="${enteredName}" type="text">
-        <label class="check"><input checked name="invite" type="checkbox" value="true"> <span th:text="#{people.add.invite}">Create an invite link</span></label>
+        <input aria-describedby="name-problem" autocomplete="off" id="name" th:attrappend="aria-invalid=${problem != null}" maxlength="50" name="name" required th:value="${typedName}" type="text">
+        <label class="check"><input name="invite" th:checked="${wantsInvite ?: true}" type="checkbox" value="true"> <span th:text="#{people.add.invite}">Create an invite link</span></label>
         <p class="quiet" th:text="#{people.add.help}">Without a link, someone can only be chosen as a player.</p>
         <button th:text="#{people.add.button}">Add</button>
     </form>
