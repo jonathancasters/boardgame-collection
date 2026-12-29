@@ -7,15 +7,15 @@
         <a class="button" href="/games/new" th:if="${me.isOwner}" th:text="#{games.add}">Add a game</a>
     </div>
 
-    <section class="tile" th:if="${total == 0 and filter.isEmpty()}">
+    <section class="tile" th:unless="${hasGames}">
         <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
         <h2 th:text="#{games.empty.title}">The shelf is still empty</h2>
         <p th:text="${me.isOwner} ? #{games.empty.owner} : #{games.empty.friend}">The first games will appear here soon.</p>
     </section>
 
-    <th:block th:unless="${total == 0 and filter.isEmpty()}">
-        <form action="/" class="filters" data-hx-get="/" data-hx-push-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
-              data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="change, submit, input changed delay:300ms from:#q" method="get" role="search">
+    <th:block th:if="${hasGames}">
+        <form action="/" class="filters" data-hx-get="/" data-hx-replace-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
+              data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
             <details th:open="${filter.mechanicId != null or filter.band != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'NAME'}">

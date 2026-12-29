@@ -1,8 +1,11 @@
 package be.jonathancasters.boardgames
 
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SettingsTest {
     private val complete = mapOf(
@@ -10,6 +13,7 @@ class SettingsTest {
         "OWNER_USERNAME" to "jonathan",
         "OWNER_PASSWORD" to "14 characters!",
         "OWNER_NAME" to "Jonathan",
+        "PUBLIC_URL" to "http://localhost:8080",
     )
 
     private fun problemWith(name: String, value: String) = problemsIn(complete + (name to value)).single()
@@ -20,7 +24,18 @@ class SettingsTest {
         assertEquals(4, problemsIn(emptyMap()).size)
         assertContains(problemWith("DB_PASSWORD", " "), "DB_PASSWORD is missing")
         assertContains(problemWith("OWNER_PASSWORD", "13 characters"), "at least 14")
+        listOf("games.example.com", "https://my games").forEach { assertContains(problemWith("PUBLIC_URL", it), "not a web address") }
         assertContains(problemWith("OWNER_NAME", "a".repeat(51)), "OWNER_NAME")
+    }
+
+    @Test
+    fun `knows which addresses will last on paper`() {
+        fun lasts(address: String) = AppSettings(address, false, LocalDate.EPOCH, OwnerSettings("", "", "")).hasLastingAddress
+        assertTrue(lasts("https://games.jonathancasters.be"))
+        listOf(
+            "http://games.jonathancasters.be", "https://localhost", "https://192.168.0.250", "https://203.0.113.7", "https://[2001:db8::1]",
+            "https://server.LOCAL.", "https://games.fritz.box",
+        ).forEach { assertFalse(lasts(it), it) }
     }
 
     @Test

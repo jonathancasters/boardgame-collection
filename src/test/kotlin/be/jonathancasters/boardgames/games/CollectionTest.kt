@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** What the owner and friends see on the shelf. */
 class CollectionTest : AppTest() {
@@ -51,6 +52,9 @@ class CollectionTest : AppTest() {
         game("Azul")
         assertEquals(listOf("Everdell"), friend.shelf("?q=pearl"))
         assertEquals(listOf("Azul"), friend.shelf("?q=AZU"))
+
+        game("Orléans")
+        assertEquals(listOf("Orléans"), friend.shelf("?q=orleans"))
     }
 
     @Test
@@ -112,11 +116,24 @@ class CollectionTest : AppTest() {
         val pearlbrook = expansion(everdell, "Pearlbrook")
         ownerBrowser.post("/games/$everdell/status", "status" to "SOLD")
         assertEquals(Status.OWNED, games.find(pearlbrook)!!.status)
+        assertEquals(listOf("Everdell"), ownerBrowser.shelf("?status=OWNED"))
 
         ownerBrowser.post("/games/$everdell/status", "status" to "OWNED")
         ownerBrowser.post("/games/$pearlbrook/status", "status" to "SOLD")
         assertFalse("Pearlbrook" in friend.get("/games/$everdell").contentAsString)
         assertEquals(emptyList(), friend.shelf("?q=pearl"))
+        assertEquals(410, friend.get("/games/$pearlbrook").status)
+        assertEquals(listOf("Everdell"), ownerBrowser.shelf("?status=SOLD"))
+    }
+
+    @Test
+    fun `friends see no buttons that only work for the owner`() {
+        val azul = game()
+        val pages = listOf("/", "/games/$azul")
+        fun links(browser: Browser) = pages.flatMap { Regex("(?:href|action)=\"([^\"]+)\"").findAll(browser.get(it).contentAsString).map { link -> link.groupValues[1] } }
+        val ownerOnly = Regex("/games/new|/edit|/expansions/new|/plays|/people|/labels|/qr-codes")
+        assertEquals(emptyList(), links(friend).filter(ownerOnly::containsMatchIn))
+        assertTrue(links(ownerBrowser).any(ownerOnly::containsMatchIn))
     }
 
     @Test

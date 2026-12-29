@@ -34,11 +34,11 @@ class RatingsController(private val games: Games, private val ratings: Ratings, 
                 model.addAttribute("ratingProblem", problem)
                 model.addAttribute("ratedGame", game.id)
                 model.addAttribute("typedRating", form)
-                page.show(game.baseGameId?.let(games::find) ?: game, me, model, locale)
+                page.show(baseOf(game), me, model, locale)
             },
             { opinion ->
                 ratings.rate(id, me, opinion)
-                goTo(game.address)
+                goTo("/games/${baseOf(game).id}?saved=$id" + if (game.isExpansion) "#expansion-$id" else "")
             },
         )
     }
@@ -50,5 +50,8 @@ class RatingsController(private val games: Games, private val ratings: Ratings, 
         return goTo(game.address)
     }
 
-    private fun visibleGame(id: Long, me: Person): Game = games.find(id)?.takeIf { it.isVisibleTo(me) } ?: notFound()
+    private fun visibleGame(id: Long, me: Person): Game =
+        games.find(id)?.takeIf { it.isVisibleTo(me) && baseOf(it).isVisibleTo(me) } ?: notFound()
+
+    private fun baseOf(game: Game): Game = game.baseGameId?.let(games::find) ?: game
 }

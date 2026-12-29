@@ -46,12 +46,12 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
 
     /** A second tap right after the first one returns the same play. Locking the game keeps two taps apart. */
     @Transactional
-    fun addUnlessJustAdded(gameId: Long, details: PlayDetails): Long {
+    fun addOnce(gameId: Long, date: LocalDate): Long {
         db.sql("select id from games where id = :game for update").param("game", gameId).query(Long::class.java).single()
-        val justAdded = db.sql("select id from plays where game_id = :game and created_at > :recently order by id desc limit 1")
+        val justAdded = db.sql("$SELECT_PLAYS where p.game_id = :game and p.created_at > :recently order by p.id desc")
             .param("game", gameId).param("recently", (clock.instant() - DOUBLE_TAP).toDb())
-            .query(Long::class.java).optional().orElse(null)
-        return justAdded ?: add(gameId, details)
+            .query { row, _ -> playFrom(row) }.list().find { it.details == PlayDetails(date) }
+        return justAdded?.id ?: add(gameId, PlayDetails(date))
     }
 
     @Transactional

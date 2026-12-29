@@ -1,0 +1,15 @@
+# Extra settings for the server. Used together with compose.yaml through COMPOSE_FILE in .env.
+services:
+  app:
+    environment:
+      BEHIND_TUNNEL: "true"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
+    depends_on:
+      app:
+        condition: service_healthy

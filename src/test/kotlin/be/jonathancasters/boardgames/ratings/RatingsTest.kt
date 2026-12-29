@@ -26,7 +26,7 @@ class RatingsTest : AppTest() {
     @Covers("ratings / Quick rating")
     fun `a friend rates a game under their own name`() {
         val azul = game()
-        assertEquals("/games/$azul", phone.rate(azul, 8).redirectedUrl)
+        assertContains(phone.get(phone.rate(azul, 8).redirectedUrl!!).contentAsString, "Saved, thank you!")
         assertEquals(Opinion(8, null), opinionOf(anna, azul))
     }
 
@@ -107,8 +107,9 @@ class RatingsTest : AppTest() {
         val azul = game()
         phone.rate(azul, 6, "Too dry")
         browserOf(friend("Bram")).rate(azul, 7, "Pretty")
-        val page = browserOf(friend("Cato")).get("/games/$azul").contentAsString
-        listOf("Anna", "Too dry", "Bram", "Pretty").forEach { assertContains(page, it) }
+        ownerBrowser().rate(azul, 9, "A classic")
+        val page = browserOf(friend("Cato")).get("/games/$azul").contentAsString.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ")
+        listOf("6 Anna Too dry", "7 Bram Pretty", "A classic Jonathan").forEach { assertContains(page, it) }
     }
 
     @Test
@@ -118,14 +119,15 @@ class RatingsTest : AppTest() {
         val pearlbrook = expansion(everdell, "Pearlbrook")
         val owner = ownerBrowser()
         owner.rate(everdell, 7)
-        assertEquals("/games/$everdell#expansion-$pearlbrook", owner.rate(pearlbrook, 9).redirectedUrl)
+        assertEquals("/games/$everdell?saved=$pearlbrook#expansion-$pearlbrook", owner.rate(pearlbrook, 9).redirectedUrl)
         phone.rate(everdell, 5)
         phone.rate(pearlbrook, 8)
         assertEquals(
             listOf("Jonathan" to "7", "1 friend" to "5.0", "Jonathan" to "9", "1 friend" to "8.0"),
             scores(phone.get("/games/$everdell").contentAsString),
         )
-        assertContains(phone.rate(pearlbrook, "").contentAsString, "Choose a score first")
+        val formOfExpansion = phone.rate(pearlbrook, "").contentAsString.substringAfter("<details open")
+        assertContains(formOfExpansion, "Choose a score first")
     }
 
     @Test
@@ -136,7 +138,7 @@ class RatingsTest : AppTest() {
         val owner = ownerBrowser()
         owner.post("/people/${anna.id}/invite/remove")
         assertEquals(listOf("1 friend" to "6.0"), scores(owner.get("/games/$azul").contentAsString))
-        assertContains(owner.get("/people/${anna.id}").contentAsString, "Their 1 rating still counts")
+        assertContains(owner.get("/people/${anna.id}").contentAsString, "Anna’s rating still counts")
 
         owner.post("/people/${anna.id}/ratings/remove")
         assertNull(opinionOf(anna, azul))
@@ -149,10 +151,11 @@ class RatingsTest : AppTest() {
         game("Codenames")
         phone.rate(azul, 6)
         phone.rate(root, 9)
-        ownerBrowser().rate(azul, 10)
+        val pandemic = game("Pandemic")
+        ownerBrowser().run { rate(azul, 5); rate(pandemic, 10) }
         fun shelf(sort: String) = Regex("<strong>([^<]+)<").findAll(phone.get("/?sort=$sort").contentAsString).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("Root", "Azul", "Codenames"), shelf("FRIENDS"))
-        assertEquals(listOf("Azul", "Codenames", "Root"), shelf("OWNER"))
+        assertEquals(listOf("Root", "Azul", "Codenames", "Pandemic"), shelf("FRIENDS"))
+        assertEquals(listOf("Pandemic", "Azul", "Codenames", "Root"), shelf("OWNER"))
     }
 
     @Test
@@ -163,6 +166,11 @@ class RatingsTest : AppTest() {
         assertEquals(409, owner.post("/games/$azul/delete").status)
         owner.post("/games/$azul/status", "status" to "SOLD")
         assertEquals(404, phone.rate(azul, 7).status)
+
+        val everdell = game("Everdell")
+        val pearlbrook = expansion(everdell, "Pearlbrook")
+        owner.post("/games/$everdell/status", "status" to "SOLD")
+        assertEquals(404, phone.rate(pearlbrook, 7).status)
     }
 
     private fun scores(page: String): List<Pair<String, String>> =

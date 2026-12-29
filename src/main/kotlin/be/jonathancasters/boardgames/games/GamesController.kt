@@ -49,6 +49,7 @@ class GamesController(
 
         addLabels(model, locale)
         model.addAttribute("filter", filter)
+        model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
         model.addAttribute("total", baseGames.count { it.isInCollection })
         model.addAttribute("games", found.sortedWith((sort ?: SortOrder.NAME).comparator(views::ratingsOf, locale)).map(views::of))
         model.addAttribute("sort", sort ?: SortOrder.NAME)
@@ -59,11 +60,11 @@ class GamesController(
     @GetMapping("/games/{id:\\d+}")
     fun game(@PathVariable id: Long, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
         val game = games.find(id) ?: notFound()
-        if (game.baseGameId != null) return goTo(game.address)
         if (!game.isVisibleTo(me)) {
             response.status = HttpStatus.GONE.value()
             return "game-sold"
         }
+        if (game.isExpansion) return goTo(game.address)
         return gamePage.show(game, me, model, locale)
     }
 
@@ -118,7 +119,7 @@ class GamesController(
     }
 
     private fun save(form: GameForm, game: Game?, base: Game?, model: Model, locale: Locale, response: HttpServletResponse): Any =
-        form.toDetails(isExpansion = base != null)
+        withoutDeletedLabels(form).toDetails(isExpansion = base != null)
             .flatMap { details ->
                 val saved = if (game == null) games.add(details, base?.id) else games.change(game.id, details)
                 saved.onLeft { model.addAttribute("sameNumber", games.findByBggId(details.bggId)) }.toEitherNel()
@@ -130,6 +131,11 @@ class GamesController(
                 },
                 { id -> goTo("/games/$id") },
             )
+
+    private fun withoutDeletedLabels(form: GameForm) = form.copy(
+        mechanic = form.mechanic.takeIf { chosen -> labels.all(LabelKind.MECHANICS).any { "${it.id}" == chosen } }.orEmpty(),
+        tags = form.tags intersect labels.all(LabelKind.TAGS).map { it.id }.toSet(),
+    )
 
     private fun showForm(form: GameForm, game: Game?, base: Game?, problems: List<GameProblem>, model: Model, locale: Locale): String {
         addLabels(model, locale)

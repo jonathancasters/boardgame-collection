@@ -1,13 +1,11 @@
 package be.jonathancasters.boardgames.qrcodes
 
-import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.OwnerSettings
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Status
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
-import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -42,13 +40,6 @@ class QrCodesTest : AppTest() {
     }
 
     @Test
-    @Covers("qr-codes / Scan the closet")
-    fun `the closet code opens the collection`() {
-        val page = ownerBrowser().get("/qr-codes/print?collection=true").contentAsString
-        assertEquals(listOf("https://games.example.com/"), printedAddresses(page))
-    }
-
-    @Test
     @Covers("qr-codes / Unknown visitor", "qr-codes / Friend in another browser")
     fun `scanning without being signed in asks for the link first`() {
         val azul = game("Azul")
@@ -61,12 +52,12 @@ class QrCodesTest : AppTest() {
     }
 
     @Test
-    @Covers("qr-codes / Print a selection")
-    fun `prints a label with a code and name for each chosen game`() {
+    @Covers("qr-codes / Print a selection", "qr-codes / Scan the closet")
+    fun `prints a label with a code and name for each chosen game, and one for the closet`() {
         val chosen = (1..12).map { game("Game $it") }
         game("Not chosen")
-        val page = ownerBrowser().get("/qr-codes/print?" + chosen.joinToString("&") { "game=$it" }).contentAsString
-        assertEquals(chosen.map { "https://games.example.com/g/${codeOf(it)}" }.toSet(), printedAddresses(page).toSet())
+        val page = ownerBrowser().get("/qr-codes/print?collection=true&" + chosen.joinToString("&") { "game=$it" }).contentAsString
+        assertEquals((listOf("/") + chosen.map { "/g/${codeOf(it)}" }).map { "https://games.example.com$it" }.toSet(), printedAddresses(page).toSet())
         chosen.forEach { assertContains(page, "<strong>${games.find(it)!!.name}</strong>") }
         assertFalse("Not chosen" in page)
     }
@@ -74,19 +65,9 @@ class QrCodesTest : AppTest() {
     @Test
     fun `expansions and sold games have no code to print`() {
         expansion(game("Everdell"), "Pearlbrook")
-        assertFalse("Pearlbrook" in ownerBrowser().get("/qr-codes").contentAsString)
-    }
-
-    @Test
-    @Covers("qr-codes / App runs on a laptop")
-    fun `prints only when the address will last`() {
-        fun canPrint(address: String) =
-            AppSettings(address, false, LocalDate.EPOCH, OwnerSettings("", "", "")).hasLastingAddress()
-
-        assertEquals(true, canPrint("https://games.jonathancasters.be"))
-        listOf(
-            "http://localhost:8080", "https://localhost", "http://games.jonathancasters.be", "https://192.168.0.250",
-            "https://10.0.0.5", "https://127.0.0.1", "https://server.local", "https://server",
-        ).forEach { assertEquals(false, canPrint(it), it) }
+        games.setStatus(game("Root"), Status.SOLD, withExpansions = false)
+        val page = ownerBrowser().get("/qr-codes").contentAsString
+        assertContains(page, "Everdell")
+        listOf("Pearlbrook", "Root").forEach { assertFalse(it in page, it) }
     }
 }

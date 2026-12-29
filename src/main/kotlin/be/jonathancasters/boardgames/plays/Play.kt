@@ -3,13 +3,11 @@ package be.jonathancasters.boardgames.plays
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
-import arrow.core.raise.ensureNotNull
 import be.jonathancasters.boardgames.AppSettings
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeParseException
 
 /** What one group of people played of one game on one day. */
 data class PlayDetails(
@@ -17,7 +15,13 @@ data class PlayDetails(
     val times: Int = 1,
     val expansionIds: Set<Long> = emptySet(),
     val playerIds: Set<Long> = emptySet(),
-)
+) {
+    init { require(times in TIMES) }
+
+    companion object {
+        val TIMES = 1..20
+    }
+}
 
 data class Play(val id: Long, val gameId: Long, val details: PlayDetails)
 
@@ -37,22 +41,5 @@ class PlayCalendar(private val clock: Clock, private val settings: AppSettings) 
         ensure(!date.isBefore(start)) { PlayProblem.TOO_EARLY }
         ensure(!date.isAfter(today())) { PlayProblem.IN_FUTURE }
         date
-    }
-}
-
-data class PlayForm(
-    val date: String = "",
-    val times: String = "1",
-    val expansions: Set<Long> = emptySet(),
-    val players: Set<Long> = emptySet(),
-) {
-    constructor(details: PlayDetails) :
-        this(details.date.toString(), details.times.toString(), details.expansionIds, details.playerIds)
-
-    fun toDetails(calendar: PlayCalendar): Either<PlayProblem, PlayDetails> = either {
-        val typedDate = Either.catchOrThrow<DateTimeParseException, LocalDate> { LocalDate.parse(date) }
-            .mapLeft { PlayProblem.DATE_INVALID }.bind()
-        val number = ensureNotNull(times.trim().toIntOrNull()?.takeIf { it in 1..20 }) { PlayProblem.TIMES_INVALID }
-        PlayDetails(calendar.check(typedDate).bind(), number, expansions, players)
     }
 }

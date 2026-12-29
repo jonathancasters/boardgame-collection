@@ -8,5 +8,5 @@
 
 ## 2. Printing
 
-- [x] 2.1 Build the selection and A4 print page, and verify that a printed sheet scans with a phone
+- [ ] 2.1 Build the selection and A4 print page, and verify that a printed sheet scans with a phone
 - [x] 2.2 Block printing without a public address, and verify localhost, private and plain HTTP addresses with a test

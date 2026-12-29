@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.util.UriComponentsBuilder
@@ -39,7 +40,8 @@ class SecurityConfig {
             setCookieCustomizer { it.secure(settings.usesHttps).sameSite("Lax").maxAge(Duration.ofDays(365)) }
         }
         return http
-            .csrf { it.csrfTokenRepository(csrfTokens) }
+            // By default every request gets a new token, and then forms that are already open stop working
+            .csrf { it.csrfTokenRepository(csrfTokens).sessionAuthenticationStrategy(NullAuthenticatedSessionStrategy()) }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .requestCache { it.disable() }
             .formLogin { it.disable() }

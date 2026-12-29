@@ -2,21 +2,21 @@
 
 Features are described in `openspec/changes/`. This list holds the build order and the technical work around them.
 
-## Online before New Year
+## Built
 
 - [x] Project setup: application, database, tests, Docker Compose and pipeline
-- [ ] `invites-and-access`
-- [ ] Server: Linux VM on Proxmox running the app
-- [ ] Backup: a database dump every night, copied off the server, and one restore tested
-- [ ] Domain active at Cloudflare, then the tunnel for `games.jonathancasters.be`
-- [ ] `game-catalogue`
-- [ ] `ratings`
-- [ ] `language-choice` (texts are written in both languages from the first page on)
+- [x] `invites-and-access`, `game-catalogue`, `ratings`, `language-choice`, `play-logging`, `qr-codes`
 
-## Right after
+## To go online
 
-- [ ] `play-logging`, in the first week of January. Plays from 1 January can be added later
-- [ ] `qr-codes`, once the public address has proved stable
+- [ ] Owner approves the features, then archive the changes in OpenSpec
+- [ ] First push, and a green pipeline on GitHub
+- [ ] Domain active at Cloudflare
+- [ ] Server, tunnel and nightly backup, with one restore tried out: [server.md](server.md)
+- [ ] The whole journey on a real iPhone and Android phone, starting from a link in a chat app
+- [ ] One printed QR code scanned with a phone, before printing them all
+
+## Later
+
 - [ ] BGG lookup, once the token arrives
-
-These move forward if the first list is done early.
+- [ ] Insights: gaps in the collection, what to sell, the want list, what to bring

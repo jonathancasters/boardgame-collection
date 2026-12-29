@@ -1,0 +1,64 @@
+# Put it on the server
+
+The app runs in Docker on its own Linux VM on Proxmox. Cloudflare Tunnel makes it reachable, so no port is opened on the router.
+
+## 1. The VM
+
+In Proxmox, make a VM with Debian 13: 2 cores, 4 GB memory, 32 GB disk, and "Start at boot" on. Then install [Docker Engine](https://docs.docker.com/engine/install/debian/) and git, and set the clock to Belgian time so backups run at the right hour:
+
+```bash
+sudo timedatectl set-timezone Europe/Brussels
+```
+
+## 2. The tunnel
+
+This needs the domain to be active at Cloudflare.
+
+1. In the Cloudflare dashboard, go to **Networking > Tunnels** and create a tunnel named `home`.
+2. Choose **Docker** and copy only the token, the long text that starts with `eyJ`.
+3. On the tunnel's **Routes** tab, add a **Published application**: subdomain `games`, domain `jonathancasters.be`, service URL `http://app:8080`.
+
+Whoever has the token can take over the address. Keep it in `.env` and nowhere else.
+
+## 3. The app
+
+```bash
+git clone https://github.com/jonathancasters/boardgame-collection.git
+cd boardgame-collection
+cp .env.example .env && chmod 600 .env
+```
+
+Fill in `.env`, with new passwords and not the ones from your laptop. On the server these also matter:
+
+```bash
+PUBLIC_URL=https://games.jonathancasters.be
+COMPOSE_FILE=compose.yaml:compose.server.yaml
+TUNNEL_TOKEN=eyJ...
+```
+
+Start it with `docker compose up -d --build`, and open <https://games.jonathancasters.be> on a phone that is not on your Wi-Fi.
+
+## 4. Backups
+
+`server/backup.sh` makes a dump, restores it into a scratch database to prove that it works, and keeps 30 days in `~/boardgames-backups`. Run it once by hand, then every night with `crontab -e`:
+
+```
+15 3 * * * $HOME/boardgame-collection/server/backup.sh >> $HOME/backup.log 2>&1
+```
+
+A backup on the same machine does not survive a broken disk, so copy the folder elsewhere. Two ways:
+
+- **From the laptop**, into a folder that Proton Drive syncs: `scp "server:boardgames-backups/*" <folder>`, as a scheduled task in Windows.
+- **From the server**, every night: set up any [rclone](https://rclone.org) storage and put `BACKUP_REMOTE=name:folder` in front of the script in the crontab. rclone's support for Proton Drive is unreliable, so choose another storage for this.
+
+A backup holds the invite links of your friends, so treat it like a password.
+
+To go back to a backup: `server/restore.sh <file>`. It keeps the old data as a second database. Do this once before you invite people.
+
+## Update
+
+```bash
+server/backup.sh && git pull && docker compose up -d --build
+```
+
+The tunnel updates with `docker compose pull tunnel && docker compose up -d`.

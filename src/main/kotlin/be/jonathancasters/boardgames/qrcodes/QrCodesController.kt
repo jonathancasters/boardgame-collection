@@ -21,7 +21,7 @@ class QrCodesController(private val games: Games, private val settings: AppSetti
 
     @GetMapping("/qr-codes")
     fun choose(model: Model, locale: Locale): String {
-        model.addAttribute("canPrint", settings.hasLastingAddress())
+        model.addAttribute("canPrint", settings.hasLastingAddress)
         model.addAttribute("games", printableGames(locale))
         return "qr-codes"
     }
@@ -33,7 +33,8 @@ class QrCodesController(private val games: Games, private val settings: AppSetti
         model: Model,
         locale: Locale,
     ): Any {
-        if (!settings.hasLastingAddress() || (game.isNullOrEmpty() && !collection)) return goTo("/qr-codes")
+        if (!settings.hasLastingAddress) return goTo("/qr-codes")
+        if (game.isNullOrEmpty() && !collection) return goTo("/qr-codes?nothing")
         val collectionLabel = if (collection) listOf(Label(null, QrCode.of(settings.linkTo("/")))) else emptyList()
         val gameLabels = printableGames(locale).filter { it.id in game.orEmpty() }
             .map { Label(it.name, QrCode.of(settings.linkTo("/g/${it.code}"))) }

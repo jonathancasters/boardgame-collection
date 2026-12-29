@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.view.RedirectView
+import org.springframework.web.util.UriComponentsBuilder
 
 fun goTo(address: String) = RedirectView(address).apply {
     setStatusCode(HttpStatus.SEE_OTHER)
@@ -31,7 +32,10 @@ class EveryPage {
     @ModelAttribute("here")
     fun here(request: HttpServletRequest): String {
         val path = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) as String? ?: request.requestURI
-        return if (request.method == "GET") path + (request.queryString?.let { "?$it" } ?: "") else pageBehindForm.find(path)?.value ?: "/"
+        if (request.method == "GET") return path + (request.queryString?.let { "?$it" } ?: "")
+        val page = pageBehindForm.find(path)?.value ?: "/"
+        val to = request.getParameter("to") ?: return page
+        return UriComponentsBuilder.fromPath(page).queryParam("to", "{to}").encode().buildAndExpand(to).toUriString()
     }
 
     /** Long pages are sent in pieces, so the cookie behind the forms has to be set before the first piece. */

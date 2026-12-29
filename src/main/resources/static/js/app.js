@@ -27,6 +27,31 @@ document.addEventListener("htmx:configRequest", (event) => {
     }
 });
 
+// The language switch goes back to the address, and filtering changes that.
+document.addEventListener("htmx:replacedInHistory", (event) => {
+    document.querySelector(".languages [name=to]").value = event.detail.path;
+});
+
+// A second tap on a button that saves something does nothing.
+const sending = new Set();
+document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (form.method !== "post") return;
+    if (sending.has(form)) return event.preventDefault();
+    sending.add(form);
+    setTimeout(() => sending.delete(form), 5000);
+});
+window.addEventListener("pageshow", () => sending.clear());
+
+// "Saved" and "Logged" are news once, not when the page is opened again.
+const address = new URL(location);
+if (address.searchParams.has("saved") || address.searchParams.has("logged")) {
+    address.searchParams.delete("saved");
+    address.searchParams.delete("logged");
+    history.replaceState(null, "", address);
+}
+
+document.querySelectorAll("[data-print], [data-check-all]").forEach((button) => { button.hidden = false; });
 document.addEventListener("click", (event) => {
     if (event.target.closest("[data-print]")) window.print();
     const all = event.target.closest("[data-check-all]");

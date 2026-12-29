@@ -8,6 +8,7 @@ import be.jonathancasters.boardgames.ratings.GameRatings
 import be.jonathancasters.boardgames.ratings.Ratings
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -57,10 +58,10 @@ class GameView(
     /** Friends may not learn that a game is for sale. */
     val status = game.status.takeIf { me is Owner && it != Status.OWNED }
 
-    val colour = "colour-${(mechanics.keys.indexOf(game.details.mechanicId) + COVER_COLOURS) % COVER_COLOURS}"
+    val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 
     val ownerRating = ratings.owner
-    val friendsAverage = ratings.friendsAverage?.let { numberText(it, locale) }
+    val friendsAverage = ratings.friendsAverage?.let { numberText(it.setScale(1, RoundingMode.HALF_UP), locale) }
     val friendRatings = ratings.friends.map { RatingView(it.person.name, it.opinion.score, it.opinion.comment) }
     val myRating = ratings.of(me)
 }

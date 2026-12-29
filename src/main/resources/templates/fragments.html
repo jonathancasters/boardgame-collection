@@ -11,7 +11,10 @@
     <label class="hidden" th:for="'comment-' + ${rated.id}" th:text="#{rating.comment}">Comment, if you like</label>
     <textarea maxlength="1000" name="comment" rows="2" th:id="'comment-' + ${rated.id}" th:placeholder="#{rating.comment}" th:text="${typed != null ? typed.comment : rated.myRating?.comment}"></textarea>
     <button th:text="#{rating.save}">Save my rating</button>
-    <button class="link" th:formaction="@{/games/{id}/rating/remove(id=${rated.id})}" th:if="${rated.myRating != null}" th:text="#{rating.remove}">Remove it</button>
+    <details th:if="${rated.myRating != null}">
+        <summary th:text="#{rating.remove}">Remove it</summary>
+        <button class="danger" th:formaction="@{/games/{id}/rating/remove(id=${rated.id})}" th:text="#{confirm}">Yes, I’m sure</button>
+    </details>
 </form>
 
 <div class="opinions" th:fragment="scores(rated, ownerName)" th:if="${rated.ownerRating != null or rated.friendsAverage != null}">

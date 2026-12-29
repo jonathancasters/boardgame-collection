@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import java.math.BigDecimal
@@ -45,8 +46,9 @@ data class CollectionFilter(
 ) {
     val isEmpty get() = this == CollectionFilter()
 
+    /** An expansion is found through its base game. */
     fun matches(game: Game, expansions: List<Game>): Boolean =
-        hasStatus(game) &&
+        (hasStatus(game) || (status != null && expansions.any(::hasStatus))) &&
             (mechanicId == null || game.details.mechanicId == mechanicId) &&
             (band == null || game.weightBand == band) &&
             (players == null || game.details.players?.contains(players) == true) &&
@@ -55,5 +57,5 @@ data class CollectionFilter(
 
     private fun hasStatus(game: Game) = if (status == null) game.isInCollection else game.status == status
 
-    private fun isNamed(game: Game) = game.name.contains(search.trim(), ignoreCase = true)
+    private fun isNamed(game: Game) = search.forSearch() in game.name.forSearch()
 }

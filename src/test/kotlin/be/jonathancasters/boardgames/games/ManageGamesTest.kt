@@ -5,8 +5,10 @@ import be.jonathancasters.boardgames.Covers
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** What the owner can change. */
 class ManageGamesTest : AppTest() {
@@ -58,6 +60,9 @@ class ManageGamesTest : AppTest() {
         val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, weight = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString
         listOf("Azul", "2", "4", "45", "1.76", "230802").forEach { assertContains(form, "value=\"$it\"") }
+        fun isChosen(id: Long) = Regex("<(?:input|option)[^>]*>").findAll(form).map { it.value }.any { "value=\"$id\"" in it && Regex("checked|selected").containsMatchIn(it) }
+        assertTrue(isChosen(mechanic()) && isChosen(tag("Family")))
+        assertFalse(isChosen(tag("Party")))
 
         browser.post("/games/$azul/edit", "name" to "Azul (mini)", "mechanic" to "${mechanic("Drafting")}", "bgg" to "230802", "tags" to "${tag("Party")}")
         assertEquals(
@@ -84,9 +89,11 @@ class ManageGamesTest : AppTest() {
         val everdell = game(GameDetails("Everdell", tagIds = setOf(tag("Family"))))
         val pearlbrook = expansion(everdell, "Pearlbrook")
 
+        val sellWithExpansions = Regex("<input[^>]*withExpansions[^>]*>").find(browser.get("/games/$everdell/edit").contentAsString)
+        assertContains(sellWithExpansions!!.value, "checked")
         val response = browser.post("/games/$everdell/delete")
         assertEquals(409, response.status)
-        assertContains(response.contentAsString, "mark it as sold")
+        assertContains(response.contentAsString, "can’t be deleted")
         assertNotNull(games.find(everdell))
 
         assertEquals("/games/$everdell", browser.post("/games/$pearlbrook/delete").redirectedUrl)

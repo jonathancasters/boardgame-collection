@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{play-form.title}, ~{::main})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${play == null} ? #{play-form.title} : #{play-form.change}, ~{::main})}">
 <body>
 <main>
     <p><a th:href="@{/games/{id}(id=${game.id})}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
@@ -21,7 +21,10 @@
         <button th:text="#{form.save}">Save</button>
     </form>
     <form method="post" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${play != null}">
-        <button class="danger" th:text="#{play-form.delete}">Delete this play</button>
+        <details>
+            <summary th:text="#{play-form.delete}">Delete this play</summary>
+            <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+        </details>
     </form>
 </main>
 </body>

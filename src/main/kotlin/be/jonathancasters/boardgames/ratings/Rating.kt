@@ -37,7 +37,7 @@ data class GameRatings(val all: List<Rating> = emptyList()) {
 
     val friendsAverage: BigDecimal? =
         if (friends.isEmpty()) null
-        else friends.sumOf { it.opinion.score }.toBigDecimal().divide(friends.size.toBigDecimal(), 1, RoundingMode.HALF_UP)
+        else friends.sumOf { it.opinion.score }.toBigDecimal().divide(friends.size.toBigDecimal(), 10, RoundingMode.HALF_UP)
 
     fun of(person: Person): Opinion? = all.find { it.person.id == person.id }?.opinion
 }

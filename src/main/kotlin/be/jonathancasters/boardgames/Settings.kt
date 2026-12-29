@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames
 
 import be.jonathancasters.boardgames.people.PersonName
 import org.springframework.boot.context.properties.ConfigurationProperties
+import java.net.URI
 import java.time.LocalDate
 
 @ConfigurationProperties("app")
@@ -13,8 +14,16 @@ data class AppSettings(
 ) {
     val usesHttps get() = publicUrl.startsWith("https://")
 
+    /** Printed addresses must keep working, so an IP address or a name that only exists at home is not enough. */
+    val hasLastingAddress: Boolean get() {
+        val ending = URI(publicUrl).host.orEmpty().lowercase().trimEnd('.').substringAfterLast('.', "")
+        return usesHttps && ending.any { it.isLetter() } && ending !in endingsAtHome
+    }
+
     fun linkTo(path: String) = publicUrl.trimEnd('/') + path
 }
+
+private val endingsAtHome = setOf("local", "localhost", "lan", "home", "internal", "arpa", "box")
 
 data class OwnerSettings(val username: String, val password: String, val name: String)
 
@@ -30,6 +39,10 @@ fun problemsIn(settings: Map<String, String>): List<String> = buildList {
     val password = settings["OWNER_PASSWORD"].orEmpty()
     if (password.isNotBlank() && password.length < MIN_PASSWORD_LENGTH) {
         add("OWNER_PASSWORD needs at least $MIN_PASSWORD_LENGTH characters")
+    }
+    settings["PUBLIC_URL"]?.let { address ->
+        val host = runCatching { URI(address).host }.getOrNull()
+        if (host == null || !address.startsWith("http")) add("PUBLIC_URL is not a web address, like https://games.example.com")
     }
     settings["OWNER_NAME"]?.takeIf { it.isNotBlank() }?.let(PersonName::of)?.onLeft { add("OWNER_NAME cannot be used: $it") }
 }

@@ -10,7 +10,7 @@
 <body>
 <nav>
     <a href="/qr-codes" th:text="#{qr.back}">Back</a>
-    <button data-print th:text="#{qr.print}" type="button">Print</button>
+    <button data-print hidden th:text="#{qr.print}" type="button">Print</button>
 </nav>
 <ul>
     <li th:each="label : ${labels}">

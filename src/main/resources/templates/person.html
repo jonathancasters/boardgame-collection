@@ -33,8 +33,11 @@
             <button th:text="#{person.no-link.button}">Create a link</button>
         </form>
         <form method="post" th:action="@{/people/{id}/ratings/remove(id=${person.id})}" th:if="${ratings > 0}">
-            <p th:text="${ratings == 1} ? #{person.ratings.one} : #{person.ratings(${ratings})}">Their 3 ratings still count.</p>
-            <button class="danger" th:text="#{person.ratings.remove}">Delete these ratings</button>
+            <p th:text="${ratings == 1} ? #{person.ratings.one(${person.name})} : #{person.ratings(${ratings}, ${person.name})}">Their 3 ratings still count.</p>
+            <details>
+                <summary th:text="#{person.ratings.remove}">Delete these ratings</summary>
+                <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+            </details>
         </form>
     </section>
 

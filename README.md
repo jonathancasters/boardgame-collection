@@ -2,7 +2,7 @@
 
 A small, non-commercial web app for one board game collection: mine. It helps me and a group of invited friends decide what to play from my own shelf.
 
-> **Status:** in development. The design is done, and the code will be added here step by step.
+> **Status:** in development. The first version works, the BoardGameGeek lookup and the insights are still to come.
 
 ## What it does
 
@@ -33,7 +33,7 @@ cp .env.example .env    # then fill in the passwords and names
 docker compose up --build
 ```
 
-Open <http://localhost:8080> and sign in through "I'm the owner".
+Open <http://localhost:8080> and sign in through "I'm the owner". To put it online, see [docs/server.md](docs/server.md).
 
 ## Work on the code
 

@@ -20,7 +20,7 @@ class PlaysController(private val plays: Plays, private val games: Games, privat
         val game = baseGame(id)
         return calendar.check(calendar.today()).fold(
             { goTo(game.address) },
-            { today -> goTo("${game.address}?logged=${plays.addUnlessJustAdded(id, PlayDetails(today))}#plays") },
+            { today -> goTo("${game.address}?logged=${plays.addOnce(id, today)}#plays") },
         )
     }
 

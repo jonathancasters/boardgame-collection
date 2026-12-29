@@ -47,6 +47,18 @@ class PlaysTest : AppTest() {
         clock.forward(Duration.ofSeconds(10))
         browser.post("/games/$azul/plays/today")
         assertEquals(2, summary(azul)?.count)
+
+        val root = game("Root")
+        (1..8).toList().parallelStream().forEach { plays.addOnce(root, today) }
+        assertEquals(1, summary(root)?.count)
+    }
+
+    @Test
+    fun `a play for another day right before does not swallow the one of today`() {
+        val azul = game()
+        log(azul, "2027-01-02", "times" to "3")
+        browser.post("/games/$azul/plays/today")
+        assertEquals(PlaySummary(4, today), summary(azul))
     }
 
     @Test
