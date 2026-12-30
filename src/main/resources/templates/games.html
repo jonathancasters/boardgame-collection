@@ -14,8 +14,9 @@
     </section>
 
     <section class="tile invitation" th:if="${invitedToTour}">
-        <h2 th:text="#{tour.invitation.title(${me.name})}">Nice to see you, Anna</h2>
-        <p th:text="#{tour.invitation.text}">Shall I show you around?</p>
+        <img alt="" class="portrait" height="88" th:src="@{/img/owner/portrait.webp}" width="88">
+        <h2 th:text="#{tour.invitation.title(${me.firstName})}">Nice to see you, Anna</h2>
+        <p th:text="#{tour.invitation.text(${ownerName})}">Shall I show you around?</p>
         <form class="buttons" method="post" th:action="@{/tour/done}">
             <a class="button" href="/tour" th:text="#{tour.invitation.yes}">Show me around</a>
             <button class="link" th:text="#{tour.invitation.no}">No, thanks</button>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf87" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf87" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="160" cy="100" rx="160" ry="96" fill="url(#glow)"/>
+  <rect x="34" y="52" width="252" height="112" rx="12" fill="#a3432a"/><rect x="34" y="52" width="14" height="112" rx="7" fill="#742b18"/>
+  <rect x="62" y="70" width="46" height="12" rx="6" fill="#fff4df"/><rect x="62" y="90" width="32" height="8" rx="4" fill="#e6ab3f"/>
+  <circle cx="246" cy="132" r="12" fill="#e6ab3f"/><circle cx="222" cy="140" r="8" fill="#5d7a4f"/>
+  <rect x="112" y="14" width="124" height="180" rx="18" fill="#3a2416"/><rect x="120" y="26" width="108" height="156" rx="8" fill="#fff4df"/>
+  <g fill="#3a2416"><path fill-rule="evenodd" d="M146 74h20v20h-20zM150 78v12h12v-12z"/><rect x="153" y="81" width="6" height="6"/><path fill-rule="evenodd" d="M182 74h20v20h-20zM186 78v12h12v-12z"/><rect x="189" y="81" width="6" height="6"/><path fill-rule="evenodd" d="M146 110h20v20h-20zM150 114v12h12v-12z"/><rect x="153" y="117" width="6" height="6"/><rect x="170" y="74" width="8" height="8"/><rect x="178" y="98" width="8" height="8"/><rect x="170" y="106" width="8" height="8"/><rect x="194" y="114" width="8" height="8"/><rect x="170" y="122" width="8" height="8"/><rect x="186" y="122" width="8" height="8"/><rect x="194" y="122" width="8" height="8"/></g>
+  <path d="M134 78V62h16M198 62h16v16M214 126v16h-16M150 142h-16v-16" fill="none" stroke="#c8693c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="146" y="156" width="56" height="10" rx="5" fill="#c8693c"/>
+</svg>

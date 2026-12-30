@@ -127,22 +127,27 @@ document.addEventListener("submit", (event) => {
     release(event.target);
 });
 
-// The tour
+// The tour: every answer is said in the balloon of the same step
 document.addEventListener("change", (event) => {
-    const reaction = event.target.dataset.reaction;
-    if (reaction) document.getElementById("reaction").textContent = reaction;
+    const { reaction } = event.target.dataset;
+    if (reaction) event.target.closest(".step").querySelector("[data-reply]").textContent = reaction;
 });
 const next = document.querySelector("[data-next]");
 if (next) {
     const cards = document.querySelector(".cards");
     const stop = document.querySelector("[data-stop]");
+    const steps = document.querySelector("[data-steps]");
+    cards.querySelector(".symbols").hidden = false;
     cards.classList.add("sideways");
+    steps.append(...Array.from(cards.children, () => document.createElement("i")));
     const isLast = () => cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 8;
     const update = () => {
         if (isLast() && document.activeElement === next) stop.focus();
         next.hidden = isLast();
         stop.classList.toggle("link", !isLast());
         if (isLast()) stop.textContent = next.dataset.last;
+        const current = Math.round(cards.scrollLeft / cards.clientWidth);
+        [...steps.children].forEach((step, index) => step.classList.toggle("reached", index <= current));
     };
     next.addEventListener("click", () => cards.scrollBy({ left: cards.clientWidth, behavior: "smooth" }));
     cards.addEventListener("scroll", update);

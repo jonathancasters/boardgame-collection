@@ -1,11 +1,13 @@
 package be.jonathancasters.boardgames.tour
 
 import be.jonathancasters.boardgames.people.Friend
+import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.web.goTo
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Controller
 import org.springframework.stereotype.Repository
+import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PostMapping
@@ -22,9 +24,12 @@ class Tour(private val db: JdbcClient) {
 }
 
 @Controller
-class TourController(private val tour: Tour) {
+class TourController(private val tour: Tour, private val people: People) {
     @GetMapping("/tour")
-    fun show() = "tour"
+    fun show(model: Model): String {
+        model.addAttribute("ownerName", people.owner().firstName)
+        return "tour"
+    }
 
     @PostMapping("/tour/done")
     fun done(@ModelAttribute("me") me: Person): Any {

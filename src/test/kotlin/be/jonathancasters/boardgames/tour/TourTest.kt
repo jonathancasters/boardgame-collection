@@ -34,6 +34,15 @@ class TourTest : AppTest() {
     }
 
     @Test
+    @Covers("guided-tour / Meet the guide")
+    fun `the owner shows friends around in person`() {
+        val tour = browserOf(friend("Anna Peeters")).get("/tour").contentAsString
+        val firstBalloon = tour.substringAfter("class=\"balloon\"").substringBefore("</div>")
+        assertContains(firstBalloon, "Hi Anna!")
+        assertContains(firstBalloon, "I’m Jonathan.")
+    }
+
+    @Test
     @Covers("guided-tour / Try a score")
     fun `a score in the tour goes nowhere`() {
         val tour = browserOf(friend()).get("/tour").contentAsString

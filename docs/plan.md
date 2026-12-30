@@ -7,7 +7,7 @@ Features are described in `openspec/changes/`. This list holds the build order a
 - [x] Project setup: application, database, tests, Docker Compose and pipeline
 - [x] `invites-and-access`, `game-catalogue`, `ratings`, `language-choice`, `play-logging`, `qr-codes`
 - [x] `first-visit` (tour, light and dark look) and `statistics` (for the owner and friends), after the first feedback
-- [x] `profile-pictures`
+- [x] `profile-pictures`, and the tour with the owner as guide
 - [ ] `play-journal`: specs are ready for review, with four open questions in its proposal
 
 ## To go online

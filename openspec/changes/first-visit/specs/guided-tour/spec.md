@@ -17,6 +17,13 @@ The system SHALL offer a friend a tour on the shelf until they finish or decline
 - **WHEN** a friend declines the tour
 - **THEN** the invitation is gone on all their devices
 
+### Requirement: Be shown around by the owner
+The system SHALL let the owner show friends around in person: each step shows a picture of the owner who explains it in a speech balloon, in the first person and with the owner's first name.
+
+#### Scenario: Meet the guide
+- **WHEN** a friend starts the tour
+- **THEN** the owner introduces themselves in the first balloon
+
 ### Requirement: Learn by trying
 The system SHALL explain in the tour what stands on the shelf, how to rate a game, how to scan a box and how to keep the app at hand. Friends can try giving a score there, and that score MUST NOT be stored.
 

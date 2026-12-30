@@ -2,43 +2,74 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{tour.title}, ~{::main})}">
 <body>
 <main class="narrow tour">
-    <h1 th:text="#{tour.title}">How it works</h1>
+    <h1 class="hidden" th:text="#{tour.title}">How it works</h1>
     <div class="cards" tabindex="0">
-        <section class="tile">
-            <h2 th:text="#{tour.shelf.title}">1. The shelf</h2>
-            <p th:text="#{tour.shelf.text}">Every box is a game. The symbols below it tell you the rest.</p>
-            <dl class="example">
-                <div><dt><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b></dt><dd th:text="#{tour.shelf.owner}">What the owner thinks</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b></dt><dd th:text="#{tour.shelf.friends}">What you and the others think, on average</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b></dt><dd th:text="#{tour.shelf.players}">How many can play</dd></div>
-                <div><dt><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.complexity}">From easy to extreme</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b></dt><dd th:text="#{tour.shelf.plays}">How often it was played</dd></div>
-            </dl>
+        <section class="step">
+            <div class="balloon">
+                <h2 th:text="#{tour.hello.title(${me.firstName})}">Step</h2>
+                <p th:text="#{tour.hello.text(${ownerName})}">Hi, I am Jonathan.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/wave.webp}" width="520">
+            <img alt="" class="scene table" height="162" th:src="@{/img/table.svg}" width="360">
         </section>
-        <section class="tile">
-            <h2 th:text="#{tour.rate.title}">2. What did you think?</h2>
-            <p th:text="#{tour.rate.text}">Played a game? Give it a score. Try it here, nothing is saved.</p>
-            <fieldset class="scores">
+        <section class="step">
+            <div class="balloon">
+                <h2 th:text="#{tour.shelf.title}">Step</h2>
+                <p aria-live="polite" data-reply th:text="#{tour.shelf.text}">Tap a symbol.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/point.webp}" width="520">
+            <fieldset class="tile symbols" hidden>
+                <legend class="hidden" th:text="#{tour.shelf.title}">The shelf</legend>
+                <span aria-hidden="true" class="box colour-3"><strong>Everdell</strong></span>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.owner}" type="radio"><span><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b><span class="hidden" th:text="#{legend.owner(${ownerName})}">Rating</span></span></label>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.friends}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b><span class="hidden" th:text="#{legend.friends}">Rating</span></span></label>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.players}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b><span class="hidden" th:text="#{legend.players}">Rating</span></span></label>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.complexity}" type="radio"><span><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span><span class="hidden" th:text="#{legend.complexity}">Rating</span></span></label>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.plays}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b><span class="hidden" th:text="#{legend.plays}">Rating</span></span></label>
+            </fieldset>
+            <noscript><dl class="tile example">
+                <div><dt><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b></dt><dd th:text="#{tour.shelf.owner}">Meaning</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b></dt><dd th:text="#{tour.shelf.friends}">Meaning</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b></dt><dd th:text="#{tour.shelf.players}">Meaning</dd></div>
+                <div><dt><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.complexity}">Meaning</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b></dt><dd th:text="#{tour.shelf.plays}">Meaning</dd></div>
+            </dl></noscript>
+        </section>
+        <section class="step">
+            <div class="balloon">
+                <h2 th:text="#{tour.rate.title}">Step</h2>
+                <p aria-live="polite" data-reply th:text="#{tour.rate.text}">Played a game? Give it a score.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/think.webp}" width="520">
+            <fieldset class="tile scores">
                 <legend class="hidden" th:text="#{tour.rate.title}">Your score</legend>
                 <label th:each="number : ${#numbers.sequence(1, 10)}"><input name="try" type="radio" th:data-reaction="${number <= 3} ? #{tour.rate.bad} : (${number <= 5} ? #{tour.rate.meh} : (${number <= 7} ? #{tour.rate.good} : (${number <= 9} ? #{tour.rate.great} : #{tour.rate.best})))" th:value="${number}"><span th:text="${number}">8</span></label>
             </fieldset>
-            <output id="reaction" th:text="#{tour.rate.ask}">Tap a number.</output>
         </section>
-        <section class="tile">
-            <h2 th:text="#{tour.scan.title}">3. Scan the box</h2>
-            <p th:text="#{tour.scan.text}">Some boxes have a code inside. Point your camera at it and you are at the right game.</p>
-            <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
+        <section class="step">
+            <div class="balloon">
+                <h2 th:text="#{tour.scan.title}">Step</h2>
+                <p th:text="#{tour.scan.text}">Point your camera at the code.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/phone.webp}" width="520">
+            <div class="tile"><img alt="" class="scene" height="200" th:src="@{/img/scan.svg}" width="320"></div>
         </section>
-        <section class="tile">
-            <h2 th:text="#{tour.keep.title}">4. Keep it at hand</h2>
-            <p th:text="#{tour.keep.text}">Put the shelf on your home screen, like an app.</p>
-            <p><b>iPhone</b><br><span th:text="#{tour.keep.iphone}">Safari: share button, then Add to Home Screen.</span></p>
-            <p><b>Android</b><br><span th:text="#{tour.keep.android}">Chrome: menu, then Add to Home screen.</span></p>
+        <section class="step">
+            <div class="balloon">
+                <h2 th:text="#{tour.keep.title}">Step</h2>
+                <p th:text="#{tour.keep.text}">Put the shelf on your home screen.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/cheer.webp}" width="520">
+            <div class="tile">
+                <p><b>iPhone</b><br><span th:text="#{tour.keep.iphone}">Safari: share button, then Add to Home Screen.</span></p>
+                <p><b>Android</b><br><span th:text="#{tour.keep.android}">Chrome: menu, then Add to Home screen.</span></p>
+            </div>
         </section>
     </div>
     <form class="buttons" method="post" th:action="@{/tour/done}">
         <button data-next hidden th:attr="data-last=#{tour.done}" th:text="#{tour.next}" type="button">Next</button>
         <button class="link" data-stop th:text="#{tour.stop}">To the games</button>
+        <span aria-hidden="true" class="steps" data-steps></span>
     </form>
 </main>
 </body>

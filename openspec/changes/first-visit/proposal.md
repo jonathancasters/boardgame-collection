@@ -6,7 +6,7 @@ Friends arrive through a link without knowing what the app is for. A short tour 
 
 ## What Changes
 
-- Offer new friends a short tour that they can skip
+- Offer new friends a short tour that they can skip, in which the owner shows them around
 - Let everyone open the tour again later
 - Switch between a light and a dark look
 - Out of scope: a tour of the owner's pages
