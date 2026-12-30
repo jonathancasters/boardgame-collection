@@ -18,6 +18,13 @@ services:
       # Only reachable from this machine. The public address goes through the tunnel.
       - "127.0.0.1:8080:8080"
     mem_limit: 768m
+    # With "docker compose up --watch", a change in the code rebuilds and restarts the app
+    develop:
+      watch:
+        - action: rebuild
+          path: src
+        - action: rebuild
+          path: build.gradle.kts
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
       interval: 30s
