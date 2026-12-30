@@ -30,7 +30,7 @@
         <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
         <a href="/wishes" th:aria-current="${#strings.startsWith(path, '/wishes')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{nav.wishes}">Want list</span></a>
         <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
-        <a href="/me" th:aria-current="${path == '/me'} ? 'page'"><th:block th:replace="~{fragments :: picture(${me.picture})}"></th:block><span th:text="${me.firstName}">Anna</span></a>
+        <a href="/me" th:aria-current="${path == '/me'} ? 'page'"><th:block th:replace="~{fragments :: picture(${me.initials})}"></th:block><span th:text="${me.firstName}">Anna</span></a>
     </nav>
     <form class="look" data-look-switch method="post" th:action="@{/look}">
         <input data-here name="to" th:value="${here}" type="hidden">

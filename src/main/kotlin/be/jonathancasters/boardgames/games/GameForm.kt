@@ -4,9 +4,9 @@ import arrow.core.EitherNel
 import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.raise.ensure
-import arrow.core.raise.ensureNotNull
 import arrow.core.raise.zipOrAccumulate
 import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.optional
 import java.math.BigDecimal
 
 /** The form as it was typed, so nothing is lost when something needs a correction. */
@@ -72,9 +72,6 @@ private fun Raise<GameProblem>.playersFrom(typedFewest: String, typedMost: Strin
     ensure(fewest <= most) { GameProblem.PLAYERS_REVERSED }
     return fewest..most
 }
-
-fun <P, T : Any> Raise<P>.optional(typed: String, problem: P, parse: (String) -> T?): T? =
-    typed.trim().ifEmpty { null }?.let { ensureNotNull(parse(it)) { problem } }
 
 private val complexityNotation = Regex("\\d(?:[.,]\\d{1,2})?")
 

@@ -44,6 +44,7 @@ class LabelsController(private val labels: Labels) {
         model: Model,
         response: HttpServletResponse,
     ): Any = either {
+        model.addAttribute("typed", Label(id, Translated(english, dutch), Translated(englishExplanation, dutchExplanation).takeIf { kind == LabelKind.MECHANICS }))
         val names = labelNames(english, dutch).bind()
         val explanation = explanation(englishExplanation, dutchExplanation).bind()
         labels.rename(kind, id, names).bind()

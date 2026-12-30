@@ -65,8 +65,8 @@ The system SHALL let the owner paste the address of a Gamefound campaign, and sh
 - **THEN** the list says so, and keeps the link
 
 #### Scenario: Gamefound does not know it
-- **WHEN** Gamefound gives no answer, or the campaign has not started
-- **THEN** the wish is saved with its link, and the list says that there are no details yet
+- **WHEN** the owner adds only an address, and Gamefound gives no answer or the campaign has not started
+- **THEN** the wish is saved with its link, under the name in the address, and the list says that there are no details yet
 
 #### Scenario: Gamefound is away later
 - **WHEN** Gamefound cannot be reached after a campaign was shown before

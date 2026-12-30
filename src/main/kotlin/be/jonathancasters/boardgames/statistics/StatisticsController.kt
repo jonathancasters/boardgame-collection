@@ -30,8 +30,11 @@ class StatisticsController(
     @GetMapping("/statistics")
     fun show(@ModelAttribute("me") me: Person, model: Model, locale: Locale): String {
         val everyone = people.all()
-        val statistics = Statistics(games.all(), plays.all(), ratings.perGame(), everyone, calendar.today())
-        val names = shortNames(everyone)
+        val allRatings = ratings.perGame()
+        val statistics = Statistics(games.all(), plays.all(), allRatings, everyone, calendar.today())
+        // A surname only appears next to a name that this person can see
+        val raters = allRatings.values.flatMap { it.all }.map { it.person.id }.toSet()
+        val names = shortNames(if (me is Owner) everyone else everyone.filter { it.id in raters || it.id == me.id })
         if (me is Owner) {
             model.addAttribute("statistics", statistics)
             model.addAttribute("missing", statistics.tasteMap?.missing?.map { names.getValue(it.id) })

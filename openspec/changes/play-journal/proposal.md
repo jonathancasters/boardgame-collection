@@ -29,7 +29,7 @@ None. The shelf, its totals and its statistics keep counting only the collection
 
 To answer by the owner before this is built:
 
-1. Does the journal hold only plays that the owner joined, or also plays of his own games without him? The spec now says: only the plays he joined.
+1. Does the journal hold only plays that the owner joined, or also plays of his own games without him? The spec now says: the plays he joined, and those logged without players.
 2. May friends see the journal, or a part of it? The spec now says: no.
 3. Should the owner be able to give a score to a game he does not own? It could help to decide whether to buy it. The spec now leaves this out.
 4. Plays before 1 January 2027 are refused for the collection. Is that fine for the journal too? The spec now says: yes.

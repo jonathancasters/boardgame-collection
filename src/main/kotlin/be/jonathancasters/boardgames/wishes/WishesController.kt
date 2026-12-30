@@ -6,6 +6,11 @@ import be.jonathancasters.boardgames.games.bggAddress
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -14,10 +19,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.util.UriComponentsBuilder
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 
 private val home = ZoneId.of("Europe/Brussels")
 
@@ -26,8 +27,16 @@ private val home = ZoneId.of("Europe/Brussels")
 class WishesController(private val wishes: Wishes, private val campaigns: Campaigns, private val games: Games, private val clock: Clock) {
     data class Shop(val name: String, val address: String)
 
-    /** "daysLeft" is only there while the campaign runs. */
-    data class CampaignView(val link: String, val maker: String?, val picture: String?, val ends: LocalDate?, val daysLeft: Long?, val isKnown: Boolean)
+    /** The last two are only there while the campaign runs. */
+    data class CampaignView(
+        val link: String,
+        val maker: String?,
+        val picture: String?,
+        val isKnown: Boolean,
+        val ends: LocalDate?,
+        val runsUntil: Instant?,
+        val daysLeft: Long?,
+    )
 
     data class WishView(
         val id: Long,
@@ -47,7 +56,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         val known = campaigns.known()
         val baseGames = games.all().associateBy { it.id }
         val lists = wishes.all().groupBy({ it.details.stage }) { view(it.id, it.details, baseGames[it.details.baseGameId], known) }
-        model.addAttribute("wanted", lists[Stage.WANTED].orEmpty().sortedBy { it.campaign?.daysLeft ?: Long.MAX_VALUE })
+        model.addAttribute("wanted", lists[Stage.WANTED].orEmpty().sortedBy { it.campaign?.runsUntil ?: Instant.MAX })
         model.addAttribute("onTheirWay", lists[Stage.ON_ITS_WAY].orEmpty())
         return "wishes"
     }
@@ -72,9 +81,9 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
     }
 
     private fun save(typed: WishForm, wish: Wish?, model: Model, response: HttpServletResponse): Any {
-        val form = typed.copy(base = typed.base?.takeIf { id -> baseGames().any { it.id == id } })
-        val campaign = CampaignAddress.from(form.gamefound)?.let(campaigns::lookUp)
-        return form.toDetails(campaign?.name).fold(
+        val form = typed.copy(base = typed.base?.takeIf { id -> baseGamesFor(wish).any { it.id == id } })
+        val campaign = CampaignAddress.from(form.gamefound)
+        return form.toDetails(campaign?.let { campaigns.lookUp(it)?.name ?: it.readableName }).fold(
             { problems ->
                 response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
                 showForm(form, wish, problems, model)
@@ -90,7 +99,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         model.addAttribute("form", form)
         model.addAttribute("wish", wish)
         model.addAttribute("problems", problems.associateBy { it.field })
-        model.addAttribute("baseGames", baseGames())
+        model.addAttribute("baseGames", baseGamesFor(wish))
         return "wish-form"
     }
 
@@ -120,21 +129,24 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
 
     private fun view(address: CampaignAddress, campaign: Campaign?): CampaignView {
         val ends = campaign?.endsAt?.atZone(home)?.toLocalDate()
-        val isRunning = campaign?.endsAt?.isAfter(clock.instant()) == true
+        val runsUntil = campaign?.endsAt?.takeIf { it.isAfter(clock.instant()) }
         return CampaignView(
             link = address.link,
             maker = campaign?.maker,
             picture = campaign?.picture,
-            ends = ends,
-            daysLeft = if (isRunning) ChronoUnit.DAYS.between(LocalDate.now(clock.withZone(home)), ends) else null,
             isKnown = campaign != null,
+            ends = ends,
+            runsUntil = runsUntil,
+            daysLeft = runsUntil?.let { ChronoUnit.DAYS.between(LocalDate.now(clock.withZone(home)), ends) },
         )
     }
 
     private fun searchAddress(page: String, field: String, name: String): String =
         UriComponentsBuilder.fromUriString(page).queryParam(field, "{name}").encode().buildAndExpand(name).toUriString()
 
-    private fun baseGames(): List<Game> = games.all().filter { it.isInCollection && !it.isExpansion }.sortedBy { it.name.lowercase() }
+    /** A game that was sold in the meantime stays the base of its wish. */
+    private fun baseGamesFor(wish: Wish?): List<Game> =
+        games.all().filter { (it.isInCollection && !it.isExpansion) || it.id == wish?.details?.baseGameId }.sortedBy { it.name.lowercase() }
 
     private fun existing(id: Long): Wish = wishes.find(id) ?: notFound()
 }

@@ -8,7 +8,7 @@ import arrow.core.raise.zipOrAccumulate
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.games.bggIdFrom
-import be.jonathancasters.boardgames.games.optional
+import be.jonathancasters.boardgames.optional
 import java.net.URI
 
 enum class Stage { WANTED, ON_ITS_WAY }
@@ -31,10 +31,12 @@ data class WishDetails(
 @JvmInline
 value class CampaignAddress(val path: String) {
     val name get() = path.substringAfter('/')
+    /** "dragon-eclipse" is shown as "Dragon eclipse" until Gamefound tells more. */
+    val readableName get() = name.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
     val link get() = "https://gamefound.com/projects/$path"
 
     companion object {
-        private val address = Regex("^(?:https?://)?(?:www\\.)?gamefound\\.com/(?:[a-z]{2}/)?projects/([\\w-]{1,100}/[\\w-]{1,150})(?:[/?#].*)?$")
+        private val address = Regex("^(?:https?://)?(?:www\\.)?gamefound\\.com/(?:[a-z]{2}/)?projects/([\\w-]{1,100}/[\\w-]{1,150})(?:[/?#].*)?$", RegexOption.IGNORE_CASE)
 
         fun from(typed: String): CampaignAddress? = address.find(typed.trim())?.let { CampaignAddress(it.groupValues[1]) }
     }
@@ -83,10 +85,11 @@ private fun Raise<WishProblem>.nameFrom(name: String): String {
 }
 
 private fun webAddressFrom(typed: String): String? {
-    val address = if ("://" in typed) typed else "https://$typed"
+    val text = typed.trim().replace(" ", "%20").replace("|", "%7C")
+    val address = if ("://" in text) text else "https://$text"
     val uri = runCatching { URI(address) }.getOrNull() ?: return null
-    return address.takeIf { uri.scheme in setOf("http", "https") && '.' in uri.host.orEmpty() && address.length <= 1000 }
+    return address.takeIf { uri.scheme.lowercase() in setOf("http", "https") && '.' in uri.host.orEmpty() && uri.userInfo == null && address.length <= 1000 }
 }
 
 /** "https://www.example.com/azul" is shown as "example.com". */
-fun shopName(address: String): String = URI(address).host.removePrefix("www.")
+fun shopName(address: String): String = URI(address).host.lowercase().removePrefix("www.")

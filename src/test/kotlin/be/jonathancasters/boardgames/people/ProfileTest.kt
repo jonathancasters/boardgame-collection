@@ -7,14 +7,24 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class ProfileTest : AppTest() {
-    private fun initialsOf(name: String) = Friend(3, name, null).picture.text
+    private fun initialsOf(name: String) = Friend(3, name, null).initials.text
 
     @Test
     @Covers("profiles / First name and surname", "profiles / Only a first name")
     fun `shows the first letters of a name`() {
         assertEquals("JD", initialsOf("Jan De Smet"))
         assertEquals("A", initialsOf("anna"))
-        assertEquals(Portrait, owner.picture)
+        assertEquals("D", initialsOf("🎲 (Dice)"))
+        assertEquals(null, owner.initials)
+    }
+
+    @Test
+    @Covers("profiles / Sign out")
+    fun `signs out on the own page`() {
+        val anna = browserOf(friend("Anna"))
+        assertContains(anna.get("/me").contentAsString, "action=\"/logout\"")
+        anna.post("/logout")
+        assertContains(anna.get("/").redirectedUrl!!, "/invite")
     }
 
     @Test

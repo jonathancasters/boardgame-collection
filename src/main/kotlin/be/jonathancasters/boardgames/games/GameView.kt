@@ -1,6 +1,6 @@
 package be.jonathancasters.boardgames.games
 
-import be.jonathancasters.boardgames.people.Picture
+import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.PlaySummary
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component
 
 private const val COVER_COLOURS = 8
 
-data class RatingView(val name: String, val picture: Picture, val score: Int, val comment: String?)
+data class RatingView(val name: String, val initials: Initials?, val score: Int, val comment: String?)
 
 /** Turns games into what one person may see, in their language. */
 @Component
@@ -66,7 +66,7 @@ class GameView(
     val ownerRating = ratings.owner
     val exactFriendsAverage = ratings.friendsAverage
     val friendsAverage = ratings.friendsAverage?.let { averageText(it, locale) }
-    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.picture, it.opinion.score, it.opinion.comment) }
+    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.initials, it.opinion.score, it.opinion.comment) }
     val myRating = ratings.of(me)
 }
 

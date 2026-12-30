@@ -3,10 +3,10 @@
 <body>
 <main class="narrow tour">
     <h1 class="hidden" th:text="#{tour.title}">How it works</h1>
-    <div class="cards" tabindex="0">
+    <div class="cards" role="group" th:aria-label="#{tour.title}">
         <section class="step">
             <div class="balloon">
-                <h2 th:text="#{tour.hello.title(${me.firstName})}">Step</h2>
+                <h2 tabindex="-1" th:text="#{tour.hello.title(${me.firstName})}">Step</h2>
                 <p th:text="#{tour.hello.text(${ownerName})}">Hi, I am Jonathan.</p>
             </div>
             <img alt="" class="guide" height="507" th:src="@{/img/owner/wave.webp}" width="520">
@@ -14,7 +14,7 @@
         </section>
         <section class="step">
             <div class="balloon">
-                <h2 th:text="#{tour.shelf.title}">Step</h2>
+                <h2 tabindex="-1" th:text="#{tour.shelf.title}">Step</h2>
                 <p aria-live="polite" data-reply th:text="#{tour.shelf.text}">Tap a symbol.</p>
             </div>
             <img alt="" class="guide" height="507" th:src="@{/img/owner/point.webp}" width="520">
@@ -37,7 +37,7 @@
         </section>
         <section class="step">
             <div class="balloon">
-                <h2 th:text="#{tour.rate.title}">Step</h2>
+                <h2 tabindex="-1" th:text="#{tour.rate.title}">Step</h2>
                 <p aria-live="polite" data-reply th:text="#{tour.rate.text}">Played a game? Give it a score.</p>
             </div>
             <img alt="" class="guide" height="507" th:src="@{/img/owner/think.webp}" width="520">
@@ -48,7 +48,7 @@
         </section>
         <section class="step">
             <div class="balloon">
-                <h2 th:text="#{tour.scan.title}">Step</h2>
+                <h2 tabindex="-1" th:text="#{tour.scan.title}">Step</h2>
                 <p th:text="#{tour.scan.text}">Point your camera at the code.</p>
             </div>
             <img alt="" class="guide" height="507" th:src="@{/img/owner/phone.webp}" width="520">
@@ -56,7 +56,7 @@
         </section>
         <section class="step">
             <div class="balloon">
-                <h2 th:text="#{tour.keep.title}">Step</h2>
+                <h2 tabindex="-1" th:text="#{tour.keep.title}">Step</h2>
                 <p th:text="#{tour.keep.text}">Put the shelf on your home screen.</p>
             </div>
             <img alt="" class="guide" height="507" th:src="@{/img/owner/cheer.webp}" width="520">

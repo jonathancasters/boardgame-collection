@@ -44,7 +44,7 @@ class TestClock : Clock() {
 
     override fun instant(): Instant = now
     override fun getZone(): ZoneId = ZoneOffset.UTC
-    override fun withZone(zone: ZoneId): Clock = this
+    override fun withZone(zone: ZoneId): Clock = fixed(now, zone)
 }
 
 @TestConfiguration

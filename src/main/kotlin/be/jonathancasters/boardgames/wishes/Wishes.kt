@@ -1,13 +1,12 @@
 package be.jonathancasters.boardgames.wishes
 
 import be.jonathancasters.boardgames.toDb
-import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.scheduling.annotation.EnableScheduling
-import org.springframework.scheduling.annotation.Scheduled
-import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.Clock
 import java.time.OffsetDateTime
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.scheduling.annotation.Scheduled
+import org.springframework.stereotype.Repository
 
 @Repository
 class Wishes(private val db: JdbcClient, private val clock: Clock) {
@@ -67,7 +66,6 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
 
 /** Remembers what Gamefound last said, so the list opens at once and survives a Gamefound that is away. */
 @Repository
-@EnableScheduling
 class Campaigns(private val db: JdbcClient, private val gamefound: Gamefound, private val clock: Clock) {
 
     fun known(): Map<CampaignAddress, Campaign> =

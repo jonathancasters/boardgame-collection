@@ -39,7 +39,7 @@
             <p class="quiet" th:text="#{statistics.map.text}">The closer together, the more alike.</p>
             <svg class="map" role="img" th:aria-label="#{statistics.map.title}" th:viewBox="|0 0 ${map.width} ${map.height}|">
                 <line th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
-                <g th:each="dot : ${map.dots}"><th:block th:switch="${dot.picture.class.simpleName}"><image height="32" th:case="'Portrait'" th:href="@{/img/owner/portrait.webp}" th:x="${dot.x - 16}" th:y="${dot.y - 16}" width="32"/><g th:case="'Initials'" th:class="'colour-' + ${dot.picture.number % 8}"><circle r="16" th:cx="${dot.x}" th:cy="${dot.y}"/><text class="inside" th:text="${dot.picture.text}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text></g></th:block><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 30}">Anna</text></g>
+                <g th:each="dot : ${map.dots}"><image height="32" th:href="@{/img/owner/portrait.webp}" th:x="${dot.x - 16}" th:unless="${dot.initials}" th:y="${dot.y - 16}" width="32"/><g th:if="${dot.initials}" th:class="'colour-' + ${dot.initials.number % 8}"><circle r="16" th:cx="${dot.x}" th:cy="${dot.y}"/><text class="inside" th:text="${dot.initials.text}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text></g><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 30}">Anna</text></g>
             </svg>
             <p class="quiet" th:if="${statistics != null and !missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(missing, ', ')})}">Not on the map yet: Wout.</p>
             <p class="quiet" th:if="${statistics == null and isMissing}" th:text="#{statistics.map.missing.me}">You are not on the map yet.</p>
@@ -60,13 +60,11 @@
         <th:block th:with="almost=${statistics != null ? statistics.almostMatches : mine.almostCompared}"><th:block th:unless="${almost.isEmpty()}">
             <h3 th:text="#{statistics.almost.title}">Nearly there</h3>
             <p class="quiet" th:text="#{statistics.almost.text(${needed})}">Rate the same games, and you can be compared.</p>
-            <ul class="almost">
-                <li th:each="one, row : ${almost}" th:if="${row.index < 6}" th:with="match=${statistics != null ? one : one.match}">
-                    <span th:text="${statistics != null} ? #{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})} : ${names.get(one.person.id)}">Anna</span>
-                    <span class="steps" aria-hidden="true"><i th:classappend="${step <= match.gamesInCommon} ? 'reached'" th:each="step : ${#numbers.sequence(1, needed)}"></i></span>
-                    <b th:text="#{statistics.almost.games(${match.gamesInCommon}, ${needed})}">1 of 3 games</b>
-                </li>
-            </ul>
+            <ul class="almost"><th:block th:each="one, row : ${almost}" th:if="${row.index < 5}"><li th:replace="~{fragments :: almost(${statistics != null ? one : one.match}, ${statistics != null ? null : one.person})}"></li></th:block></ul>
+            <details th:if="${almost.size() > 5}">
+                <summary th:text="#{statistics.matches.more}">Everyone else</summary>
+                <ul class="almost"><th:block th:each="one, row : ${almost}" th:if="${row.index >= 5}"><li th:replace="~{fragments :: almost(${statistics != null ? one : one.match}, ${statistics != null ? null : one.person})}"></li></th:block></ul>
+            </details>
         </th:block></th:block>
     </section>
 
@@ -87,7 +85,7 @@
     </section>
 
     <section class="tile">
-        <h2 th:text="#{statistics.felt.title}">Heavier than it looks</h2>
+        <h2 th:text="#{statistics.felt.title}">More complex than it looks</h2>
         <p class="quiet" th:text="${statistics.feltComplexities.isEmpty()} ? #{statistics.felt.empty} : #{statistics.felt.text}">How heavy games felt, next to their BGG complexity.</p>
         <th:block th:unless="${statistics.feltComplexities.isEmpty()}">
             <p class="key"><span class="first" th:text="#{statistics.felt.felt}">Felt</span><span class="second-colour" th:text="#{statistics.felt.bgg}">BGG complexity</span></p>

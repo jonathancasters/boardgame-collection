@@ -109,28 +109,25 @@ class WishesTest : AppTest() {
     fun `the campaign that ends first is listed first`() {
         FakeGamefound.campaign("late", "Late", ends = "2027-02-01T12:00:00Z")
         FakeGamefound.campaign("soon", "Soon", ends = "2027-01-11T12:00:00Z")
+        FakeGamefound.campaign("sooner", "Sooner", ends = "2027-01-11T11:00:00Z")
         FakeGamefound.campaign("over", "Aeon", ends = "2027-01-10T18:00:00Z")
         val owner = ownerBrowser()
-        listOf("late", "soon", "over").forEach { owner.wish("gamefound" to "gamefound.com/projects/maker/$it") }
+        listOf("late", "soon", "sooner", "over").forEach { owner.wish("gamefound" to "gamefound.com/projects/maker/$it") }
         val list = owner.wish("name" to "Azul")
 
-        assertEquals(listOf("Soon", "Late", "Aeon", "Azul"), Regex("<h3>(.*?)</h3>").findAll(list).map { it.groupValues[1] }.toList())
+        assertEquals(listOf("Sooner", "Soon", "Late", "Aeon", "Azul"), Regex("<h3>(.*?)</h3>").findAll(list).map { it.groupValues[1] }.toList())
         assertContains(list, "Ends tomorrow")
         assertContains(list, "Campaign ended on 10 January 2027")
-        clock.forward(Duration.ofHours(6))
+        clock.forward(Duration.ofMinutes(4 * 60 + 1)) // Just after midnight in Brussels, and not yet in Greenwich
         assertContains(owner.wantList(), "Ends today")
     }
 
     @Test
     @Covers("want-list / Gamefound does not know it")
     fun `a campaign without an answer keeps its link`() {
-        val owner = ownerBrowser()
-        val withoutName = owner.post("/wishes", "gamefound" to hubworld)
-        assertEquals(422, withoutName.status)
-        assertContains(withoutName.contentAsString, "there are no details about that campaign yet")
-
-        val list = owner.wish("name" to "Hubworld", "gamefound" to hubworld)
-        assertContains(list, "href=\"$hubworld\"")
+        val list = ownerBrowser().wish("gamefound" to "https://gamefound.com/projects/maker/hubworld-aidalon")
+        assertContains(list, "<h3>Hubworld aidalon</h3>")
+        assertContains(list, "href=\"https://gamefound.com/projects/maker/hubworld-aidalon\"")
         assertContains(list, "No details yet")
     }
 
@@ -156,6 +153,15 @@ class WishesTest : AppTest() {
         campaigns.refreshRunning()
         assertContains(owner.wantList(), "10 days left, until 20 January")
         assertFalse("No details yet" in owner.wantList())
+    }
+
+    @Test
+    fun `an answer that makes no sense does not get in the way`() {
+        FakeGamefound.campaign("strange", "Strange", ends = "+999999-01-01T00:00:00Z")
+        FakeGamefound.campaigns["rubbish"] = "<html>Be right back</html>"
+        val owner = ownerBrowser()
+        listOf("strange", "rubbish").forEach { owner.wish("gamefound" to "https://gamefound.com/projects/maker/$it") }
+        assertContains(owner.wantList(), "<h3>Rubbish</h3>")
     }
 
     @Test
@@ -199,6 +205,18 @@ class WishesTest : AppTest() {
         owner.post("/games/$azul/expansions", "name" to "Crystal Mosaic", "wish" to "$id")
         assertEquals(listOf("Crystal Mosaic"), games.expansionsOf(azul).map { it.name })
         assertEquals(emptyList(), wishes.all())
+    }
+
+    @Test
+    fun `a wish keeps its base game when that is sold`() {
+        val azul = game("Azul")
+        val owner = ownerBrowser()
+        owner.wish("name" to "Crystal Mosaic", "base" to "$azul")
+        owner.post("/games/$azul/status", "status" to "SOLD")
+        val id = wishes.all().single().id
+        assertContains(owner.get("/wishes/$id").contentAsString, Regex("<option[^>]*selected[^>]*>Azul<"))
+        owner.post("/wishes/$id", "name" to "Crystal Mosaic", "base" to "$azul", "note" to "Still")
+        assertEquals(azul, wishes.all().single().details.baseGameId)
     }
 
     @Test

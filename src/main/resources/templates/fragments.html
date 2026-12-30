@@ -29,7 +29,7 @@
     </dl>
     <blockquote th:if="${rated.ownerRating?.comment}"><p th:text="${rated.ownerRating.comment}">Lovely.</p><cite th:text="${ownerName}">Jonathan</cite></blockquote>
     <ul>
-        <li th:each="rating : ${rated.friendRatings}"><th:block th:replace="~{fragments :: picture(${rating.picture})}"></th:block> <span><cite th:text="${rating.name}">Anna</cite><q th:if="${rating.comment}" th:text="${rating.comment}">Nice!</q></span> <b th:text="${rating.score}">7</b></li>
+        <li th:each="rating : ${rated.friendRatings}"><th:block th:replace="~{fragments :: picture(${rating.initials})}"></th:block> <span><cite th:text="${rating.name}">Anna</cite><q th:if="${rating.comment}" th:text="${rating.comment}">Nice!</q></span> <b th:text="${rating.score}">7</b></li>
     </ul>
 </div>
 
@@ -48,7 +48,7 @@
 <th:block th:fragment="play-fields(form, people, expansions, start, today, open, hasPhoto)">
     <fieldset>
         <legend th:text="#{play-form.players}">Who played? (you can skip this)</legend>
-        <label class="chip" th:each="person : ${people}"><input name="players" th:checked="${#sets.contains(form.players, person.id)}" th:value="${person.id}" type="checkbox"><span><th:block th:replace="~{fragments :: picture(${person.picture})}"></th:block> <th:block th:text="${person.name}">Anna</th:block></span></label>
+        <label class="chip" th:each="person : ${people}"><input name="players" th:checked="${#sets.contains(form.players, person.id)}" th:value="${person.id}" type="checkbox"><span><th:block th:replace="~{fragments :: picture(${person.initials})}"></th:block> <th:block th:text="${person.name}">Anna</th:block></span></label>
     </fieldset>
     <fieldset th:unless="${expansions.isEmpty()}">
         <legend th:text="#{play-form.expansions}">With which expansions?</legend>
@@ -74,9 +74,9 @@
 </th:block>
 
 <!-- Stands next to a name, which says the same in words -->
-<th:block th:fragment="picture(picture)" th:switch="${picture.class.simpleName}">
-    <img alt="" class="picture" th:case="'Portrait'" th:src="@{/img/owner/portrait.webp}">
-    <span aria-hidden="true" class="picture initials" th:case="'Initials'" th:classappend="'colour-' + ${picture.number % 8}" th:text="${picture.text}">AP</span>
+<th:block th:fragment="picture(initials)">
+    <img alt="" class="picture" th:src="@{/img/owner/portrait.webp}" th:unless="${initials}">
+    <span aria-hidden="true" class="picture initials" th:classappend="'colour-' + ${initials.number % 8}" th:if="${initials}" th:text="${initials.text}">AP</span>
 </th:block>
 
 <article class="tile wish" th:fragment="wish(wish, isWanted)">
@@ -102,6 +102,13 @@
         <a th:attr="aria-label=#{game.edit.of(${wish.name})}" th:href="@{/wishes/{id}(id=${wish.id})}" th:text="#{game.edit}">Change</a>
     </p>
 </article>
+
+<!-- "other" is only given when the pair is about yourself -->
+<li th:fragment="almost(match, other)">
+    <span th:text="${other} ? ${names.get(other?.id)} : #{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})}">Anna and Bram</span>
+    <span aria-hidden="true" class="steps"><i th:classappend="${step <= match.gamesInCommon} ? 'reached'" th:each="step : ${#numbers.sequence(1, needed)}"></i></span>
+    <b th:text="#{statistics.almost.games(${match.gamesInCommon}, ${needed})}">1 of 3 games</b>
+</li>
 
 <!-- One row of a bar chart -->
 <th:block th:fragment="amount(name, number, most, text)"><span th:text="${name}">Azul</span><svg aria-hidden="true"><rect height="100%" rx="4" th:width="|${number * 100.0 / most}%|"/></svg><b th:text="${text}">12</b></th:block>

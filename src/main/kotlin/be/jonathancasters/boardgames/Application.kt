@@ -1,15 +1,17 @@
 package be.jonathancasters.boardgames
 
+import java.io.File
+import java.time.Clock
+import kotlin.system.exitProcess
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 import org.springframework.context.annotation.Bean
-import java.io.File
-import java.time.Clock
-import kotlin.system.exitProcess
+import org.springframework.scheduling.annotation.EnableScheduling
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
+@EnableScheduling
 class Application {
     @Bean
     fun clock(): Clock = Clock.systemUTC()

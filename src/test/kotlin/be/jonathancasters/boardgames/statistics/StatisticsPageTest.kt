@@ -25,6 +25,7 @@ class StatisticsPageTest : AppTest() {
         browserOf(bram).post("/games/$dixit/rating", "score" to "9")
         owner.post("/games/${games[1]}/plays", "date" to "2027-01-05", "times" to "2", "players" to "${anna.id}")
         friend("Someone who only plays")
+        friend("Bram Hidden")
         assertContains(browserOf(friend("Cato")).get("/statistics").contentAsString, "You’re not on the map yet")
 
         val page = phone.get("/statistics").contentAsString
@@ -49,7 +50,7 @@ class StatisticsPageTest : AppTest() {
         listOf(owner, anna, bram).forEach { it.post("/games/$azul/rating", "score" to "8") }
         listOf(anna, bram).forEach { it.post("/games/$root/rating", "score" to "8") }
 
-        fun progress(page: String) = Regex("<span>([^<]*)</span>\\s*<span class=\"steps\".*?<b>(.*?)</b>", RegexOption.DOT_MATCHES_ALL)
+        fun progress(page: String) = Regex("<span>([^<]*)</span>\\s*<span[^>]*class=\"steps\".*?<b>(.*?)</b>", RegexOption.DOT_MATCHES_ALL)
             .findAll(page).map { "${it.groupValues[1]}: ${it.groupValues[2]}" }.toList()
         assertEquals(
             listOf("Anna and Bram: 2 of 3 games", "Jonathan and Anna: 1 of 3 games", "Jonathan and Bram: 1 of 3 games"),

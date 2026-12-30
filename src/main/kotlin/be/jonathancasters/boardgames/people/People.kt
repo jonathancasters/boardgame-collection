@@ -19,26 +19,30 @@ sealed interface Person {
 
     val isOwner: Boolean get() = this is Owner
     val firstName: String get() = name.substringBefore(' ')
-    val picture: Picture
+
+    /** Shown next to the name. The owner has a portrait instead. */
+    val initials: Initials?
 }
 
 data class Owner(override val id: Long, override val name: String, override val language: Language?) : Person {
-    override val picture = Portrait
+    override val initials = null
 }
 
 /** Someone who plays along. They can only sign in when they have an invite. */
 data class Friend(override val id: Long, override val name: String, override val language: Language?) : Person {
-    override val picture = Initials(name.split(' ', limit = 2).joinToString("") { it.take(1).uppercase() }, id)
+    override val initials = Initials.of(name, id)
 }
 
-/** What stands next to a name. */
-sealed interface Picture
+/** The number decides the colour. */
+data class Initials(val text: String, val number: Long) {
+    companion object {
+        private val letterOrDigit = Regex("[\\p{L}\\p{N}]")
 
-/** The owner's own. */
-data object Portrait : Picture
-
-/** "Jan De Smet" is JD. The number decides the colour. */
-data class Initials(val text: String, val number: Long) : Picture
+        /** "Jan De Smet" is JD. */
+        fun of(name: String, number: Long) =
+            Initials(name.split(' ', limit = 2).mapNotNull { letterOrDigit.find(it)?.value?.uppercase() }.joinToString(""), number)
+    }
+}
 
 enum class NameProblem { MISSING, TOO_LONG, TAKEN }
 

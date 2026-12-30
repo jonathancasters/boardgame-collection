@@ -85,9 +85,11 @@ body {
     .menu span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (min-width: 44.01rem) {
-    .menu { gap: 1.125rem; margin-inline: auto .75rem; font-size: 1rem; white-space: nowrap; }
-    .menu svg, .menu .picture { width: 1.25rem; height: 1.25rem; }
-    .brand { white-space: nowrap; }
+    .brand { flex: none; }
+    .menu { min-width: 0; gap: 1.25rem; margin-inline: auto .75rem; white-space: nowrap; }
+    .menu svg { display: none; }
+    .menu a:last-child { min-width: 0; }
+    .menu a:last-child span:last-child { overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* The portrait of the owner, and the initials of a friend */
@@ -106,7 +108,7 @@ main.narrow { max-width: 30rem; }
 
 h1, h2, .brand { font-family: Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100; }
 h1 { font-size: 2.125rem; font-weight: 600; line-height: 1.12; letter-spacing: -.015em; margin: .5rem 0 1rem; overflow-wrap: anywhere; text-wrap: balance; }
-h2 { font-size: 1.3125rem; font-weight: 600; line-height: 1.3; margin: 0 0 .25rem; }
+h2 { font-size: 1.3125rem; font-weight: 600; line-height: 1.3; margin: 0 0 .25rem; overflow-wrap: anywhere; }
 p { margin: 0 0 1rem; overflow-wrap: anywhere; }
 a { color: var(--main); text-underline-offset: .18em; }
 
@@ -280,12 +282,12 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .cover > div { flex: 1; min-width: 0; }
 .cover .box { flex: 0 0 6.5rem; min-height: 8.5rem; border-bottom-left-radius: 7px; border-bottom-right-radius: 10px; box-shadow: 0 6px 0 var(--wood-dark); }
 .cover .box strong { font-size: .9375rem; -webkit-line-clamp: 5; }
-.cover h1 { margin-top: 0; font-size: 1.75rem; }
+.cover h1 { display: -webkit-box; overflow: hidden; margin-top: 0; font-size: 1.75rem; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 dl.facts { margin: 0; }
 dl.facts div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
 .facts.more { margin: 0 0 1rem; }
 dt { color: var(--quiet); }
-dd { margin: 0; font-weight: 700; }
+dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .facts .explanation { flex-basis: 100%; color: var(--quiet); font-weight: 500; }
 .mechanics { margin-bottom: 1.25rem; }
 .mechanics div + div { margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--edge); }
@@ -326,7 +328,7 @@ textarea { display: block; resize: vertical; }
 .opinions li { display: flex; flex-wrap: nowrap; align-items: start; gap: .75rem; padding-block: .5rem; border: 0; border-top: 2px solid var(--edge); }
 .opinions li > span:not(.picture) { flex: 1; min-width: 0; }
 .opinions li b { min-width: 1.5rem; font: 600 1.25rem Fraunces, Georgia, serif; text-align: right; }
-.opinions cite { display: block; font-style: normal; font-weight: 700; }
+.opinions cite { display: block; font-style: normal; font-weight: 700; overflow-wrap: anywhere; }
 .opinions q { quotes: none; }
 .opinions q, blockquote p { white-space: pre-line; overflow-wrap: anywhere; }
 blockquote { margin: 0 0 .75rem; padding-left: 1rem; border-left: 4px solid var(--wood); }
@@ -378,6 +380,8 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .guide { display: block; width: 10.5rem; height: auto; margin: 1.125rem auto 0; }
 .guide + * { position: relative; border-top: 10px solid var(--wood); }
 .guide + .table { width: 17rem; margin-top: -3rem; margin-bottom: .75rem; border-top: 0; }
+.balloon h2:focus { outline: none; }
+@media (max-height: 600px) { .guide { width: 7rem; } }
 .tour .tile { margin-bottom: .5rem; }
 .tour .tile p:last-child { margin: 0; }
 .tour .tile .scene { max-width: 13rem; margin: 0 auto; }

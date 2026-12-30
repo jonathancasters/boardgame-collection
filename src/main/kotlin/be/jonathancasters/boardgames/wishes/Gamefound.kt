@@ -11,6 +11,8 @@ import java.net.http.HttpClient
 import java.time.Duration
 import java.time.Instant
 
+private val believableDates = Instant.parse("2000-01-01T00:00:00Z")..Instant.parse("2100-01-01T00:00:00Z")
+
 const val CAMPAIGN_PICTURES = "https://imgcdn.gamefound.com"
 
 data class Campaign(val name: String, val maker: String?, val picture: String?, val endsAt: Instant?)
@@ -45,6 +47,11 @@ class Gamefound(settings: AppSettings) {
     }
 
     private fun Answer.toCampaign(): Campaign? = projectName?.cleanLine()?.take(150)?.trim()?.ifEmpty { null }?.let { name ->
-        Campaign(name, creatorName?.cleanLine(), projectImageUrl?.takeIf { it.startsWith("$CAMPAIGN_PICTURES/") }, campaignEndDate)
+        Campaign(
+            name = name,
+            maker = creatorName?.cleanLine(),
+            picture = projectImageUrl?.cleanLine()?.takeIf { it.startsWith("$CAMPAIGN_PICTURES/") },
+            endsAt = campaignEndDate?.takeIf { it in believableDates },
+        )
     }
 }

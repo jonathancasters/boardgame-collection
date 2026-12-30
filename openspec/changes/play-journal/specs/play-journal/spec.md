@@ -7,10 +7,10 @@ Gives the owner a personal view of what he played in a year, also when the game 
 ## ADDED Requirements
 
 ### Requirement: Log a play of someone else's game
-The system SHALL let the owner log a play of a game that is not on the shelf, with only its name. Whose game it was, a BGG number, the date, the number of plays and the players are optional, with the same rules as for games on the shelf. The owner counts as a player unless changed.
+The system SHALL let the owner log a play of a game that is not on the shelf, with only its name. Where it was played, a BGG number, the date, the number of plays and other players are optional. The place belongs to the play, so the same game can be played at different places. The owner is always one of the players. Plays before 1 January 2027 and in the future are refused, as for games on the shelf.
 
 #### Scenario: Game night at a friend's
-- **WHEN** the owner logs a play of Heat today and says that it belongs to Bram
+- **WHEN** the owner logs a play of Heat today at Bram's
 - **THEN** the journal shows one play of Heat today, at Bram's
 
 #### Scenario: Played there again
@@ -19,7 +19,7 @@ The system SHALL let the owner log a play of a game that is not on the shelf, wi
 
 #### Scenario: Game is on the shelf
 - **WHEN** the owner types the name of a game that is on the shelf
-- **THEN** that game is offered, so the play counts for the owner's own game
+- **THEN** that game is offered, so the play counts for the owner's own game. The same goes for a game that he sold
 
 ### Requirement: Keep other people's games off the shelf
 The system SHALL keep games that the owner does not own out of the shelf, its totals and the statistics of the collection, and MUST NOT show them to friends.
@@ -29,7 +29,7 @@ The system SHALL keep games that the owner does not own out of the shelf, its to
 - **THEN** nothing is found
 
 ### Requirement: Look back on a year
-The system SHALL show the owner, on a page apart from the shelf, all games that he played in a year with the number of plays and the last date, most played first. It shows how many different games and plays that were, and which of them he does not own.
+The system SHALL show the owner, on a page apart from the shelf, all games that he played in a year with the number of plays and the last date, most played first. It shows how many different games and plays that were, and which of them he does not own now. Expansions do not count as games of their own.
 
 #### Scenario: This year
 - **WHEN** the owner played Azul from the shelf three times and Heat at Bram's once in 2027
@@ -41,7 +41,7 @@ The system SHALL show the owner, on a page apart from the shelf, all games that 
 
 #### Scenario: Nobody chosen
 - **WHEN** a play of a game on the shelf was logged without players
-- **THEN** it counts in the journal
+- **THEN** it counts in the journal, because the owner logged it without saying who played
 
 #### Scenario: Another year
 - **WHEN** the owner chooses 2027 in January 2028
@@ -52,11 +52,11 @@ The system SHALL let the owner put a game from the journal on the want list, or 
 
 #### Scenario: Wants it too
 - **WHEN** the owner puts Heat on the want list
-- **THEN** it is on the want list, and the journal still shows its plays
+- **THEN** it is on the want list, the journal still shows its plays, and they stay with the game when it arrives
 
 #### Scenario: Bought it
 - **WHEN** the owner played Heat twice at Bram's and then adds it to the shelf from the journal
-- **THEN** Heat stands on the shelf with two plays
+- **THEN** Heat stands on the shelf with two plays, also for friends, who do not see where those were
 
 ### Requirement: Correct the journal
 The system SHALL let the owner change or delete a play in the journal. A game that is not on the shelf leaves the journal with its last play.

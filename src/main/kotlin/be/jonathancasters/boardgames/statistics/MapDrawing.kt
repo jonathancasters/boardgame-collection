@@ -1,6 +1,6 @@
 package be.jonathancasters.boardgames.statistics
 
-import be.jonathancasters.boardgames.people.Picture
+import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Person
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -19,7 +19,7 @@ private const val LEAST_SPREAD = 4.0
 
 /** Fits the taste map in a picture, and keeps names readable when two people have the same taste. */
 class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
-    data class Dot(val name: String, val picture: Picture, val x: Double, val y: Double)
+    data class Dot(val name: String, val initials: Initials?, val x: Double, val y: Double)
     data class Line(val from: Dot, val to: Dot)
 
     val width = 340
@@ -52,7 +52,7 @@ class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
         val spreadX = places.maxOf { it.x } - left
         val spreadY = places.maxOf { it.y } - places.minOf { it.y }
         val scale = minOf((width - 2 * MARGIN_X) / spreadX.coerceAtLeast(LEAST_SPREAD), MOST_HEIGHT / spreadY.coerceAtLeast(LEAST_SPREAD))
-        return places.map { Dot(nameOf(it.person), it.person.picture, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
+        return places.map { Dot(nameOf(it.person), it.person.initials, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
     }
 
     private fun pushedApart(dots: List<Dot>): List<Dot> = dots.mapIndexed { index, dot ->

@@ -145,7 +145,7 @@ class ManageGamesTest : AppTest() {
 
         val page = friend.get("/mechanics").contentAsString
         assertContains(page, "You roll dice and make the best of what you get.")
-        assertContains(page, "href=\"/?mechanic=$drafting\">See the 1 game on the shelf")
+        assertContains(page, "href=\"/?mechanic=$drafting\">See that game on the shelf")
         assertFalse("mechanic=${mechanic("Dice")}" in page)
         game(GameDetails("Root", mechanicId = drafting))
         assertContains(friend.get("/mechanics").contentAsString, "See the 2 games on the shelf")
@@ -161,7 +161,7 @@ class ManageGamesTest : AppTest() {
 
         save("", "Gooi maar raak.")
         assertContains(browserOf(friend()).get("/mechanics").contentAsString, "Gooi maar raak.")
-        assertContains(save("a".repeat(301), "").contentAsString, "at most 300 characters")
+        assertContains(save("a".repeat(301), "Blijft staan").contentAsString, Regex("at most 300 characters.*Blijft staan", RegexOption.DOT_MATCHES_ALL))
 
         save("", "")
         assertFalse(">Dice<" in browser.get("/mechanics").contentAsString)

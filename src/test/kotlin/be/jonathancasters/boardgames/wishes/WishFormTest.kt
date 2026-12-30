@@ -11,6 +11,7 @@ class WishFormTest {
         listOf(
             "https://gamefound.com/projects/awaken-realms/dragon-eclipse",
             "gamefound.com/projects/awaken-realms/dragon-eclipse/",
+            "https://Gamefound.com/projects/awaken-realms/dragon-eclipse",
             "https://www.gamefound.com/projects/awaken-realms/dragon-eclipse?ref=x#/section",
             " https://gamefound.com/en/projects/awaken-realms/dragon-eclipse/updates/12 ",
         ).forEach { assertEquals("awaken-realms/dragon-eclipse", CampaignAddress.from(it)?.path, it) }
@@ -41,7 +42,9 @@ class WishFormTest {
     fun `accepts only addresses of websites as a shop`() {
         fun shops(typed: String) = WishForm(name = "Azul", shops = typed).toDetails(null).getOrNull()?.shops
         assertEquals(listOf("https://shop.example/azul?x=1", "http://old.example"), shops("shop.example/azul?x=1\r\n http://old.example "))
-        listOf("javascript:alert(1)", "javascript://a.b/%0aalert(1)", "ftp://shop.example", "https://", "two words", "https://a.example/" + "x".repeat(1000)).forEach { assertEquals(null, shops(it), it) }
+        listOf("javascript:alert(1)", "javascript://a.b/%0aalert(1)", "mailto:a@b.example", "https://shop.example@evil.example", "ftp://shop.example", "https://", "two words", "https://a.example/" + "x".repeat(1000)).forEach { assertEquals(null, shops(it), it) }
+        assertEquals(listOf("Https://Shop.example/a%20b%7Cc"), shops("Https://Shop.example/a b|c"))
+        assertEquals("shop.example", shopName("https://Shop.example"))
         assertEquals("shop.example", shopName("https://www.shop.example/azul"))
     }
 }

@@ -11,7 +11,7 @@
             <dl class="facts">
                 <div th:if="${game.fewestPlayers}"><dt th:text="#{game.players}">Players</dt><dd th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</dd></div>
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
-                <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-band(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 (light)</dd></div>
+                <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-level(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 · Easy</dd></div>
             </dl>
         </div>
     </div>
@@ -79,7 +79,7 @@
                 <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
                 <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                 <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
-                <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-band(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Heavy</span></p>
+                <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
                 <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
                 <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
                 <details th:open="${ratedGame == expansion.id}">

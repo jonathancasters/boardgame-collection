@@ -17,6 +17,13 @@ The system SHALL show the first letters of a friend's first name and surname in 
 - **WHEN** the owner adds Anna
 - **THEN** her picture shows A
 
+### Requirement: Own page
+The system SHALL give everyone a page with their own name and picture, from which they sign out on that device.
+
+#### Scenario: Sign out
+- **WHEN** a friend signs out on their own page
+- **THEN** that device no longer shows the collection
+
 ### Requirement: Show who said what
 The system SHALL show pictures next to names with ratings, on the taste map and where the owner chooses players. The name MUST always be there too.
 

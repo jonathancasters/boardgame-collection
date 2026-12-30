@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames
 
+import arrow.core.raise.Raise
+import arrow.core.raise.ensureNotNull
 import java.text.Normalizer
 
 private val controlCharacters = Regex("[\\p{Cc}&&[^\\r\\n\\t]]")
@@ -16,3 +18,7 @@ fun String.forSearch(): String = Normalizer.normalize(cleanLine(), Normalizer.Fo
 
 fun String.cleanText(): String =
     Normalizer.normalize(this, Normalizer.Form.NFC).replace(controlCharacters, "").replace(lineEnds, "\n").trim()
+
+/** Nothing typed is fine, but something wrong is a problem. */
+fun <P, T : Any> Raise<P>.optional(typed: String, problem: P, parse: (String) -> T?): T? =
+    typed.trim().ifEmpty { null }?.let { ensureNotNull(parse(it)) { problem } }

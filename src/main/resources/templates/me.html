@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${me.name}, ~{::main})}">
 <body>
 <main class="me">
-    <h1><th:block th:replace="~{fragments :: picture(${me.picture})}"></th:block> <th:block th:text="${me.name}">Anna</th:block></h1>
+    <h1><th:block th:replace="~{fragments :: picture(${me.initials})}"></th:block> <th:block th:text="${me.name}">Anna</th:block></h1>
 
     <ul class="list" th:if="${me.isOwner}">
         <li><a href="/people"><strong th:text="#{people.title}">People</strong><span class="quiet" th:text="#{me.people}">Invite friends</span></a></li>

@@ -140,16 +140,23 @@ if (next) {
     cards.querySelector(".symbols").hidden = false;
     cards.classList.add("sideways");
     steps.append(...Array.from(cards.children, () => document.createElement("i")));
+    let shown = 0;
     const isLast = () => cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 8;
     const update = () => {
-        if (isLast() && document.activeElement === next) stop.focus();
         next.hidden = isLast();
         stop.classList.toggle("link", !isLast());
         if (isLast()) stop.textContent = next.dataset.last;
         const current = Math.round(cards.scrollLeft / cards.clientWidth);
+        [...cards.children].forEach((step, index) => { step.inert = index !== current; });
+        // Reads the new balloon to people who cannot see it
+        if (current !== shown) cards.children[current].querySelector("h2").focus({ preventScroll: true });
+        shown = current;
         [...steps.children].forEach((step, index) => step.classList.toggle("reached", index <= current));
     };
-    next.addEventListener("click", () => cards.scrollBy({ left: cards.clientWidth, behavior: "smooth" }));
+    next.addEventListener("click", () => {
+        cards.scrollBy({ left: cards.clientWidth, behavior: "smooth" });
+        scrollTo({ top: 0, behavior: "smooth" });
+    });
     cards.addEventListener("scroll", update);
     update();
 }
