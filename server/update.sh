@@ -9,7 +9,8 @@ say() { echo "$(date '+%F %T') $*"; }
 is_built() {
     curl -fsS "https://api.github.com/repos/$1/commits/$2/check-runs" | python3 -c '
 import json, sys
-runs = [run["conclusion"] for run in json.load(sys.stdin)["check_runs"]]
+try: runs = [run["conclusion"] for run in json.load(sys.stdin)["check_runs"]]
+except ValueError: runs = []
 sys.exit(not runs or any(result != "success" for result in runs))'
 }
 
