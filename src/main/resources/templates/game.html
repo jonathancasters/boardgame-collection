@@ -65,6 +65,7 @@
                     <div>
                         <strong th:text="${#temporals.format(play.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.times > 1}" th:text="${play.times} + '×'">2×</span>
                         <p class="quiet" th:unless="${play.players.isEmpty()}" th:text="${#strings.listJoin(play.players, ', ')}">Anna, Bram</p>
+                        <p class="quiet" th:if="${play.place}" th:text="#{plays.at(${play.place})}">At Bram’s</p>
                         <p class="quiet" th:unless="${play.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(play.expansions, ', ')})}">With Pearlbrook</p>
                     </div>
                     <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>

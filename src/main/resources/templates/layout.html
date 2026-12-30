@@ -30,6 +30,8 @@
         <nav class="menu" th:aria-label="#{nav.menu}" th:if="${me != null}" th:with="path=${#strings.substringBefore(here + '?', '?')}">
             <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
             <a href="/wishes" th:aria-current="${#strings.startsWith(path, '/wishes')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{nav.wishes}">Want list</span></a>
+            <button class="add" popovertarget="add" th:if="${me.isOwner}" type="button"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#plus}"/></svg><span th:text="#{add}">Add</span></button>
+            <a href="/journal" th:aria-current="${path == '/journal' or #strings.startsWith(path, '/plays')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{nav.journal}">Played</span></a>
             <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
         </nav>
         <form class="look" data-look-switch method="post" th:action="@{/look}">
@@ -39,6 +41,11 @@
         </form>
         <button class="round profile" popovertarget="profile" th:aria-label="#{nav.profile(${me.firstName})}" th:if="${me != null}" type="button"><th:block th:replace="~{fragments :: picture(${me.initials})}"></th:block></button>
     </div>
+    <nav class="add-menu" id="add" popover th:aria-label="#{add}" th:if="${me != null and me.isOwner}">
+        <a href="/plays/new"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{add.play}">Log a play</span></a>
+        <a data-dialog="wish-dialog" href="/wishes/new"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{wish.new}">Add to the want list</span></a>
+        <a href="/games/new"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{form.title}">Add a game</span></a>
+    </nav>
     <div class="profile-menu" id="profile" popover th:if="${me != null}">
         <p><b th:text="${me.name}">Anna Peeters</b></p>
         <nav th:aria-label="#{nav.profile(${me.firstName})}" th:if="${me.isOwner}">
@@ -50,6 +57,7 @@
     </div>
 </header>
 <main th:replace="${content}"></main>
+<th:block th:if="${me != null and me.isOwner}"><dialog th:replace="~{fragments :: wish-dialog}"></dialog></th:block>
 <footer>
     <nav th:if="${me != null}">
         <a href="/tour" th:text="#{nav.tour}">How it works</a>

@@ -63,6 +63,8 @@
         <legend th:text="#{play-form.expansions}">With which expansions?</legend>
         <label class="chip" th:each="expansion : ${expansions}"><input name="expansions" th:checked="${#sets.contains(form.expansions, expansion.id)}" th:value="${expansion.id}" type="checkbox"><span th:text="${expansion.name}">Pearlbrook</span></label>
     </fieldset>
+    <label for="place" th:text="#{play-form.place}">Where? (you can skip this)</label>
+    <input autocomplete="off" id="place" maxlength="50" name="place" th:placeholder="#{play-form.place.example}" th:value="${form.place}" type="text">
     <label class="photo-picker"><span data-photo-name th:text="${hasPhoto} ? #{play-form.photo.replace} : #{play-form.photo}">Add a photo of the table</span><input accept="image/jpeg,image/png" name="photo" th:data-too-large="#{play-form.photo.too-large}" type="file"></label>
     <p class="quiet" th:text="#{play-form.photo.text}">Your friends see it on the page of this game.</p>
     <label class="check" th:if="${hasPhoto}"><input name="removePhoto" type="checkbox" value="true"> <span th:text="#{play-form.photo.remove}">Remove the photo</span></label>

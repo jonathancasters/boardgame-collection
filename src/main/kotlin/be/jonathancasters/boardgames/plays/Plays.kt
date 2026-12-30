@@ -48,17 +48,17 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
     }
 
     private fun insert(gameId: Long, details: PlayDetails): Long {
-        val id = db.sql("insert into plays (game_id, played_on, times, created_at) values (:game, :date, :times, :now) returning id")
+        val id = db.sql("insert into plays (game_id, played_on, times, place, created_at) values (:game, :date, :times, :place, :now) returning id")
             .param("game", gameId).param("date", details.date).param("times", details.times)
-            .param("now", clock.instant().toDb()).query(Long::class.java).single()
+            .param("place", details.place).param("now", clock.instant().toDb()).query(Long::class.java).single()
         saveExtras(id, gameId, details)
         return id
     }
 
     @Transactional
     fun change(play: Play, details: PlayDetails) {
-        db.sql("update plays set played_on = :date, times = :times where id = :id")
-            .param("date", details.date).param("times", details.times).param("id", play.id).update()
+        db.sql("update plays set played_on = :date, times = :times, place = :place where id = :id")
+            .param("date", details.date).param("times", details.times).param("place", details.place).param("id", play.id).update()
         db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
         db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
         saveExtras(play.id, play.gameId, details)
@@ -110,7 +110,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         return Play(
             id = row.getLong("id"),
             gameId = row.getLong("game_id"),
-            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players")),
+            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players"), row.getString("place")),
             photoAddedAt = row.getTimestamp("photo_added_at")?.toInstant(),
         )
     }

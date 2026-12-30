@@ -17,7 +17,6 @@
         <h2 class="shelf-name" th:text="#{wishes.__${list.key}__}">To buy</h2>
         <div><th:block th:each="wish : ${list.value}" th:insert="~{fragments :: wish(${wish})}"></th:block></div>
     </section>
-    <dialog th:replace="~{fragments :: wish-dialog}"></dialog>
 </main>
 </body>
 </html>

@@ -1,13 +1,18 @@
 package be.jonathancasters.boardgames.plays
 
 import arrow.core.getOrElse
+import arrow.core.raise.Raise
 import arrow.core.raise.either
-import be.jonathancasters.boardgames.games.Game
+import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
+import java.time.Duration
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -20,10 +25,31 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.multipart.MultipartFile
-import java.time.Duration
 
 @Controller
-class PlaysController(private val plays: Plays, private val games: Games, private val calendar: PlayCalendar) {
+class PlaysController(
+    private val plays: Plays,
+    private val games: Games,
+    private val playedGames: PlayedGames,
+    private val otherGames: OtherGames,
+    private val calendar: PlayCalendar,
+) {
+
+    /** The quick way: type the name of any game, also one of someone else. */
+    @GetMapping("/plays/new")
+    fun quickPlay(@ModelAttribute("me") me: Owner, model: Model): String =
+        showForm(PlayForm(PlayDetails(calendar.today(), playerIds = setOf(me.id))), null, null, null, model)
+
+    @PostMapping("/plays/new")
+    fun addQuickly(form: PlayForm, @RequestParam photo: MultipartFile?, @ModelAttribute("me") me: Owner, model: Model, response: HttpServletResponse): Any =
+        save(form, photo, null, null, model, response) { details ->
+            val page = BggPage.from(form.game)
+            val name = page?.name?.ifEmpty { null } ?: form.game.cleanLine()
+            ensure(name.isNotEmpty()) { PlayProblem.GAME_MISSING }
+            ensure(name.length <= 150) { PlayProblem.GAME_TOO_LONG }
+            val game = playedGames.findOrAdd(name, page?.bggId)
+            game to plays.add(game.id, if (game.isOther) details.copy(playerIds = details.playerIds + me.id) else details)
+        }
 
     @GetMapping("/games/{id}/plays/new")
     fun newPlay(@PathVariable id: Long, model: Model): String =
@@ -32,13 +58,13 @@ class PlaysController(private val plays: Plays, private val games: Games, privat
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {
         val game = baseGame(id)
-        return save(form, photo, game, null, model, response) { details -> plays.add(id, details) }
+        return save(form, photo, game, null, model, response) { details -> game to plays.add(id, details) }
     }
 
     @GetMapping("/plays/{id}")
     fun play(@PathVariable id: Long, model: Model): String {
         val play = plays.find(id) ?: notFound()
-        return showForm(PlayForm(play.details), baseGame(play.gameId), play, null, model)
+        return showForm(PlayForm(play.details), playedGames.find(play.gameId), play, null, model)
     }
 
     @PostMapping("/plays/{id}")
@@ -51,16 +77,17 @@ class PlaysController(private val plays: Plays, private val games: Games, privat
         response: HttpServletResponse,
     ): Any {
         val play = plays.find(id) ?: notFound()
-        return save(form, photo, baseGame(play.gameId), play, model, response) { details ->
+        val game = playedGames.find(play.gameId) ?: notFound()
+        return save(form, photo, game, play, model, response) { details ->
             plays.change(play, details)
             if (removePhoto) plays.removePhoto(id)
-            id
+            game to id
         }
     }
 
     @GetMapping("/plays/{id:\\d+}/photo")
     fun photo(@PathVariable id: Long, @ModelAttribute("me") me: Person): ResponseEntity<ByteArray> {
-        val play = plays.find(id)?.takeIf { games.find(it.gameId)?.isVisibleTo(me) == true } ?: notFound()
+        val play = plays.find(id)?.takeIf { me is Owner || games.find(it.gameId)?.isVisibleTo(me) == true } ?: notFound()
         val photo = plays.photoOf(play.id) ?: notFound()
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
             .cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate()).body(photo.jpeg)
@@ -69,40 +96,44 @@ class PlaysController(private val plays: Plays, private val games: Games, privat
     @PostMapping("/plays/{id}/delete")
     fun delete(@PathVariable id: Long): Any {
         val play = plays.find(id) ?: notFound()
+        val game = playedGames.find(play.gameId) ?: notFound()
         plays.delete(id)
-        return goTo("/games/${play.gameId}#plays")
+        otherGames.forgetUnplayed()
+        return goTo(if (game.isOther) game.address else "${game.address}#plays")
     }
 
     private fun save(
         form: PlayForm,
         file: MultipartFile?,
-        game: Game,
+        game: PlayedGame?,
         play: Play?,
         model: Model,
         response: HttpServletResponse,
-        save: (PlayDetails) -> Long,
+        save: Raise<PlayProblem>.(PlayDetails) -> Pair<PlayedGame, Long>,
     ): Any = either {
         val details = form.toDetails(calendar).bind()
         val photo = file?.takeUnless { it.isEmpty }?.let { Photo.of(it.bytes).bind() }
-        val id = save(details)
+        val (played, id) = save(details)
         if (photo != null) plays.addPhoto(id, photo)
-        goTo("${game.address}${if (play == null) "?logged=$id" else ""}#plays")
+        goTo("${played.address}${if (play == null) "?logged=$id" else ""}${if (played.isOther) "" else "#plays"}")
     }.getOrElse { problem ->
         response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
         showForm(form, game, play, problem, model)
     }
 
-    private fun showForm(form: PlayForm, game: Game, play: Play?, problem: PlayProblem?, model: Model): String {
+    private fun showForm(form: PlayForm, game: PlayedGame?, play: Play?, problem: PlayProblem?, model: Model): String {
         model.addAttribute("form", form)
         model.addAttribute("game", game)
         model.addAttribute("play", play)
         model.addAttribute("problem", problem)
-        model.addAttribute("expansions", games.expansionsOf(game.id).filter { it.isInCollection || it.id in form.expansions })
+        model.addAttribute("expansions", game?.let { games.expansionsOf(it.id) }.orEmpty().filter { it.isInCollection || it.id in form.expansions })
+        if (game == null) model.addAttribute("knownGames", (games.all().filterNot { it.isExpansion }.map { it.name } + otherGames.all().map { it.name }).sorted())
+        model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
         model.addAttribute("people", plays.peopleByLastPlay())
         model.addAttribute("start", calendar.start)
         model.addAttribute("today", calendar.today())
         return "play-form"
     }
 
-    private fun baseGame(id: Long): Game = games.find(id)?.takeUnless { it.isExpansion } ?: notFound()
+    private fun baseGame(id: Long): PlayedGame = playedGames.find(id)?.takeUnless { it.isOther } ?: notFound()
 }

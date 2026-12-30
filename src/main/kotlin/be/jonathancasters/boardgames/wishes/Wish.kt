@@ -7,7 +7,9 @@ import arrow.core.raise.ensure
 import arrow.core.raise.zipOrAccumulate
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
+import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.bggIdFrom
+import be.jonathancasters.boardgames.games.readable
 import be.jonathancasters.boardgames.optional
 import java.net.URI
 import java.time.LocalDate
@@ -53,8 +55,6 @@ value class CampaignAddress(val link: String) {
     }
 }
 
-private fun readable(partOfAddress: String) = partOfAddress.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
-
 /** The form as it was typed, so nothing is lost when something needs a correction. */
 data class WishForm(
     val name: String = "",
@@ -79,18 +79,14 @@ enum class WishProblem(val field: String) {
     NOTE_TOO_LONG("note"),
 }
 
-/** Instead of a name, people can paste the address of the game on BoardGameGeek. */
-private val bggPage = Regex("^\\S*boardgamegeek\\.com/boardgame(?:expansion)?/(\\d+)(?:/([\\w-]+))?\\S*$", RegexOption.IGNORE_CASE)
-
-/** A wish without a name takes the name of its campaign. */
+/** Instead of a name, people can paste the address on BoardGameGeek. Without a name, a wish takes that of its campaign. */
 fun WishForm.toDetails(campaignName: String?): EitherNel<WishProblem, WishDetails> = either {
-    val page = bggPage.find(name.trim())?.groupValues
-    val typedName = if (page == null) name.cleanLine() else readable(page[2])
+    val page = BggPage.from(name)
     zipOrAccumulate(
-        { nameFrom(typedName.ifEmpty { campaignName.orEmpty() }) },
+        { nameFrom((page?.name ?: name.cleanLine()).ifEmpty { campaignName.orEmpty() }) },
         { optional(campaign, WishProblem.CAMPAIGN_INVALID, CampaignAddress::from) },
         { optional(campaignEnds, WishProblem.CAMPAIGN_ENDS_INVALID) { runCatching { LocalDate.parse(it) }.getOrNull()?.takeIf { day -> day.year in 2000..2100 } } },
-        { optional(bgg.ifBlank { page?.get(1).orEmpty() }, WishProblem.BGG_INVALID, ::bggIdFrom) },
+        { optional(bgg.ifBlank { page?.bggId?.toString().orEmpty() }, WishProblem.BGG_INVALID, ::bggIdFrom) },
         { optional(expected.cleanLine(), WishProblem.EXPECTED_TOO_LONG) { text -> text.takeIf { it.length <= 50 } } },
         { shops.lines().filter { it.isNotBlank() }.mapNotNull { optional(it, WishProblem.SHOP_INVALID, ::webAddressFrom) } },
         { optional(note.cleanText(), WishProblem.NOTE_TOO_LONG) { text -> text.takeIf { it.length <= 1000 } } },

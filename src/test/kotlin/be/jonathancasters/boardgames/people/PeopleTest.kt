@@ -92,7 +92,7 @@ class PeopleTest : AppTest() {
         assertContains(adding.contentAsString, "already has that name")
         assertContains(adding.contentAsString, "value=\"anna\"")
         assertContains(adding.contentAsString, "checked=\"checked\"")
-        assertFalse("checked" in browser.post("/people", "name" to "anna").contentAsString)
+        assertFalse(Regex("name=\"invite\"[^>]*checked|checked[^>]*name=\"invite\"") in browser.post("/people", "name" to "anna").contentAsString)
 
         val bram = friend("Bram")
         assertEquals(422, browser.post("/people/${bram.id}/name", "name" to "Anna").status)

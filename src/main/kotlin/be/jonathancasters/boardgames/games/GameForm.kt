@@ -6,6 +6,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.zipOrAccumulate
 import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.optional
 import java.math.BigDecimal
 
@@ -21,6 +22,8 @@ data class GameForm(
     val tags: Set<Long> = emptySet(),
     /** The wish that came true with this game. */
     val wish: Long? = null,
+    /** The game as it was played elsewhere before. */
+    val playedElsewhere: Long? = null,
 )
 
 enum class GameProblem(val field: String) {
@@ -83,3 +86,21 @@ private val bggAddress = Regex("boardgamegeek\\.com/boardgame(?:expansion)?/(\\d
 
 fun bggIdFrom(text: String): Int? =
     (bggAddress.find(text)?.groupValues?.get(1) ?: text).toIntOrNull()?.takeIf { it > 0 }
+
+/** What an address on BoardGameGeek tells: its number and, without punctuation, its name. */
+data class BggPage(val bggId: Int, val name: String) {
+    companion object {
+        private val address = Regex("^\\S*boardgamegeek\\.com/boardgame(?:expansion)?/(\\d+)(?:/([\\w-]+))?\\S*$", RegexOption.IGNORE_CASE)
+
+        fun from(typed: String): BggPage? = address.find(typed.trim())?.destructured?.let { (number, name) ->
+            number.toIntOrNull()?.takeIf { it > 0 }?.let { BggPage(it, readable(name)) }
+        }
+    }
+}
+
+/** "dragon-eclipse" is shown as "Dragon eclipse". */
+fun readable(partOfAddress: String): String = partOfAddress.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
+
+/** The number decides, and without a number the name does, whatever its capitals and accents. */
+fun isSame(name: String, bggId: Int?, otherName: String, otherBggId: Int?): Boolean =
+    if (bggId != null && otherBggId != null) bggId == otherBggId else name.forSearch() == otherName.forSearch()

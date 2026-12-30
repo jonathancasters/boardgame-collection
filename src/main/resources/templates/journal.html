@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{journal.title(${'' + journal.year})}, ~{::main})}">
+<body>
+<main class="wide">
+    <div class="heading">
+        <h1 th:text="#{journal.title(${'' + journal.year})}">What I played in 2027</h1>
+        <a class="button" href="/plays/new" th:text="#{add.play}">Log a play</a>
+    </div>
+    <nav class="years" th:aria-label="#{journal.years}" th:if="${journal.years.size() > 1}">
+        <a th:aria-current="${year == journal.year} ? 'page'" th:each="year : ${journal.years}" th:href="@{/journal(year=${year})}" th:text="${year}">2027</a>
+    </nav>
+    <th:block th:each="entry : ${journal.entries}"><form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}" th:each="play : ${entry.plays}" th:if="${#strings.equals(param.logged, play.id)}">
+        <span th:text="#{plays.logged}">Logged.</span>
+        <button class="link" th:text="#{plays.logged.undo}">Undo</button>
+    </form></th:block>
+
+    <section class="tile" th:if="${journal.entries.isEmpty()}">
+        <h2 th:text="#{journal.empty.title}">Nothing played yet</h2>
+        <p th:text="${countingStarts} ? #{plays.start(${countingStarts == null ? '' : #temporals.format(countingStarts, 'd MMMM yyyy', #locale)})} : #{journal.empty.text}">Log a play, also of a game that is not yours.</p>
+    </section>
+
+    <dl class="glance three" th:unless="${journal.entries.isEmpty()}">
+        <div><dd th:text="${journal.gameCount}">12</dd><dt th:text="#{journal.glance.games}">different games</dt></div>
+        <div><dd th:text="${journal.playCount}">31</dd><dt th:text="#{journal.glance.plays}">times played</dt></div>
+        <div><dd th:text="${journal.otherCount}">4</dd><dt th:text="#{journal.glance.others}">games that aren’t mine</dt></div>
+    </dl>
+
+    <ol class="journal">
+        <li class="tile" th:each="entry : ${journal.entries}" th:id="|game-${entry.id}|">
+            <div class="title">
+                <h2><a th:href="@{/games/{id}(id=${entry.id})}" th:text="${entry.name}" th:unless="${entry.owned.name() == 'NEVER'}">Azul</a><th:block th:if="${entry.owned.name() == 'NEVER'}" th:text="${entry.name}">Heat</th:block></h2>
+                <b class="times" th:text="${entry.times} + '×'">3×</b>
+            </div>
+            <p class="quiet">
+                <span class="label" th:unless="${entry.owned.name() == 'YES'}" th:text="#{journal.owned.__${entry.owned}__}">Not mine</span>
+                <span th:if="${entry.score}"><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><span class="hidden" th:text="#{journal.score}">My score</span> <b th:text="${entry.score}">8</b> ·</span>
+                <span th:text="#{journal.last(${#temporals.format(entry.last, 'd MMMM', #locale)})}">last on 12 January</span><span th:unless="${entry.places.isEmpty()}" th:text="' · ' + ${#strings.listJoin(entry.places, ', ')}"> · Bram</span>
+            </p>
+            <details>
+                <summary th:text="${entry.plays.size() == 1} ? #{journal.plays.one} : #{journal.plays(${entry.plays.size()})}">3 evenings</summary>
+                <ul class="plays">
+                    <li th:each="play : ${entry.plays}">
+                        <div>
+                            <strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.details.times > 1}" th:text="${play.details.times} + '×'">2×</span>
+                            <p class="quiet" th:if="${play.details.place}" th:text="#{plays.at(${play.details.place})}">At Bram’s</p>
+                            <p class="quiet" th:unless="${play.details.playerIds.isEmpty()}"><th:block th:each="player, row : ${play.details.playerIds}"><th:block th:text="${names.get(player)}">Anna</th:block><th:block th:unless="${row.last}">, </th:block></th:block></p>
+                            <a th:href="${play.photoAddress}" th:if="${play.photoAddress}"><img class="table-photo" loading="lazy" th:alt="#{photos.alt(${entry.name}, ${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:src="${play.photoAddress}"></a>
+                        </div>
+                        <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>
+                    </li>
+                </ul>
+            </details>
+            <th:block th:if="${entry.owned.name() == 'NEVER'}">
+                <details>
+                    <summary th:text="${entry.score} ? #{journal.score.change} : #{journal.score.add}">Give it a score</summary>
+                    <form class="rating" method="post" th:action="@{/journal/{id}/score(id=${entry.id})}">
+                        <input name="year" th:value="${journal.year}" type="hidden">
+                        <fieldset class="scores">
+                            <legend class="hidden" th:text="#{rating.score.of(${entry.name})}">Your score for Heat</legend>
+                            <th:block th:replace="~{fragments :: scale('score', 'score-' + ${entry.id}, '' + ${entry.score}, null)}"></th:block>
+                        </fieldset>
+                        <button th:text="#{rating.save}">Save my score</button>
+                    </form>
+                </details>
+                <form class="buttons" method="post" th:action="@{/wishes}">
+                    <input name="name" th:value="${entry.name}" type="hidden"><input name="bgg" th:value="${entry.bggId}" type="hidden"><input name="stage" type="hidden" value="TO_LOOK_INTO">
+                    <button class="second" th:text="#{journal.wish}" th:unless="${#sets.contains(wished, T(be.jonathancasters.boardgames.TextKt).forSearch(entry.name))}">On my want list</button>
+                    <a href="/wishes" th:if="${#sets.contains(wished, T(be.jonathancasters.boardgames.TextKt).forSearch(entry.name))}" th:text="#{journal.wished}">On your want list</a>
+                    <a th:href="@{/games/new(playedElsewhere=${entry.id})}" th:text="#{journal.mine}">It’s mine now</a>
+                </form>
+            </th:block>
+        </li>
+    </ol>
+</main>
+</body>
+</html>

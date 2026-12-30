@@ -22,7 +22,7 @@ class GamePage(
     private val plays: Plays,
     private val calendar: PlayCalendar,
 ) {
-    data class PlayView(val id: Long, val date: LocalDate, val times: Int, val expansions: List<String>, val players: List<String>)
+    data class PlayView(val id: Long, val date: LocalDate, val times: Int, val place: String?, val expansions: List<String>, val players: List<String>)
 
     data class PhotoView(val address: String, val date: LocalDate)
 
@@ -51,6 +51,7 @@ class GamePage(
         id = play.id,
         date = play.details.date,
         times = play.details.times,
+        place = play.details.place,
         expansions = expansions.filter { it.id in play.details.expansionIds }.map { it.name },
         players = everyone.filter { it.id in play.details.playerIds }.map { it.name },
     )

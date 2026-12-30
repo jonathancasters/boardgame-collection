@@ -2,10 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{games.title(${ownerName})}, ~{::main})}">
 <body>
 <main class="wide">
-    <div class="heading">
-        <h1 th:text="#{games.title(${ownerName})}">The game shelf</h1>
-        <a class="button" href="/games/new" th:if="${me.isOwner}" th:text="#{games.add}">Add a game</a>
-    </div>
+    <h1 th:text="#{games.title(${ownerName})}">The game shelf</h1>
 
     <section class="tile" th:unless="${hasGames}">
         <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">

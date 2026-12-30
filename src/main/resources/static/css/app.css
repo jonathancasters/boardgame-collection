@@ -67,13 +67,25 @@ body {
 .menu a { display: flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--quiet); font-weight: 700; text-decoration: none; }
 .menu svg { flex: none; width: 1.5rem; height: 1.5rem; }
 .menu [aria-current] { color: var(--main); }
-@media (max-width: 44rem) {
+.menu .add { display: flex; align-items: center; gap: .375rem; min-height: 40px; margin: 0; padding: .375rem 1.125rem .375rem .875rem; }
+.add-menu { position: fixed; padding: .5rem; border: 0; border-radius: var(--radius); background: var(--tile); color: inherit; box-shadow: 0 var(--press) 0 var(--edge), 0 .75rem 2rem rgb(0 0 0 / .3); }
+.add-menu a { display: flex; align-items: center; gap: .875rem; min-height: 52px; padding: .5rem 1rem; border-radius: 12px; color: inherit; font-weight: 700; text-decoration: none; }
+.add-menu a:hover { background: var(--field); }
+.add-menu svg { width: 1.625rem; height: 1.625rem; color: var(--main); }
+@media (max-width: 56rem) {
     body:has(.menu) { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
     .menu { position: fixed; z-index: 2; inset: auto 0 0; justify-content: space-around; padding: .25rem .25rem env(safe-area-inset-bottom); border-top: 2px solid var(--edge); background: var(--tile); }
     .menu a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: .125rem; min-width: 0; min-height: 3.375rem; font-size: .75rem; line-height: 1.1; }
+    .menu .add { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 3.375rem; padding: 0; background: none; box-shadow: none; }
+    .menu .add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .menu .add svg { width: 3rem; height: 3rem; padding: .75rem; border-radius: 50%; background: var(--main); color: var(--on-main); box-shadow: 0 3px 0 var(--main-edge); }
+    .add-menu { inset: auto auto calc(4.75rem + env(safe-area-inset-bottom)) 50%; width: max-content; max-width: calc(100vw - 2rem); transform: translateX(-50%); }
 }
-@media (min-width: 44.01rem) {
-    .menu { gap: .375rem; margin-right: auto; }
+@media (max-width: 359px) { .menu a { font-size: .6875rem; } }
+@media (min-width: 56.01rem) {
+    .menu { flex: 1; gap: .375rem; white-space: nowrap; }
+    .menu .add { order: 1; margin-inline: auto .75rem; }
+    .add-menu { inset: calc(4.125rem + env(safe-area-inset-top)) max(6.5rem, 50vw - 31.5rem) auto auto; }
     .brand { margin-right: 2.5rem; }
     .menu a { padding-inline: 1rem; border-radius: 999px; }
     .menu a:hover { background: var(--field); }
@@ -81,7 +93,7 @@ body {
     .menu svg { width: 1.25rem; height: 1.25rem; }
 }
 
-@media (min-width: 44.01rem) and (max-width: 58rem) {
+@media (min-width: 56.01rem) and (max-width: 68rem) {
     .menu svg { display: none; }
     .menu a { padding-inline: .75rem; }
     .brand { margin-right: 1rem; }
@@ -413,7 +425,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .tour .tile p:last-child { margin: 0; }
 .tour .tile .scene { max-width: 13rem; margin: 0 auto; }
 .tour > .buttons { position: sticky; bottom: 0; padding-top: .75rem; background: var(--wall); }
-@media (max-width: 44rem) {
+@media (max-width: 56rem) {
     body:has(.tour) { padding-bottom: env(safe-area-inset-bottom); }
     body:has(.tour) .menu, body:has(.tour) footer { display: none; }
     main.tour { padding-bottom: 0; }
@@ -461,6 +473,24 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .kinds input:checked + span { border-color: var(--main); }
 .kinds input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
 .quick:not(:has([value=shop]:checked)) .for-shop, .quick:not(:has([value=campaign]:checked)) .for-campaign, .quick:not(:has([name=kind]:checked)) .next { display: none; }
+
+/* What the owner played */
+.years { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.years a { display: flex; align-items: center; min-height: 44px; padding-inline: 1rem; border-radius: 999px; background: var(--tile); color: inherit; font-weight: 700; text-decoration: none; }
+.years [aria-current] { background: var(--main); color: var(--on-main); }
+.glance.three { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.glance.three div { padding-inline: .75rem; }
+@media (max-width: 359px) { .glance.three { grid-template-columns: 1fr 1fr; } }
+.journal { margin: 0; padding: 0; list-style: none; }
+.journal .title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.journal h2 { min-width: 0; }
+.journal h2 a { color: inherit; }
+.journal .times { font: 600 1.5rem Fraunces, Georgia, serif; }
+.journal p { margin-bottom: .25rem; }
+.journal details { margin-top: .25rem; }
+.journal details form { display: block; margin: 0; }
+.journal .buttons { margin-top: .5rem; }
+.table-photo { display: block; width: 100%; max-width: 14rem; margin-top: .5rem; border-radius: 12px; }
 
 /* Statistics */
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
@@ -578,4 +608,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 
     .wishes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
     .wishes .tile { margin: 0; }
+
+    .journal { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; align-items: start; }
+    .journal .tile { margin: 0; }
 }

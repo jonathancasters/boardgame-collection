@@ -29,15 +29,13 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         db.sql("$SELECT_GAMES where g.base_game_id = :id order by lower(g.name)").param("id", gameId)
             .query { row, _ -> gameFrom(row) }.list()
 
+    /** A game that was played elsewhere before stays the same game when it comes to the shelf, with its plays. */
     @Transactional
-    fun add(details: GameDetails, baseGameId: Long? = null): Either<GameProblem, Long> = either {
+    fun add(details: GameDetails, baseGameId: Long? = null, playedElsewhere: Long? = null): Either<GameProblem, Long> = either {
         ensure(findByBggId(details.bggId) == null) { GameProblem.BGG_TAKEN }
-        val id = db.sql(
-            """
-            insert into games (base_game_id, name, mechanic_id, min_players, max_players, playtime_minutes, complexity, bgg_id, created_at)
-            values (:base, :name, :mechanic, :min, :max, :playtime, :complexity, :bgg, :now) returning id
-            """,
-        ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
+        val known = if (baseGameId == null) findElsewhere(details, playedElsewhere) else null
+        freeNumber(details.bggId, known)
+        val id = known?.also { save(it, details) } ?: insert(details, baseGameId)
         db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
             .param("id", id).param("now", clock.instant().toDb()).update()
         saveTags(id, details.tagIds)
@@ -47,6 +45,21 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     @Transactional
     fun change(id: Long, details: GameDetails): Either<GameProblem, Long> = either {
         ensure(findByBggId(details.bggId).let { it == null || it.id == id }) { GameProblem.BGG_TAKEN }
+        freeNumber(details.bggId, id)
+        save(id, details)
+        saveTags(id, details.tagIds)
+        id
+    }
+
+    private fun insert(details: GameDetails, baseGameId: Long?): Long =
+        db.sql(
+            """
+            insert into games (base_game_id, name, mechanic_id, min_players, max_players, playtime_minutes, complexity, bgg_id, created_at)
+            values (:base, :name, :mechanic, :min, :max, :playtime, :complexity, :bgg, :now) returning id
+            """,
+        ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
+
+    private fun save(id: Long, details: GameDetails) {
         db.sql(
             """
             update games set name = :name, mechanic_id = :mechanic, min_players = :min, max_players = :max,
@@ -54,8 +67,26 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
             where id = :id
             """,
         ).details(details).param("id", id).update()
-        saveTags(id, details.tagIds)
-        id
+    }
+
+    private fun findElsewhere(details: GameDetails, chosen: Long?): Long? =
+        db.sql(
+            """
+            select g.id from games g
+            where not exists (select from collection_items c where c.game_id = g.id)
+                and (g.id = cast(:chosen as bigint) or g.bgg_id = cast(:bgg as int) or lower(g.name) = lower(:name))
+            order by g.id = cast(:chosen as bigint) desc nulls last, g.bgg_id = cast(:bgg as int) desc nulls last limit 1
+            """,
+        ).param("chosen", chosen).param("bgg", details.bggId).param("name", details.name).query(Long::class.java).optional().orElse(null)
+
+    /** A number belongs to the game on the shelf, also when a game of someone else had it first. */
+    private fun freeNumber(bggId: Int?, except: Long?) {
+        db.sql(
+            """
+            update games g set bgg_id = null where bgg_id = cast(:bgg as int) and id is distinct from cast(:except as bigint)
+                and not exists (select from collection_items c where c.game_id = g.id)
+            """,
+        ).param("bgg", bggId).param("except", except).update()
     }
 
     @Transactional

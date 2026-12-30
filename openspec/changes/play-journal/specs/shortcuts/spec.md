@@ -1,0 +1,18 @@
+# Spec Delta
+
+## Purpose
+
+Brings what the owner does most often within one or two taps, wherever they are in the app.
+
+## ADDED Requirements
+
+### Requirement: Add from every page
+The system SHALL offer the owner one button on every page that leads to logging a play, adding a wish and adding a game, in that order. Friends do not see it.
+
+#### Scenario: At the table
+- **WHEN** the owner taps the button on any page
+- **THEN** they can choose to log a play, add a wish or add a game
+
+#### Scenario: Friend
+- **WHEN** a friend opens a page
+- **THEN** the button is not there

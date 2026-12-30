@@ -2,11 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${play == null} ? #{play-form.title} : #{play-form.change}, ~{::main})}">
 <body>
 <main>
-    <p><a th:href="@{/games/{id}(id=${game.id})}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
+    <p th:if="${game}"><a th:href="${game.address}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
     <h1 th:text="${play == null} ? #{play-form.title} : #{play-form.change}">Log a play</h1>
-    <form class="tile" enctype="multipart/form-data" method="post" novalidate th:action="${play == null} ? @{/games/{id}/plays(id=${game.id})} : @{/plays/{id}(id=${play.id})}">
+    <p class="notice" th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
+    <form class="tile" enctype="multipart/form-data" method="post" novalidate th:action="${game == null} ? @{/plays/new} : (${play == null} ? @{/games/{id}/plays(id=${game.id})} : @{/plays/{id}(id=${play.id})})">
         <p class="problem" role="alert" th:if="${problem}" th:text="#{play-form.problem.__${problem}__(${#temporals.format(start, 'd MMMM yyyy', #locale)})}">Choose a day.</p>
-        <th:block th:replace="~{fragments :: play-fields(${form}, ${people}, ${expansions}, ${start}, ${today}, true, ${play?.photoAddress != null})}"></th:block>
+        <th:block th:if="${game == null}">
+            <label for="game" th:text="#{play-form.game}">Which game?</label>
+            <input autocomplete="off" id="game" list="known-games" maxlength="400" name="game" th:value="${form.game}" type="text">
+            <datalist id="known-games"><option th:each="name : ${knownGames}" th:value="${name}"></option></datalist>
+            <p class="quiet" th:text="#{play-form.game.help}">Yours or somebody else’s.</p>
+        </th:block>
+        <th:block th:replace="~{fragments :: play-fields(${form}, ${people}, ${expansions}, ${start}, ${today}, ${game != null}, ${play?.photoAddress != null})}"></th:block>
         <button th:text="#{form.save}">Save</button>
     </form>
     <form method="post" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${play != null}">

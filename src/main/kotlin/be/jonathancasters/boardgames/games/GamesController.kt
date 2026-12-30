@@ -4,6 +4,7 @@ import arrow.core.flatMap
 import arrow.core.toEitherNel
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.People
+import be.jonathancasters.boardgames.plays.OtherGames
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
@@ -30,6 +31,7 @@ class GamesController(
     private val gamePage: GamePage,
     private val tour: Tour,
     private val wishes: Wishes,
+    private val otherGames: OtherGames,
 ) {
 
     @GetMapping("/")
@@ -76,8 +78,8 @@ class GamesController(
     }
 
     @GetMapping("/games/new")
-    fun newGame(@RequestParam wish: Long?, model: Model, locale: Locale): String =
-        showForm(formFor(wish), null, null, emptyList(), model, locale)
+    fun newGame(@RequestParam wish: Long?, @RequestParam playedElsewhere: Long?, model: Model, locale: Locale): String =
+        showForm(formFor(wish, playedElsewhere), null, null, emptyList(), model, locale)
 
     @PostMapping("/games")
     fun addGame(form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
@@ -85,7 +87,7 @@ class GamesController(
 
     @GetMapping("/games/{id}/expansions/new")
     fun newExpansion(@PathVariable id: Long, @RequestParam wish: Long?, model: Model, locale: Locale): String =
-        showForm(formFor(wish), null, baseGame(id), emptyList(), model, locale)
+        showForm(formFor(wish, null), null, baseGame(id), emptyList(), model, locale)
 
     @PostMapping("/games/{id}/expansions")
     fun addExpansion(@PathVariable id: Long, form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
@@ -139,7 +141,7 @@ class GamesController(
     private fun save(form: GameForm, game: Game?, base: Game?, model: Model, locale: Locale, response: HttpServletResponse): Any =
         withoutDeletedLabels(form).toDetails(isExpansion = base != null)
             .flatMap { details ->
-                val saved = if (game == null) games.add(details, base?.id) else games.change(game.id, details)
+                val saved = if (game == null) games.add(details, base?.id, form.playedElsewhere) else games.change(game.id, details)
                 saved.onLeft { model.addAttribute("sameNumber", games.findByBggId(details.bggId)) }.toEitherNel()
             }
             .fold(
@@ -168,9 +170,13 @@ class GamesController(
         return "game-form"
     }
 
-    /** What is known about a wish does not have to be typed again when it arrives. */
-    private fun formFor(wish: Long?): GameForm =
-        wish?.let(wishes::find)?.let { GameForm(name = it.details.name, bgg = it.details.bggId?.toString().orEmpty(), wish = it.id) } ?: GameForm()
+    /** What is known about a wish or a game of someone else does not have to be typed again. */
+    private fun formFor(wish: Long?, playedElsewhere: Long?): GameForm {
+        fun form(name: String, bggId: Int?) = GameForm(name = name, bgg = bggId?.toString().orEmpty())
+        return wish?.let(wishes::find)?.let { form(it.details.name, it.details.bggId).copy(wish = it.id) }
+            ?: playedElsewhere?.let(otherGames::find)?.let { form(it.name, it.bggId).copy(playedElsewhere = it.id) }
+            ?: GameForm()
+    }
 
     private fun formOf(details: GameDetails, locale: Locale) = GameForm(
         name = details.name,

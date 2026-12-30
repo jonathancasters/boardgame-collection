@@ -87,6 +87,7 @@ document.addEventListener("click", (event) => {
         const date = dialog.querySelector("[name=date]");
         if (date && date.max !== today) return; // Open since yesterday: the link has the right day
         event.preventDefault();
+        opener.closest("[popover]")?.hidePopover();
         dialog.showModal();
     } else if (event.target.closest("[data-close]") || isBeside(event.target, event)) {
         event.target.closest("dialog").close();

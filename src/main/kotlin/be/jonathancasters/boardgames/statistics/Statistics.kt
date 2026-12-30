@@ -31,11 +31,13 @@ data class Judge(val person: Person, val average: Double, val ratings: Int)
 /** What the collection, ratings and plays say together. Counts base games that are in the collection. */
 class Statistics(
     allGames: List<Game>,
-    private val allPlays: List<Play>,
+    playsAnywhere: List<Play>,
     allRatings: Map<Long, GameRatings>,
     private val people: List<Person>,
     private val today: LocalDate,
 ) {
+    /** Not those of games that others own. */
+    private val allPlays = playsAnywhere.filter { play -> allGames.any { it.id == play.gameId } }
     private val games = allGames.filter { it.isInCollection && !it.isExpansion }
     private val gamesById = games.associateBy { it.id }
     private val plays = allPlays.filter { it.gameId in gamesById }

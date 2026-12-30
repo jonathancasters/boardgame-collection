@@ -21,6 +21,20 @@ The system SHALL let the owner log a play of a game that is not on the shelf, wi
 - **WHEN** the owner types the name of a game that is on the shelf
 - **THEN** that game is offered, so the play counts for the owner's own game. The same goes for a game that he sold
 
+### Requirement: Log a play from anywhere
+The system SHALL let the owner log a play without opening a game first, by typing its name or its address on BoardGameGeek. The owner is chosen as a player from the start.
+
+#### Scenario: Quick log
+- **WHEN** the owner types the name of a game on the shelf and saves
+- **THEN** one play of today is logged for that game, with the owner as a player, and the owner can undo it
+
+### Requirement: Score a game of someone else
+The system SHALL let the owner give a game that is not on the shelf a score from 1 to 10. Friends MUST NOT see it as long as the game is not on the shelf.
+
+#### Scenario: Worth buying
+- **WHEN** the owner gives Heat an 8
+- **THEN** the journal shows that 8 with Heat, and friends see it nowhere
+
 ### Requirement: Keep other people's games off the shelf
 The system SHALL keep games that the owner does not own out of the shelf, its totals and the statistics of the collection, and MUST NOT show them to friends.
 
@@ -56,7 +70,11 @@ The system SHALL let the owner put a game from the journal on the want list, or 
 
 #### Scenario: Bought it
 - **WHEN** the owner played Heat twice at Bram's and then adds it to the shelf from the journal
-- **THEN** Heat stands on the shelf with two plays, also for friends, who do not see where those were
+- **THEN** Heat stands on the shelf with its two plays and the owner's score, also for friends, who do not see where those plays were
+
+#### Scenario: Bought it in another way
+- **WHEN** Heat is in the journal, and the owner adds a new game with the same name or BGG number to the shelf
+- **THEN** it is the same game, with its plays
 
 ### Requirement: Correct the journal
 The system SHALL let the owner change or delete a play in the journal. A game that is not on the shelf leaves the journal with its last play.
