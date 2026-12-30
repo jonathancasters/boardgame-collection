@@ -101,6 +101,10 @@ data class BggPage(val bggId: Int, val name: String) {
 /** "dragon-eclipse" is shown as "Dragon eclipse". */
 fun readable(partOfAddress: String): String = partOfAddress.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
 
-/** The number decides, and without a number the name does, whatever its capitals and accents. */
-fun isSame(name: String, bggId: Int?, otherName: String, otherBggId: Int?): Boolean =
-    if (bggId != null && otherBggId != null) bggId == otherBggId else name.forSearch() == otherName.forSearch()
+private val notInAddress = Regex("[^\\p{L}\\p{N}]")
+
+/** The number decides. Without a number the name does, whatever its capitals, accents and punctuation, because an address has none. */
+fun isSame(name: String, bggId: Int?, otherName: String, otherBggId: Int?): Boolean {
+    fun letters(text: String) = text.forSearch().let { it.replace(notInAddress, "").ifEmpty { it } }
+    return if (bggId != null && otherBggId != null) bggId == otherBggId else letters(name) == letters(otherName)
+}

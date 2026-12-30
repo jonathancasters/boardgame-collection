@@ -81,6 +81,10 @@ The system SHALL place everyone who rated a game that someone else rated too on 
 - **WHEN** four people rated only one game, the same one
 - **THEN** all four are on the map, and the map says that their places are still a guess
 
+#### Scenario: Two circles of friends
+- **WHEN** Bram and Cato rated the same game, and Daan and Emma rated another one
+- **THEN** all four are on the map, and the map says that the distance between the two pairs means nothing yet
+
 #### Scenario: Someone who never rated
 - **WHEN** the owner added someone only as a player, and a friend opens the statistics
 - **THEN** the friend does not see that name

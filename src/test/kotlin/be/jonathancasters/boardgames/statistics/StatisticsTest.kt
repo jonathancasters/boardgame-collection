@@ -167,6 +167,17 @@ class StatisticsTest {
     }
 
     @Test
+    @Covers("statistics / Two circles of friends")
+    fun `people who cannot be compared stand apart on the same map`() {
+        val map = tasteOf(ratingsOf(scores(anna to 9, bram to 9), scores(cato to 2, daan to 3))).tasteMap!!
+        assertEquals(setOf<Person>(anna, bram, cato, daan), map.places.map { it.person }.toSet())
+        assertTrue(map.hasUnknownDistances)
+        assertTrue(map.distance(anna, cato) > 1.5 && map.distance(bram, daan) > 1.5)
+        assertEquals(1.0, map.distance(cato, daan), ANY)
+        assertFalse(tasteOf(ratingsOf(scores(anna to 9, bram to 2))).tasteMap!!.hasUnknownDistances)
+    }
+
+    @Test
     fun `the picture keeps the proportions of the map and lies flat`() {
         val games = (1L..3L).associateWith { scores(jonathan to 1, anna to 4, bram to 10) }
         val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!) { it.name }

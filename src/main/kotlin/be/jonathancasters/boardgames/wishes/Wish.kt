@@ -66,7 +66,15 @@ data class WishForm(
     val expected: String = "",
     val shops: String = "",
     val note: String = "",
-)
+    /** Only from the popup, that asks either for a name or for a campaign. */
+    val kind: String = "",
+) {
+    fun onlyWhatWasAsked() = when (kind) {
+        "shop" -> copy(campaign = "")
+        "campaign" -> copy(name = "")
+        else -> this
+    }
+}
 
 enum class WishProblem(val field: String) {
     NAME_MISSING("name"),

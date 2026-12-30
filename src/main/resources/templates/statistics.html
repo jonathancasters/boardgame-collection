@@ -41,13 +41,14 @@
             <svg class="map" role="group" th:aria-label="#{statistics.map.title}" th:viewBox="|0 0 ${map.width} ${map.height}|">
                 <g th:class="|cloud cloud-${row.index % 4}|" th:each="cloud, row : ${map.clouds}"><line th:each="link : ${cloud.links}" th:x1="${link.first.x}" th:x2="${link.second.x}" th:y1="${link.first.y}" th:y2="${link.second.y}"/><circle r="38" th:cx="${dot.x}" th:cy="${dot.y}" th:each="dot : ${cloud.dots}"/></g>
                 <line th:class="${line.isCertain} ? 'bond' : 'bond guess'" th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
-                <text class="team" th:each="cloud : ${map.clouds}" th:if="${cloud.game}" th:text="#{statistics.map.team(${cloud.game})}" th:x="${cloud.x}" th:y="${cloud.top - 44}">Team Azul</text>
+                <text class="team" th:each="cloud : ${map.clouds}" th:if="${cloud.game}" th:text="#{statistics.map.team(${cloud.game})}" th:x="${cloud.nameX}" th:y="${cloud.top - 44}">Team Azul</text>
                 <th:block th:each="dot : ${map.dots}">
                     <a data-taste th:aria-label="${dot.name}" th:href="|#taste-${dot.person.id}|" th:if="${statistics}"><g th:replace="~{fragments :: dot(${dot})}"></g></a>
                     <g th:replace="~{fragments :: dot(${dot})}" th:unless="${statistics}"></g>
                 </th:block>
             </svg>
             <p class="quiet" th:if="${map.hasGuesses}" th:text="#{statistics.map.guess(${needed})}">Dashed lines are a guess.</p>
+            <p class="quiet" th:if="${map.hasUnknownDistances}" th:text="#{statistics.map.unknown}">Some people rated none of the same games.</p>
             <p class="quiet" th:if="${statistics != null and !missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(missing, ', ')})}">Not on the map yet: Wout.</p>
             <p class="quiet" th:if="${statistics == null and isMissing}" th:text="#{statistics.map.missing.me}">You are not on the map yet.</p>
         </div>

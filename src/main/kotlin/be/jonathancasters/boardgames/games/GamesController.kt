@@ -5,6 +5,7 @@ import arrow.core.toEitherNel
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.plays.OtherGames
+import be.jonathancasters.boardgames.plays.isCalled
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
@@ -172,10 +173,16 @@ class GamesController(
 
     /** What is known about a wish or a game of someone else does not have to be typed again. */
     private fun formFor(wish: Long?, playedElsewhere: Long?): GameForm {
-        fun form(name: String, bggId: Int?) = GameForm(name = name, bgg = bggId?.toString().orEmpty())
-        return wish?.let(wishes::find)?.let { form(it.details.name, it.details.bggId).copy(wish = it.id) }
-            ?: playedElsewhere?.let(otherGames::find)?.let { form(it.name, it.bggId).copy(playedElsewhere = it.id) }
-            ?: GameForm()
+        val wanted = wish?.let(wishes::find)
+        val played = playedElsewhere?.let(otherGames::find)
+        val name = wanted?.details?.name ?: played?.name ?: return GameForm()
+        val bggId = wanted?.details?.bggId ?: played?.bggId
+        return GameForm(
+            name = name,
+            bgg = bggId?.toString().orEmpty(),
+            wish = (wanted ?: wishes.all().find { isSame(it.details.name, it.details.bggId, name, bggId) })?.id,
+            playedElsewhere = (played ?: otherGames.all().find { it.isCalled(name, bggId) })?.id,
+        )
     }
 
     private fun formOf(details: GameDetails, locale: Locale) = GameForm(

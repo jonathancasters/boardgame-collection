@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 /** The test clock starts on 10 January 2027 at 20:00 in Brussels. */
 class JournalTest : AppTest() {
@@ -26,6 +25,9 @@ class JournalTest : AppTest() {
 
     @Autowired
     lateinit var others: OtherGames
+
+    @Autowired
+    lateinit var playedGames: PlayedGames
 
     @Autowired
     lateinit var ratings: Ratings
@@ -78,10 +80,9 @@ class JournalTest : AppTest() {
 
     @Test
     fun `quick taps make one game and one play`() {
-        val taps = (1..8).toList().parallelStream().map { others.findOrAdd("Heat", null).id }.toList()
+        val taps = (1..8).toList().parallelStream().map { playedGames.log("Heat", PlayDetails(LocalDate.of(2027, 1, 10)), owner).getOrNull() }.toList()
         assertEquals(1, taps.toSet().size)
-        repeat(2) { log("Heat") }
-        assertEquals(listOf("Heat" to 1), played())
+        assertEquals(1, plays.all().size)
     }
 
     @Test
@@ -137,19 +138,19 @@ class JournalTest : AppTest() {
 
         val form = me.get("/games/new?playedElsewhere=$heat").contentAsString
         assertContains(form, "value=\"Heat\"")
-        assertEquals("/games/$heat", me.post("/games", "name" to "Heat: Pedal to the Metal", "mechanic" to "${mechanic()}", "playedElsewhere" to "$heat").redirectedUrl)
+        me.post("/games", "name" to "Heat: Pedal to the Metal", "mechanic" to "${mechanic()}", "playedElsewhere" to "$heat")
+        val own = games.all().single().id
         assertEquals(emptyList(), others.all())
-        val page = bram.get("/games/$heat").contentAsString
+        val page = bram.get("/games/$own").contentAsString
         listOf("Heat: Pedal to the Metal", "2 times", "<dd>8</dd>").forEach { assertContains(page, it) }
         assertFalse("Bram&#39;s" in page)
-        assertContains(me.get("/games/$heat").contentAsString, "Where: Bram&#39;s")
+        assertContains(me.get("/games/$own").contentAsString, "Where: Bram&#39;s")
     }
 
     @Test
     @Covers("play-journal / Bought it in another way", "play-journal / Wants it too")
     fun `the want list and the shelf recognise a game from the journal`() {
         log("Heat")
-        val heat = others.all().single().id
         assertContains(journal(), ">On the want list<")
         me.post("/wishes", "name" to "Heat", "bgg" to "", "stage" to "TO_LOOK_INTO")
         assertEquals(Stage.TO_LOOK_INTO, wishes.all().single().details.stage)
@@ -157,8 +158,8 @@ class JournalTest : AppTest() {
         assertEquals(listOf("Heat" to 1), played())
 
         me.post("/games", "name" to "heat", "mechanic" to "${mechanic()}", "wish" to "${wishes.all().single().id}")
-        assertEquals(heat, games.all().single().id)
-        assertEquals(1, plays.of(heat).size)
+        assertEquals(1, plays.of(games.all().single().id).size)
+        assertEquals(emptyList(), others.all())
 
         log("https://boardgamegeek.com/boardgame/230802/azul")
         val azul = game(GameDetails("Azul, second edition", bggId = 230802))
@@ -166,14 +167,78 @@ class JournalTest : AppTest() {
     }
 
     @Test
-    fun `a number on the shelf wins from a game of someone else`() {
+    fun `another number is another game, and accents and punctuation make no difference`() {
+        log("https://boardgamegeek.com/boardgame/366013/heat")
+        game(GameDetails("Heat", bggId = 777))
+        assertEquals(1, others.all().size)
+
+        log("Orleans")
+        game("Orléans!")
+        assertEquals(listOf("Heat"), others.all().map { it.name })
+        val europe = game("Ticket to Ride: Europe")
+        log("https://boardgamegeek.com/boardgame/14996/ticket-to-ride-europe")
+        assertEquals(1, plays.of(europe).size)
+    }
+
+    @Test
+    @Covers("play-journal / Expansion")
+    fun `an expansion is played with its base game`() {
+        val everdell = game("Everdell")
+        log("Pearlbrook")
+        val pearlbrook = games.add(GameDetails("Pearlbrook", bggId = 8), everdell).getOrNull()!!
+        log("https://boardgamegeek.com/boardgameexpansion/8/everdell-pearlbrook", date = "2027-01-09")
+        assertEquals(listOf(setOf(pearlbrook), setOf(pearlbrook)), plays.of(everdell).map { it.details.expansionIds })
+        assertEquals(emptyList(), others.all())
+    }
+
+    @Test
+    fun `a game that was bought again gets the play`() {
+        games.setStatus(game("Azul"), Status.SOLD, false)
+        val again = game("Azul")
+        log("Azul")
+        assertEquals(1, plays.of(again).size)
+    }
+
+    @Test
+    fun `a wish that arrives under a longer name brings its plays`() {
+        log("Heat")
+        me.post("/wishes", "name" to "Heat")
+        val wish = wishes.all().single().id
+        val heat = others.all().single().id
+        listOf("/games/new?wish=$wish", "/games/new?playedElsewhere=$heat").forEach {
+            val form = me.get(it).contentAsString
+            assertContains(form, Regex("name=\"playedElsewhere\"[^>]*value=\"$heat\"|value=\"$heat\"[^>]*name=\"playedElsewhere\""))
+            assertContains(form, Regex("name=\"wish\"[^>]*value=\"$wish\"|value=\"$wish\"[^>]*name=\"wish\""))
+        }
+    }
+
+    @Test
+    fun `a new year still shows the last play of the old one, to undo it`() {
+        clock.forward(Duration.ofDays(360))
+        signIn()
+        assertEquals("/journal?year=2027&logged=${"%d"}", log("Heat", date = "2027-12-31").replace(Regex("\\d+$"), "%d"))
+        assertContains(journal("?year=2027&logged=${plays.all().single().id}"), "Undo")
+        listOf(-1, 2026, 2029).forEach { assertContains(journal("?year=$it"), "What I played in 2028") }
+    }
+
+    @Test
+    fun `asks for a score when none is chosen`() {
+        log("Heat")
+        val heat = others.all().single().id
+        listOf(emptyArray(), arrayOf("score" to "11")).forEach {
+            val address = me.post("/journal/$heat/score", "year" to "2027", *it).redirectedUrl!!
+            assertContains(me.get(address.substringBefore('#')).contentAsString, "Choose a score from 1 to 10")
+        }
+        assertEquals(emptyMap(), ratings.perGame())
+    }
+
+    @Test
+    fun `a game on the shelf that gets the number also gets the plays`() {
         log("https://boardgamegeek.com/boardgame/7/heat")
-        val (azul, everdell) = game("Azul") to game("Everdell")
+        val azul = game("Azul")
         games.change(azul, GameDetails("Azul", mechanic(), bggId = 7))
-        assertNull(others.all().single().bggId)
-        log("https://boardgamegeek.com/boardgame/8/root")
-        games.add(GameDetails("Pearlbrook", bggId = 8), everdell)
-        assertEquals(listOf(null, null), others.all().map { it.bggId })
+        assertEquals(emptyList(), others.all())
+        assertEquals(1, plays.of(azul).size)
     }
 
     @Test
@@ -185,10 +250,11 @@ class JournalTest : AppTest() {
         ratings.rate(heat, owner, Opinion(8, null))
         val play = plays.of(heat).single()
         assertContains(me.get("/plays/${play.id}").contentAsString, "Back to Heat")
-        assertEquals("/journal", me.post("/plays/${play.id}", "date" to "2027-01-08", "times" to "3").redirectedUrl)
+        assertEquals("/journal?year=2027", me.post("/plays/${play.id}", "date" to "2027-01-08", "times" to "3", "players" to "${friend("Bram").id}").redirectedUrl)
+        assertContains(plays.of(heat).single().details.playerIds, owner.id, "the owner was always there")
         assertEquals(listOf("Heat" to 3, "Root" to 1), played())
 
-        assertEquals("/journal", me.post("/plays/${play.id}/delete").redirectedUrl)
+        assertEquals("/journal?year=2027", me.post("/plays/${play.id}/delete").redirectedUrl)
         assertEquals(listOf("Root" to 1), played())
         assertEquals(listOf("Root"), others.all().map { it.name })
         assertEquals(404, me.post("/journal/$heat/score", "score" to "8", "year" to "2027").status)
@@ -199,6 +265,7 @@ class JournalTest : AppTest() {
         fun problem(vararg fields: Pair<String, String>) = me.post("/plays/new", "date" to "2027-01-10", *fields).also { assertEquals(422, it.status) }.contentAsString
         assertContains(problem("game" to " ", "place" to "Home"), "Fill in which game you played")
         assertContains(problem("game" to " ", "place" to "Home"), "value=\"Home\"")
+        assertContains(problem("game" to "https://boardgamegeek.com/boardgame/5"), "does not contain a name")
         assertContains(problem("game" to "a".repeat(151)), "at most 150 characters")
         assertContains(problem("game" to "Heat", "place" to "a".repeat(51)), "at most 50 characters")
         assertEquals(emptyList(), others.all())
@@ -214,9 +281,10 @@ class ShortcutsTest : AppTest() {
         fun choices(page: String) = Regex("<a[^>]* href=\"([^\"]+)\"").findAll(page.substringAfter("id=\"add\"", "").substringBefore("</nav>")).map { it.groupValues[1] }.toList()
         listOf("/", "/games/$azul", "/statistics", "/tour").forEach {
             assertEquals(listOf("/plays/new", "/wishes/new", "/games/new"), choices(me.get(it).contentAsString), it)
+            assertContains(me.get(it).contentAsString, "popovertarget=\"add\"")
             val page = anna.get(it).contentAsString
             assertEquals(emptyList(), choices(page), it)
-            assertFalse("wish-dialog" in page, it)
+            listOf("wish-dialog", "popovertarget=\"add\"").forEach { button -> assertFalse(button in page, it) }
         }
         assertFalse("wish-dialog" in browser().get("/invite").contentAsString)
     }

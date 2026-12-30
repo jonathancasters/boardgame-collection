@@ -51,9 +51,10 @@
                 </ul>
             </details>
             <th:block th:if="${entry.owned.name() == 'NEVER'}">
-                <details>
+                <details th:open="${#strings.equals(param.unscored, entry.id)}">
                     <summary th:text="${entry.score} ? #{journal.score.change} : #{journal.score.add}">Give it a score</summary>
                     <form class="rating" method="post" th:action="@{/journal/{id}/score(id=${entry.id})}">
+                        <p class="problem" role="alert" th:if="${#strings.equals(param.unscored, entry.id)}" th:text="#{rating.problem.SCORE_INVALID}">Choose a score.</p>
                         <input name="year" th:value="${journal.year}" type="hidden">
                         <fieldset class="scores">
                             <legend class="hidden" th:text="#{rating.score.of(${entry.name})}">Your score for Heat</legend>
@@ -64,8 +65,8 @@
                 </details>
                 <form class="buttons" method="post" th:action="@{/wishes}">
                     <input name="name" th:value="${entry.name}" type="hidden"><input name="bgg" th:value="${entry.bggId}" type="hidden"><input name="stage" type="hidden" value="TO_LOOK_INTO">
-                    <button class="second" th:text="#{journal.wish}" th:unless="${#sets.contains(wished, T(be.jonathancasters.boardgames.TextKt).forSearch(entry.name))}">On my want list</button>
-                    <a href="/wishes" th:if="${#sets.contains(wished, T(be.jonathancasters.boardgames.TextKt).forSearch(entry.name))}" th:text="#{journal.wished}">On your want list</a>
+                    <button class="second" th:text="#{journal.wish}" th:unless="${#sets.contains(wished, entry.id)}">On my want list</button>
+                    <a href="/wishes" th:if="${#sets.contains(wished, entry.id)}" th:text="#{journal.wished}">On your want list</a>
                     <a th:href="@{/games/new(playedElsewhere=${entry.id})}" th:text="#{journal.mine}">It’s mine now</a>
                 </form>
             </th:block>

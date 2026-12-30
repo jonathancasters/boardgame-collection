@@ -28,6 +28,10 @@ The system SHALL let the owner log a play without opening a game first, by typin
 - **WHEN** the owner types the name of a game on the shelf and saves
 - **THEN** one play of today is logged for that game, with the owner as a player, and the owner can undo it
 
+#### Scenario: Expansion
+- **WHEN** the owner types the name of an expansion on the shelf
+- **THEN** the play counts for its base game, with that expansion
+
 ### Requirement: Score a game of someone else
 The system SHALL let the owner give a game that is not on the shelf a score from 1 to 10. Friends MUST NOT see it as long as the game is not on the shelf.
 
@@ -74,7 +78,7 @@ The system SHALL let the owner put a game from the journal on the want list, or 
 
 #### Scenario: Bought it in another way
 - **WHEN** Heat is in the journal, and the owner adds a new game with the same name or BGG number to the shelf
-- **THEN** it is the same game, with its plays
+- **THEN** it is the same game, with its plays. Two games with a different BGG number are never the same
 
 ### Requirement: Correct the journal
 The system SHALL let the owner change or delete a play in the journal. A game that is not on the shelf leaves the journal with its last play.

@@ -16,6 +16,9 @@ private const val LOVED = 8
 private const val LIKED = 6
 private const val STEPS = 300
 
+/** In points, between groups that cannot be compared. */
+private const val UNKNOWN = 2 * ALIKE
+
 /** How far the scores of two people lie apart on average, in points. */
 data class TasteMatch(val one: Person, val other: Person, val difference: Double, val gamesInCommon: Int, val bothLove: List<Game> = emptyList()) {
     val isAlike get() = difference <= ALIKE
@@ -61,19 +64,21 @@ data class Bond(val from: Place, val to: Place, val isCertain: Boolean)
 data class TasteGroup(val game: Game?, val places: List<Place>)
 
 /** Only the distances between people mean something. Left, right, up and down do not. */
-data class TasteMap(val places: List<Place>, val bonds: List<Bond>, val groups: List<TasteGroup>, val missing: List<Person>)
+data class TasteMap(val places: List<Place>, val bonds: List<Bond>, val groups: List<TasteGroup>, val missing: List<Person>, val hasUnknownDistances: Boolean)
 
 /** Null when no two people can be compared. */
 fun drawTasteMap(everyone: List<Person>, matches: List<TasteMatch>, ratings: Map<Game, GameRatings>): TasteMap? {
     if (matches.isEmpty()) return null
-    val people = largestComparableGroup(everyone, matches)
-    val places = placeByDifference(people, matches).associateBy { it.person }
+    val comparable = comparableGroups(everyone, matches)
+    val people = comparable.flatten()
+    val places = comparable.map { placeByDifference(it, matches) }.reduce(::sideBySide).associateBy { it.person }
     return TasteMap(
         places = places.values.toList(),
-        bonds = matches.filter { it.isAlike && it.one in people }
+        bonds = matches.filter { it.isAlike }
             .map { Bond(places.getValue(it.one), places.getValue(it.other), it.isCertain) },
         groups = named(peopleWhoAgree(people, matches), ratings).map { (game, group) -> TasteGroup(game, group.map(places::getValue)) },
         missing = everyone - people.toSet(),
+        hasUnknownDistances = comparable.size > 1,
     )
 }
 
@@ -105,13 +110,17 @@ private fun named(groups: List<Set<Person>>, ratings: Map<Game, GameRatings>): L
         }
 }
 
-/** Two groups without a single comparison between them have no known distance, so they cannot share a map. */
-private fun largestComparableGroup(everyone: List<Person>, matches: List<TasteMatch>): List<Person> {
+/** Between two of these groups there is not a single comparison. Largest first. */
+private fun comparableGroups(everyone: List<Person>, matches: List<TasteMatch>): List<List<Person>> {
     fun reachableFrom(person: Person): Set<Person> =
         generateSequence(setOf(person)) { known -> known + matches.filter { it.one in known || it.other in known }.flatMap { listOf(it.one, it.other) } }
             .zipWithNext().first { (before, after) -> before == after }.first
-    val group = everyone.map(::reachableFrom).maxBy { it.size }
-    return everyone.filter { it in group }
+    return everyone.map(::reachableFrom).distinct().filter { it.size > 1 }.map { group -> everyone.filter { it in group } }.sortedByDescending { it.size }
+}
+
+private fun sideBySide(left: List<Place>, right: List<Place>): List<Place> {
+    val shift = left.maxOf { it.x } - right.minOf { it.x } + UNKNOWN
+    return left + right.map { it.copy(x = it.x + shift) }
 }
 
 /**

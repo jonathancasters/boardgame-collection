@@ -26,7 +26,7 @@
 <th:block th:fragment="scale(name, id, score, reactions)">
     <th:block th:each="face : ${#numbers.sequence(1, 5)}" th:with="low=${face * 2 - 1}">
         <label class="face" th:for="${id + '-' + face * 2}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg} + '#face-' + ${face}"/></svg><span th:text="#{rating.face.__${face}__}">Good</span></label>
-        <label class="number" th:each="number : ${#numbers.sequence(low, low + 1)}"><span class="press"><input th:checked="${score == '' + number}" th:data-reaction="${reactions} ? ${reactions[face - 1]}" th:id="${id + '-' + number}" th:name="${name}" th:value="${number}" type="radio"><b th:text="${number}">8</b></span><span class="meaning" th:text="#{rating.meaning.__${number}__}">Very good.</span></label>
+        <label class="number" th:each="number : ${#numbers.sequence(low, low + 1)}"><span class="press"><input th:checked="${score == '' + number}" th:data-reaction="${reactions} ? ${reactions[face - 1]}" th:id="${id + '-' + number}" th:name="${name}" th:value="${number}" required type="radio"><b th:text="${number}">8</b></span><span class="meaning" th:text="#{rating.meaning.__${number}__}">Very good.</span></label>
     </th:block>
     <p class="meaning ask" th:text="#{rating.ask}">Tap a number to read what it means.</p>
 </th:block>

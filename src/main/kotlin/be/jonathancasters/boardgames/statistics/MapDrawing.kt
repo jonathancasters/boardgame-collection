@@ -7,12 +7,17 @@ import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
 
+private const val WIDTH = 360
 private const val MARGIN_X = 48.0
 private const val MARGIN_TOP = 60.0
 private const val MARGIN_BOTTOM = 52.0
 private const val ROOM = 62.0
 private const val MOST_HEIGHT = 190.0
 private const val LONGEST_GAME = 24
+
+/** Room for "Team Azul", that has to stay inside the picture. */
+private const val TEAM_LENGTH = 6
+private const val LETTER = 8.5
 
 /** In points. Without this, a group that agrees on nearly everything would look divided. */
 private const val LEAST_SPREAD = 4.0
@@ -24,16 +29,17 @@ class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
 
     /** Drawn as one soft shape around its people. */
     data class Cloud(val game: String?, val dots: List<Dot>) {
-        val x = dots.map { it.x }.average()
+        val nameX = (game.orEmpty().length + TEAM_LENGTH).let { it * LETTER / 2 }.let { half -> dots.map { it.x }.average().coerceIn(half, WIDTH - half) }
         val top = dots.minOf { it.y }
         val links = dots.flatMapIndexed { index, one -> dots.drop(index + 1).map { one to it } }
     }
 
-    val width = 360
+    val width = WIDTH
     val height: Int
     val dots: List<Dot>
     val lines: List<Line>
     val clouds: List<Cloud>
+    val hasUnknownDistances = map.hasUnknownDistances
     val hasGuesses = map.bonds.any { !it.isCertain }
 
     init {

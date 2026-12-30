@@ -90,7 +90,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
     }
 
     private fun save(typed: WishForm, wish: Wish?, model: Model, response: HttpServletResponse): Any {
-        val form = typed.copy(base = typed.base?.takeIf { id -> baseGamesFor(wish).any { it.id == id } })
+        val form = typed.onlyWhatWasAsked().copy(base = typed.base?.takeIf { id -> baseGamesFor(wish).any { it.id == id } })
         val campaign = CampaignAddress.from(form.campaign)
         return form.toDetails(campaign?.let { campaigns.lookUp(it)?.name ?: it.readableName }).fold(
             { problems ->

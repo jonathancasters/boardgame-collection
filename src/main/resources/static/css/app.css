@@ -460,7 +460,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .wish .links a { padding-block: .375rem; }
 .wish .buttons { gap: 0 1rem; margin: .25rem 0 -.5rem; }
 .wish .buttons > :is(.link, a:not(.button)) { margin-bottom: .75rem; }
-.wish .label { white-space: nowrap; }
+.wish .label { overflow-wrap: anywhere; }
 
 .wish .buttons details { margin: 0; }
 .wish .buttons details[open] { flex-basis: 100%; }

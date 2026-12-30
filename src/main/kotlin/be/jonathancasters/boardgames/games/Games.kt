@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.games
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.toDb
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -29,26 +30,56 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         db.sql("$SELECT_GAMES where g.base_game_id = :id order by lower(g.name)").param("id", gameId)
             .query { row, _ -> gameFrom(row) }.list()
 
-    /** A game that was played elsewhere before stays the same game when it comes to the shelf, with its plays. */
     @Transactional
     fun add(details: GameDetails, baseGameId: Long? = null, playedElsewhere: Long? = null): Either<GameProblem, Long> = either {
+        db.oneAtATime()
         ensure(findByBggId(details.bggId) == null) { GameProblem.BGG_TAKEN }
-        val known = if (baseGameId == null) findElsewhere(details, playedElsewhere) else null
-        freeNumber(details.bggId, known)
-        val id = known?.also { save(it, details) } ?: insert(details, baseGameId)
-        db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
-            .param("id", id).param("now", clock.instant().toDb()).update()
-        saveTags(id, details.tagIds)
-        id
+        bringingHome(details, playedElsewhere) {
+            val id = insert(details, baseGameId)
+            db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
+                .param("id", id).param("now", clock.instant().toDb()).update()
+            saveTags(id, details.tagIds)
+            id
+        }
     }
 
     @Transactional
     fun change(id: Long, details: GameDetails): Either<GameProblem, Long> = either {
+        db.oneAtATime()
         ensure(findByBggId(details.bggId).let { it == null || it.id == id }) { GameProblem.BGG_TAKEN }
-        freeNumber(details.bggId, id)
-        save(id, details)
-        saveTags(id, details.tagIds)
-        id
+        bringingHome(details, null) {
+            save(id, details)
+            saveTags(id, details.tagIds)
+            id
+        }
+    }
+
+    /** When the owner played this game elsewhere before, its plays and score move to the game on the shelf. */
+    private fun bringingHome(details: GameDetails, chosen: Long?, saveGame: () -> Long): Long {
+        val elsewhere = playedElsewhere(details, chosen)
+        elsewhere?.let { db.sql("update games set bgg_id = null where id = :id").param("id", it).update() }
+        return saveGame().also { id -> elsewhere?.let { moveTo(id, it) } }
+    }
+
+    private fun playedElsewhere(details: GameDetails, chosen: Long?): Long? {
+        data class Elsewhere(val id: Long, val name: String, val bggId: Int?)
+        val games = db.sql("select id, name, bgg_id from games g where not exists (select from collection_items c where c.game_id = g.id) order by id")
+            .query { row, _ -> Elsewhere(row.getLong("id"), row.getString("name"), row.getInt("bgg_id").takeUnless { row.wasNull() }) }.list()
+        val game = games.find { it.id == chosen }
+            ?: games.find { it.bggId != null && it.bggId == details.bggId }
+            ?: games.find { isSame(it.name, it.bggId, details.name, details.bggId) }
+        return game?.id
+    }
+
+    /** A play of an expansion is a play of its base game, with that expansion. */
+    private fun moveTo(id: Long, elsewhere: Long) {
+        listOf(
+            "insert into play_expansions (play_id, expansion_id) select p.id, g.id from plays p, games g where p.game_id = :elsewhere and g.id = :id and g.is_expansion",
+            "update plays set game_id = (select coalesce(base_game_id, id) from games where id = :id) where game_id = :elsewhere",
+            "update ratings set game_id = :id where game_id = :elsewhere and person_id not in (select person_id from ratings where game_id = :id)",
+            "delete from ratings where game_id = :elsewhere",
+            "delete from games where id = :elsewhere",
+        ).forEach { db.sql(it).param("id", id).param("elsewhere", elsewhere).update() }
     }
 
     private fun insert(details: GameDetails, baseGameId: Long?): Long =
@@ -67,26 +98,6 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
             where id = :id
             """,
         ).details(details).param("id", id).update()
-    }
-
-    private fun findElsewhere(details: GameDetails, chosen: Long?): Long? =
-        db.sql(
-            """
-            select g.id from games g
-            where not exists (select from collection_items c where c.game_id = g.id)
-                and (g.id = cast(:chosen as bigint) or g.bgg_id = cast(:bgg as int) or lower(g.name) = lower(:name))
-            order by g.id = cast(:chosen as bigint) desc nulls last, g.bgg_id = cast(:bgg as int) desc nulls last limit 1
-            """,
-        ).param("chosen", chosen).param("bgg", details.bggId).param("name", details.name).query(Long::class.java).optional().orElse(null)
-
-    /** A number belongs to the game on the shelf, also when a game of someone else had it first. */
-    private fun freeNumber(bggId: Int?, except: Long?) {
-        db.sql(
-            """
-            update games g set bgg_id = null where bgg_id = cast(:bgg as int) and id is distinct from cast(:except as bigint)
-                and not exists (select from collection_items c where c.game_id = g.id)
-            """,
-        ).param("bgg", bggId).param("except", except).update()
     }
 
     @Transactional

@@ -3,9 +3,6 @@ package be.jonathancasters.boardgames.plays
 import arrow.core.getOrElse
 import arrow.core.raise.Raise
 import arrow.core.raise.either
-import arrow.core.raise.ensure
-import be.jonathancasters.boardgames.cleanLine
-import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -13,6 +10,7 @@ import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
+import java.util.Optional
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -25,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.multipart.MultipartFile
+import org.springframework.web.util.UriComponentsBuilder
 
 @Controller
 class PlaysController(
@@ -42,14 +41,7 @@ class PlaysController(
 
     @PostMapping("/plays/new")
     fun addQuickly(form: PlayForm, @RequestParam photo: MultipartFile?, @ModelAttribute("me") me: Owner, model: Model, response: HttpServletResponse): Any =
-        save(form, photo, null, null, model, response) { details ->
-            val page = BggPage.from(form.game)
-            val name = page?.name?.ifEmpty { null } ?: form.game.cleanLine()
-            ensure(name.isNotEmpty()) { PlayProblem.GAME_MISSING }
-            ensure(name.length <= 150) { PlayProblem.GAME_TOO_LONG }
-            val game = playedGames.findOrAdd(name, page?.bggId)
-            game to plays.add(game.id, if (game.isOther) details.copy(playerIds = details.playerIds + me.id) else details)
-        }
+        save(form, photo, null, null, model, response) { playedGames.log(form.game, it, me).bind() }
 
     @GetMapping("/games/{id}/plays/new")
     fun newPlay(@PathVariable id: Long, model: Model): String =
@@ -73,13 +65,14 @@ class PlaysController(
         form: PlayForm,
         @RequestParam photo: MultipartFile?,
         @RequestParam(defaultValue = "false") removePhoto: Boolean,
+        @ModelAttribute("me") me: Owner,
         model: Model,
         response: HttpServletResponse,
     ): Any {
         val play = plays.find(id) ?: notFound()
         val game = playedGames.find(play.gameId) ?: notFound()
         return save(form, photo, game, play, model, response) { details ->
-            plays.change(play, details)
+            plays.change(play, game.playedBy(me, details))
             if (removePhoto) plays.removePhoto(id)
             game to id
         }
@@ -97,9 +90,8 @@ class PlaysController(
     fun delete(@PathVariable id: Long): Any {
         val play = plays.find(id) ?: notFound()
         val game = playedGames.find(play.gameId) ?: notFound()
-        plays.delete(id)
-        otherGames.forgetUnplayed()
-        return goTo(if (game.isOther) game.address else "${game.address}#plays")
+        playedGames.delete(play)
+        return goTo(pageOf(game, play.details))
     }
 
     private fun save(
@@ -115,10 +107,16 @@ class PlaysController(
         val photo = file?.takeUnless { it.isEmpty }?.let { Photo.of(it.bytes).bind() }
         val (played, id) = save(details)
         if (photo != null) plays.addPhoto(id, photo)
-        goTo("${played.address}${if (play == null) "?logged=$id" else ""}${if (played.isOther) "" else "#plays"}")
+        goTo(pageOf(played, details, logged = id.takeIf { play == null }))
     }.getOrElse { problem ->
         response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
         showForm(form, game, play, problem, model)
+    }
+
+    private fun pageOf(game: PlayedGame, details: PlayDetails, logged: Long? = null): String {
+        val address = if (game.isOther) UriComponentsBuilder.fromPath("/journal").queryParam("year", details.date.year)
+        else UriComponentsBuilder.fromPath("/games/${game.id}").fragment("plays")
+        return address.queryParamIfPresent("logged", Optional.ofNullable(logged)).toUriString()
     }
 
     private fun showForm(form: PlayForm, game: PlayedGame?, play: Play?, problem: PlayProblem?, model: Model): String {

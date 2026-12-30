@@ -33,7 +33,7 @@ data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val ph
 
 data class PlaySummary(val count: Int, val last: LocalDate)
 
-enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, PHOTO_UNREADABLE }
+enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, PHOTO_UNREADABLE }
 
 @Component
 class PlayCalendar(private val clock: Clock, private val settings: AppSettings) {

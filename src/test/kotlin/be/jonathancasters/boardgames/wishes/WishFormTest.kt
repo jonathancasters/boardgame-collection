@@ -51,6 +51,14 @@ class WishFormTest {
     }
 
     @Test
+    fun `the popup forgets what was typed for the other kind`() {
+        val typed = WishForm(name = "Azul", campaign = "nonsense")
+        assertEquals("Azul" to "", typed.copy(kind = "shop").onlyWhatWasAsked().let { it.name to it.campaign })
+        assertEquals("" to "nonsense", typed.copy(kind = "campaign").onlyWhatWasAsked().let { it.name to it.campaign })
+        assertEquals(typed, typed.onlyWhatWasAsked())
+    }
+
+    @Test
     fun `an end date needs a campaign`() {
         fun endOf(form: WishForm) = form.toDetails("Azul").getOrNull()?.campaignEnds
         assertEquals(null, endOf(WishForm(campaignEnds = "2027-01-12")))

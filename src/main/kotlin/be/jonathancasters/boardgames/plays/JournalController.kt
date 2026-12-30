@@ -1,10 +1,10 @@
 package be.jonathancasters.boardgames.plays
 
-import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
-import be.jonathancasters.boardgames.ratings.Opinion
+import be.jonathancasters.boardgames.ratings.RatingForm
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
@@ -31,18 +31,21 @@ class JournalController(
 ) {
     @GetMapping
     fun show(@RequestParam year: Int?, @ModelAttribute("me") me: Owner, model: Model): String {
+        val thisYear = maxOf(calendar.today(), calendar.start).year
         val scores = ratings.perGame().mapNotNull { (game, ofGame) -> ofGame.owner?.let { game to it.score } }.toMap()
-        model.addAttribute("journal", Journal(year ?: calendar.today().year, me, games.all(), others.all(), plays.all(), scores))
+        val journal = Journal(year?.takeIf { it in calendar.start.year..thisYear } ?: thisYear, me, games.all(), others.all(), plays.all(), scores)
+        val wished = wishes.all().map { it.details }
+        model.addAttribute("journal", journal)
         model.addAttribute("names", people.all().associate { it.id to it.firstName })
-        model.addAttribute("wished", wishes.all().map { it.details.name.forSearch() }.toSet())
+        model.addAttribute("wished", journal.entries.filter { game -> wished.any { isSame(it.name, it.bggId, game.name, game.bggId) } }.map { it.id }.toSet())
         model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
         return "journal"
     }
 
     @PostMapping("/{id}/score")
-    fun score(@PathVariable id: Long, @RequestParam score: Int, @RequestParam year: Int, @ModelAttribute("me") me: Owner): Any {
+    fun score(@PathVariable id: Long, form: RatingForm, @RequestParam year: Int, @ModelAttribute("me") me: Owner): Any {
         val game = others.find(id) ?: notFound()
-        if (score in 1..10) ratings.rate(game.id, me, Opinion(score, null))
-        return goTo("/journal?year=$year#game-$id")
+        val problem = form.toOpinion().onRight { ratings.rate(game.id, me, it) }.isLeft()
+        return goTo("/journal?year=$year${if (problem) "&unscored=$id" else ""}#game-$id")
     }
 }
