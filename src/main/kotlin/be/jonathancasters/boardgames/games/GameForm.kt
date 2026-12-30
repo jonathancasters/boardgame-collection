@@ -6,6 +6,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.zipOrAccumulate
 import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.optional
 import java.math.BigDecimal
@@ -21,6 +22,7 @@ data class GameForm(
     val complexity: String = "",
     val bgg: String = "",
     val tags: Set<Long> = emptySet(),
+    val description: String = "",
     /** The wish that came true with this game. */
     val wish: Long? = null,
     /** The game as it was played elsewhere before. */
@@ -39,6 +41,7 @@ enum class GameProblem(val field: String) {
     COMPLEXITY_INVALID("complexity"),
     BGG_INVALID("bgg"),
     BGG_TAKEN("bgg"),
+    DESCRIPTION_TOO_LONG("description"),
     IN_USE("delete"),
 }
 
@@ -51,8 +54,9 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
         { playtimeFrom(minPlaytime, maxPlaytime) },
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
-    ) { name, mechanic, players, playtime, complexity, bggId ->
-        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags)
+        { optional(description.cleanText(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
+    ) { name, mechanic, players, playtime, complexity, bggId, description ->
+        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description)
     }
 }
 

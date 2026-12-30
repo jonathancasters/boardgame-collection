@@ -68,6 +68,26 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / What was this about?", "game-collection / Describe an expansion", "game-collection / Without a description", "game-collection / Too long")
+    fun `a description reminds everyone what a game is about`() {
+        val everdell = game("Everdell")
+        val anna = browserOf(friend("Anna"))
+        assertFalse("class=\"description\"" in anna.get("/games/$everdell").contentAsString)
+
+        browser.post("/games/$everdell/edit", "name" to "Everdell", "mechanic" to "${mechanic()}", "description" to "Build a <city> of critters")
+        browser.post("/games/$everdell/expansions", "name" to "Pearlbrook", "description" to "Frogs join the city")
+        val page = anna.get("/games/$everdell").contentAsString
+        assertContains(page.substringBefore("Expansions<"), ">Build a &lt;city&gt; of critters</p>")
+        assertContains(page.substringAfter("Expansions<"), ">Frogs join the city</p>")
+        assertContains(browser.get("/games/$everdell/edit").contentAsString, "Build a &lt;city&gt; of critters</textarea>")
+
+        val refused = browser.post("/games/$everdell/edit", "name" to "Everdell", "mechanic" to "${mechanic()}", "description" to "b".repeat(501)).contentAsString
+        assertContains(refused, "Use at most 500 characters")
+        assertContains(refused, "b".repeat(501))
+        assertEquals("Build a <city> of critters", games.find(everdell)!!.details.description)
+    }
+
+    @Test
     fun `a game can be changed without retyping it`() {
         val azul = game(GameDetails("Azul", players = 2..4, playtime = 30..45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString
