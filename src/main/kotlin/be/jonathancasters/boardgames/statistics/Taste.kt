@@ -8,7 +8,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-private const val GAMES_NEEDED = 3
+const val GAMES_NEEDED = 3
 private const val PEOPLE_NEEDED = 3
 private const val ALIKE = 1.5
 private const val STEPS = 300
@@ -16,6 +16,7 @@ private const val STEPS = 300
 /** How far the scores of two people lie apart on average, in points. */
 data class TasteMatch(val one: Person, val other: Person, val difference: Double, val gamesInCommon: Int) {
     val isAlike get() = difference <= ALIKE
+    val isCertain get() = gamesInCommon >= GAMES_NEEDED
 
     fun otherThan(person: Person): Person? = when (person.id) {
         one.id -> other
@@ -24,6 +25,7 @@ data class TasteMatch(val one: Person, val other: Person, val difference: Double
     }
 }
 
+/** Everyone who rated at least one of the same games. Only the certain ones say something about taste. */
 fun compareTaste(ratings: Collection<GameRatings>): List<TasteMatch> {
     val scores = ratings.withIndex()
         .flatMap { (game, ofGame) -> ofGame.all.map { Triple(it.person, game, it.opinion.score) } }
@@ -33,7 +35,7 @@ fun compareTaste(ratings: Collection<GameRatings>): List<TasteMatch> {
     return people.flatMapIndexed { index, one ->
         people.drop(index + 1).mapNotNull { other ->
             val differences = scores.getValue(one).mapNotNull { (game, score) -> scores.getValue(other)[game]?.let { abs(it - score) } }
-            if (differences.size < GAMES_NEEDED) null else TasteMatch(one, other, differences.average(), differences.size)
+            if (differences.isEmpty()) null else TasteMatch(one, other, differences.average(), differences.size)
         }
     }.sortedBy { it.difference }
 }

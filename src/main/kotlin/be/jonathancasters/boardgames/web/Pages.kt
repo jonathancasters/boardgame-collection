@@ -29,7 +29,7 @@ class EveryPage {
     fun me(request: HttpServletRequest): Person? = request.person
 
     @ModelAttribute("look")
-    fun look(request: HttpServletRequest): Look = request.look()
+    fun look(request: HttpServletRequest): Look? = request.look()
 
     /** Where the switches for language and look return to. */
     @ModelAttribute("here")

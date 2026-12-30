@@ -3,12 +3,12 @@ package be.jonathancasters.boardgames.games
 import java.text.Collator
 import java.util.Locale
 
-/** By weight, the shelf is divided. Every other order gives one list, with games without that fact last. */
-enum class SortOrder { WEIGHT, NAME, OWNER, FRIENDS, PLAYS }
+/** By complexity, the shelf is divided. Every other order gives one list, with games without that fact last. */
+enum class SortOrder { COMPLEXITY, NAME, OWNER, FRIENDS, PLAYS }
 
 /** Without a name when the shelf is not divided. */
 data class ShelfPart(val name: Name?, val games: List<GameView>) {
-    data class Name(val level: WeightLevel?)
+    data class Name(val level: ComplexityLevel?)
 }
 
 fun arrange(games: List<GameView>, order: SortOrder, locale: Locale): List<ShelfPart> {
@@ -22,6 +22,6 @@ fun arrange(games: List<GameView>, order: SortOrder, locale: Locale): List<Shelf
         SortOrder.OWNER -> highestFirst { it.ownerRating?.score?.toDouble() }
         SortOrder.FRIENDS -> highestFirst { it.exactFriendsAverage?.toDouble() }
         SortOrder.PLAYS -> highestFirst { it.plays?.count?.toDouble() }
-        SortOrder.WEIGHT -> byName.groupBy { it.level }.toSortedMap(nullsLast()).map { (level, part) -> ShelfPart(ShelfPart.Name(level), part) }
+        SortOrder.COMPLEXITY -> byName.groupBy { it.level }.toSortedMap(nullsLast()).map { (level, part) -> ShelfPart(ShelfPart.Name(level), part) }
     }
 }

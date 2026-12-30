@@ -4,7 +4,7 @@ import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameDetails
 import be.jonathancasters.boardgames.games.Status
-import be.jonathancasters.boardgames.games.WeightLevel
+import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -32,15 +32,15 @@ class StatisticsTest {
     private val people = listOf(jonathan, anna, bram, cato, daan)
     private val today = LocalDate.of(2027, 2, 10)
 
-    private fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, weight: String? = null, mechanic: Long = 1) =
-        Game(id, "$id", null, status, GameDetails(name, mechanicId = mechanic, players = players, weight = weight?.toBigDecimal()))
+    private fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, complexity: String? = null, mechanic: Long = 1) =
+        Game(id, "$id", null, status, GameDetails(name, mechanicId = mechanic, players = players, complexity = complexity?.toBigDecimal()))
 
     private fun play(game: Long, date: String, times: Int = 1, vararg players: Person) =
         Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet()))
 
     private fun scores(vararg scores: Pair<Person, Int>) = GameRatings(scores.map { (person, score) -> Rating(person, Opinion(score, null)) })
 
-    private fun felt(vararg levels: Pair<Person, WeightLevel>) = GameRatings(levels.map { (person, level) -> Rating(person, Opinion(7, null, level)) })
+    private fun felt(vararg levels: Pair<Person, ComplexityLevel>) = GameRatings(levels.map { (person, level) -> Rating(person, Opinion(7, null, level)) })
 
     private fun statistics(games: List<Game> = emptyList(), plays: List<Play> = emptyList(), ratings: Map<Long, GameRatings> = emptyMap()) =
         Statistics(games, plays, ratings, people, today)
@@ -80,9 +80,9 @@ class StatisticsTest {
     @Covers("statistics / Same taste", "statistics / Too little in common")
     fun `compares two people on at least three games`() {
         val twoGames = listOf(scores(anna to 8, bram to 7), scores(anna to 5, bram to 5, cato to 1))
-        assertEquals(emptyList(), compareTaste(twoGames))
+        assertEquals(emptyList(), compareTaste(twoGames).filter { it.isCertain })
         assertTrue(TasteMatch(anna, bram, 1.5, 3).isAlike && !TasteMatch(anna, bram, 1.6, 3).isAlike)
-        val match = compareTaste(twoGames + scores(anna to 9, bram to 9, cato to 1)).single()
+        val match = compareTaste(twoGames + scores(anna to 9, bram to 9, cato to 1)).single { it.isCertain }
         assertEquals(1 / 3.0, match.difference, 1e-9)
         assertEquals(setOf(anna, bram), setOf(match.one, match.other))
     }
@@ -140,35 +140,35 @@ class StatisticsTest {
     }
 
     @Test
-    @Covers("statistics / Heavier than it looks")
-    fun `compares the weight with how heavy a game felt`() {
-        val games = listOf(game(1, weight = "3.0"), game(2, weight = "2.0"), game(3))
+    @Covers("statistics / More complex than it looks")
+    fun `compares the complexity with how complex a game felt`() {
+        val games = listOf(game(1, complexity = "3.0"), game(2, complexity = "2.0"), game(3))
         val ratings = mapOf(
-            1L to felt(anna to WeightLevel.NORMAL),
-            2L to felt(anna to WeightLevel.HARD, bram to WeightLevel.HARD),
-            3L to felt(anna to WeightLevel.EXTREME),
+            1L to felt(anna to ComplexityLevel.NORMAL),
+            2L to felt(anna to ComplexityLevel.HARD, bram to ComplexityLevel.HARD),
+            3L to felt(anna to ComplexityLevel.EXTREME),
         )
-        assertEquals(listOf(FeltWeight(games[1], 2.0, 3.5, 2), FeltWeight(games[0], 3.0, 2.5, 1)), statistics(games, ratings = ratings).feltWeights)
-        assertEquals(1.5, statistics(games, ratings = ratings).feltWeights.first().difference)
+        assertEquals(listOf(FeltComplexity(games[1], 2.0, 3.5, 2), FeltComplexity(games[0], 3.0, 2.5, 1)), statistics(games, ratings = ratings).feltComplexities)
+        assertEquals(1.5, statistics(games, ratings = ratings).feltComplexities.first().difference)
     }
 
     @Test
     @Covers("statistics / Gap")
     fun `shows for how many players there is nothing to play`() {
-        val offer = statistics(listOf(game(1, players = 2..4, weight = "3.5"), game(2, players = 4..12, weight = "1.2"), game(3, weight = "3.5"), game(4, players = 1..2))).offer
-        assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[WeightLevel.HARD])
-        assertEquals(listOf(0, 0, 0, 1, 1, 1, 1, 1), offer[WeightLevel.EASY])
+        val offer = statistics(listOf(game(1, players = 2..4, complexity = "3.5"), game(2, players = 4..12, complexity = "1.2"), game(3, complexity = "3.5"), game(4, players = 1..2))).offer
+        assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[ComplexityLevel.HARD])
+        assertEquals(listOf(0, 0, 0, 1, 1, 1, 1, 1), offer[ComplexityLevel.EASY])
     }
 
     @Test
     @Covers("statistics / Favourite game", "statistics / Favourite mechanic")
     fun `knows what someone likes best`() {
         val (dice, cooperative) = 7L to 8L
-        val games = listOf(game(1, "Azul", weight = "1.5", mechanic = dice), game(2, "Root", weight = "3.5", mechanic = dice), game(3, "Pandemic", weight = "1.5", mechanic = cooperative))
+        val games = listOf(game(1, "Azul", complexity = "1.5", mechanic = dice), game(2, "Root", complexity = "3.5", mechanic = dice), game(3, "Pandemic", complexity = "1.5", mechanic = cooperative))
         val mine = statistics(games, ratings = mapOf(1L to scores(anna to 9, bram to 1), 2L to scores(anna to 8), 3L to scores(anna to 10))).of(anna)
         assertEquals(listOf("Pandemic") to 10, mine.favourites.map { it.name } to mine.highestScore)
         assertEquals(Favourite(dice, 8.5), mine.mechanic)
-        assertEquals(Favourite(WeightLevel.EASY, 9.5), mine.level)
+        assertEquals(Favourite(ComplexityLevel.EASY, 9.5), mine.level)
 
         val tied = statistics(games, ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9))).of(anna)
         assertEquals(listOf("Azul", "Root"), tied.favourites.map { it.name })

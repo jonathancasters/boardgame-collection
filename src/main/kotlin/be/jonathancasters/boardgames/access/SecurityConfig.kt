@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.AppSettings
 import jakarta.servlet.http.HttpServletRequest
+import java.time.Duration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -15,7 +16,6 @@ import org.springframework.security.web.authentication.session.NullAuthenticated
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.util.UriComponentsBuilder
-import java.time.Duration
 
 val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/actuator/health")
 
@@ -23,7 +23,7 @@ val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/lo
 
 /** Everything that is not listed here or above is only for the owner. */
 val friendPages: Map<HttpMethod, Array<String>> = mapOf(
-    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*", "/tour", "/statistics", "/plays/{id:\\d+}/photo"),
+    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*", "/tour", "/statistics", "/mechanics", "/me", "/plays/{id:\\d+}/photo"),
     HttpMethod.POST to arrayOf("/logout", "/tour/done", "/games/{id:\\d+}/rating", "/games/{id:\\d+}/rating/remove"),
 )
 

@@ -1,20 +1,21 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.people.Picture
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.PlaySummary
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.GameRatings
 import be.jonathancasters.boardgames.ratings.Ratings
-import org.springframework.stereotype.Component
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
+import org.springframework.stereotype.Component
 
 private const val COVER_COLOURS = 8
 
-data class RatingView(val name: String, val score: Int, val comment: String?)
+data class RatingView(val name: String, val picture: Picture, val score: Int, val comment: String?)
 
 /** Turns games into what one person may see, in their language. */
 @Component
@@ -47,13 +48,14 @@ class GameView(
     val name = game.name
     val isExpansion = game.isExpansion
     val mechanic = mechanics[game.details.mechanicId]?.name(locale)
+    val explanation = mechanics[game.details.mechanicId]?.explanation?.of(locale)
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
     val playtime = game.details.playtimeMinutes
-    val weight = game.details.weight?.let { numberText(it, locale) }
+    val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level
-    val bggAddress = game.details.bggId?.let { "https://boardgamegeek.com/${if (isExpansion) "boardgameexpansion" else "boardgame"}/$it" }
+    val bggAddress = game.details.bggId?.let { bggAddress(it, isExpansion) }
 
     /** Friends may not learn that a game is for sale. */
     val status = game.status.takeIf { me is Owner && it != Status.OWNED }
@@ -64,9 +66,11 @@ class GameView(
     val ownerRating = ratings.owner
     val exactFriendsAverage = ratings.friendsAverage
     val friendsAverage = ratings.friendsAverage?.let { averageText(it, locale) }
-    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.opinion.score, it.opinion.comment) }
+    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.picture, it.opinion.score, it.opinion.comment) }
     val myRating = ratings.of(me)
 }
+
+fun bggAddress(bggId: Int, isExpansion: Boolean) = "https://boardgamegeek.com/${if (isExpansion) "boardgameexpansion" else "boardgame"}/$bggId"
 
 fun averageText(number: BigDecimal, locale: Locale): String = numberText(number.setScale(1, RoundingMode.HALF_UP), locale)
 

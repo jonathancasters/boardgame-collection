@@ -32,9 +32,9 @@
         <p class="problem" id="playtime-problem" role="alert" th:if="${problems['playtime']}" th:text="#{game.problem.__${problems['playtime']}__}">Check the playtime.</p>
         <input aria-describedby="playtime-problem" th:aria-invalid="${problems['playtime'] != null}" id="playtime" inputmode="numeric" name="playtime" th:value="${form.playtime}" type="text">
 
-        <label for="weight" th:text="#{form.weight}">Weight, from 1 to 5</label>
-        <p class="problem" id="weight-problem" role="alert" th:if="${problems['weight']}" th:text="#{game.problem.__${problems['weight']}__}">Check the weight.</p>
-        <input aria-describedby="weight-problem" th:aria-invalid="${problems['weight'] != null}" id="weight" inputmode="decimal" name="weight" th:value="${form.weight}" type="text">
+        <label for="complexity" th:text="#{form.complexity}">Complexity, from 1 to 5</label>
+        <p class="problem" id="complexity-problem" role="alert" th:if="${problems['complexity']}" th:text="#{game.problem.__${problems['complexity']}__}">Check the complexity.</p>
+        <input aria-describedby="complexity-problem" th:aria-invalid="${problems['complexity'] != null}" id="complexity" inputmode="decimal" name="complexity" th:value="${form.complexity}" type="text">
 
         <label for="bgg" th:text="#{form.bgg}">BoardGameGeek number or address</label>
         <p class="problem" id="bgg-problem" role="alert" th:if="${problems['bgg']}"><span th:text="#{game.problem.__${problems['bgg']}__}">Already used.</span> <a th:href="@{/games/{id}(id=${sameNumber.id})}" th:if="${sameNumber}" th:text="${sameNumber.name}">Azul</a></p>

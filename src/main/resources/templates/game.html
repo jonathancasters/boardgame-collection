@@ -11,7 +11,7 @@
             <dl class="facts">
                 <div th:if="${game.fewestPlayers}"><dt th:text="#{game.players}">Players</dt><dd th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</dd></div>
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
-                <div><dt th:text="#{game.weight}">Weight</dt><dd th:text="${game.level} ? #{game.weight.with-band(${game.weight}, #{weight.__${game.level}__})} : #{weight.unknown}">1.8 (light)</dd></div>
+                <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-band(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 (light)</dd></div>
             </dl>
         </div>
     </div>
@@ -30,7 +30,7 @@
     </section>
 
     <dl class="facts more">
-        <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd></div>
+        <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd><dd class="explanation" th:if="${game.explanation}" th:text="${game.explanation}">You lay tiles next to each other.</dd></div>
         <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
         <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
         <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
@@ -79,7 +79,7 @@
                 <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
                 <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                 <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
-                <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.weight.with-band(${expansion.weight}, #{weight.__${expansion.level}__})}">3.1 · Heavy</span></p>
+                <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-band(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Heavy</span></p>
                 <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
                 <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
                 <details th:open="${ratedGame == expansion.id}">

@@ -39,6 +39,7 @@ class StatisticsController(
         model.addAttribute("isMissing", statistics.tasteMap?.let { me in it.missing })
         model.addAttribute("mine", statistics.of(me))
         model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
+        model.addAttribute("needed", GAMES_NEEDED)
         model.addAttribute("names", names)
         model.addAttribute("numbers", Rounded(locale))
         model.addAttribute("mechanicNames", labels.all(LabelKind.MECHANICS).associate { it.id to it.name(locale) })

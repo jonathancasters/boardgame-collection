@@ -16,14 +16,29 @@ sealed interface Person {
     val id: Long
     val name: String
     val language: Language?
+
     val isOwner: Boolean get() = this is Owner
     val firstName: String get() = name.substringBefore(' ')
+    val picture: Picture
 }
 
-data class Owner(override val id: Long, override val name: String, override val language: Language?) : Person
+data class Owner(override val id: Long, override val name: String, override val language: Language?) : Person {
+    override val picture = Portrait
+}
 
 /** Someone who plays along. They can only sign in when they have an invite. */
-data class Friend(override val id: Long, override val name: String, override val language: Language?) : Person
+data class Friend(override val id: Long, override val name: String, override val language: Language?) : Person {
+    override val picture = Initials(name.split(' ', limit = 2).joinToString("") { it.take(1).uppercase() }, id)
+}
+
+/** What stands next to a name. */
+sealed interface Picture
+
+/** The owner's own. */
+data object Portrait : Picture
+
+/** "Jan De Smet" is JD. The number decides the colour. */
+data class Initials(val text: String, val number: Long) : Picture
 
 enum class NameProblem { MISSING, TOO_LONG, TAKEN }
 
@@ -61,7 +76,7 @@ class People(private val db: JdbcClient, private val clock: Clock) {
     fun add(name: PersonName): Either<NameProblem, Friend> = either {
         val added = db.sql(
             """
-            insert into people (name, is_owner, created_at) values (:name, false, :now)
+            insert into people (name, created_at) values (:name, :now)
             on conflict (lower(name)) do nothing returning *
             """,
         ).param("name", name.text).param("now", clock.instant().toDb())

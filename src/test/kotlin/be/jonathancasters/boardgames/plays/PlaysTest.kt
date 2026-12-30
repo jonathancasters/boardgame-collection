@@ -208,7 +208,7 @@ class PlaysTest : AppTest() {
 
         val form = browser.get("/plays/${earlier.id}").contentAsString
         listOf("value=\"2027-01-05\"", "value=\"2\"").forEach { assertContains(form, it) }
-        assertContains(form, Regex("<input[^>]*name=\"players\"[^>]*checked[^>]*><span>Anna|<input[^>]*checked[^>]*name=\"players\"[^>]*><span>Anna"))
+        assertContains(form, Regex("<input[^>]*name=\"players\"[^>]*checked[^>]*>\\s*<span>\\s*<span[^>]*>A</span>\\s*Anna|<input[^>]*checked[^>]*name=\"players\"[^>]*>\\s*<span>\\s*<span[^>]*>A</span>\\s*Anna"))
         assertContains(browser.get("/games/$azul/plays/new").contentAsString, "value=\"2027-01-10\"")
 
         browser.post("/plays/${latest.id}", "date" to "2027-01-09", "times" to "1", "players" to "${anna.id}")

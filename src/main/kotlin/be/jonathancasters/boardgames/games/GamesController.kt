@@ -9,6 +9,8 @@ import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
+import java.text.Collator
+import java.util.Locale
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -17,8 +19,6 @@ import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.text.Collator
-import java.util.Locale
 
 @Controller
 class GamesController(
@@ -34,7 +34,7 @@ class GamesController(
     fun collection(
         @RequestParam(defaultValue = "") q: String,
         @RequestParam mechanic: Long?,
-        @RequestParam weight: WeightLevel?,
+        @RequestParam complexity: ComplexityLevel?,
         @RequestParam players: Int?,
         @RequestParam tag: Set<Long>?,
         @RequestParam status: Status?,
@@ -43,7 +43,7 @@ class GamesController(
         model: Model,
         locale: Locale,
     ): String {
-        val filter = CollectionFilter(q, mechanic, weight, players, tag.orEmpty(), status.takeIf { me.isOwner })
+        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner })
         val all = games.all()
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
@@ -55,8 +55,8 @@ class GamesController(
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
         model.addAttribute("total", baseGames.count { it.isInCollection })
         model.addAttribute("found", found.size)
-        model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.WEIGHT, locale))
-        model.addAttribute("sort", sort ?: SortOrder.WEIGHT)
+        model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.COMPLEXITY, locale))
+        model.addAttribute("sort", sort ?: SortOrder.COMPLEXITY)
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
         model.addAttribute("ownerName", people.owner().firstName)
         return "games"
@@ -74,7 +74,8 @@ class GamesController(
     }
 
     @GetMapping("/games/new")
-    fun newGame(model: Model, locale: Locale): String = showForm(GameForm(), null, null, emptyList(), model, locale)
+    fun newGame(model: Model, locale: Locale): String =
+        showForm(GameForm(), null, null, emptyList(), model, locale)
 
     @PostMapping("/games")
     fun addGame(form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
@@ -98,6 +99,16 @@ class GamesController(
     fun changeGame(@PathVariable id: Long, form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any {
         val game = games.find(id) ?: notFound()
         return save(form, game, baseOf(game), model, locale, response)
+    }
+
+    /** Every mechanic that is explained or used, with how many games on the shelf have it. */
+    @GetMapping("/mechanics")
+    fun mechanics(model: Model, locale: Locale): String {
+        data class MechanicView(val id: Long, val name: String, val explanation: String?, val games: Int)
+        val games = games.all().filter { it.isInCollection && !it.isExpansion }.groupingBy { it.details.mechanicId }.eachCount()
+        val mechanics = labels.all(LabelKind.MECHANICS).map { MechanicView(it.id, it.name(locale), it.explanation?.of(locale), games[it.id] ?: 0) }
+        model.addAttribute("mechanics", mechanics.filter { it.games > 0 || it.explanation != null }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name }))
+        return "mechanics"
     }
 
     @PostMapping("/games/{id}/status")
@@ -158,7 +169,7 @@ class GamesController(
         minPlayers = details.players?.first?.toString().orEmpty(),
         maxPlayers = details.players?.last?.toString().orEmpty(),
         playtime = details.playtimeMinutes?.toString().orEmpty(),
-        weight = details.weight?.let { numberText(it, locale) }.orEmpty(),
+        complexity = details.complexity?.let { numberText(it, locale) }.orEmpty(),
         bgg = details.bggId?.toString().orEmpty(),
         tags = details.tagIds,
     )

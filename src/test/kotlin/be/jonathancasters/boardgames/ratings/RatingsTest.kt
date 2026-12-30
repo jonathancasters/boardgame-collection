@@ -3,7 +3,7 @@ package be.jonathancasters.boardgames.ratings
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.games.WeightLevel
+import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.people.Person
 import org.springframework.beans.factory.annotation.Autowired
 import kotlin.test.Test
@@ -111,19 +111,19 @@ class RatingsTest : AppTest() {
         browserOf(friend("Bram")).rate(azul, 7, "Pretty")
         ownerBrowser().rate(azul, 9, "A classic")
         val page = browserOf(friend("Cato")).get("/games/$azul").contentAsString.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ")
-        listOf("6 Anna Too dry", "7 Bram Pretty", "A classic Jonathan").forEach { assertContains(page, it) }
+        listOf("Anna Too dry 6", "Bram Pretty 7", "A classic Jonathan").forEach { assertContains(page, it) }
     }
 
     @Test
-    @Covers("ratings / Heavier than expected", "ratings / Other friends", "ratings / Skip the question")
-    fun `says how heavy a game felt, for the owner's eyes only`() {
+    @Covers("ratings / More complex than expected", "ratings / Other friends", "ratings / Skip the question")
+    fun `says how complex a game felt, for the owner's eyes only`() {
         val azul = game()
         phone.rate(azul, 7)
         val bram = browserOf(friend("Bram"))
         fun opinions() = bram.get("/games/$azul").contentAsString.substringAfter("class=\"opinions\"").substringBefore("</section>")
         val before = opinions()
         phone.post("/games/$azul/rating", "score" to "7", "felt" to "HARD")
-        assertEquals(Opinion(7, null, WeightLevel.HARD), opinionOf(anna, azul))
+        assertEquals(Opinion(7, null, ComplexityLevel.HARD), opinionOf(anna, azul))
         val chosen = Regex("<input(?=[^>]*checked)[^>]*value=\"HARD\"")
         assertContains(phone.get("/games/$azul").contentAsString, chosen)
         assertEquals(before, opinions())
@@ -195,5 +195,5 @@ class RatingsTest : AppTest() {
     }
 
     private fun scores(page: String): List<Pair<String, String>> =
-        Regex("<dt>([^<]+)</dt><dd>([\\d.]+)</dd></div>").findAll(page.substringAfter("id=\"rating\"")).map { it.groupValues[1] to it.groupValues[2] }.toList()
+        Regex("<dt>(?:<img[^>]*>)?\\s*([^<]+)</dt><dd>([\\d.]+)</dd></div>").findAll(page.substringAfter("id=\"rating\"")).map { it.groupValues[1] to it.groupValues[2] }.toList()
 }

@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.statistics
 
+import be.jonathancasters.boardgames.people.Picture
 import be.jonathancasters.boardgames.people.Person
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -10,7 +11,7 @@ import kotlin.math.sin
 private const val MARGIN_X = 48.0
 private const val MARGIN_TOP = 20.0
 private const val MARGIN_BOTTOM = 34.0
-private const val ROOM = 46.0
+private const val ROOM = 56.0
 private const val MOST_HEIGHT = 210.0
 
 /** In points. Without this, a group that agrees on nearly everything would look divided. */
@@ -18,7 +19,7 @@ private const val LEAST_SPREAD = 4.0
 
 /** Fits the taste map in a picture, and keeps names readable when two people have the same taste. */
 class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
-    data class Dot(val name: String, val isOwner: Boolean, val x: Double, val y: Double)
+    data class Dot(val name: String, val picture: Picture, val x: Double, val y: Double)
     data class Line(val from: Dot, val to: Dot)
 
     val width = 340
@@ -51,7 +52,7 @@ class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
         val spreadX = places.maxOf { it.x } - left
         val spreadY = places.maxOf { it.y } - places.minOf { it.y }
         val scale = minOf((width - 2 * MARGIN_X) / spreadX.coerceAtLeast(LEAST_SPREAD), MOST_HEIGHT / spreadY.coerceAtLeast(LEAST_SPREAD))
-        return places.map { Dot(nameOf(it.person), it.person.isOwner, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
+        return places.map { Dot(nameOf(it.person), it.person.picture, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
     }
 
     private fun pushedApart(dots: List<Dot>): List<Dot> = dots.mapIndexed { index, dot ->

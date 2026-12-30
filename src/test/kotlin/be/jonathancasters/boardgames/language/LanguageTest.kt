@@ -73,9 +73,9 @@ class LanguageTest : AppTest() {
     }
 
     @Test
-    @Covers("language-choice / Weight", "language-choice / Game name")
+    @Covers("language-choice / Complexity", "language-choice / Game name")
     fun `numbers follow the language, names stay as they are`() {
-        val castles = game(GameDetails("The Castles of Burgundy", weight = "2.5".toBigDecimal()))
+        val castles = game(GameDetails("The Castles of Burgundy", complexity = "2.5".toBigDecimal()))
         val phone = phone("nl").apply { post("/i/${tokenOf(friend())}") }
         val dutch = phone.get("/games/$castles").contentAsString
         assertContains(dutch, "2,5 · Gemiddeld")

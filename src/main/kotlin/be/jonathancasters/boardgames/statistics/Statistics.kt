@@ -1,7 +1,7 @@
 package be.jonathancasters.boardgames.statistics
 
 import be.jonathancasters.boardgames.games.Game
-import be.jonathancasters.boardgames.games.WeightLevel
+import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.ratings.GameRatings
@@ -22,8 +22,8 @@ data class Disagreement(val game: Game, val ownerScore: Int, val friendsAverage:
     val difference get() = ownerScore - friendsAverage
 }
 
-data class FeltWeight(val game: Game, val weight: Double, val felt: Double, val answers: Int) {
-    val difference get() = felt - weight
+data class FeltComplexity(val game: Game, val complexity: Double, val felt: Double, val answers: Int) {
+    val difference get() = felt - complexity
 }
 
 data class Judge(val person: Person, val average: Double, val ratings: Int)
@@ -65,7 +65,9 @@ class Statistics(
         .sortedWith(compareBy<Waiting, LocalDate?>(nullsFirst()) { it.lastPlayed }.thenByDescending { it.ownerScore ?: 0 }.thenBy { it.game.name })
         .take(LONGEST_LIST)
 
-    val tasteMatches: List<TasteMatch> = compareTaste(ratings.values)
+    private val comparisons = compareTaste(ratings.values).partition { it.isCertain }
+    val tasteMatches: List<TasteMatch> = comparisons.first
+    val almostMatches: List<TasteMatch> = comparisons.second.sortedByDescending { it.gamesInCommon }
     val tasteMap: TasteMap? = drawTasteMap(people, tasteMatches)
 
     val judges: List<Judge> = ratings.values.flatMap { it.all }.groupBy({ it.person }, { it.opinion.score })
@@ -81,21 +83,21 @@ class Statistics(
         .sortedByDescending { abs(it.difference) }
         .take(LONGEST_LIST)
 
-    val feltWeights: List<FeltWeight> = ratings
+    val feltComplexities: List<FeltComplexity> = ratings
         .mapNotNull { (id, ofGame) ->
             val game = gamesById.getValue(id)
             val answers = ofGame.all.mapNotNull { it.opinion.felt }
-            val weight = game.details.weight
-            if (weight == null || answers.isEmpty()) null
-            else FeltWeight(game, weight.toDouble(), answers.map { it.middle }.average(), answers.size)
+            val complexity = game.details.complexity
+            if (complexity == null || answers.isEmpty()) null
+            else FeltComplexity(game, complexity.toDouble(), answers.map { it.middle }.average(), answers.size)
         }
         .sortedByDescending { abs(it.difference) }
 
     val mechanics: List<Count<Long>> = games.mapNotNull { it.details.mechanicId }.groupingBy { it }.eachCount()
         .map { (mechanic, number) -> Count(mechanic, number) }.sortedByDescending { it.number }
 
-    /** For each weight level, the number of games that suit 1, 2, 3 and more players. The last number is for 8 or more. */
-    val offer: Map<WeightLevel, List<Int>> = WeightLevel.entries.associateWith { level ->
+    /** For each complexity level, the number of games that suit 1, 2, 3 and more players. The last number is for 8 or more. */
+    val offer: Map<ComplexityLevel, List<Int>> = ComplexityLevel.entries.associateWith { level ->
         (1..MOST_PLAYERS).map { players ->
             games.count { game ->
                 val suits = game.details.players
@@ -104,7 +106,7 @@ class Statistics(
         }
     }
 
-    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches)
+    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches, almostMatches)
 
     private fun <T> countPlays(who: (Play) -> List<T>): List<Count<T>> =
         plays.flatMap { play -> who(play).map { it to play.details.times } }

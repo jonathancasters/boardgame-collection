@@ -15,27 +15,35 @@ enum class LabelKind(val table: String, val countGames: String) {
     TAGS("tags", "select count(*) from game_tags where tag_id = :id"),
 }
 
-data class Label(val id: Long, val english: String?, val dutch: String?) {
-    fun name(locale: Locale): String =
-        (if (locale.language == "nl") dutch ?: english else english ?: dutch) ?: error("Label $id has no name")
+/** The other language when one is missing. */
+data class Translated(val english: String?, val dutch: String?) {
+    fun of(locale: Locale): String? = if (locale.language == "nl") dutch ?: english else english ?: dutch
+}
+
+/** Only mechanics have an explanation. */
+data class Label(val id: Long, val names: Translated, val explanation: Translated?) {
+    fun name(locale: Locale): String = names.of(locale) ?: error("Label $id has no name")
 }
 
 sealed interface LabelProblem {
     data object Missing : LabelProblem
     data object TooLong : LabelProblem
     data object Taken : LabelProblem
+    data object ExplanationTooLong : LabelProblem
     data class InUse(val games: Int) : LabelProblem
 }
 
-data class LabelNames(val english: String?, val dutch: String?) {
-    companion object {
-        fun of(english: String, dutch: String): Either<LabelProblem, LabelNames> = either {
-            val names = listOf(english, dutch).map { it.cleanLine().ifEmpty { null } }
-            ensure(names.any { it != null }) { LabelProblem.Missing }
-            ensure(names.filterNotNull().all { it.length <= 50 }) { LabelProblem.TooLong }
-            LabelNames(names.first(), names.last())
-        }
-    }
+fun labelNames(english: String, dutch: String): Either<LabelProblem, Translated> = either {
+    val names = listOf(english, dutch).map { it.cleanLine().ifEmpty { null } }
+    ensure(names.any { it != null }) { LabelProblem.Missing }
+    ensure(names.filterNotNull().all { it.length <= 50 }) { LabelProblem.TooLong }
+    Translated(names.first(), names.last())
+}
+
+fun explanation(english: String, dutch: String): Either<LabelProblem, Translated> = either {
+    val texts = listOf(english, dutch).map { it.cleanLine().ifEmpty { null } }
+    ensure(texts.filterNotNull().all { it.length <= 300 }) { LabelProblem.ExplanationTooLong }
+    Translated(texts.first(), texts.last())
 }
 
 @Repository
@@ -43,17 +51,26 @@ class Labels(private val db: JdbcClient) {
 
     fun all(kind: LabelKind): List<Label> =
         db.sql("select * from ${kind.table} order by id").query { row, _ ->
-            Label(row.getLong("id"), row.getString("name_en"), row.getString("name_nl"))
+            Label(
+                id = row.getLong("id"),
+                names = Translated(row.getString("name_en"), row.getString("name_nl")),
+                explanation = if (kind == LabelKind.MECHANICS) Translated(row.getString("explanation_en"), row.getString("explanation_nl")) else null,
+            )
         }.list()
 
-    fun add(kind: LabelKind, names: LabelNames): Either<LabelProblem, Unit> = refusingDuplicates {
+    fun add(kind: LabelKind, names: Translated): Either<LabelProblem, Unit> = refusingDuplicates {
         db.sql("insert into ${kind.table} (name_en, name_nl) values (:english, :dutch)")
             .param("english", names.english).param("dutch", names.dutch).update()
     }
 
-    fun rename(kind: LabelKind, id: Long, names: LabelNames): Either<LabelProblem, Unit> = refusingDuplicates {
+    fun rename(kind: LabelKind, id: Long, names: Translated): Either<LabelProblem, Unit> = refusingDuplicates {
         db.sql("update ${kind.table} set name_en = :english, name_nl = :dutch where id = :id")
             .param("english", names.english).param("dutch", names.dutch).param("id", id).update()
+    }
+
+    fun explain(mechanicId: Long, explanation: Translated) {
+        db.sql("update mechanics set explanation_en = :english, explanation_nl = :dutch where id = :id")
+            .param("english", explanation.english).param("dutch", explanation.dutch).param("id", mechanicId).update()
     }
 
     fun delete(kind: LabelKind, id: Long): Either<LabelProblem, Unit> =

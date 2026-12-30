@@ -7,15 +7,15 @@ import java.math.BigDecimal
 
 enum class Status { OWNED, FOR_SALE, SOLD }
 
-/** Each level covers one point of the BGG weight, which runs from 1 to 5. */
-enum class WeightLevel(val middle: Double) {
+/** Each level covers one point of the BGG complexity, which runs from 1 to 5. */
+enum class ComplexityLevel(val middle: Double) {
     EASY(1.5), NORMAL(2.5), HARD(3.5), EXTREME(4.5);
 
     companion object {
-        fun of(weight: BigDecimal): WeightLevel = when {
-            weight < BigDecimal(2) -> EASY
-            weight <= BigDecimal(3) -> NORMAL
-            weight <= BigDecimal(4) -> HARD
+        fun of(complexity: BigDecimal): ComplexityLevel = when {
+            complexity < BigDecimal(2) -> EASY
+            complexity <= BigDecimal(3) -> NORMAL
+            complexity <= BigDecimal(4) -> HARD
             else -> EXTREME
         }
     }
@@ -26,7 +26,7 @@ data class GameDetails(
     val mechanicId: Long? = null,
     val players: IntRange? = null,
     val playtimeMinutes: Int? = null,
-    val weight: BigDecimal? = null,
+    val complexity: BigDecimal? = null,
     val bggId: Int? = null,
     val tagIds: Set<Long> = emptySet(),
 )
@@ -37,7 +37,7 @@ data class Game(val id: Long, val code: String, val baseGameId: Long?, val statu
     val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD
     val name get() = details.name
-    val level get() = details.weight?.let(WeightLevel::of)
+    val level get() = details.complexity?.let(ComplexityLevel::of)
 
     fun isVisibleTo(person: Person) = person is Owner || isInCollection
 }
@@ -45,7 +45,7 @@ data class Game(val id: Long, val code: String, val baseGameId: Long?, val statu
 data class CollectionFilter(
     val search: String = "",
     val mechanicId: Long? = null,
-    val level: WeightLevel? = null,
+    val level: ComplexityLevel? = null,
     val players: Int? = null,
     val tagIds: Set<Long> = emptySet(),
     val status: Status? = null,

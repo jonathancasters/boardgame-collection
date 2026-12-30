@@ -54,7 +54,7 @@ class WebServerTest : AppTest() {
     @Test
     fun `explains what went wrong`() {
         val phone = Phone(friend())
-        mapOf("/people" to (403 to "only for the owner"), "/games/0" to (404 to "Nothing here"), "/?weight=x" to (400 to "didn’t understand"))
+        mapOf("/people" to (403 to "only for the owner"), "/games/0" to (404 to "Nothing here"), "/?complexity=x" to (400 to "didn’t understand"))
             .forEach { (path, expected) ->
                 val page = phone.get(path)
                 assertEquals(expected.first, page.statusCode(), path)

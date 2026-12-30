@@ -29,7 +29,7 @@ document.addEventListener("htmx:configRequest", (event) => {
 
 // The switches for language and look go back to the address, and filtering changes that.
 function rememberAddress(path) {
-    document.querySelectorAll("footer [name=to]").forEach((field) => { field.value = path; });
+    document.querySelectorAll("[data-here]").forEach((field) => { field.value = path; });
 }
 document.addEventListener("htmx:replacedInHistory", (event) => {
     rememberAddress(event.detail.path);
@@ -114,6 +114,18 @@ function takeBack(event) {
 }
 document.addEventListener("click", takeBack);
 document.addEventListener("keyup", takeBack);
+
+// Switches between light and dark at once, so nothing that was typed gets lost.
+document.addEventListener("submit", (event) => {
+    if (!event.target.matches("[data-look-switch]")) return;
+    event.preventDefault();
+    const look = event.submitter.value;
+    document.documentElement.dataset.look = look.toLowerCase();
+    document.querySelectorAll("[name=theme-color]").forEach((colour) => { colour.content = look === "DARK" ? "#20150f" : "#f4e6d0"; });
+    document.querySelector(look === "DARK" ? ".to-light" : ".to-dark").focus();
+    fetch(event.target.action, { method: "POST", body: new URLSearchParams(new FormData(event.target, event.submitter)), redirect: "manual" });
+    release(event.target);
+});
 
 // The tour
 document.addEventListener("change", (event) => {

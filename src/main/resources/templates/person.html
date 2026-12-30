@@ -3,7 +3,7 @@
 <body>
 <main>
     <p><a href="/people" th:text="#{person.back}">All people</a></p>
-    <h1 th:text="${person.name}">Anna</h1>
+    <h1><th:block th:replace="~{fragments :: picture(${person.picture})}"></th:block> <th:block th:text="${person.name}">Anna</th:block></h1>
     <p class="done" role="status" th:if="${done}" th:text="#{person.done.__${done}__}">Saved.</p>
 
     <section class="tile" th:if="${person.link != null}">

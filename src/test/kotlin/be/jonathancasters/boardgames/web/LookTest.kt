@@ -23,7 +23,7 @@ class LookTest : AppTest() {
         assertEquals(listOf<String?>("dark", "dark"), listOf(laptop.look("/games/$azul"), laptop.look("/")))
         assertEquals(null, browser().look())
 
-        laptop.post("/look", "look" to "AUTO")
-        assertEquals(null, laptop.look("/"))
+        laptop.post("/look", "look" to "LIGHT")
+        assertEquals("light", laptop.look("/"))
     }
 }

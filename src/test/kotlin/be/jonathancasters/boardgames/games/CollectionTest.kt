@@ -31,21 +31,21 @@ class CollectionTest : AppTest() {
     @Test
     @Covers("game-collection / Combine filters")
     fun `filters work together and the list is sorted by name`() {
-        game(GameDetails("everdell", players = 1..4, weight = "2.82".toBigDecimal()))
-        game(GameDetails("Dominion", players = 2..4, weight = "2.35".toBigDecimal()))
-        game(GameDetails("Azul", players = 2..4, weight = "1.76".toBigDecimal()))
-        game(GameDetails("Patchwork", players = 2..2, weight = "2.1".toBigDecimal()))
-        assertEquals(listOf("Dominion", "everdell"), friend.shelf("?players=4&weight=NORMAL"))
+        game(GameDetails("everdell", players = 1..4, complexity = "2.82".toBigDecimal()))
+        game(GameDetails("Dominion", players = 2..4, complexity = "2.35".toBigDecimal()))
+        game(GameDetails("Azul", players = 2..4, complexity = "1.76".toBigDecimal()))
+        game(GameDetails("Patchwork", players = 2..2, complexity = "2.1".toBigDecimal()))
+        assertEquals(listOf("Dominion", "everdell"), friend.shelf("?players=4&complexity=NORMAL"))
     }
 
     @Test
     @Covers("game-collection / Open the shelf")
     fun `divides the shelf from easy to extreme`() {
-        listOf("Root" to "3.8", "Azul" to "1.7", "Voyages" to "4.01", "Citadels" to "2", "Carcassonne" to "1.9").forEach { (name, weight) -> game(GameDetails(name, weight = weight.toBigDecimal())) }
+        listOf("Root" to "3.8", "Azul" to "1.7", "Voyages" to "4.01", "Citadels" to "2", "Carcassonne" to "1.9").forEach { (name, complexity) -> game(GameDetails(name, complexity = complexity.toBigDecimal())) }
         game("Skull King")
         fun parts(browser: Browser, order: String = "") = Regex("<h2 class=\"shelf-name\">([^<]+)|<strong>([^<]+)").findAll(browser.get("/$order").contentAsString)
             .map { it.groupValues.drop(1).joinToString("") }.toList()
-        assertEquals(listOf("Easy", "Azul", "Carcassonne", "Normal", "Citadels", "Hard", "Root", "Extreme", "Voyages", "Weight unknown", "Skull King"), parts(friend))
+        assertEquals(listOf("Easy", "Azul", "Carcassonne", "Normal", "Citadels", "Hard", "Root", "Extreme", "Voyages", "Complexity unknown", "Skull King"), parts(friend))
         assertEquals(listOf("Azul", "Carcassonne", "Citadels", "Root", "Skull King", "Voyages"), parts(friend, "?sort=NAME"))
     }
 
@@ -62,12 +62,13 @@ class CollectionTest : AppTest() {
     @Test
     @Covers("game-collection / At a glance")
     fun `shows five facts with each game`() {
-        val azul = game(GameDetails("Azul", players = 2..4, weight = "1.76".toBigDecimal()))
+        val azul = game(GameDetails("Azul", players = 2..4, complexity = "1.76".toBigDecimal()))
         ownerBrowser.post("/games/$azul/rating", "score" to "9")
         friend.post("/games/$azul/rating", "score" to "7")
         ownerBrowser.post("/games/$azul/plays", "date" to "2027-01-05", "times" to "3")
         val page = friend.get("/").contentAsString
-        assertContains(page, "<dl class=\"legend\">")
+        val legend = page.substringAfter("<dl class=\"legend\">")
+        listOf("Rating by Jonathan", "Rating by friends").forEach { assertContains(legend, it) }
         val facts = page.substringAfter("class=\"facts\"").substringBefore("</a>")
         listOf("Jonathan 9", "Friends 7.0", "2–4", ">Easy<", "Played 3×").forEach { assertContains(facts, it) }
     }
@@ -179,9 +180,9 @@ class CollectionTest : AppTest() {
     }
 
     @Test
-    @Covers("game-collection / No weight known")
-    fun `shows the weight with its band, or that it is unknown`() {
-        val everdell = game(GameDetails("Everdell", weight = "3.0".toBigDecimal()))
+    @Covers("game-collection / No complexity known")
+    fun `shows the complexity with its band, or that it is unknown`() {
+        val everdell = game(GameDetails("Everdell", complexity = "3.0".toBigDecimal()))
         assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Normal")
         assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
     }

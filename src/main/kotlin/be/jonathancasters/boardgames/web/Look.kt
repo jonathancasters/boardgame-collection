@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import java.time.Duration
 
-/** AUTO follows the phone or computer. */
-enum class Look { AUTO, LIGHT, DARK }
+enum class Look { LIGHT, DARK }
 
 private const val LOOK_COOKIE = "boardgames_look"
 
-fun HttpServletRequest.look(): Look =
-    Look.entries.find { look -> cookies?.any { it.name == LOOK_COOKIE && it.value == look.name } == true } ?: Look.AUTO
+/** Null until someone switches. The app then follows the phone or computer. */
+fun HttpServletRequest.look(): Look? =
+    Look.entries.find { look -> cookies?.any { it.name == LOOK_COOKIE && it.value == look.name } == true }
 
 fun HttpServletResponse.rememberOnDevice(name: String, choice: String, settings: AppSettings) {
     val cookie = ResponseCookie.from(name, choice)

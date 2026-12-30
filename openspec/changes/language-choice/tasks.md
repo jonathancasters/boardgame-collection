@@ -3,7 +3,7 @@
 ## 1. Texts
 
 - [x] 1.1 Add the check that both languages hold the same texts, and verify that it fails when one is removed
-- [x] 1.2 Format dates and numbers by language, and verify the weight example with a test
+- [x] 1.2 Format dates and numbers by language, and verify the complexity example with a test
 
 ## 2. Choice
 

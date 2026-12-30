@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.Either
 import arrow.core.flatMap
+import arrow.core.raise.either
 import be.jonathancasters.boardgames.web.goTo
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
@@ -30,7 +31,7 @@ class LabelsController(private val labels: Labels) {
         @RequestParam dutch: String,
         model: Model,
         response: HttpServletResponse,
-    ): Any = LabelNames.of(english, dutch).flatMap { labels.add(kind, it) }.orExplain(kind, null, model, response)
+    ): Any = labelNames(english, dutch).flatMap { labels.add(kind, it) }.orExplain(kind, null, model, response)
 
     @PostMapping("/{kind}/{id}")
     fun rename(
@@ -38,9 +39,16 @@ class LabelsController(private val labels: Labels) {
         @PathVariable id: Long,
         @RequestParam english: String,
         @RequestParam dutch: String,
+        @RequestParam(defaultValue = "") englishExplanation: String,
+        @RequestParam(defaultValue = "") dutchExplanation: String,
         model: Model,
         response: HttpServletResponse,
-    ): Any = LabelNames.of(english, dutch).flatMap { labels.rename(kind, id, it) }.orExplain(kind, id, model, response)
+    ): Any = either {
+        val names = labelNames(english, dutch).bind()
+        val explanation = explanation(englishExplanation, dutchExplanation).bind()
+        labels.rename(kind, id, names).bind()
+        if (kind == LabelKind.MECHANICS) labels.explain(id, explanation)
+    }.orExplain(kind, id, model, response)
 
     @PostMapping("/{kind}/{id}/delete")
     fun delete(@PathVariable kind: LabelKind, @PathVariable id: Long, model: Model, response: HttpServletResponse): Any =
@@ -63,6 +71,7 @@ class LabelsController(private val labels: Labels) {
         LabelProblem.Missing -> "labels.missing"
         LabelProblem.TooLong -> "labels.long"
         LabelProblem.Taken -> "labels.taken"
+        LabelProblem.ExplanationTooLong -> "labels.explanation.long"
         is LabelProblem.InUse -> "labels.in-use"
     }
 }

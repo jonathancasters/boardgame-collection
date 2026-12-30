@@ -7,7 +7,7 @@ The collection is the heart of the app: ratings, plays and suggestions all refer
 ## What Changes
 
 - Add, edit and view games and expansions by hand
-- Describe each game by weight, one main mechanic and any number of "good for" tags
+- Describe each game by complexity, one main mechanic and any number of "good for" tags
 - Track whether a game is owned, for sale or sold
 - Search and filter the collection
 - Out of scope: BGG lookup, cover images, want list, prices, and the overview grid

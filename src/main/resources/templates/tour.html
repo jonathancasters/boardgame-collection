@@ -8,11 +8,11 @@
             <h2 th:text="#{tour.shelf.title}">1. The shelf</h2>
             <p th:text="#{tour.shelf.text}">Every box is a game. The symbols below it tell you the rest.</p>
             <dl class="example">
-                <div><dt><svg aria-hidden="true" class="icon star"><use href="/img/icons.svg#star"/></svg><b>9</b></dt><dd th:text="#{tour.shelf.owner}">What the owner thinks</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use href="/img/icons.svg#friends"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b></dt><dd th:text="#{tour.shelf.friends}">What you and the others think, on average</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use href="/img/icons.svg#meeple"/></svg><b>2–4</b></dt><dd th:text="#{tour.shelf.players}">How many can play</dd></div>
-                <div><dt><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.weight}">From easy to extreme</dd></div>
-                <div><dt><svg aria-hidden="true" class="icon"><use href="/img/icons.svg#die"/></svg><b>3×</b></dt><dd th:text="#{tour.shelf.plays}">How often it was played</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b></dt><dd th:text="#{tour.shelf.owner}">What the owner thinks</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b></dt><dd th:text="#{tour.shelf.friends}">What you and the others think, on average</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b></dt><dd th:text="#{tour.shelf.players}">How many can play</dd></div>
+                <div><dt><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.complexity}">From easy to extreme</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b></dt><dd th:text="#{tour.shelf.plays}">How often it was played</dd></div>
             </dl>
         </section>
         <section class="tile">

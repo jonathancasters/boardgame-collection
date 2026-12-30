@@ -56,10 +56,10 @@ The system SHALL show the owner and friends each rating with the person's name a
 - **WHEN** a friend opens a game that two others rated
 - **THEN** they see both names, scores and comments
 
-### Requirement: Say how heavy a game felt
+### Requirement: Say how complex a game felt
 The system SHALL let people optionally say with their rating of a base game whether it felt easy, normal, hard or extreme. Only that person and the owner can see the answer.
 
-#### Scenario: Heavier than expected
+#### Scenario: More complex than expected
 - **WHEN** a friend rates a game 7 and says it felt hard
 - **THEN** both are stored, and the form shows them again the next time
 
@@ -69,7 +69,7 @@ The system SHALL let people optionally say with their rating of a base game whet
 
 #### Scenario: Other friends
 - **WHEN** another friend opens that game
-- **THEN** they see the rating, but not how heavy it felt
+- **THEN** they see the rating, but not how complex it felt
 
 ### Requirement: Rate an expansion
 The system SHALL let people rate an expansion on the base game page. That rating means how good the game is with the expansion, and MUST NOT change the base game's rating.

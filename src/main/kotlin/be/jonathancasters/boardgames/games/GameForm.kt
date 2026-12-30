@@ -16,7 +16,7 @@ data class GameForm(
     val minPlayers: String = "",
     val maxPlayers: String = "",
     val playtime: String = "",
-    val weight: String = "",
+    val complexity: String = "",
     val bgg: String = "",
     val tags: Set<Long> = emptySet(),
 )
@@ -29,7 +29,7 @@ enum class GameProblem(val field: String) {
     PLAYERS_INCOMPLETE("players"),
     PLAYERS_REVERSED("players"),
     PLAYTIME_INVALID("playtime"),
-    WEIGHT_INVALID("weight"),
+    COMPLEXITY_INVALID("complexity"),
     BGG_INVALID("bgg"),
     BGG_TAKEN("bgg"),
     IN_USE("delete"),
@@ -42,10 +42,10 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
         { mechanicFrom(mechanic, isRequired = !isExpansion) },
         { playersFrom(minPlayers, maxPlayers) },
         { optional(playtime, GameProblem.PLAYTIME_INVALID) { it.toIntOrNull()?.takeIf { minutes -> minutes in 1..6000 } } },
-        { optional(weight, GameProblem.WEIGHT_INVALID, ::weightFrom) },
+        { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
-    ) { name, mechanic, players, playtime, weight, bggId ->
-        GameDetails(name, mechanic, players, playtime, weight, bggId, tags)
+    ) { name, mechanic, players, playtime, complexity, bggId ->
+        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags)
     }
 }
 
@@ -71,16 +71,16 @@ private fun Raise<GameProblem>.playersFrom(typedFewest: String, typedMost: Strin
     return fewest..most
 }
 
-private fun <T : Any> Raise<GameProblem>.optional(typed: String, problem: GameProblem, parse: (String) -> T?): T? =
+fun <P, T : Any> Raise<P>.optional(typed: String, problem: P, parse: (String) -> T?): T? =
     typed.trim().ifEmpty { null }?.let { ensureNotNull(parse(it)) { problem } }
 
-private val weightNotation = Regex("\\d(?:[.,]\\d{1,2})?")
+private val complexityNotation = Regex("\\d(?:[.,]\\d{1,2})?")
 
-private fun weightFrom(text: String): BigDecimal? =
-    text.takeIf(weightNotation::matches)?.replace(',', '.')?.toBigDecimal()
+private fun complexityFrom(text: String): BigDecimal? =
+    text.takeIf(complexityNotation::matches)?.replace(',', '.')?.toBigDecimal()
         ?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(5) }
 
 private val bggAddress = Regex("boardgamegeek\\.com/boardgame(?:expansion)?/(\\d+)")
 
-private fun bggIdFrom(text: String): Int? =
+fun bggIdFrom(text: String): Int? =
     (bggAddress.find(text)?.groupValues?.get(1) ?: text).toIntOrNull()?.takeIf { it > 0 }

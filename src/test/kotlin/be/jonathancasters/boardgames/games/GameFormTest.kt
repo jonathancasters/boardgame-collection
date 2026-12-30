@@ -10,7 +10,7 @@ import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INCOMPLETE
 import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INVALID
 import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_REVERSED
 import be.jonathancasters.boardgames.games.GameProblem.PLAYTIME_INVALID
-import be.jonathancasters.boardgames.games.GameProblem.WEIGHT_INVALID
+import be.jonathancasters.boardgames.games.GameProblem.COMPLEXITY_INVALID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,10 +46,10 @@ class GameFormTest {
     }
 
     @Test
-    fun `checks the playtime and the weight`() {
+    fun `checks the playtime and the complexity`() {
         listOf("0", "6001", "1.5").forEach { assertEquals(listOf(PLAYTIME_INVALID), problems(azul.copy(playtime = it)), it) }
-        listOf("0.99", "5.01", "2.345", "heavy").forEach { assertEquals(listOf(WEIGHT_INVALID), problems(azul.copy(weight = it)), it) }
-        listOf("1", "5.0").forEach { assertEquals(emptyList(), problems(azul.copy(weight = it, playtime = "6000")), it) }
+        listOf("0.99", "5.01", "2.345", "heavy").forEach { assertEquals(listOf(COMPLEXITY_INVALID), problems(azul.copy(complexity = it)), it) }
+        listOf("1", "5.0").forEach { assertEquals(emptyList(), problems(azul.copy(complexity = it, playtime = "6000")), it) }
     }
 
     @Test
@@ -61,8 +61,8 @@ class GameFormTest {
 
     @Test
     @Covers("game-collection / Boundary value")
-    fun `weight levels meet at 2, 3 and 4`() {
-        val levels = listOf("1.99", "2", "3.0", "3.01", "4", "4.01").map { WeightLevel.of(it.toBigDecimal()) }
-        assertEquals(listOf(WeightLevel.EASY, WeightLevel.NORMAL, WeightLevel.NORMAL, WeightLevel.HARD, WeightLevel.HARD, WeightLevel.EXTREME), levels)
+    fun `complexity levels meet at 2, 3 and 4`() {
+        val levels = listOf("1.99", "2", "3.0", "3.01", "4", "4.01").map { ComplexityLevel.of(it.toBigDecimal()) }
+        assertEquals(listOf(ComplexityLevel.EASY, ComplexityLevel.NORMAL, ComplexityLevel.NORMAL, ComplexityLevel.HARD, ComplexityLevel.HARD, ComplexityLevel.EXTREME), levels)
     }
 }

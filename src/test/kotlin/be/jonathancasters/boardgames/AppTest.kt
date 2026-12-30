@@ -89,9 +89,9 @@ abstract class AppTest {
 
     fun tokenOf(person: Person): String = invites.of(person.id)!!.token
 
-    fun mechanic(name: String = "Tile placement"): Long = labels.all(LabelKind.MECHANICS).single { it.english == name }.id
+    fun mechanic(name: String = "Tile placement"): Long = labels.all(LabelKind.MECHANICS).single { it.names.english == name }.id
 
-    fun tag(name: String): Long = labels.all(LabelKind.TAGS).single { it.english == name }.id
+    fun tag(name: String): Long = labels.all(LabelKind.TAGS).single { it.names.english == name }.id
 
     fun game(details: GameDetails): Long = games.add(details.copy(mechanicId = details.mechanicId ?: mechanic())).getOrElse { error("$it") }
 

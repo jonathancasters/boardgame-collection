@@ -32,7 +32,7 @@ class OwnerLoginTest : AppTest() {
         val browser = browser()
         val invitePage = browser.get(browser.get("/people").redirectedUrl!!).contentAsString
         val loginPage = browser.get(linkIn(invitePage, "/login")).contentAsString
-        val address = Regex("name=\"to\"[^>]*value=\"([^\"]+)\"").find(loginPage)!!.groupValues[1]
+        val address = Regex("name=\"to\"[^>]*value=\"([^\"]+)\"").find(loginPage.substringAfter("<main"))!!.groupValues[1]
         assertEquals("/people", browser.login(to = address).redirectedUrl)
         assertEquals(200, browser.get("/people").status)
         assertContains(linkIn(loginPage, "/invite"), "to=/people")

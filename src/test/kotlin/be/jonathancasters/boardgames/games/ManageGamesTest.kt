@@ -64,7 +64,7 @@ class ManageGamesTest : AppTest() {
 
     @Test
     fun `a game can be changed without retyping it`() {
-        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, weight = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
+        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString
         listOf("Azul", "2", "4", "45", "1.76", "230802").forEach { assertContains(form, "value=\"$it\"") }
         fun isChosen(id: Long) = Regex("<(?:input|option)[^>]*>").findAll(form).map { it.value }.any { "value=\"$id\"" in it && Regex("checked|selected").containsMatchIn(it) }
@@ -131,6 +131,42 @@ class ManageGamesTest : AppTest() {
         assertContains(browser.get("/games/new").contentAsString, "Rainy day")
         browser.post("/labels/TAGS/${rainy.id}/delete")
         assertFalse("Rainy day" in browser.get("/games/new").contentAsString)
+    }
+
+    @Test
+    @Covers("game-collection / Unknown word", "game-collection / All mechanics")
+    fun `explains the mechanic of a game, and all of them on one page`() {
+        val drafting = mechanic("Drafting")
+        val azul = game(GameDetails("Azul", mechanicId = drafting))
+        val sold = game(GameDetails("Sushi Go", mechanicId = mechanic("Dice")))
+        browser.post("/games/$sold/status", "status" to "SOLD")
+        val friend = browserOf(friend())
+        assertContains(friend.get("/games/$azul").contentAsString, "You pick one card or tile from a shared offer")
+
+        val page = friend.get("/mechanics").contentAsString
+        assertContains(page, "You roll dice and make the best of what you get.")
+        assertContains(page, "href=\"/?mechanic=$drafting\">See the 1 game on the shelf")
+        assertFalse("mechanic=${mechanic("Dice")}" in page)
+        game(GameDetails("Root", mechanicId = drafting))
+        assertContains(friend.get("/mechanics").contentAsString, "See the 2 games on the shelf")
+    }
+
+    @Test
+    @Covers("game-collection / Own words")
+    fun `the owner writes the explanations`() {
+        val id = mechanic("Dice")
+        val before = labels.all(LabelKind.MECHANICS).single { it.id == id }
+        fun save(english: String, dutch: String) =
+            browser.post("/labels/MECHANICS/$id", "english" to "Dice", "dutch" to "Dobbelstenen", "englishExplanation" to english, "dutchExplanation" to dutch)
+
+        save("", "Gooi maar raak.")
+        assertContains(browserOf(friend()).get("/mechanics").contentAsString, "Gooi maar raak.")
+        assertContains(save("a".repeat(301), "").contentAsString, "at most 300 characters")
+
+        save("", "")
+        assertFalse(">Dice<" in browser.get("/mechanics").contentAsString)
+        save(before.explanation!!.english!!, before.explanation.dutch!!)
+        assertEquals(before, labels.all(LabelKind.MECHANICS).single { it.id == id })
     }
 
     @Test

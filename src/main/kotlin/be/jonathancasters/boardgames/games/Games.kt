@@ -34,8 +34,8 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         ensure(findByBggId(details.bggId) == null) { GameProblem.BGG_TAKEN }
         val id = db.sql(
             """
-            insert into games (base_game_id, name, mechanic_id, min_players, max_players, playtime_minutes, weight, bgg_id, created_at)
-            values (:base, :name, :mechanic, :min, :max, :playtime, :weight, :bgg, :now) returning id
+            insert into games (base_game_id, name, mechanic_id, min_players, max_players, playtime_minutes, complexity, bgg_id, created_at)
+            values (:base, :name, :mechanic, :min, :max, :playtime, :complexity, :bgg, :now) returning id
             """,
         ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
         db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
@@ -50,7 +50,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         db.sql(
             """
             update games set name = :name, mechanic_id = :mechanic, min_players = :min, max_players = :max,
-                playtime_minutes = :playtime, weight = :weight, bgg_id = :bgg
+                playtime_minutes = :playtime, complexity = :complexity, bgg_id = :bgg
             where id = :id
             """,
         ).details(details).param("id", id).update()
@@ -87,7 +87,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         .param("min", details.players?.first)
         .param("max", details.players?.last)
         .param("playtime", details.playtimeMinutes)
-        .param("weight", details.weight)
+        .param("complexity", details.complexity)
         .param("bgg", details.bggId)
 
     private fun gameFrom(row: ResultSet): Game {
@@ -105,7 +105,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
                 mechanicId = long("mechanic_id"),
                 players = if (fewest != null && most != null) fewest..most else null,
                 playtimeMinutes = int("playtime_minutes"),
-                weight = row.getBigDecimal("weight"),
+                complexity = row.getBigDecimal("complexity"),
                 bggId = int("bgg_id"),
                 tagIds = (row.getArray("tag_ids").array as Array<*>).map { it as Long }.toSet(),
             ),

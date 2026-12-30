@@ -7,14 +7,14 @@ Shows people what their ratings and plays say about them, and the owner what the
 ## ADDED Requirements
 
 ### Requirement: Show friends only their own part
-The system SHALL show friends the statistics about themselves and the taste map. Everything else MUST be shown to the owner only, including how often other people played and how heavy games felt.
+The system SHALL show friends the statistics about themselves and the taste map. Everything else MUST be shown to the owner only, including how often other people played and how complex games felt.
 
 #### Scenario: Friend opens the statistics
 - **WHEN** a friend opens the statistics
 - **THEN** they see their own favourites and the taste map, and nothing about the plays of other people
 
 ### Requirement: Show personal favourites
-The system SHALL show the owner and friends the games they gave their highest score, and the main mechanic and weight level that they score highest on average. A mechanic or level needs at least two games that they rated.
+The system SHALL show the owner and friends the games they gave their highest score, and the main mechanic and complexity level that they score highest on average. A mechanic or level needs at least two games that they rated.
 
 #### Scenario: Favourite game
 - **WHEN** a friend rated Azul 9 and Root 7
@@ -89,6 +89,13 @@ The system SHALL place people on a map where a small difference in taste means a
 - **WHEN** fewer than three people can be compared
 - **THEN** the page explains what is still needed instead of showing a map
 
+### Requirement: Show how close a comparison is
+The system SHALL show, for people who rated one or two of the same games, how many games they have in common and how many they need. The owner sees this for everyone, and friends only for themselves.
+
+#### Scenario: One game in common
+- **WHEN** Anna and the owner both rated only one game that is the same
+- **THEN** both see that they have 1 of the 3 games they need
+
 ### Requirement: Show where opinions differ
 The system SHALL show the owner the games on which the owner's rating and the friends' average differ most, and the average score of each person who rated at least three games, with the strictest first.
 
@@ -96,15 +103,15 @@ The system SHALL show the owner the games on which the owner's rating and the fr
 - **WHEN** the owner rates a game 9 and friends rate it 4 on average
 - **THEN** it is listed before a game where they differ by 2 points
 
-### Requirement: Compare weight with how heavy games felt
-The system SHALL show the owner, for each game with a weight and at least one answer, the average felt weight next to the weight, with the biggest difference first. Easy counts as 1.5, normal as 2.5, hard as 3.5 and extreme as 4.5.
+### Requirement: Compare complexity with how complex games felt
+The system SHALL show the owner, for each game with a known complexity and at least one answer, the average answer next to that complexity, with the biggest difference first. Easy counts as 1.5, normal as 2.5, hard as 3.5 and extreme as 4.5.
 
-#### Scenario: Heavier than it looks
-- **WHEN** a game has weight 2.0 and two people say it felt hard
-- **THEN** the page shows a felt weight of 3.5, which is 1.5 heavier
+#### Scenario: More complex than it looks
+- **WHEN** a game has complexity 2.0 and two people say it felt hard
+- **THEN** the page shows 3.5 next to 2.0
 
 ### Requirement: Show what the collection offers
-The system SHALL show the owner how many games suit each number of players at each weight level, and how many games there are per main mechanic.
+The system SHALL show the owner how many games suit each number of players at each complexity level, and how many games there are per main mechanic.
 
 #### Scenario: Gap
 - **WHEN** no hard game supports 6 players

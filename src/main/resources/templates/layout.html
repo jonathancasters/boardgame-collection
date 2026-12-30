@@ -1,13 +1,11 @@
 <!DOCTYPE html>
-<html th:data-look="${look != null and look.name() != 'AUTO'} ? ${#strings.toLowerCase(look)}" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<html th:data-look="${look} ? ${#strings.toLowerCase(look)}" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <th:block th:with="chosen=${look == null ? 'AUTO' : look.name()}">
-        <meta content="#f4e6d0" name="theme-color" th:media="${chosen == 'AUTO'} ? '(prefers-color-scheme: light)'" th:unless="${chosen == 'DARK'}">
-        <meta content="#20150f" name="theme-color" th:media="${chosen == 'AUTO'} ? '(prefers-color-scheme: dark)'" th:unless="${chosen == 'LIGHT'}">
-    </th:block>
+    <meta content="#f4e6d0" name="theme-color" th:content="${look?.name() == 'DARK'} ? '#20150f' : '#f4e6d0'" th:media="${look} ? null : '(prefers-color-scheme: light)'">
+    <meta content="#20150f" name="theme-color" th:if="${look == null}" media="(prefers-color-scheme: dark)">
     <!-- What a chat app shows as a preview. Never put a name or a game here. -->
     <meta property="og:title" th:content="#{app.name}">
     <meta property="og:description" th:content="#{app.description}">
@@ -27,32 +25,28 @@
         <img alt="" height="32" th:src="@{/icons/icon.svg}" width="32">
         <span th:text="#{app.name}">Board games</span>
     </a>
-    <nav th:if="${me != null}">
-        <a href="/statistics" th:text="#{nav.statistics}">Statistics</a>
-        <a href="/people" th:if="${me.isOwner}" th:text="#{nav.people}">People</a>
+    <!-- A bar at the bottom of a phone, and at the top of a larger screen -->
+    <nav class="menu" th:aria-label="#{nav.menu}" th:if="${me != null}" th:with="path=${#strings.substringBefore(here + '?', '?')}">
+        <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
+        <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
+        <a href="/me" th:aria-current="${path == '/me'} ? 'page'"><th:block th:replace="~{fragments :: picture(${me.picture})}"></th:block><span th:text="${me.firstName}">Anna</span></a>
     </nav>
+    <form class="look" data-look-switch method="post" th:action="@{/look}">
+        <input data-here name="to" th:value="${here}" type="hidden">
+        <button class="to-dark" name="look" th:aria-label="#{look.DARK}" th:title="#{look.DARK}" value="DARK"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#moon}"/></svg></button>
+        <button class="to-light" name="look" th:aria-label="#{look.LIGHT}" th:title="#{look.LIGHT}" value="LIGHT"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#sun}"/></svg></button>
+    </form>
 </header>
 <main th:replace="${content}"></main>
 <footer>
     <nav th:if="${me != null}">
-        <a href="/labels" th:if="${me.isOwner}" th:text="#{labels.title}">Mechanics and tags</a>
-        <a href="/qr-codes" th:if="${me.isOwner}" th:text="#{qr.title}">QR codes</a>
         <a href="/tour" th:text="#{nav.tour}">How it works</a>
+        <a href="/mechanics" th:text="#{nav.mechanics}">Mechanics</a>
     </nav>
-    <form class="choice" method="post" th:action="@{/look}">
-        <input name="to" th:value="${here}" type="hidden">
-        <button class="link" name="look" th:aria-pressed="${look == null or look.name() == 'AUTO'}" th:text="#{look.AUTO}" value="AUTO">Automatic</button>
-        <button class="link" name="look" th:aria-pressed="${look?.name() == 'LIGHT'}" th:text="#{look.LIGHT}" value="LIGHT">Light</button>
-        <button class="link" name="look" th:aria-pressed="${look?.name() == 'DARK'}" th:text="#{look.DARK}" value="DARK">Dark</button>
-    </form>
-    <form class="choice" method="post" th:action="@{/language}">
-        <input name="to" th:value="${here}" type="hidden">
-        <button class="link" lang="en" name="language" th:aria-pressed="${#locale.language == 'en'}" value="ENGLISH">English</button>
-        <button class="link" lang="nl" name="language" th:aria-pressed="${#locale.language == 'nl'}" value="DUTCH">Nederlands</button>
-    </form>
-    <form method="post" th:action="@{/logout}" th:if="${me != null}">
-        <span th:text="#{nav.signed-in-as(${me.name})}">Signed in as Anna</span>
-        <button class="link" th:text="#{nav.sign-out}">Sign out</button>
+    <form method="post" th:action="@{/language}">
+        <input data-here name="to" th:value="${here}" type="hidden">
+        <button class="link" lang="nl" name="language" th:aria-pressed="${#locale.language == 'nl'}" aria-label="Nederlands" value="DUTCH">NL</button>
+        <button class="link" lang="en" name="language" th:aria-pressed="${#locale.language == 'en'}" aria-label="English" value="ENGLISH">EN</button>
     </form>
 </footer>
 </body>

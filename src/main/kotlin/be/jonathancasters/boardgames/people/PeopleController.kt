@@ -28,7 +28,7 @@ class PeopleController(
     private val ratings: Ratings,
     private val settings: AppSettings,
 ) {
-    data class PersonView(val id: Long, val name: String, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
+    data class PersonView(val id: Long, val name: String, val picture: Picture, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
 
     enum class Done { ADDED, INVITED, RENAMED, REPLACED, REMOVED, RATINGS_REMOVED }
 
@@ -120,6 +120,7 @@ class PeopleController(
     private fun view(person: Person, invite: Invite?) = PersonView(
         id = person.id,
         name = person.name,
+        picture = person.picture,
         isOwner = person.isOwner,
         link = invite?.let { settings.linkTo("/i/${it.token}") },
         lastUsedAt = invite?.lastUsedAt?.atZone(ZoneId.of("Europe/Brussels")),

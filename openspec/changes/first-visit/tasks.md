@@ -8,4 +8,4 @@
 
 ## 2. Look
 
-- [x] 2.1 Add the choice between light, dark and automatic, and verify that it is remembered and stays on the same page
+- [x] 2.1 Add the switch between light and dark, and verify that it is remembered and stays on the same page

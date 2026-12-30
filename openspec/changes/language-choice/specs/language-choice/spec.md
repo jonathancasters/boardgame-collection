@@ -41,8 +41,8 @@ The system SHALL remember the choice of the owner and each friend on all their d
 ### Requirement: Follow local number and date formats
 The system SHALL show dates and numbers in the format of the chosen language.
 
-#### Scenario: Weight
-- **WHEN** a game has weight 2.5
+#### Scenario: Complexity
+- **WHEN** a game has complexity 2.5
 - **THEN** Dutch shows 2,5 and English shows 2.5
 
 ### Requirement: Keep people's own words

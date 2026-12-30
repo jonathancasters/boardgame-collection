@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{labels.title}, ~{::main})}">
 <body>
 <main>
+    <p><a href="/me" th:text="#{me.back}">Your page</a></p>
     <h1 th:text="#{labels.title}">Mechanics and tags</h1>
     <p th:text="#{labels.text}">Give each one a name in English, Dutch, or both.</p>
     <section class="tile labels" th:each="list : ${lists}" th:with="kind=${list.key}">
@@ -10,8 +11,10 @@
             <summary th:text="${label.name(#locale)}">Dice</summary>
             <p class="problem" role="alert" th:if="${problem != null and problemKind == kind and problemId == label.id}" th:text="#{${problem}(${gamesInUse})}">In use.</p>
             <form method="post" th:action="@{/labels/{kind}/{id}(kind=${kind},id=${label.id})}">
-                <input maxlength="50" name="english" th:attr="aria-label=#{labels.english}" th:value="${label.english}" type="text">
-                <input maxlength="50" name="dutch" th:attr="aria-label=#{labels.dutch}" th:value="${label.dutch}" type="text">
+                <input maxlength="50" name="english" th:attr="aria-label=#{labels.english}" th:value="${label.names.english}" type="text">
+                <input maxlength="50" name="dutch" th:attr="aria-label=#{labels.dutch}" th:value="${label.names.dutch}" type="text">
+                <textarea maxlength="300" name="englishExplanation" rows="3" th:attr="aria-label=#{labels.explanation.english}" th:if="${label.explanation}" th:placeholder="#{labels.explanation.english}" th:text="${label.explanation.english}"></textarea>
+                <textarea maxlength="300" name="dutchExplanation" rows="3" th:attr="aria-label=#{labels.explanation.dutch}" th:if="${label.explanation}" th:placeholder="#{labels.explanation.dutch}" th:text="${label.explanation.dutch}"></textarea>
                 <button class="link" th:text="#{labels.save}">Save</button>
                 <button class="link" th:formaction="@{/labels/{kind}/{id}/delete(kind=${kind},id=${label.id})}" th:text="#{labels.delete}">Delete</button>
             </form>

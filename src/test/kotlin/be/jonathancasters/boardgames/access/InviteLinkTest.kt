@@ -20,7 +20,7 @@ class InviteLinkTest : AppTest() {
         val link = "/i/${tokenOf(friend())}"
         assertContains(browser.get(link).contentAsString, "Continue as Anna")
         assertEquals("/", browser.post(link).redirectedUrl)
-        assertContains(browser.get("/").contentAsString, "Signed in as Anna")
+        assertContains(browser.get("/me").contentAsString, "<title>Anna")
     }
 
     @Test
@@ -28,7 +28,7 @@ class InviteLinkTest : AppTest() {
     fun `the same link works on a second device`() {
         val anna = friend()
         val phones = listOf(browserOf(anna), browserOf(anna))
-        phones.forEach { assertContains(it.get("/").contentAsString, "Signed in as Anna") }
+        phones.forEach { assertContains(it.get("/me").contentAsString, "<title>Anna") }
     }
 
     @Test
@@ -39,7 +39,7 @@ class InviteLinkTest : AppTest() {
         val normalBrowser = browser()
         normalBrowser.get(link)
         normalBrowser.post(link)
-        assertContains(normalBrowser.get("/").contentAsString, "Signed in as Anna")
+        assertContains(normalBrowser.get("/me").contentAsString, "<title>Anna")
     }
 
     @Test
@@ -62,10 +62,10 @@ class InviteLinkTest : AppTest() {
         val page = browser.get("/i/${tokenOf(anna)}").contentAsString
         assertContains(page, "signed in as Jonathan")
         assertContains(page, "switch to Anna")
-        assertContains(browser.get("/").contentAsString, "Signed in as Jonathan")
+        assertContains(browser.get("/me").contentAsString, "<title>Jonathan")
 
         browser.post("/i/${tokenOf(anna)}")
-        assertContains(browser.get("/").contentAsString, "Signed in as Anna")
+        assertContains(browser.get("/me").contentAsString, "<title>Anna")
         assertEquals(403, browser.get("/people").status)
     }
 
@@ -79,7 +79,7 @@ class InviteLinkTest : AppTest() {
 
         val response = browser.post("/invite", "link" to "https://games.example.com/i/${tokenOf(anna)}", "to" to "/somewhere?a=1&b=2")
         assertEquals("/somewhere?a=1&b=2", response.redirectedUrl)
-        assertContains(browser.get("/").contentAsString, "Signed in as Anna")
+        assertContains(browser.get("/me").contentAsString, "<title>Anna")
     }
 
     @Test

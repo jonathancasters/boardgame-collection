@@ -27,7 +27,7 @@
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
-            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'WEIGHT'}">
+            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'COMPLEXITY'}">
                 <summary th:text="#{filter.more}">Filter and sort</summary>
                 <div class="fields">
                     <div>
@@ -35,10 +35,10 @@
                         <input id="players" inputmode="numeric" max="99" min="1" name="players" th:value="${filter.players}" type="number">
                     </div>
                     <div>
-                        <label for="weight" th:text="#{filter.weight}">Weight</label>
-                        <select id="weight" name="weight">
+                        <label for="complexity" th:text="#{filter.complexity}">Complexity</label>
+                        <select id="complexity" name="complexity">
                             <option th:text="#{filter.any}" value="">Any</option>
-                            <option th:each="level : ${T(be.jonathancasters.boardgames.games.WeightLevel).values()}" th:selected="${level == filter.level}" th:text="#{weight.__${level}__}" th:value="${level}">Easy</option>
+                            <option th:each="level : ${T(be.jonathancasters.boardgames.games.ComplexityLevel).values()}" th:selected="${level == filter.level}" th:text="#{complexity.__${level}__}" th:value="${level}">Easy</option>
                         </select>
                     </div>
                     <div>
@@ -51,7 +51,7 @@
                     <div>
                         <label for="sort" th:text="#{sort}">Sort by</label>
                         <select id="sort" name="sort">
-                            <option th:each="order : ${T(be.jonathancasters.boardgames.games.SortOrder).values()}" th:selected="${order == sort}" th:text="#{sort.__${order}__(${ownerName})}" th:value="${order.name() == 'WEIGHT'} ? '' : ${order}">Weight</option>
+                            <option th:each="order : ${T(be.jonathancasters.boardgames.games.SortOrder).values()}" th:selected="${order == sort}" th:text="#{sort.__${order}__(${ownerName})}" th:value="${order.name() == 'COMPLEXITY'} ? '' : ${order}">Complexity</option>
                         </select>
                     </div>
                     <div th:if="${me.isOwner}">
@@ -73,7 +73,7 @@
         <div id="results">
             <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${found == 1} ? #{games.found.one} : #{games.found(${found})})">12 games</p>
             <section th:each="part : ${shelf}">
-                <h2 class="shelf-name" th:if="${part.name}" th:text="${part.name.level} ? #{weight.__${part.name.level}__} : #{weight.none}">Easy</h2>
+                <h2 class="shelf-name" th:if="${part.name}" th:text="${part.name.level} ? #{complexity.__${part.name.level}__} : #{complexity.none}">Easy</h2>
                 <ul class="shelf">
                     <li th:each="game : ${part.games}">
                         <a th:href="@{/games/{id}(id=${game.id})}">
@@ -84,11 +84,11 @@
                 </ul>
             </section>
             <dl class="legend" th:unless="${shelf.isEmpty()}">
-                <div><dt><svg class="icon star"><use href="/img/icons.svg#star"/></svg></dt><dd th:text="${ownerName}">Jonathan</dd></div>
-                <div><dt><svg class="icon"><use href="/img/icons.svg#friends"/></svg></dt><dd th:text="#{legend.friends}">Friends</dd></div>
-                <div><dt><svg class="icon"><use href="/img/icons.svg#meeple"/></svg></dt><dd th:text="#{legend.players}">Players</dd></div>
-                <div><dt><span class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{legend.weight}">Easy to extreme</dd></div>
-                <div><dt><svg class="icon"><use href="/img/icons.svg#die"/></svg></dt><dd th:text="#{legend.plays}">Times played</dd></div>
+                <div><dt><svg class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg></dt><dd th:text="#{legend.owner(${ownerName})}">Rating by Jonathan</dd></div>
+                <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg></dt><dd th:text="#{legend.friends}">Friends</dd></div>
+                <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg></dt><dd th:text="#{legend.players}">Players</dd></div>
+                <div><dt><span class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{legend.complexity}">Easy to extreme</dd></div>
+                <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#die}"/></svg></dt><dd th:text="#{legend.plays}">Times played</dd></div>
             </dl>
             <section class="tile" th:if="${shelf.isEmpty()}">
                 <h2 th:text="#{games.none.title}">No game matches</h2>
