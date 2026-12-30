@@ -172,7 +172,8 @@ class StatisticsTest {
         val map = tasteOf(ratingsOf(scores(anna to 9, bram to 9), scores(cato to 2, daan to 3))).tasteMap!!
         assertEquals(setOf<Person>(anna, bram, cato, daan), map.places.map { it.person }.toSet())
         assertTrue(map.hasUnknownDistances)
-        assertTrue(map.distance(anna, cato) > 1.5 && map.distance(bram, daan) > 1.5)
+        val (pair, others) = map.places.partition { it.person in listOf<Person>(anna, bram) }
+        assertEquals(3.0, others.minOf { it.x } - pair.maxOf { it.x }, ANY)
         assertEquals(1.0, map.distance(cato, daan), ANY)
         assertFalse(tasteOf(ratingsOf(scores(anna to 9, bram to 2))).tasteMap!!.hasUnknownDistances)
     }

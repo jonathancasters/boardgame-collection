@@ -79,6 +79,17 @@ class JournalTest : AppTest() {
     }
 
     @Test
+    fun `the game that was played last comes first, with every place once`() {
+        log("Root", "place" to "Bram's", date = "2027-01-03")
+        log("Heat", "place" to "Bram's", date = "2027-01-05")
+        log("Azul", date = "2027-01-04")
+        log("Heat", "place" to "Bram's", date = "2027-01-08")
+        log("Heat", "place" to "The café", date = "2027-01-09")
+        assertEquals(listOf("Heat", "Azul", "Root"), played().map { it.first })
+        assertContains(journal(), " · The café, Bram&#39;s<")
+    }
+
+    @Test
     fun `quick taps make one game and one play`() {
         val taps = (1..8).toList().parallelStream().map { playedGames.log("Heat", PlayDetails(LocalDate.of(2027, 1, 10)), owner).getOrNull() }.toList()
         assertEquals(1, taps.toSet().size)
