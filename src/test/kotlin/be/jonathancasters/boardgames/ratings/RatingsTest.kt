@@ -90,6 +90,15 @@ class RatingsTest : AppTest() {
     }
 
     @Test
+    @Covers("ratings / See the scale at a glance", "ratings / Read the meaning")
+    fun `each pair of scores has a face, and each score a meaning`() {
+        val form = phone.get("/games/${game()}").contentAsString.substringAfter("class=\"rating\"").substringBefore("</form>")
+        val scale = Regex("#face-\\d\"/></svg><span>(\\w+)<|<b>(\\d+)</b>").findAll(form).map { it.groupValues[1] + it.groupValues[2] }.toList()
+        assertEquals(listOf("Bad", "1", "2", "Weak", "3", "4", "Okay", "5", "6", "Good", "7", "8", "Top", "9", "10"), scale)
+        assertContains(form, "<b>8</b></span><span class=\"meaning\">Very good. I’d suggest it myself.</span>")
+    }
+
+    @Test
     @Covers("ratings / Average", "ratings / No friends yet")
     fun `the owner's rating stays out of the friends' average`() {
         val azul = game()

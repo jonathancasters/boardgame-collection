@@ -331,12 +331,18 @@ dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 h3 { margin: 1rem 0 .5rem; font-size: 1.0625rem; }
 
 /* Ratings */
-.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: .625rem 0 .875rem; }
-.scores label { position: relative; margin: 0; }
-.scores input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.scores span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; background: var(--field); box-shadow: 0 3px 0 var(--edge); font: 600 1.25rem Fraunces, Georgia, serif; }
-.scores input:checked + span { background: var(--main); color: var(--on-main); box-shadow: 0 3px 0 var(--main-edge); }
-.scores input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
+.scores { display: grid; grid-auto-flow: column; grid-template: auto 46px 46px auto / repeat(5, 1fr); gap: .5rem; margin: .25rem 0 .75rem; }
+.scores .face { display: grid; justify-items: center; margin: 0; color: var(--quiet); font-size: .8125rem; line-height: 1.2; cursor: pointer; }
+.face svg { width: 2.125rem; height: 2.125rem; margin-bottom: .125rem; }
+.scores .number { display: contents; }
+.press { position: relative; display: grid; place-items: center; border-radius: 12px; background: var(--field); box-shadow: 0 3px 0 var(--edge); font: 600 1.25rem Fraunces, Georgia, serif; }
+.press input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.press:has(:checked) { background: var(--main); color: var(--on-main); box-shadow: 0 3px 0 var(--main-edge); }
+.press:has(:focus-visible) { outline: 3px solid var(--main); outline-offset: 3px; }
+.meaning { grid-area: 4 / 1 / 5 / -1; min-height: 3rem; margin: .125rem 0 0; font-weight: 600; opacity: 0; pointer-events: none; }
+.press:has(:checked) + .meaning, .scores:not(:has(:checked)) .ask { opacity: 1; }
+.ask { color: var(--quiet); }
+.tour .meaning { display: none; }
 textarea { display: block; resize: vertical; }
 .rating button { margin-bottom: .5rem; }
 .rating details { display: inline-block; margin: 0 0 0 .75rem; vertical-align: top; }
@@ -421,7 +427,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .symbols input:checked + span { background: var(--main); color: var(--on-main); box-shadow: 0 3px 0 var(--main-edge); }
 .symbols input:checked + span .icon { color: inherit; }
 .symbols input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
-.tour .tile.scores { gap: .5rem; padding: 1.125rem; margin: 0 0 1rem; }
+.tour .tile.scores { grid-template-rows: auto 42px 42px; gap: .5rem; padding: .875rem 1.125rem 1.125rem; margin: 0 0 1rem; }
 .tour .buttons button:not(.link) { width: auto; min-width: 8rem; }
 .tour .steps { margin: 0 0 .75rem auto; }
 .example { display: grid; gap: .5rem; margin: 0; }

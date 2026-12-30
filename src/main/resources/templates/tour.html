@@ -43,7 +43,7 @@
             <img alt="" class="guide" height="507" th:src="@{/img/owner/think.webp}" width="520">
             <fieldset class="tile scores">
                 <legend class="hidden" th:text="#{tour.rate.title}">Your score</legend>
-                <label th:each="number : ${#numbers.sequence(1, 10)}"><input name="try" type="radio" th:data-reaction="${number <= 3} ? #{tour.rate.bad} : (${number <= 5} ? #{tour.rate.meh} : (${number <= 7} ? #{tour.rate.good} : (${number <= 9} ? #{tour.rate.great} : #{tour.rate.best})))" th:value="${number}"><span th:text="${number}">8</span></label>
+                <th:block th:replace="~{fragments :: scale('try', 'try', '', ${ {#messages.msg('tour.rate.bad'), #messages.msg('tour.rate.meh'), #messages.msg('tour.rate.good'), #messages.msg('tour.rate.great'), #messages.msg('tour.rate.best')} })}"></th:block>
             </fieldset>
         </section>
         <section class="step">
