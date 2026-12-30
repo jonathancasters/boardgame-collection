@@ -191,7 +191,7 @@ class GamesController(
         minPlayers = details.players?.first?.toString().orEmpty(),
         maxPlayers = details.players?.last?.toString().orEmpty(),
         minPlaytime = details.playtime?.first?.toString().orEmpty(),
-        maxPlaytime = details.playtime?.last?.toString().orEmpty(),
+        maxPlaytime = details.playtime?.takeIf { it.first != it.last }?.last?.toString().orEmpty(),
         complexity = details.complexity?.let { numberText(it, locale) }.orEmpty(),
         bgg = details.bggId?.toString().orEmpty(),
         tags = details.tagIds,

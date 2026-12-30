@@ -62,6 +62,8 @@ class ManageGamesTest : AppTest() {
         fun pageOf(name: String, vararg fields: Pair<String, String>): String =
             browser.get(browser.post("/games", "name" to name, "mechanic" to "${mechanic()}", *fields).redirectedUrl!!).contentAsString
         val page = pageOf("Everdell", "minPlayers" to "1", "maxPlayers" to "4", "minPlaytime" to "40", "maxPlaytime" to "80", "tags" to "${tag("Family")}")
+        browser.post("/games/${games.all().single().id}/expansions", "name" to "Pearlbrook", "minPlaytime" to "60", "maxPlaytime" to "90")
+        assertContains(browser.get("/games/${games.all().first { !it.isExpansion }.id}").contentAsString, ">60–90 min</span>")
         listOf("1–4", "40–80 min", "Tile placement", "Family").forEach { assertContains(page, "<dd>$it</dd>") }
         assertContains(pageOf("Azul", "minPlaytime" to "45"), "<dd>45 min</dd>")
         assertContains(pageOf("Root", "maxPlaytime" to "1200"), "<dd>1200 min</dd>")
@@ -75,6 +77,14 @@ class ManageGamesTest : AppTest() {
         fun isChosen(id: Long) = Regex("<(?:input|option)[^>]*>").findAll(form).map { it.value }.any { "value=\"$id\"" in it && Regex("checked|selected").containsMatchIn(it) }
         assertTrue(isChosen(mechanic()) && isChosen(tag("Family")))
         assertFalse(isChosen(tag("Party")))
+
+        fun typedIn(form: String, field: String) = Regex("<input[^>]*name=\"$field\"[^>]*>").find(form)!!.value.substringAfter("value=\"", "").substringBefore('"')
+        assertEquals(listOf("30", "45"), listOf("minPlaytime", "maxPlaytime").map { typedIn(form, it) })
+        browser.post("/games/$azul/edit", "name" to "Azul", "mechanic" to "${mechanic()}", "minPlaytime" to "40", "maxPlaytime" to "80")
+        assertEquals(40..80, games.find(azul)!!.details.playtime)
+        browser.post("/games/$azul/edit", "name" to "Azul", "mechanic" to "${mechanic()}", "minPlaytime" to "60")
+        assertEquals(60..60, games.find(azul)!!.details.playtime)
+        assertEquals(listOf("60", ""), listOf("minPlaytime", "maxPlaytime").map { typedIn(browser.get("/games/$azul/edit").contentAsString, it) }, "one number stays one number")
 
         browser.post("/games/$azul/edit", "name" to "Azul (mini)", "mechanic" to "${mechanic("Drafting")}", "bgg" to "230802", "tags" to "${tag("Party")}")
         assertEquals(
