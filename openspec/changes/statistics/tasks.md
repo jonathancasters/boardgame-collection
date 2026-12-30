@@ -14,4 +14,5 @@
 
 - [x] 3.1 Calculate favourites, own plays and suggestions, and verify each scenario with a test
 - [x] 3.2 Show friends their own part of the page, and verify that nothing meant for the owner is in it
+- [x] 3.4 Put people on the map from the first game in common, surround groups and name them, and show the comparisons of one person
 - [x] 3.3 Show how many games people still need before they can be compared, and verify that friends only see their own

@@ -38,6 +38,7 @@ class StatisticsController(
         if (me is Owner) {
             model.addAttribute("statistics", statistics)
             model.addAttribute("missing", statistics.tasteMap?.missing?.map { names.getValue(it.id) })
+            model.addAttribute("tastes", statistics.tasteMap?.places?.map { it.person }?.associateWith(statistics::comparedWith))
         }
         model.addAttribute("isMissing", statistics.tasteMap?.let { me in it.missing })
         model.addAttribute("mine", statistics.of(me))

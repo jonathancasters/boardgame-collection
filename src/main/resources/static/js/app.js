@@ -131,6 +131,17 @@ document.addEventListener("submit", (event) => {
     release(event.target);
 });
 
+// The owner taps someone on the taste map
+document.addEventListener("click", (event) => {
+    const person = event.target.closest("[data-taste]");
+    if (!person) return;
+    event.preventDefault();
+    document.querySelector(".tastes").classList.add("scripted");
+    document.querySelectorAll(".taste").forEach((taste) => { taste.hidden = `#${taste.id}` !== person.getAttribute("href"); });
+    document.querySelectorAll("[data-taste]").forEach((other) => { other.toggleAttribute("aria-current", other === person); });
+    document.querySelector(".taste:not([hidden]) h3 span").focus({ preventScroll: true });
+});
+
 // The tour: every answer is said in the balloon of the same step
 document.addEventListener("change", (event) => {
     const { reaction } = event.target.dataset;

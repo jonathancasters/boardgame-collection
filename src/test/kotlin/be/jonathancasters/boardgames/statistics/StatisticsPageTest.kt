@@ -37,26 +37,29 @@ class StatisticsPageTest : AppTest() {
     @Test
     fun `explains what is missing at the start`() {
         val page = ownerBrowser().get("/statistics").contentAsString
-        assertContains(page, "they need to have rated 3 of the same games")
+        assertContains(page, "As soon as two people rate the same game")
         assertContains(page, "0 is a gap")
     }
 
     @Test
-    @Covers("statistics / One game in common")
-    fun `shows how many games two people still need`() {
+    @Covers("statistics / Owner chooses someone", "statistics / Friend looks at the map")
+    fun `the owner compares anyone, and friends only themselves`() {
         val (azul, root) = game("Azul") to game("Root")
-        val owner = ownerBrowser()
-        val (anna, bram) = browserOf(friend("Anna")) to browserOf(friend("Bram"))
-        listOf(owner, anna, bram).forEach { it.post("/games/$azul/rating", "score" to "8") }
-        listOf(anna, bram).forEach { it.post("/games/$root/rating", "score" to "8") }
+        val (anna, bram) = friend("Anna") to friend("Bram")
+        val (owner, phone) = ownerBrowser() to browserOf(anna)
+        listOf(owner to 8, phone to 9, browserOf(bram) to 5).forEach { (browser, score) -> browser.post("/games/$azul/rating", "score" to "$score") }
+        listOf(owner, phone).forEach { it.post("/games/$root/rating", "score" to "9") }
 
-        fun progress(page: String) = Regex("<span>([^<]*)</span>\\s*<span[^>]*class=\"steps\".*?<b>(.*?)</b>", RegexOption.DOT_MATCHES_ALL)
-            .findAll(page).map { "${it.groupValues[1]}: ${it.groupValues[2]}" }.toList()
-        assertEquals(
-            listOf("Anna and Bram: 2 of 3 games", "Jonathan and Anna: 1 of 3 games", "Jonathan and Bram: 1 of 3 games"),
-            progress(owner.get("/statistics").contentAsString),
-        )
-        assertEquals(listOf("Bram: 2 of 3 games", "Jonathan: 1 of 3 games"), progress(anna.get("/statistics").contentAsString))
+        fun othersNextTo(page: String, start: String) =
+            Regex("<b>(\\w+)</b>").findAll(page.substringAfter(start).substringBefore("</section>")).map { it.groupValues[1] }.toList()
+        val forOwner = owner.get("/statistics").contentAsString
+        assertEquals(listOf("Jonathan", "Bram"), othersNextTo(forOwner, "id=\"taste-${anna.id}\""))
+        assertEquals(listOf("Jonathan", "Anna"), othersNextTo(forOwner, "id=\"taste-${bram.id}\""))
+        listOf("Bram and the others", "still a guess, 2 of 3 games", "both love Root, Azul", "href=\"#taste-${bram.id}\"").forEach { assertContains(forOwner, it) }
+
+        val forAnna = phone.get("/statistics").contentAsString
+        assertEquals(listOf("Jonathan", "Bram"), othersNextTo(forAnna, "class=\"tastes\""))
+        listOf("#taste-", "Bram and the others").forEach { assertFalse(it in forAnna, it) }
     }
 
     @Test
@@ -70,7 +73,7 @@ class StatisticsPageTest : AppTest() {
         }
         friend("Cato")
         val page = owner.get("/statistics").contentAsString
-        listOf("Jonathan at the table", "the same games: Cato", "<svg class=\"map\"", "Anna and Bram", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
+        listOf("Jonathan at the table", "somebody else rated too: Cato", "<svg class=\"map\"", "Team Azul", "Anna and the others", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
             .forEach { assertContains(page, it) }
     }
 }

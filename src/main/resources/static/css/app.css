@@ -461,18 +461,36 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .score { display: inline-block; min-width: 1.875rem; margin-left: .25rem; padding: 0 .375rem; border-radius: 8px; background: var(--note-tint); text-align: center; }
 .first { fill: var(--chart-first); }
 .second-colour { fill: var(--chart-second); }
-.map { display: block; width: 100%; max-width: 30rem; margin: 0 auto .5rem; }
-.map line { stroke: var(--field-edge); stroke-width: 2; }
-.spans circle { stroke: var(--tile); stroke-width: 2; }
-.map text { fill: var(--ink); stroke: var(--tile); stroke-width: 4; paint-order: stroke; font: 700 14px Nunito, sans-serif; text-anchor: middle; }
-.map g circle { fill: var(--box); }
-.map .inside { fill: var(--on-box); stroke: none; font-size: 12px; }
-.pairs { width: 100%; border-collapse: collapse; }
-.pairs th, .pairs td { padding: .375rem .5rem .375rem 0; border-top: 2px solid var(--edge); text-align: left; font-weight: 600; }
-.pairs td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
-.pairs th .quiet { white-space: nowrap; }
-.almost li { display: flex; align-items: center; gap: .75rem; padding-block: .5rem; border-top: 2px solid var(--edge); font-weight: 600; }
-.almost li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.map { display: block; width: 100%; max-width: 40rem; margin: 0 auto .75rem; border-radius: 14px; background: radial-gradient(closest-side, var(--note-tint), var(--field)); }
+.map text { fill: var(--ink); stroke: var(--tile); stroke-width: 4; paint-order: stroke; font: 700 13px Nunito, sans-serif; text-anchor: middle; }
+.map .team { font: 600 15px Fraunces, Georgia, serif; }
+.cloud { fill: var(--cloud); stroke: var(--cloud); opacity: .3; }
+.cloud line { stroke-width: 76; }
+.cloud circle { stroke: none; }
+.cloud-0 { --cloud: #5d8a3f; }
+.cloud-1 { --cloud: #3f7fa6; }
+.cloud-2 { --cloud: #c05a83; }
+.cloud-3 { --cloud: #d08a1d; }
+.bond { stroke: var(--field-edge); stroke-width: 2.5; }
+.bond.guess { stroke-dasharray: 2 6; stroke-linecap: round; }
+.person circle { fill: var(--box, transparent); stroke: var(--tile); stroke-width: 2.5; }
+.map .inside { fill: var(--on-box); stroke: none; }
+.map a { cursor: pointer; outline: none; }
+.map a:is(:hover, :focus-visible, [aria-current]) circle { stroke: var(--main); stroke-width: 4; }
+
+/* Without JavaScript, the address decides whose comparisons are shown */
+.taste { display: none; }
+.taste:target, .tastes:not(:has(:target)) .own, .tastes.scripted .taste { display: block; }
+.taste h3 { display: flex; align-items: center; gap: .625rem; font-size: 1.1875rem; }
+.taste h3 span:focus { outline: none; }
+.taste li { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .125rem .75rem; padding-block: .625rem; border-top: 2px solid var(--edge); }
+.taste li .picture { grid-row: span 3; align-self: start; margin-top: .125rem; }
+.taste li b { overflow-wrap: anywhere; }
+.taste li .closeness, .taste li .quiet { grid-column: 2 / -1; }
+.closeness { width: 100%; height: 8px; border-radius: 4px; background: var(--field); }
+.closeness rect { fill: var(--chart-first); }
+.closeness.guess rect { opacity: .4; }
+.taste .quiet { font-size: .875rem; }
 .key { display: flex; gap: 1.25rem; margin: 0 0 .25rem; font-size: .9375rem; font-weight: 600; }
 .key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: .375rem; border-radius: 50%; background: var(--chart-first); }
 .key .second-colour::before { background: var(--chart-second); }
@@ -531,4 +549,16 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 
     .mechanics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem 2.5rem; padding: 1.75rem; }
     .mechanics div + div { margin: 0; padding: 0; border: 0; }
+
+    /* A dashboard: your own numbers and the map first, then everything else in columns */
+    .statistics { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem; align-items: start; }
+    .statistics > * { grid-column: 1 / -1; margin: 0; }
+    .statistics .mine { grid-column: span 4; }
+    .statistics .taste-map { grid-column: span 8; }
+    .taste-map:has(.map) { display: grid; grid-template-columns: 3fr 2fr; gap: .25rem 1.5rem; }
+    .taste-map h2 { grid-column: 1 / -1; }
+    .statistics .glance { order: -1; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .statistics h1 { order: -2; }
+    .statistics .rest { columns: 3; column-gap: 1.25rem; }
+    .statistics .rest > .tile { break-inside: avoid; }
 }

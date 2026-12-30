@@ -65,10 +65,9 @@ class Statistics(
         .sortedWith(compareBy<Waiting, LocalDate?>(nullsFirst()) { it.lastPlayed }.thenByDescending { it.ownerScore ?: 0 }.thenBy { it.game.name })
         .take(LONGEST_LIST)
 
-    private val comparisons = compareTaste(ratings.values).partition { it.isCertain }
-    val tasteMatches: List<TasteMatch> = comparisons.first
-    val almostMatches: List<TasteMatch> = comparisons.second.sortedByDescending { it.gamesInCommon }
-    val tasteMap: TasteMap? = drawTasteMap(people, tasteMatches)
+    private val ratingsByGame = ratings.mapKeys { gamesById.getValue(it.key) }
+    private val tasteMatches: List<TasteMatch> = compareTaste(ratingsByGame)
+    val tasteMap: TasteMap? = drawTasteMap(people, tasteMatches, ratingsByGame)
 
     val judges: List<Judge> = ratings.values.flatMap { it.all }.groupBy({ it.person }, { it.opinion.score })
         .filterValues { it.size >= RATINGS_NEEDED }
@@ -106,7 +105,9 @@ class Statistics(
         }
     }
 
-    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches, almostMatches)
+    fun comparedWith(person: Person): List<Compared> = compared(person, tasteMatches)
+
+    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches)
 
     private fun <T> countPlays(who: (Play) -> List<T>): List<Count<T>> =
         plays.flatMap { play -> who(play).map { it to play.details.times } }

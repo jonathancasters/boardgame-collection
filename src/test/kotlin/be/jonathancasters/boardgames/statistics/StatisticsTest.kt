@@ -18,6 +18,7 @@ import java.time.YearMonth
 import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -76,38 +77,93 @@ class StatisticsTest {
         assertEquals(listOf("Root", "Azul", "Coup", "Dixit"), statistics.waitingForATurn.map { it.game.name })
     }
 
+    private fun ratingsOf(vararg ofGames: GameRatings) = ofGames.withIndex().associate { (index, ratings) -> index + 1L to ratings }
+
+    private fun tasteOf(ratings: Map<Long, GameRatings>) = statistics(ratings.keys.map { game(it) }, ratings = ratings)
+
+    private fun TasteMap.distance(one: Person, other: Person): Double {
+        val (a, b) = listOf(one, other).map { person -> places.single { it.person == person } }
+        return hypot(a.x - b.x, a.y - b.y)
+    }
+
+    private val TasteMap.teams get() = groups.associate { group -> group.game?.name to group.places.map { it.person }.toSet() }
+
     @Test
     @Covers("statistics / Same taste", "statistics / Too little in common")
-    fun `compares two people on at least three games`() {
-        val twoGames = listOf(scores(anna to 8, bram to 7), scores(anna to 5, bram to 5, cato to 1))
-        assertEquals(emptyList(), compareTaste(twoGames).filter { it.isCertain })
+    fun `compares two people by the games they both rated`() {
+        val taste = tasteOf(ratingsOf(scores(anna to 8, bram to 7, cato to 1), scores(anna to 9, bram to 9), scores(anna to 5, bram to 5)))
+        val (withBram, withCato) = taste.comparedWith(anna)
+        assertEquals(bram, withBram.person)
+        assertEquals(1 / 3.0, withBram.match.difference, 1e-9)
+        assertEquals(listOf("Game 2"), withBram.match.bothLove.map { it.name })
+        assertTrue(withBram.match.isCertain)
+        assertEquals(cato to 1, withCato.person to withCato.match.gamesInCommon)
+        assertFalse(withCato.match.isCertain)
         assertTrue(TasteMatch(anna, bram, 1.5, 3).isAlike && !TasteMatch(anna, bram, 1.6, 3).isAlike)
-        val match = compareTaste(twoGames + scores(anna to 9, bram to 9, cato to 1)).single { it.isCertain }
-        assertEquals(1 / 3.0, match.difference, 1e-9)
-        assertEquals(setOf(anna, bram), setOf(match.one, match.other))
     }
 
     @Test
-    @Covers("statistics / Two groups", "statistics / Not enough ratings")
+    fun `guesses come after everything that is certain`() {
+        val taste = tasteOf(ratingsOf(scores(anna to 9, bram to 9, cato to 5), scores(anna to 9, cato to 5), scores(anna to 9, cato to 5, daan to 8)))
+        assertEquals(listOf<Person>(cato, bram, daan), taste.comparedWith(anna).map { it.person })
+        assertNull(taste.of(anna).closest)
+        assertEquals(emptyList(), taste.of(bram).suggestions)
+    }
+
+    @Test
+    @Covers("statistics / Two groups")
     fun `puts people with the same taste together on the map`() {
-        val games = (1L..4L).associateWith { scores(anna to 9, bram to 8, cato to 2, daan to 2) }
-        val map = statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!
-        fun distance(one: Person, other: Person): Double {
-            val (a, b) = listOf(one, other).map { person -> map.places.single { it.person == person } }
-            return hypot(a.x - b.x, a.y - b.y)
-        }
-        assertEquals(1.0, distance(anna, bram), ANY)
-        assertEquals(0.0, distance(cato, daan), ANY)
-        assertTrue(distance(bram, cato) > 5)
-        assertEquals(setOf(setOf(anna, bram), setOf(cato, daan)), map.lines.map { (from, to) -> setOf(from.person, to.person) }.toSet())
+        val same = scores(anna to 9, bram to 8, cato to 2, daan to 2)
+        val map = tasteOf(ratingsOf(same, same, same, same)).tasteMap!!
+        assertEquals(1.0, map.distance(anna, bram), ANY)
+        assertEquals(0.0, map.distance(cato, daan), ANY)
+        assertTrue(map.distance(bram, cato) > 5)
+        assertEquals(setOf<Set<Person>>(setOf(anna, bram), setOf(cato, daan)), map.teams.values.toSet())
+        assertEquals(setOf<Set<Person>>(setOf(anna, bram), setOf(cato, daan)), map.bonds.map { setOf(it.from.person, it.to.person) }.toSet())
         assertEquals(listOf<Person>(jonathan), map.missing)
 
-        val alternating = (1L..4L).associateWith { scores(anna to 9, bram to 2, cato to 9, daan to 2) }
-        val other = statistics(alternating.keys.map { game(it) }, ratings = alternating).tasteMap!!
-        assertEquals(setOf(setOf(anna, cato), setOf(bram, daan)), other.lines.map { (from, to) -> setOf(from.person, to.person) }.toSet())
-        assertTrue(other.lines.all { (from, to) -> hypot(from.x - to.x, from.y - to.y) < 0.5 })
+        val alternating = scores(anna to 9, bram to 2, cato to 9, daan to 2)
+        val other = tasteOf(ratingsOf(alternating, alternating, alternating, alternating)).tasteMap!!
+        assertEquals(setOf<Set<Person>>(setOf(anna, cato), setOf(bram, daan)), other.teams.values.toSet())
+        assertTrue(other.bonds.all { (from, to) -> hypot(from.x - to.x, from.y - to.y) < 0.5 })
+    }
 
-        assertNull(statistics(listOf(game(1)), ratings = mapOf(1L to scores(anna to 9, bram to 9, cato to 9))).tasteMap)
+    @Test
+    @Covers("statistics / Name of a group")
+    fun `a group is named after its favourite, and no two groups share a name`() {
+        val taste = ratingsOf(
+            scores(anna to 1, bram to 2, cato to 6, daan to 6),
+            scores(anna to 9, bram to 9, cato to 7, daan to 7),
+            scores(anna to 10, bram to 7, cato to 1, daan to 1),
+        )
+        assertEquals(mapOf<String?, Set<Person>>("Game 2" to setOf(anna, bram), "Game 1" to setOf(cato, daan)), tasteOf(taste).tasteMap!!.teams)
+        assertEquals(setOf<String?>(null), scores(anna to 5, bram to 5).let { tasteOf(ratingsOf(it, it, it)).tasteMap!!.teams.keys })
+    }
+
+    @Test
+    fun `someone joins a group only when they agree with all of it`() {
+        fun teams(ofCato: Int) = scores(anna to 5, bram to 6, cato to ofCato).let { tasteOf(ratingsOf(it, it, it)).tasteMap!!.teams.values.toSet() }
+        assertEquals(setOf<Set<Person>>(setOf(anna, bram, cato)), teams(ofCato = 7))
+        assertEquals(setOf<Set<Person>>(setOf(anna, bram)), teams(ofCato = 8))
+    }
+
+    @Test
+    @Covers("statistics / First ratings", "statistics / Nobody to compare")
+    fun `one game is enough for a map, but only as a guess`() {
+        val map = tasteOf(ratingsOf(scores(jonathan to 9, anna to 9, bram to 9, cato to 4))).tasteMap!!
+        assertEquals(setOf<Person>(jonathan, anna, bram, cato), map.places.map { it.person }.toSet())
+        assertEquals(3, map.bonds.size)
+        assertTrue(map.bonds.none { it.isCertain })
+        assertEquals(emptyList(), map.groups)
+        assertNull(tasteOf(ratingsOf(scores(anna to 9), scores(bram to 9))).tasteMap)
+    }
+
+    @Test
+    fun `a certain comparison counts for more than a guess`() {
+        val map = tasteOf(ratingsOf(scores(anna to 5, bram to 5, cato to 5), scores(anna to 5, bram to 5), scores(anna to 5, bram to 5), scores(anna to 9, daan to 9), scores(bram to 1, daan to 9)))
+            .tasteMap!!
+        assertTrue(map.distance(anna, bram) < map.distance(anna, daan))
+        assertTrue(map.distance(anna, bram) < 1.5)
     }
 
     @Test
@@ -128,6 +184,9 @@ class StatisticsTest {
         dots.forEachIndexed { index, one -> dots.drop(index + 1).forEach { assertTrue(hypot(one.x - it.x, one.y - it.y) > 30, "$one $it") } }
         dots.forEach { assertTrue(it.x in 0.0..drawing.width.toDouble() && it.y in 0.0..drawing.height.toDouble(), "$it") }
         assertEquals(3, drawing.lines.size)
+        assertEquals(listOf(3), drawing.clouds.map { it.links.size })
+        assertTrue(drawing.clouds.single().top - 44 > 0)
+        assertFalse(drawing.hasGuesses)
     }
 
     @Test

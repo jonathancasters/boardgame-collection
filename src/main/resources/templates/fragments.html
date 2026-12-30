@@ -77,11 +77,6 @@
     </details>
 </th:block>
 
-<th:block th:fragment="pair(match, who)">
-    <th scope="row"><span th:text="${who}">Anna and Bram</span> <span class="quiet" th:text="#{statistics.matches.common(${match.gamesInCommon})}">6 games</span></th>
-    <td th:text="#{statistics.matches.points(${numbers.one(match.difference)})}">0.3 points apart</td>
-</th:block>
-
 <!-- Stands next to a name, which says the same in words -->
 <th:block th:fragment="picture(initials)">
     <img alt="" class="picture" th:src="@{/img/owner/portrait.webp}" th:unless="${initials}">
@@ -112,12 +107,16 @@
     </p>
 </article>
 
-<!-- "other" is only given when the pair is about yourself -->
-<li th:fragment="almost(match, other)">
-    <span th:text="${other} ? ${names.get(other?.id)} : #{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})}">Anna and Bram</span>
-    <span aria-hidden="true" class="steps"><i th:classappend="${step <= match.gamesInCommon} ? 'reached'" th:each="step : ${#numbers.sequence(1, needed)}"></i></span>
-    <b th:text="#{statistics.almost.games(${match.gamesInCommon}, ${needed})}">1 of 3 games</b>
-</li>
+<!-- How close someone else is. The bar says the same as the number of points. -->
+<th:block th:fragment="compared(other)">
+    <th:block th:replace="~{fragments :: picture(${other.person.initials})}"></th:block>
+    <b th:text="${names.get(other.person.id)}">Bram</b>
+    <span th:text="#{statistics.matches.points(${numbers.one(other.match.difference)})}">0.3 points apart</span>
+    <svg aria-hidden="true" th:class="${other.match.isCertain} ? 'closeness' : 'closeness guess'"><rect height="100%" rx="4" th:width="|${other.match.difference >= 4.8 ? 4 : 100 - other.match.difference * 20}%|"/></svg>
+    <span class="quiet"><th:block th:text="${other.match.isCertain} ? #{statistics.matches.common(${other.match.gamesInCommon})} : #{statistics.taste.guess(${other.match.gamesInCommon}, ${needed})}">6 games</th:block><th:block th:unless="${other.match.bothLove.isEmpty()}" th:with="loved=${other.match.bothLove.![name]}"> · <th:block th:text="#{statistics.taste.love(${#strings.listJoin(loved.size() > 3 ? loved.subList(0, 3) : loved, ', ')})}">both love Azul</th:block></th:block></span>
+</th:block>
+
+<g class="person" th:class="'person' + ${dot.person.isOwner ? '' : ' colour-' + dot.person.initials.number % 8}" th:fragment="dot(dot)"><circle r="19" th:cx="${dot.x}" th:cy="${dot.y}"/><image height="36" th:href="@{/img/owner/portrait.webp}" th:if="${dot.person.isOwner}" th:x="${dot.x - 18}" th:y="${dot.y - 18}" width="36"/><text class="inside" th:text="${dot.person.initials?.text}" th:unless="${dot.person.isOwner}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 34}">Anna</text></g>
 
 <!-- One row of a bar chart -->
 <th:block th:fragment="amount(name, number, most, text)"><span th:text="${name}">Azul</span><svg aria-hidden="true"><rect height="100%" rx="4" th:width="|${number * 100.0 / most}%|"/></svg><b th:text="${text}">12</b></th:block>

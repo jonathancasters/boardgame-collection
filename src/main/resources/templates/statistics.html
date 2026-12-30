@@ -11,7 +11,7 @@
             <div th:unless="${mine.favourites.isEmpty()}"><dt th:text="${mine.favourites.size() == 1} ? #{mine.favourite} : #{mine.favourites}">Favourite game so far</dt><dd><th:block th:each="game, row : ${mine.favourites}" th:if="${row.index < 3}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Azul</a><th:block th:unless="${row.last or row.index == 2}">, </th:block></th:block> <span th:if="${mine.favourites.size() > 3}" th:text="#{mine.favourites.more(${mine.favourites.size() - 3})}">and 1 more</span> <span class="score" th:text="${mine.highestScore}">9</span></dd></div>
             <div th:if="${mine.mechanic}"><dt th:text="#{mine.mechanic}">Favourite kind of game</dt><dd><th:block th:text="${mechanicNames.get(mine.mechanic.of)}">Dice</th:block> <span class="score" th:text="${numbers.one(mine.mechanic.average)}">8.5</span></dd></div>
             <div th:if="${mine.level}"><dt th:text="#{mine.level}">Favourite complexity</dt><dd><th:block th:text="#{complexity.__${mine.level?.of}__}">Normal</th:block> <span class="score" th:text="${numbers.one(mine.level.average)}">8.0</span></dd></div>
-            <div th:if="${!mine.compared.isEmpty() and mine.compared[0].match.isAlike}"><dt th:text="#{mine.closest}">Closest to your taste</dt><dd><th:block th:text="${names.get(mine.compared[0].person.id)}">Bram</th:block> <span class="quiet" th:text="#{statistics.matches.points(${numbers.one(mine.compared[0].match.difference)})}">0.3 points apart</span></dd></div>
+            <div th:if="${mine.closest}"><dt th:text="#{mine.closest}">Closest to your taste</dt><dd><th:block th:text="${names.get(mine.closest?.person?.id)}">Bram</th:block> <span class="quiet" th:text="#{statistics.matches.points(${numbers.one(mine.closest?.match?.difference)})}">0.3 points apart</span></dd></div>
         </dl>
         <th:block th:unless="${mine.mostPlayed.isEmpty()}">
             <h3 th:text="${mine.timesPlayed == 1} ? #{mine.played.one} : #{mine.played(${mine.timesPlayed})}">You joined 12 times</h3>
@@ -33,42 +33,39 @@
         <div th:if="${statistics.gamesPlayedThatOften > 1}"><dd th:text="${statistics.gamesPlayedThatOften}">4</dd><dt th:text="#{statistics.glance.often(${statistics.gamesPlayedThatOften})}">games played 4 times or more</dt></div>
     </dl>
 
-    <section class="tile">
+    <section class="tile taste-map">
         <h2 th:text="#{statistics.map.title}">Who has the same taste?</h2>
-        <th:block th:if="${map}">
-            <p class="quiet" th:text="#{statistics.map.text}">The closer together, the more alike.</p>
-            <svg class="map" role="img" th:aria-label="#{statistics.map.title}" th:viewBox="|0 0 ${map.width} ${map.height}|">
-                <line th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
-                <g th:each="dot : ${map.dots}"><image height="32" th:href="@{/img/owner/portrait.webp}" th:x="${dot.x - 16}" th:unless="${dot.initials}" th:y="${dot.y - 16}" width="32"/><g th:if="${dot.initials}" th:class="'colour-' + ${dot.initials.number % 8}"><circle r="16" th:cx="${dot.x}" th:cy="${dot.y}"/><text class="inside" th:text="${dot.initials.text}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text></g><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 30}">Anna</text></g>
+        <p th:unless="${map}" th:text="#{statistics.map.empty}">As soon as two people rate the same game, a map appears.</p>
+        <div th:if="${map}">
+            <p class="quiet" th:text="${statistics != null} ? #{statistics.map.text.owner} : #{statistics.map.text}">The closer together, the more alike.</p>
+            <svg class="map" role="group" th:aria-label="#{statistics.map.title}" th:viewBox="|0 0 ${map.width} ${map.height}|">
+                <g th:class="|cloud cloud-${row.index % 4}|" th:each="cloud, row : ${map.clouds}"><line th:each="link : ${cloud.links}" th:x1="${link.first.x}" th:x2="${link.second.x}" th:y1="${link.first.y}" th:y2="${link.second.y}"/><circle r="38" th:cx="${dot.x}" th:cy="${dot.y}" th:each="dot : ${cloud.dots}"/></g>
+                <line th:class="${line.isCertain} ? 'bond' : 'bond guess'" th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
+                <text class="team" th:each="cloud : ${map.clouds}" th:if="${cloud.game}" th:text="#{statistics.map.team(${cloud.game})}" th:x="${cloud.x}" th:y="${cloud.top - 44}">Team Azul</text>
+                <th:block th:each="dot : ${map.dots}">
+                    <a data-taste th:aria-label="${dot.name}" th:href="|#taste-${dot.person.id}|" th:if="${statistics}"><g th:replace="~{fragments :: dot(${dot})}"></g></a>
+                    <g th:replace="~{fragments :: dot(${dot})}" th:unless="${statistics}"></g>
+                </th:block>
             </svg>
+            <p class="quiet" th:if="${map.hasGuesses}" th:text="#{statistics.map.guess(${needed})}">Dashed lines are a guess.</p>
             <p class="quiet" th:if="${statistics != null and !missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(missing, ', ')})}">Not on the map yet: Wout.</p>
             <p class="quiet" th:if="${statistics == null and isMissing}" th:text="#{statistics.map.missing.me}">You are not on the map yet.</p>
-        </th:block>
-        <p th:unless="${map}" th:text="#{statistics.map.empty(${needed})}">At least three people need three games in common.</p>
-        <th:block th:if="${statistics != null and !statistics.tasteMatches.isEmpty()}">
-            <h3 th:text="#{statistics.matches.title}">Most alike</h3>
-            <table class="pairs"><tr th:each="match, row : ${statistics.tasteMatches}" th:if="${row.index < 5}"><th:block th:replace="~{fragments :: pair(${match}, #{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})})}"></th:block></tr></table>
-            <details th:if="${statistics.tasteMatches.size() > 5}">
-                <summary th:text="#{statistics.matches.more}">Everyone else</summary>
-                <table class="pairs"><tr th:each="match, row : ${statistics.tasteMatches}" th:if="${row.index >= 5}"><th:block th:replace="~{fragments :: pair(${match}, #{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})})}"></th:block></tr></table>
-            </details>
-        </th:block>
-        <th:block th:if="${statistics == null and !mine.compared.isEmpty()}">
-            <h3 th:text="#{statistics.matches.mine}">You and the others</h3>
-            <table class="pairs"><tr th:each="other : ${mine.compared}"><th:block th:replace="~{fragments :: pair(${other.match}, ${names.get(other.person.id)})}"></th:block></tr></table>
-        </th:block>
-        <th:block th:with="almost=${statistics != null ? statistics.almostMatches : mine.almostCompared}"><th:block th:unless="${almost.isEmpty()}">
-            <h3 th:text="#{statistics.almost.title}">Nearly there</h3>
-            <p class="quiet" th:text="#{statistics.almost.text(${needed})}">Rate the same games, and you can be compared.</p>
-            <ul class="almost"><th:block th:each="one, row : ${almost}" th:if="${row.index < 5}"><li th:replace="~{fragments :: almost(${statistics != null ? one : one.match}, ${statistics != null ? null : one.person})}"></li></th:block></ul>
-            <details th:if="${almost.size() > 5}">
-                <summary th:text="#{statistics.matches.more}">Everyone else</summary>
-                <ul class="almost"><th:block th:each="one, row : ${almost}" th:if="${row.index >= 5}"><li th:replace="~{fragments :: almost(${statistics != null ? one : one.match}, ${statistics != null ? null : one.person})}"></li></th:block></ul>
-            </details>
-        </th:block></th:block>
+        </div>
+        <div class="tastes" th:if="${map}">
+            <th:block th:each="taste : ${tastes}" th:if="${statistics}">
+                <section class="taste" th:classappend="${taste.key.id == me.id} ? 'own'" th:id="|taste-${taste.key.id}|">
+                    <h3><th:block th:replace="~{fragments :: picture(${taste.key.initials})}"></th:block> <span tabindex="-1" th:text="${taste.key.id == me.id} ? #{statistics.taste.mine} : #{statistics.taste.of(${names.get(taste.key.id)})}">Anna and the others</span></h3>
+                    <ul><li th:each="other : ${taste.value}" th:insert="~{fragments :: compared(${other})}"></li></ul>
+                </section>
+            </th:block>
+            <section class="taste own" th:unless="${statistics != null or mine.compared.isEmpty()}">
+                <h3 th:text="#{statistics.taste.mine}">You and the others</h3>
+                <ul><li th:each="other : ${mine.compared}" th:insert="~{fragments :: compared(${other})}"></li></ul>
+            </section>
+        </div>
     </section>
 
-    <th:block th:if="${statistics}">
+    <div class="rest" th:if="${statistics}">
     <section class="tile">
         <h2 th:text="#{statistics.disagreements.title(${ownerName})}">Jonathan against the rest</h2>
         <p class="quiet" th:text="${statistics.disagreements.isEmpty()} ? #{statistics.disagreements.empty} : #{statistics.disagreements.text}">Where opinions differ most.</p>
@@ -155,7 +152,7 @@
             <ul class="amounts"><li th:each="mechanic : ${statistics.mechanics}"><th:block th:replace="~{fragments :: amount(${mechanicNames.get(mechanic.of)}, ${mechanic.number}, ${statistics.mechanics[0].number}, ${mechanic.number})}"></th:block></li></ul>
         </th:block>
     </section>
-    </th:block>
+    </div>
 </main>
 </body>
 </html>
