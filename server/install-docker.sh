@@ -9,6 +9,9 @@ echo "Waiting until the first start is finished..."
 cloud-init status --wait > /dev/null 2>&1 || true
 
 sudo timedatectl set-timezone Europe/Brussels
+# Every container that starts would otherwise fill the console with messages
+echo "kernel.printk = 3 4 1 3" | sudo tee /etc/sysctl.d/90-quiet-console.conf > /dev/null
+sudo sysctl -q --system
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl cron unattended-upgrades
 sudo install -m 0755 -d /etc/apt/keyrings

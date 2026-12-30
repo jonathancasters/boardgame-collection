@@ -24,6 +24,13 @@ ask() {
     printf '%s' "$typed"
 }
 
+# Finds the token, also when the whole command from Cloudflare was pasted. Prints nothing when it is damaged.
+token_in() {
+    local found
+    found=$(grep -oE 'eyJ[A-Za-z0-9+/=]+' <<< "$1" | head -1) || return 0
+    ! base64 -d <<< "$found" 2> /dev/null | grep -qE '^\{[^{}]*"t":"[^{}]*\}$' || printf '%s' "$found"
+}
+
 if [ ! -s secrets/DB_PASSWORD ]; then
     old=$(in_env DB_PASSWORD)
     store DB_PASSWORD "${old:-$(od -An -tx1 -N24 /dev/urandom | tr -d ' \n')}"
@@ -36,7 +43,10 @@ if [ ! -s secrets/OWNER_PASSWORD ]; then
 fi
 
 if grep -qs '^COMPOSE_FILE=.*server' .env && [ ! -s secrets/TUNNEL_TOKEN ]; then
-    token=$(in_env TUNNEL_TOKEN)
-    while [ -z "$token" ]; do token=$(ask "Paste the token of the Cloudflare tunnel"); done
+    token=$(token_in "$(in_env TUNNEL_TOKEN)")
+    while [ -z "$token" ]; do
+        token=$(token_in "$(ask "Paste the token of the Cloudflare tunnel, you will not see it")")
+        [ -n "$token" ] || echo "That is not a complete token. Copy the text that starts with eyJ again."
+    done
     store TUNNEL_TOKEN "$token"
 fi
