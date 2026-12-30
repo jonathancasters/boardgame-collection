@@ -4,12 +4,24 @@ The app runs in Docker on its own Linux VM on Proxmox. Cloudflare Tunnel makes i
 
 ## 1. The VM
 
-In Proxmox, make a VM with Debian 13: 2 cores, 4 GB memory, 32 GB disk, and "Start at boot" on. Then install [Docker Engine](https://docs.docker.com/engine/install/debian/) and git, allow yourself to use Docker, and set the clock to Belgian time so backups run at the right hour:
+In Proxmox, click your server on the left, open **Shell**, and paste this line:
 
 ```bash
-sudo usermod -aG docker $USER    # log out and in again after this
-sudo timedatectl set-timezone Europe/Brussels
+wget -qO create-vm.sh https://raw.githubusercontent.com/jonathancasters/boardgame-collection/version-1/server/create-vm.sh && bash create-vm.sh
 ```
+
+It asks for a user name and a password, and makes a VM named `games` with Debian 13: 2 cores, 4 GB memory, 32 GB disk, started together with the server. It gets an address from the router. That address may change, because the tunnel finds its own way out.
+
+Open the **Console** of that VM and sign in. The first start takes a minute or two. Then:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone -b version-1 https://github.com/jonathancasters/boardgame-collection.git
+boardgame-collection/server/install-docker.sh
+exit
+```
+
+This installs Docker, sets the clock to Belgian time so backups run at the right hour, and lets Debian install its security updates by itself. Sign in again after `exit`, or Docker refuses you.
 
 ## 2. The tunnel
 
@@ -24,17 +36,18 @@ Whoever has the token can take over the address. Step 3 asks for it, keep it now
 
 ## 3. The app
 
-```bash
-git clone https://github.com/jonathancasters/boardgame-collection.git
-cd boardgame-collection
-cp .env.example .env && chmod 600 .env
-```
-
-Fill in `.env`. On the server these also matter:
+In the console of the VM, with your own names:
 
 ```bash
+cd ~/boardgame-collection
+cat > .env <<EOF
+OWNER_USERNAME=jonathan
+OWNER_NAME=Jonathan Casters
 PUBLIC_URL=https://games.jonathancasters.be
+PLAYS_COUNT_FROM=2027-01-01
 COMPOSE_FILE=compose.yaml:compose.server.yaml
+EOF
+chmod 600 .env
 ```
 
 Then run `server/secrets.sh`. It makes a password for the database, and asks for your login password and the token of the tunnel. Choose another login password than on your laptop.
@@ -51,7 +64,7 @@ Start it with `docker compose up -d --build`, and open <https://games.jonathanca
 
 A backup on the same machine does not survive a broken disk, so copy the folder elsewhere. Two ways:
 
-- **From the laptop**, into a folder that Proton Drive syncs: `scp "you@<address of the VM>:boardgames-backups/*" <folder>`, as a scheduled task in Windows. This needs an SSH key without a password prompt, and a fixed address for the VM.
+- **From the laptop**, into a folder that Proton Drive syncs: `scp "you@<address of the VM>:boardgames-backups/*" <folder>`, as a scheduled task in Windows. This needs the SSH key of the laptop in `~/.ssh/authorized_keys` on the VM, and a fixed address for the VM in the router.
 - **From the server**, every night: set up any [rclone](https://rclone.org) storage and put `BACKUP_REMOTE=name:folder` in front of the script in the crontab. rclone's support for Proton Drive is unreliable, so choose another storage for this.
 
 A failed backup does not warn you, so look at the date of the newest copy now and then.

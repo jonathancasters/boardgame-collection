@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run this once on the new Debian machine. It installs Docker from Docker's own source, and keeps Debian up to date by itself.
+set -euo pipefail
+
+. /etc/os-release
+[ "$ID" = debian ] || { echo "This is only for Debian." >&2; exit 1; }
+
+echo "Waiting until the first start is finished..."
+cloud-init status --wait > /dev/null 2>&1 || true
+
+sudo timedatectl set-timezone Europe/Brussels
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl cron unattended-upgrades
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $VERSION_CODENAME
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker "$USER"
+echo "Docker is ready. Sign out with 'exit' and sign in again before you use it."

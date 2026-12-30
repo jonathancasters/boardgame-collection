@@ -2,7 +2,7 @@
 
 A small, non-commercial web app for one board game collection: mine. It helps me and a group of invited friends decide what to play from my own shelf.
 
-> **Status:** in development. The first version works, the BoardGameGeek lookup and the insights are still to come.
+> **Status:** in development. The first version works, the BoardGameGeek lookup is still to come.
 
 ## What it does
 
