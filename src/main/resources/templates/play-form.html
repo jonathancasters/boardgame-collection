@@ -6,7 +6,7 @@
     <h1 th:text="${play == null} ? #{play-form.title} : #{play-form.change}">Log a play</h1>
     <form class="tile" enctype="multipart/form-data" method="post" novalidate th:action="${play == null} ? @{/games/{id}/plays(id=${game.id})} : @{/plays/{id}(id=${play.id})}">
         <p class="problem" role="alert" th:if="${problem}" th:text="#{play-form.problem.__${problem}__(${#temporals.format(start, 'd MMMM yyyy', #locale)})}">Choose a day.</p>
-        <th:block th:replace="~{fragments :: play-fields(${form}, ${people}, ${expansions}, ${start}, ${today}, true, ${play?.hasPhoto ?: false})}"></th:block>
+        <th:block th:replace="~{fragments :: play-fields(${form}, ${people}, ${expansions}, ${start}, ${today}, true, ${play?.photoAddress != null})}"></th:block>
         <button th:text="#{form.save}">Save</button>
     </form>
     <form method="post" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${play != null}">

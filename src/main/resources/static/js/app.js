@@ -37,14 +37,19 @@ document.addEventListener("htmx:replacedInHistory", (event) => {
 
 // A second tap on a button that saves something does nothing.
 const sending = new Set();
+function release(form) {
+    sending.delete(form);
+    form.removeAttribute("aria-busy");
+}
 document.addEventListener("submit", (event) => {
     const form = event.target;
     if (form.method !== "post") return;
     if (sending.has(form)) return event.preventDefault();
     sending.add(form);
-    setTimeout(() => sending.delete(form), 5000);
+    form.setAttribute("aria-busy", "true");
+    setTimeout(() => release(form), 5000);
 });
-window.addEventListener("pageshow", () => sending.clear());
+window.addEventListener("pageshow", () => sending.forEach(release));
 
 // "Saved" and "Logged" are news once, not when the page is opened again.
 const address = new URL(location);
@@ -63,22 +68,33 @@ document.addEventListener("click", (event) => {
     document.getElementsByName(all.dataset.checkAll).forEach((box) => { box.checked = true; });
 });
 
+function isBeside(dialog, { clientX: x, clientY: y }) {
+    if (dialog.nodeName !== "DIALOG") return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return x < left || x > right || y < top || y > bottom;
+}
+
 // Forms that open on top of the page. Without this script, the same link opens the form as a page.
 document.addEventListener("click", (event) => {
     const opener = event.target.closest("[data-dialog]");
     if (opener) {
+        const dialog = document.getElementById(opener.dataset.dialog);
+        const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Brussels" });
+        if (dialog.querySelector("[name=date]").max !== today) return; // Open since yesterday: the link has the right day
         event.preventDefault();
-        document.getElementById(opener.dataset.dialog).showModal();
-    } else if (event.target.closest("[data-close]") || event.target.nodeName === "DIALOG") {
+        dialog.showModal();
+    } else if (event.target.closest("[data-close]") || isBeside(event.target, event)) {
         event.target.closest("dialog").close();
     }
 });
 
 // Shows which photo was chosen
 document.addEventListener("change", (event) => {
-    if (event.target.name === "photo" && event.target.files.length) {
-        event.target.parentElement.querySelector("[data-photo-name]").textContent = event.target.files[0].name;
-    }
+    const field = event.target;
+    if (field.name !== "photo" || !field.files.length) return;
+    const isTooLarge = field.files[0].size > 25 * 1024 * 1024;
+    field.parentElement.querySelector("[data-photo-name]").textContent = isTooLarge ? field.dataset.tooLarge : field.files[0].name;
+    if (isTooLarge) field.value = "";
 });
 
 // A second tap takes an optional choice back.
@@ -87,9 +103,17 @@ document.addEventListener("pointerdown", (event) => {
     const choice = event.target.closest("label")?.querySelector("[data-can-undo]");
     chosenBefore = choice?.checked ? choice : null;
 });
-document.addEventListener("click", (event) => {
-    if (event.target === chosenBefore) event.target.checked = false;
+document.addEventListener("keydown", ({ key, target }) => {
+    if (key === " " && target.matches("[data-can-undo]") && target.checked) chosenBefore = target;
 });
+function takeBack(event) {
+    if (event.target !== chosenBefore) return;
+    event.target.checked = false;
+    if (event.type === "keyup") event.preventDefault();
+    chosenBefore = null;
+}
+document.addEventListener("click", takeBack);
+document.addEventListener("keyup", takeBack);
 
 // The tour
 document.addEventListener("change", (event) => {
@@ -100,8 +124,10 @@ const next = document.querySelector("[data-next]");
 if (next) {
     const cards = document.querySelector(".cards");
     const stop = document.querySelector("[data-stop]");
+    cards.classList.add("sideways");
     const isLast = () => cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 8;
     const update = () => {
+        if (isLast() && document.activeElement === next) stop.focus();
         next.hidden = isLast();
         stop.classList.toggle("link", !isLast());
         if (isLast()) stop.textContent = next.dataset.last;

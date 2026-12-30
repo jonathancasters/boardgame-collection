@@ -111,7 +111,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
             id = row.getLong("id"),
             gameId = row.getLong("game_id"),
             details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players")),
-            hasPhoto = row.getBoolean("has_photo"),
+            photoAddedAt = row.getTimestamp("photo_added_at")?.toInstant(),
         )
     }
 
@@ -121,7 +121,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
             select p.*,
                 array(select expansion_id from play_expansions e where e.play_id = p.id) as expansions,
                 array(select person_id from play_players pp where pp.play_id = p.id) as players,
-                exists(select from play_photos f where f.play_id = p.id) as has_photo
+                (select added_at from play_photos f where f.play_id = p.id) as photo_added_at
             from plays p
         """
     }

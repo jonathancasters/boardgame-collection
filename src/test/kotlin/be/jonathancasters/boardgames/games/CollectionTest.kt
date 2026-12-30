@@ -66,7 +66,9 @@ class CollectionTest : AppTest() {
         ownerBrowser.post("/games/$azul/rating", "score" to "9")
         friend.post("/games/$azul/rating", "score" to "7")
         ownerBrowser.post("/games/$azul/plays", "date" to "2027-01-05", "times" to "3")
-        val facts = friend.get("/").contentAsString.substringAfter("class=\"facts\"").substringBefore("</a>")
+        val page = friend.get("/").contentAsString
+        assertContains(page, "<dl class=\"legend\">")
+        val facts = page.substringAfter("class=\"facts\"").substringBefore("</a>")
         listOf("Jonathan 9", "Friends 7.0", "2–4", ">Easy<", "Played 3×").forEach { assertContains(facts, it) }
     }
 

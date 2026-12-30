@@ -28,8 +28,9 @@ class StatisticsPageTest : AppTest() {
             phones.forEach { it.post("/games/$game/rating", "score" to "5", "felt" to "HARD") }
             owner.post("/games/$game/plays", "date" to "2027-01-05", "players" to "${this.owner.id}")
         }
+        friend("Cato")
         val page = owner.get("/statistics").contentAsString
-        listOf("<svg class=\"map\"", "Anna and Bram", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
+        listOf("the same games: Cato", "<svg class=\"map\"", "Anna and Bram", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
             .forEach { assertContains(page, it) }
     }
 }

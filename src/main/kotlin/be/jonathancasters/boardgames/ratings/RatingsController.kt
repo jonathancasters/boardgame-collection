@@ -37,7 +37,7 @@ class RatingsController(private val games: Games, private val ratings: Ratings, 
                 page.show(baseOf(game), me, model, locale)
             },
             { opinion ->
-                ratings.rate(id, me, opinion)
+                ratings.rate(id, me, if (game.isExpansion) opinion.copy(felt = null) else opinion)
                 goTo("/games/${baseOf(game).id}?saved=$id" + if (game.isExpansion) "#expansion-$id" else "")
             },
         )

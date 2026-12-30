@@ -8,7 +8,7 @@
         <div><dd th:text="${statistics.gameCount}">24</dd><dt th:text="#{statistics.glance.games}">games on the shelf</dt></div>
         <div><dd th:text="${statistics.playCount}">31</dd><dt th:text="#{statistics.glance.plays}">times played</dt></div>
         <div><dd th:text="${statistics.playedGameCount}">12</dd><dt th:text="#{statistics.glance.played}">different games played</dt></div>
-        <div><dd th:text="${statistics.gamesPlayedThatOften}">4</dd><dt th:text="#{statistics.glance.often(${statistics.gamesPlayedThatOften})}">games played 4 times or more</dt></div>
+        <div th:if="${statistics.gamesPlayedThatOften > 1}"><dd th:text="${statistics.gamesPlayedThatOften}">4</dd><dt th:text="#{statistics.glance.often(${statistics.gamesPlayedThatOften})}">games played 4 times or more</dt></div>
     </dl>
 
     <section class="tile">
@@ -41,7 +41,7 @@
                 <li th:each="game : ${statistics.disagreements}">
                     <span th:text="${game.game.name}">Azul</span>
                     <svg aria-hidden="true" th:with="one=${(game.ownerScore - 1) / 9.0 * 92 + 4}, two=${(game.friendsAverage - 1) / 9.0 * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line y1="50%" y2="50%" th:x1="|${one}%|" th:x2="|${two}%|"/><circle class="first" cy="50%" r="7" th:cx="|${one}%|"/><circle class="second-colour" cy="50%" r="7" th:cx="|${two}%|"/></svg>
-                    <b th:text="#{statistics.disagreements.value(${game.ownerScore}, ${#numbers.formatDecimal(game.friendsAverage, 1, 1)})}">9 against 4.0</b>
+                    <b th:text="#{statistics.disagreements.value(${game.ownerScore}, ${numbers.one(game.friendsAverage)})}">9 against 4.0</b>
                 </li>
             </ul>
         </th:block>
@@ -56,7 +56,7 @@
                 <li th:each="game : ${statistics.feltWeights}">
                     <span th:text="${game.game.name}">Azul</span>
                     <svg aria-hidden="true" th:with="one=${(game.felt - 1) / 4.0 * 92 + 4}, two=${(game.weight - 1) / 4.0 * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line y1="50%" y2="50%" th:x1="|${one}%|" th:x2="|${two}%|"/><circle class="second-colour" cy="50%" r="7" th:cx="|${two}%|"/><circle class="first" cy="50%" r="7" th:cx="|${one}%|"/></svg>
-                    <b><th:block th:text="#{statistics.felt.value(${#numbers.formatDecimal(game.felt, 1, 1)}, ${#numbers.formatDecimal(game.weight, 1, 1)})}">3.5 against 2.0</th:block> <span class="quiet" th:text="${game.answers == 1} ? #{statistics.felt.answers.one} : #{statistics.felt.answers(${game.answers})}">2 answers</span></b>
+                    <b><th:block th:text="#{statistics.felt.value(${numbers.one(game.felt)}, ${numbers.one(game.weight)})}">3.5 against 2.0</th:block> <span class="quiet" th:text="${game.answers == 1} ? #{statistics.felt.answers.one} : #{statistics.felt.answers(${game.answers})}">2 answers</span></b>
                 </li>
             </ul>
         </th:block>
@@ -65,7 +65,7 @@
     <section class="tile" th:unless="${statistics.judges.isEmpty()}">
         <h2 th:text="#{statistics.judges.title}">Who is the strictest?</h2>
         <p class="quiet" th:text="#{statistics.judges.text}">The average score that each person gives.</p>
-        <ul class="amounts"><li th:each="judge : ${statistics.judges}"><th:block th:replace="~{fragments :: amount(${judge.person.firstName}, ${judge.average}, 10, ${#numbers.formatDecimal(judge.average, 1, 1)})}"></th:block></li></ul>
+        <ul class="amounts"><li th:each="judge : ${statistics.judges}"><th:block th:replace="~{fragments :: amount(${names.get(judge.person.id)}, ${judge.average}, 10, ${numbers.one(judge.average)})}"></th:block></li></ul>
     </section>
 
     <section class="tile">
@@ -85,7 +85,7 @@
             </div>
             <div th:unless="${statistics.players.isEmpty()}">
                 <h3 th:text="#{statistics.players.title}">Most at the table</h3>
-                <ul class="amounts"><li th:each="player : ${statistics.players}"><th:block th:replace="~{fragments :: amount(${player.of.firstName}, ${player.number}, ${statistics.players[0].number}, ${player.number})}"></th:block></li></ul>
+                <ul class="amounts"><li th:each="player : ${statistics.players}"><th:block th:replace="~{fragments :: amount(${names.get(player.of.id)}, ${player.number}, ${statistics.players[0].number}, ${player.number})}"></th:block></li></ul>
             </div>
         </div>
     </section>

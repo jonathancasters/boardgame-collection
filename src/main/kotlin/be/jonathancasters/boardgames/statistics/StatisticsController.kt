@@ -3,7 +3,9 @@ package be.jonathancasters.boardgames.statistics
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
+import be.jonathancasters.boardgames.games.averageText
 import be.jonathancasters.boardgames.people.People
+import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Ratings
@@ -11,6 +13,8 @@ import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import java.util.Locale
+
+private const val LONGEST_NAME = 14
 
 @Controller
 class StatisticsController(
@@ -23,11 +27,28 @@ class StatisticsController(
 ) {
     @GetMapping("/statistics")
     fun show(model: Model, locale: Locale): String {
-        val statistics = Statistics(games.all(), plays.all(), ratings.perGame(), people.all(), calendar.today())
+        val everyone = people.all()
+        val statistics = Statistics(games.all(), plays.all(), ratings.perGame(), everyone, calendar.today())
+        val names = shortNames(everyone)
         model.addAttribute("statistics", statistics)
-        model.addAttribute("map", statistics.tasteMap?.let(::MapDrawing))
+        model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
+        model.addAttribute("names", names)
+        model.addAttribute("numbers", Rounded(locale))
         model.addAttribute("mechanicNames", labels.all(LabelKind.MECHANICS).associate { it.id to it.name(locale) })
         model.addAttribute("ownerName", people.owner().firstName)
         return "statistics"
+    }
+
+    /** First names where they are clear, and never longer than a chart has room for. */
+    private fun shortNames(people: List<Person>): Map<Long, String> {
+        val firstNames = people.groupingBy { it.firstName.lowercase() }.eachCount()
+        return people.associate { person ->
+            val name = if (firstNames[person.firstName.lowercase()] == 1) person.firstName else person.name
+            person.id to if (name.length > LONGEST_NAME) name.take(LONGEST_NAME - 1) + "…" else name
+        }
+    }
+
+    class Rounded(private val locale: Locale) {
+        fun one(number: Double): String = averageText(number.toBigDecimal(), locale)
     }
 }

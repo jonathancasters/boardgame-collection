@@ -6,6 +6,7 @@ import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.AppSettings
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -23,7 +24,10 @@ data class PlayDetails(
     }
 }
 
-data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val hasPhoto: Boolean)
+data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null) {
+    /** Changes with the photo, because phones keep pictures for a while. */
+    val photoAddress get() = photoAddedAt?.let { "/plays/$id/photo?v=${it.toEpochMilli()}" }
+}
 
 data class PlaySummary(val count: Int, val last: LocalDate)
 

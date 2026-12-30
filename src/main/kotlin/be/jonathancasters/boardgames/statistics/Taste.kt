@@ -16,8 +16,6 @@ private const val STEPS = 300
 /** How far the scores of two people lie apart on average, in points. */
 data class TasteMatch(val one: Person, val other: Person, val difference: Double, val gamesInCommon: Int) {
     val isAlike get() = difference <= ALIKE
-
-    fun isBetween(a: Person, b: Person) = setOf(one.id, other.id) == setOf(a.id, b.id)
 }
 
 fun compareTaste(ratings: Collection<GameRatings>): List<TasteMatch> {
@@ -62,22 +60,28 @@ private fun largestComparableGroup(everyone: List<Person>, matches: List<TasteMa
 }
 
 /**
- * Multidimensional scaling: everyone starts on a circle and then keeps moving to where the people
- * they can be compared with would want them.
+ * Multidimensional scaling: everyone keeps moving to where the people they can be compared with would want them.
+ * It starts with a rough map from the two people who differ most, because a start at random can end with friends apart.
  */
 private fun placeByDifference(people: List<Person>, matches: List<TasteMatch>): List<Place> {
+    val differences = (matches.map { Triple(it.one, it.other, it.difference) } + matches.map { Triple(it.other, it.one, it.difference) })
+        .groupBy({ it.first }, { it.second to it.third }).mapValues { it.value.toMap() }
+    val furthest = matches.filter { it.one in people }.maxBy { it.difference }
+    fun roughly(person: Person, corner: Person) =
+        if (person == corner) 0.0 else differences.getValue(person)[corner] ?: differences.getValue(person).values.average()
+
     val start = people.mapIndexed { index, person ->
         val angle = 2 * PI * index / people.size
-        Place(person, cos(angle), sin(angle))
+        Place(person, roughly(person, furthest.one) + cos(angle) / 100, roughly(person, furthest.other) + sin(angle) / 100)
     }
-    return generateSequence(start) { places -> places.map { moved(it, places, matches) } }.elementAt(STEPS)
+    return generateSequence(start) { places -> places.map { moved(it, places, differences.getValue(it.person)) } }.elementAt(STEPS)
 }
 
-private fun moved(place: Place, places: List<Place>, matches: List<TasteMatch>): Place {
+private fun moved(place: Place, places: List<Place>, differences: Map<Person, Double>): Place {
     val wishes = places.mapNotNull { other ->
-        val match = matches.find { it.isBetween(place.person, other.person) } ?: return@mapNotNull null
+        val difference = differences[other.person] ?: return@mapNotNull null
         val distance = hypot(place.x - other.x, place.y - other.y).coerceAtLeast(1e-6)
-        (other.x + (place.x - other.x) * match.difference / distance) to (other.y + (place.y - other.y) * match.difference / distance)
+        (other.x + (place.x - other.x) * difference / distance) to (other.y + (place.y - other.y) * difference / distance)
     }
     return place.copy(
         x = (place.x + wishes.map { it.first }.average()) / 2,

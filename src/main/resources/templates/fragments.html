@@ -54,7 +54,7 @@
         <legend th:text="#{play-form.expansions}">With which expansions?</legend>
         <label class="chip" th:each="expansion : ${expansions}"><input name="expansions" th:checked="${#sets.contains(form.expansions, expansion.id)}" th:value="${expansion.id}" type="checkbox"><span th:text="${expansion.name}">Pearlbrook</span></label>
     </fieldset>
-    <label class="photo-picker"><span data-photo-name th:text="${hasPhoto} ? #{play-form.photo.replace} : #{play-form.photo}">Add a photo of the table</span><input accept="image/jpeg,image/png" name="photo" type="file"></label>
+    <label class="photo-picker"><span data-photo-name th:text="${hasPhoto} ? #{play-form.photo.replace} : #{play-form.photo}">Add a photo of the table</span><input accept="image/jpeg,image/png" name="photo" th:data-too-large="#{play-form.photo.too-large}" type="file"></label>
     <p class="quiet" th:text="#{play-form.photo.text}">Your friends see it on the page of this game.</p>
     <label class="check" th:if="${hasPhoto}"><input name="removePhoto" type="checkbox" value="true"> <span th:text="#{play-form.photo.remove}">Remove the photo</span></label>
     <details class="when" th:open="${open}">
@@ -69,8 +69,8 @@
 </th:block>
 
 <th:block th:fragment="pair(match)">
-    <th scope="row"><span th:text="#{statistics.matches.pair(${match.one.firstName}, ${match.other.firstName})}">Anna and Bram</span> <span class="quiet" th:text="#{statistics.matches.common(${match.gamesInCommon})}">6 games</span></th>
-    <td th:text="#{statistics.matches.points(${#numbers.formatDecimal(match.difference, 1, 1)})}">0.3 points apart</td>
+    <th scope="row"><span th:text="#{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})}">Anna and Bram</span> <span class="quiet" th:text="#{statistics.matches.common(${match.gamesInCommon})}">6 games</span></th>
+    <td th:text="#{statistics.matches.points(${numbers.one(match.difference)})}">0.3 points apart</td>
 </th:block>
 
 <!-- One row of a bar chart -->

@@ -36,7 +36,7 @@ class StatisticsTest {
         Game(id, "$id", null, status, GameDetails(name, mechanicId = 1, players = players, weight = weight?.toBigDecimal()))
 
     private fun play(game: Long, date: String, times: Int = 1, vararg players: Person) =
-        Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet()), hasPhoto = false)
+        Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet()))
 
     private fun scores(vararg scores: Pair<Person, Int>) = GameRatings(scores.map { (person, score) -> Rating(person, Opinion(score, null)) })
 
@@ -81,6 +81,7 @@ class StatisticsTest {
     fun `compares two people on at least three games`() {
         val twoGames = listOf(scores(anna to 8, bram to 7), scores(anna to 5, bram to 5, cato to 1))
         assertEquals(emptyList(), compareTaste(twoGames))
+        assertTrue(TasteMatch(anna, bram, 1.5, 3).isAlike && !TasteMatch(anna, bram, 1.6, 3).isAlike)
         val match = compareTaste(twoGames + scores(anna to 9, bram to 9, cato to 1)).single()
         assertEquals(1 / 3.0, match.difference, 1e-9)
         assertEquals(setOf(anna, bram), setOf(match.one, match.other))
@@ -101,13 +102,18 @@ class StatisticsTest {
         assertEquals(setOf(setOf(anna, bram), setOf(cato, daan)), map.lines.map { (from, to) -> setOf(from.person, to.person) }.toSet())
         assertEquals(listOf<Person>(jonathan), map.missing)
 
+        val alternating = (1L..4L).associateWith { scores(anna to 9, bram to 2, cato to 9, daan to 2) }
+        val other = statistics(alternating.keys.map { game(it) }, ratings = alternating).tasteMap!!
+        assertEquals(setOf(setOf(anna, cato), setOf(bram, daan)), other.lines.map { (from, to) -> setOf(from.person, to.person) }.toSet())
+        assertTrue(other.lines.all { (from, to) -> hypot(from.x - to.x, from.y - to.y) < 0.5 })
+
         assertNull(statistics(listOf(game(1)), ratings = mapOf(1L to scores(anna to 9, bram to 9, cato to 9))).tasteMap)
     }
 
     @Test
     fun `the picture keeps the proportions of the map and lies flat`() {
         val games = (1L..3L).associateWith { scores(jonathan to 1, anna to 4, bram to 10) }
-        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!)
+        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!) { it.name }
         val (one, two, three) = drawing.dots
         assertEquals(2.0, hypot(two.x - three.x, two.y - three.y) / hypot(one.x - two.x, one.y - two.y), ANY)
         assertEquals(one.y, three.y, 5.0)
@@ -118,7 +124,7 @@ class StatisticsTest {
     @Test
     fun `names on the map do not cover each other`() {
         val games = (1L..3L).associateWith { scores(jonathan to 5, anna to 9, bram to 9, cato to 9, daan to 1) }
-        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!)
+        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!) { it.name }
         val dots = drawing.dots
         dots.forEachIndexed { index, one -> dots.drop(index + 1).forEach { assertTrue(hypot(one.x - it.x, one.y - it.y) > 30, "$one $it") } }
         dots.forEach { assertTrue(it.x in 0.0..drawing.width.toDouble() && it.y in 0.0..drawing.height.toDouble(), "$it") }

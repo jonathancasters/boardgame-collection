@@ -63,10 +63,12 @@ class GameView(
 
     val ownerRating = ratings.owner
     val exactFriendsAverage = ratings.friendsAverage
-    val friendsAverage = ratings.friendsAverage?.let { numberText(it.setScale(1, RoundingMode.HALF_UP), locale) }
+    val friendsAverage = ratings.friendsAverage?.let { averageText(it, locale) }
     val friendRatings = ratings.friends.map { RatingView(it.person.name, it.opinion.score, it.opinion.comment) }
     val myRating = ratings.of(me)
 }
+
+fun averageText(number: BigDecimal, locale: Locale): String = numberText(number.setScale(1, RoundingMode.HALF_UP), locale)
 
 fun numberText(number: BigDecimal, locale: Locale): String = NumberFormat.getInstance(locale).apply {
     minimumFractionDigits = 1

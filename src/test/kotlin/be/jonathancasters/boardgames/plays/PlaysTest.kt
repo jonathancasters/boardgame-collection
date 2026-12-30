@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 
 /** The test clock starts on 10 January 2027 at 20:00 in Brussels. */
 class PlaysTest : AppTest() {
@@ -72,12 +73,18 @@ class PlaysTest : AppTest() {
 
         val play = plays.of(azul).single()
         val phone = browserOf(friend())
-        assertContains(phone.get("/games/$azul").contentAsString, "src=\"/plays/${play.id}/photo\"")
-        val photo = phone.get("/plays/${play.id}/photo")
+        val address = photosOn(phone.get("/games/$azul").contentAsString).single()
+        val photo = phone.get(address)
         assertEquals("image/jpeg", photo.contentType)
         assertFalse("Exif" in String(photo.contentAsByteArray, Charsets.ISO_8859_1))
         val image = ImageIO.read(photo.contentAsByteArray.inputStream())
         assertEquals(1200 to 1600, image.width to image.height, "a photo on its side is turned upright and made smaller")
+
+        clock.forward(Duration.ofMinutes(1))
+        browser.post("/plays/${play.id}", "date" to "2027-01-10", "times" to "2")
+        assertEquals(listOf(address), photosOn(phone.get("/games/$azul").contentAsString))
+        send("/plays/${play.id}", taken)
+        assertNotEquals(address, photosOn(phone.get("/games/$azul").contentAsString).single())
 
         browser.post("/plays/${play.id}", "date" to "2027-01-10", "removePhoto" to "true")
         assertEquals(404, phone.get("/plays/${play.id}/photo").status)
@@ -102,8 +109,12 @@ class PlaysTest : AppTest() {
         assertEquals(404, browserOf(friend()).get("/plays/${plays.of(azul).single().id}/photo").status)
     }
 
-    private fun logWithPhoto(game: Long, photo: ByteArray, vararg fields: Pair<String, String>) = browser.send(
-        multipart("/games/$game/plays").file(MockMultipartFile("photo", "table.jpg", "image/jpeg", photo))
+    private fun photosOn(page: String) = Regex("src=\"(/plays/[^\"]+)").findAll(page).map { it.groupValues[1] }.toList()
+
+    private fun logWithPhoto(game: Long, photo: ByteArray, vararg fields: Pair<String, String>) = send("/games/$game/plays", photo, *fields)
+
+    private fun send(address: String, photo: ByteArray, vararg fields: Pair<String, String>) = browser.send(
+        multipart(address).file(MockMultipartFile("photo", "table.jpg", "image/jpeg", photo))
             .param("date", "2027-01-10").apply { fields.forEach { (name, value) -> param(name, value) } }.with(csrf()),
     )
 

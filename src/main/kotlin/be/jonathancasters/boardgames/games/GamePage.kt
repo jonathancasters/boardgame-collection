@@ -24,7 +24,7 @@ class GamePage(
 ) {
     data class PlayView(val id: Long, val date: LocalDate, val times: Int, val expansions: List<String>, val players: List<String>)
 
-    data class PhotoView(val playId: Long, val date: LocalDate)
+    data class PhotoView(val address: String, val date: LocalDate)
 
     fun show(game: Game, me: Person, model: Model, locale: Locale): String {
         val views = gameViews.seenBy(me, locale)
@@ -33,7 +33,7 @@ class GamePage(
         model.addAttribute("expansions", expansions.filter { it.isVisibleTo(me) }.map(views::of))
         model.addAttribute("ownerName", people.owner().firstName)
         val played = plays.of(game.id)
-        model.addAttribute("photos", played.filter { it.hasPhoto }.map { PhotoView(it.id, it.details.date) })
+        model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
         if (me is Owner) {
             val everyone = plays.peopleByLastPlay()
             model.addAttribute("plays", played.map { view(it, expansions, everyone) })

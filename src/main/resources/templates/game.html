@@ -25,7 +25,7 @@
     <section class="photos" th:unless="${photos.isEmpty()}">
         <h2 th:text="#{photos.title}">On the table</h2>
         <ul>
-            <li th:each="photo : ${photos}"><a th:href="@{/plays/{id}/photo(id=${photo.playId})}"><img loading="lazy" th:alt="#{photos.alt(${game.name}, ${#temporals.format(photo.date, 'd MMMM yyyy', #locale)})}" th:src="@{/plays/{id}/photo(id=${photo.playId})}"></a></li>
+            <li th:each="photo : ${photos}"><a th:href="${photo.address}"><img loading="lazy" th:alt="#{photos.alt(${game.name}, ${#temporals.format(photo.date, 'd MMMM yyyy', #locale)})}" th:src="${photo.address}"></a></li>
         </ul>
     </section>
 

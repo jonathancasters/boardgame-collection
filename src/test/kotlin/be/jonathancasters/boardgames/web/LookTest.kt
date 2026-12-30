@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class LookTest : AppTest() {
@@ -16,7 +17,9 @@ class LookTest : AppTest() {
         val laptop = browserOf(friend())
         assertEquals(null, laptop.look("/games/$azul"))
 
-        assertEquals("/games/$azul", laptop.post("/look", "look" to "DARK", "to" to "/games/$azul").redirectedUrl)
+        val response = laptop.post("/look", "look" to "DARK", "to" to "/games/$azul")
+        assertEquals("/games/$azul", response.redirectedUrl)
+        assertContains(response.getHeader("Set-Cookie")!!, "Max-Age=31536000")
         assertEquals(listOf<String?>("dark", "dark"), listOf(laptop.look("/games/$azul"), laptop.look("/")))
         assertEquals(null, browser().look())
 

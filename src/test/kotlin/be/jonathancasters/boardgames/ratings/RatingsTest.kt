@@ -118,11 +118,15 @@ class RatingsTest : AppTest() {
     @Covers("ratings / Heavier than expected", "ratings / Other friends", "ratings / Skip the question")
     fun `says how heavy a game felt, for the owner's eyes only`() {
         val azul = game()
+        phone.rate(azul, 7)
+        val bram = browserOf(friend("Bram"))
+        fun opinions() = bram.get("/games/$azul").contentAsString.substringAfter("class=\"opinions\"").substringBefore("</section>")
+        val before = opinions()
         phone.post("/games/$azul/rating", "score" to "7", "felt" to "HARD")
         assertEquals(Opinion(7, null, WeightLevel.HARD), opinionOf(anna, azul))
         val chosen = Regex("<input(?=[^>]*checked)[^>]*value=\"HARD\"")
         assertContains(phone.get("/games/$azul").contentAsString, chosen)
-        val bram = browserOf(friend("Bram"))
+        assertEquals(before, opinions())
         assertFalse(chosen.containsMatchIn(bram.get("/games/$azul").contentAsString))
 
         phone.rate(azul, 7)

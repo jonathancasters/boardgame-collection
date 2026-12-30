@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.statistics
 
+import be.jonathancasters.boardgames.people.Person
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -12,8 +13,11 @@ private const val MARGIN_BOTTOM = 34.0
 private const val ROOM = 46.0
 private const val MOST_HEIGHT = 210.0
 
+/** In points. Without this, a group that agrees on nearly everything would look divided. */
+private const val LEAST_SPREAD = 4.0
+
 /** Fits the taste map in a picture, and keeps names readable when two people have the same taste. */
-class MapDrawing(map: TasteMap) {
+class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
     data class Dot(val name: String, val isOwner: Boolean, val x: Double, val y: Double)
     data class Line(val from: Dot, val to: Dot)
 
@@ -21,10 +25,10 @@ class MapDrawing(map: TasteMap) {
     val height: Int
     val dots: List<Dot>
     val lines: List<Line>
-    val missing = map.missing.map { it.firstName }
+    val missing = map.missing.map(nameOf)
 
     init {
-        val scaled = scaled(turnedToWidth(map.places))
+        val scaled = scaled(turnedToWidth(map.places), nameOf)
         val apart = generateSequence(scaled, ::pushedApart).elementAt(100)
         val top = apart.minOf { it.y }
         dots = apart.map { it.copy(y = it.y - top + MARGIN_TOP) }
@@ -43,12 +47,12 @@ class MapDrawing(map: TasteMap) {
         return places.map { it.copy(x = it.x * cos(angle) + it.y * sin(angle), y = it.y * cos(angle) - it.x * sin(angle)) }
     }
 
-    private fun scaled(places: List<Place>): List<Dot> {
+    private fun scaled(places: List<Place>, nameOf: (Person) -> String): List<Dot> {
         val left = places.minOf { it.x }
-        val spreadX = (places.maxOf { it.x } - left).coerceAtLeast(1e-6)
-        val spreadY = (places.maxOf { it.y } - places.minOf { it.y }).coerceAtLeast(1e-6)
-        val scale = minOf((width - 2 * MARGIN_X) / spreadX, MOST_HEIGHT / spreadY)
-        return places.map { Dot(it.person.firstName, it.person.isOwner, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
+        val spreadX = places.maxOf { it.x } - left
+        val spreadY = places.maxOf { it.y } - places.minOf { it.y }
+        val scale = minOf((width - 2 * MARGIN_X) / spreadX.coerceAtLeast(LEAST_SPREAD), MOST_HEIGHT / spreadY.coerceAtLeast(LEAST_SPREAD))
+        return places.map { Dot(nameOf(it.person), it.person.isOwner, (width - spreadX * scale) / 2 + (it.x - left) * scale, it.y * scale) }
     }
 
     private fun pushedApart(dots: List<Dot>): List<Dot> = dots.mapIndexed { index, dot ->
