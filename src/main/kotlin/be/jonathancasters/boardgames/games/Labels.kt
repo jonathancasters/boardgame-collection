@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository
 import java.util.Locale
 
 enum class LabelKind(val table: String, val countGames: String) {
-    MECHANICS("mechanics", "select count(*) from games where mechanic_id = :id"),
+    MECHANICS("mechanics", "select count(*) from games g where mechanic_id = :id or exists (select from game_extra_mechanics e where e.game_id = g.id and e.mechanic_id = :id)"),
     TAGS("tags", "select count(*) from game_tags where tag_id = :id"),
 }
 

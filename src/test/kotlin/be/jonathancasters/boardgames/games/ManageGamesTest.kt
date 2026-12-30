@@ -90,6 +90,33 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / More than one thing", "game-collection / Too many", "game-collection / Delete an extra mechanic", "game-collection / Drafting too")
+    fun `a game can have extra mechanics next to its main one`() {
+        val (workers, drafting) = mechanic("Worker placement") to mechanic("Drafting")
+        browser.post("/games", "name" to "Everdell", "mechanic" to "$workers", "extraMechanics" to "$drafting")
+        val everdell = games.all().single()
+        assertEquals(setOf(drafting), everdell.details.extraMechanicIds)
+        val anna = browserOf(friend("Anna"))
+        val page = anna.get(everdell.address).contentAsString
+        assertContains(page, "<dt>Main mechanic</dt><dd>Worker placement</dd>")
+        assertContains(page, "<dt>Also has</dt><dd>Drafting</dd>")
+        assertContains(anna.get("/?mechanic=$drafting").contentAsString, "Everdell")
+        assertContains(anna.get("/?mechanic=$workers").contentAsString, "Everdell")
+        assertFalse("Everdell" in anna.get("/?mechanic=${mechanic("Dice")}").contentAsString)
+        assertContains(anna.get("/mechanics").contentAsString, "href=\"/?mechanic=$drafting\"")
+        assertContains(browser.post("/labels/MECHANICS/$drafting/delete").contentAsString, "Games that use it: 1.")
+
+        val four = labels.all(LabelKind.MECHANICS).filter { it.id != workers }.take(4).map { it.id }
+        val refused = browser.post("/games/${everdell.id}/edit", "name" to "Everdell", "mechanic" to "$workers", *four.map { "extraMechanics" to "$it" }.toTypedArray()).contentAsString
+        assertContains(refused, "Choose at most three extra mechanics.")
+        assertEquals(4, Regex("<input[^>]*name=\"extraMechanics\"[^>]*>").findAll(refused).count { "checked" in it.value })
+        assertEquals(setOf(drafting), games.find(everdell.id)!!.details.extraMechanicIds)
+
+        browser.post("/games/${everdell.id}/edit", "name" to "Everdell", "mechanic" to "$workers")
+        assertEquals(emptySet(), games.find(everdell.id)!!.details.extraMechanicIds)
+    }
+
+    @Test
     fun `a game can be changed without retyping it`() {
         val azul = game(GameDetails("Azul", players = 2..4, playtime = 30..45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString

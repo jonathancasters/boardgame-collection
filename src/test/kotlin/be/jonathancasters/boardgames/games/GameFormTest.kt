@@ -4,6 +4,7 @@ import arrow.core.getOrElse
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameProblem.BGG_INVALID
 import be.jonathancasters.boardgames.games.GameProblem.DESCRIPTION_TOO_LONG
+import be.jonathancasters.boardgames.games.GameProblem.MECHANICS_TOO_MANY
 import be.jonathancasters.boardgames.games.GameProblem.MECHANIC_MISSING
 import be.jonathancasters.boardgames.games.GameProblem.NAME_MISSING
 import be.jonathancasters.boardgames.games.GameProblem.NAME_TOO_LONG
@@ -26,8 +27,8 @@ class GameFormTest {
 
     @Test
     fun `reads everything that was filled in`() {
-        val form = GameForm(" Azul ", "4", "2", "4", "30", "45", "1,76", "230802", setOf(1, 2), " Tiles.\r\nPretty! ")
-        assertEquals(GameDetails("Azul", 4, 2..4, 30..45, "1.76".toBigDecimal(), 230802, setOf(1, 2), "Tiles.\nPretty!"), details(form))
+        val form = GameForm(" Azul ", "4", setOf(4, 5, 6, 7), "2", "4", "30", "45", "1,76", "230802", setOf(1, 2), " Tiles.\r\nPretty! ")
+        assertEquals(GameDetails("Azul", 4, 2..4, 30..45, "1.76".toBigDecimal(), 230802, setOf(1, 2), "Tiles.\nPretty!", setOf(5, 6, 7)), details(form))
     }
 
     @Test
@@ -36,6 +37,14 @@ class GameFormTest {
         assertEquals(emptyList(), problems(GameForm(name = "Pearlbrook"), isExpansion = true))
         assertEquals(listOf(NAME_TOO_LONG), problems(azul.copy(name = "a".repeat(151))))
         assertEquals(emptyList(), problems(azul.copy(name = "a".repeat(150))))
+    }
+
+    @Test
+    @Covers("game-collection / The same twice")
+    fun `takes three extra mechanics, without the main one`() {
+        assertEquals(listOf(MECHANICS_TOO_MANY), problems(azul.copy(extraMechanics = setOf(1, 2, 3, 5))))
+        assertEquals(setOf(1L, 2, 3), details(azul.copy(extraMechanics = setOf(1, 2, 3, 4))).extraMechanicIds)
+        assertEquals(listOf(MECHANIC_MISSING, MECHANICS_TOO_MANY), problems(GameForm("Azul", extraMechanics = setOf(1, 2, 3, 4))))
     }
 
     @Test

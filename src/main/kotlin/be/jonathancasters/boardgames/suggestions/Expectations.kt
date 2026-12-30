@@ -16,7 +16,11 @@ private const val OPPOSITE_TASTE = 4.0
 
 /** Not at all is 0, and in everything that is known is 1. */
 fun likeness(one: Game, other: Game): Double {
-    val mechanic = if (one.details.mechanicId != null && one.details.mechanicId == other.details.mechanicId) 0.5 else 0.0
+    val mechanic = when {
+        one.details.mechanicId != null && one.details.mechanicId == other.details.mechanicId -> 0.5
+        one.details.allMechanicIds.any { it in other.details.allMechanicIds } -> 0.25
+        else -> 0.0
+    }
     val complexity = one.details.complexity?.let { a -> other.details.complexity?.let { b -> 0.3 * (1 - abs(a.toDouble() - b.toDouble()) / 2).coerceAtLeast(0.0) } } ?: 0.0
     val allTags = one.details.tagIds union other.details.tagIds
     val tags = if (allTags.isEmpty()) 0.0 else 0.2 * (one.details.tagIds intersect other.details.tagIds).size / allTags.size

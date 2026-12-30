@@ -136,6 +136,13 @@ class SuggestionsTest {
     }
 
     @Test
+    @Covers("game-suggestions / Shares an extra mechanic")
+    fun `an extra mechanic counts for half`() {
+        fun game(main: Long?, vararg extra: Long) = game("$main ${extra.toList()}").let { it.copy(details = it.details.copy(mechanicId = main, extraMechanicIds = extra.toSet())) }
+        assertEquals(listOf(0.5, 0.25, 0.25, 0.0, 0.0), listOf(game(1), game(3, 1), game(3, 2), game(3), game(null)).map { likeness(game(1, 2), it) })
+    }
+
+    @Test
     fun `games are alike in what they share`() {
         val one = game("One", complexity = "2", tags = setOf(1, 2))
         assertEquals(1.0, likeness(one, one), 0.001)

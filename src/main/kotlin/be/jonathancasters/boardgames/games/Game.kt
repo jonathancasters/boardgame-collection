@@ -32,7 +32,11 @@ data class GameDetails(
     val tagIds: Set<Long> = emptySet(),
     /** What the game is about, in the words of the owner. */
     val description: String? = null,
-)
+    /** Next to the main one. */
+    val extraMechanicIds: Set<Long> = emptySet(),
+) {
+    val allMechanicIds get() = extraMechanicIds + setOfNotNull(mechanicId)
+}
 
 /** The code is printed on the box and never changes. */
 data class Game(val id: Long, val code: String, val baseGameId: Long?, val status: Status, val details: GameDetails) {
@@ -58,7 +62,7 @@ data class CollectionFilter(
     /** An expansion is found through its base game. */
     fun matches(game: Game, expansions: List<Game>): Boolean =
         (hasStatus(game) || (status != null && expansions.any(::hasStatus))) &&
-            (mechanicId == null || game.details.mechanicId == mechanicId) &&
+            (mechanicId == null || mechanicId in game.details.allMechanicIds) &&
             (level == null || game.level == level) &&
             (players == null || game.details.players?.contains(players) == true) &&
             game.details.tagIds.containsAll(tagIds) &&

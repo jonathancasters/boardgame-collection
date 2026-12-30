@@ -15,6 +15,7 @@ import java.math.BigDecimal
 data class GameForm(
     val name: String = "",
     val mechanic: String = "",
+    val extraMechanics: Set<Long> = emptySet(),
     val minPlayers: String = "",
     val maxPlayers: String = "",
     val minPlaytime: String = "",
@@ -33,6 +34,7 @@ enum class GameProblem(val field: String) {
     NAME_MISSING("name"),
     NAME_TOO_LONG("name"),
     MECHANIC_MISSING("mechanic"),
+    MECHANICS_TOO_MANY("extraMechanics"),
     PLAYERS_INVALID("players"),
     PLAYERS_INCOMPLETE("players"),
     PLAYERS_REVERSED("players"),
@@ -50,13 +52,14 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
     zipOrAccumulate(
         { nameFrom(name) },
         { mechanicFrom(mechanic, isRequired = !isExpansion) },
+        { ensure((extraMechanics - setOfNotNull(mechanic.toLongOrNull())).size <= 3) { GameProblem.MECHANICS_TOO_MANY } },
         { playersFrom(minPlayers, maxPlayers) },
         { playtimeFrom(minPlaytime, maxPlaytime) },
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
         { optional(description.cleanText(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
-    ) { name, mechanic, players, playtime, complexity, bggId, description ->
-        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description)
+    ) { name, mechanic, _, players, playtime, complexity, bggId, description ->
+        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description, extraMechanics - setOfNotNull(mechanic))
     }
 }
 
