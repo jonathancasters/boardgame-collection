@@ -145,8 +145,8 @@ class StatisticsTest {
         val games = listOf(game(1, complexity = "3.0"), game(2, complexity = "2.0"), game(3))
         val ratings = mapOf(
             1L to felt(anna to ComplexityLevel.NORMAL),
-            2L to felt(anna to ComplexityLevel.HARD, bram to ComplexityLevel.HARD),
-            3L to felt(anna to ComplexityLevel.EXTREME),
+            2L to felt(anna to ComplexityLevel.CHALLENGING, bram to ComplexityLevel.CHALLENGING),
+            3L to felt(anna to ComplexityLevel.HARD),
         )
         assertEquals(listOf(FeltComplexity(games[1], 2.0, 3.5, 2), FeltComplexity(games[0], 3.0, 2.5, 1)), statistics(games, ratings = ratings).feltComplexities)
         assertEquals(1.5, statistics(games, ratings = ratings).feltComplexities.first().difference)
@@ -156,7 +156,7 @@ class StatisticsTest {
     @Covers("statistics / Gap")
     fun `shows for how many players there is nothing to play`() {
         val offer = statistics(listOf(game(1, players = 2..4, complexity = "3.5"), game(2, players = 4..12, complexity = "1.2"), game(3, complexity = "3.5"), game(4, players = 1..2))).offer
-        assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[ComplexityLevel.HARD])
+        assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[ComplexityLevel.CHALLENGING])
         assertEquals(listOf(0, 0, 0, 1, 1, 1, 1, 1), offer[ComplexityLevel.EASY])
     }
 

@@ -63,6 +63,6 @@ class GameFormTest {
     @Covers("game-collection / Boundary value")
     fun `complexity levels meet at 2, 3 and 4`() {
         val levels = listOf("1.99", "2", "3.0", "3.01", "4", "4.01").map { ComplexityLevel.of(it.toBigDecimal()) }
-        assertEquals(listOf(ComplexityLevel.EASY, ComplexityLevel.NORMAL, ComplexityLevel.NORMAL, ComplexityLevel.HARD, ComplexityLevel.HARD, ComplexityLevel.EXTREME), levels)
+        assertEquals(listOf(ComplexityLevel.EASY, ComplexityLevel.NORMAL, ComplexityLevel.NORMAL, ComplexityLevel.CHALLENGING, ComplexityLevel.CHALLENGING, ComplexityLevel.HARD), levels)
     }
 }

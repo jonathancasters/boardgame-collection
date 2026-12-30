@@ -2,7 +2,6 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{people.title}, ~{::main})}">
 <body>
 <main>
-    <p><a href="/me" th:text="#{me.back}">Your page</a></p>
     <h1 th:text="#{people.title}">People</h1>
     <p class="done" role="status" th:if="${done}" th:text="#{people.done.__${done}__}">Added.</p>
     <ul class="list">

@@ -18,7 +18,7 @@ class StatisticsPageTest : AppTest() {
         assertContains(phone.get("/statistics").contentAsString, "Rate your first game")
 
         val games = listOf("Azul", "Root", "Coup").map { game(GameDetails(it, complexity = "2.0".toBigDecimal())) }
-        games.forEach { game -> listOf(phone, browserOf(bram), owner).forEach { it.post("/games/$game/rating", "score" to "8", "felt" to "HARD") } }
+        games.forEach { game -> listOf(phone, browserOf(bram), owner).forEach { it.post("/games/$game/rating", "score" to "8", "felt" to "CHALLENGING") } }
         owner.post("/games/${games[0]}/plays", "date" to "2027-01-05", "times" to "7", "players" to "${bram.id}")
 
         val dixit = game("Dixit")
@@ -65,7 +65,7 @@ class StatisticsPageTest : AppTest() {
         val phones = listOf("Anna", "Bram").map { browserOf(friend(it)) }
         listOf("Azul", "Root", "Coup").map { game(GameDetails(it, players = 2..4, complexity = "2.0".toBigDecimal())) }.forEach { game ->
             owner.post("/games/$game/rating", "score" to "9")
-            phones.forEach { it.post("/games/$game/rating", "score" to "5", "felt" to "HARD") }
+            phones.forEach { it.post("/games/$game/rating", "score" to "5", "felt" to "CHALLENGING") }
             owner.post("/games/$game/plays", "date" to "2027-01-05", "players" to "${this.owner.id}")
         }
         friend("Cato")

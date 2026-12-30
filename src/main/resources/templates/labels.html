@@ -2,7 +2,6 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{labels.title}, ~{::main})}">
 <body>
 <main>
-    <p><a href="/me" th:text="#{me.back}">Your page</a></p>
     <h1 th:text="#{labels.title}">Mechanics and tags</h1>
     <p th:text="#{labels.text}">Give each one a name in English, Dutch, or both.</p>
     <section class="tile labels" th:each="list : ${lists}" th:with="kind=${list.key}">

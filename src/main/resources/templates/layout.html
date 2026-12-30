@@ -21,22 +21,33 @@
 </head>
 <body>
 <header class="top">
-    <a class="brand" href="/">
-        <img alt="" height="32" th:src="@{/icons/icon.svg}" width="32">
-        <span th:text="#{app.name}">Board games</span>
-    </a>
-    <!-- A bar at the bottom of a phone, and at the top of a larger screen -->
-    <nav class="menu" th:aria-label="#{nav.menu}" th:if="${me != null}" th:with="path=${#strings.substringBefore(here + '?', '?')}">
-        <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
-        <a href="/wishes" th:aria-current="${#strings.startsWith(path, '/wishes')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{nav.wishes}">Want list</span></a>
-        <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
-        <a href="/me" th:aria-current="${path == '/me'} ? 'page'"><th:block th:replace="~{fragments :: picture(${me.initials})}"></th:block><span th:text="${me.firstName}">Anna</span></a>
-    </nav>
-    <form class="look" data-look-switch method="post" th:action="@{/look}">
-        <input data-here name="to" th:value="${here}" type="hidden">
-        <button class="to-dark" name="look" th:aria-label="#{look.DARK}" th:title="#{look.DARK}" value="DARK"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#moon}"/></svg></button>
-        <button class="to-light" name="look" th:aria-label="#{look.LIGHT}" th:title="#{look.LIGHT}" value="LIGHT"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#sun}"/></svg></button>
-    </form>
+    <div class="bar">
+        <a class="brand" href="/">
+            <img alt="" height="36" th:src="@{/icons/icon.svg}" width="36">
+            <span th:text="#{app.name}">Board games</span>
+        </a>
+        <!-- A bar at the bottom of a phone, and at the top of a larger screen -->
+        <nav class="menu" th:aria-label="#{nav.menu}" th:if="${me != null}" th:with="path=${#strings.substringBefore(here + '?', '?')}">
+            <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
+            <a href="/wishes" th:aria-current="${#strings.startsWith(path, '/wishes')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{nav.wishes}">Want list</span></a>
+            <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
+        </nav>
+        <form class="look" data-look-switch method="post" th:action="@{/look}">
+            <input data-here name="to" th:value="${here}" type="hidden">
+            <button class="round to-dark" name="look" th:aria-label="#{look.DARK}" th:title="#{look.DARK}" value="DARK"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#moon}"/></svg></button>
+            <button class="round to-light" name="look" th:aria-label="#{look.LIGHT}" th:title="#{look.LIGHT}" value="LIGHT"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#sun}"/></svg></button>
+        </form>
+        <button class="round profile" popovertarget="profile" th:aria-label="#{nav.profile(${me.firstName})}" th:if="${me != null}" type="button"><th:block th:replace="~{fragments :: picture(${me.initials})}"></th:block></button>
+    </div>
+    <div class="profile-menu" id="profile" popover th:if="${me != null}">
+        <p><b th:text="${me.name}">Anna Peeters</b></p>
+        <nav th:aria-label="#{nav.profile(${me.firstName})}" th:if="${me.isOwner}">
+            <a href="/people" th:text="#{people.title}">People</a>
+            <a href="/labels" th:text="#{labels.title}">Mechanics and tags</a>
+            <a href="/qr-codes" th:text="#{qr.title}">QR codes</a>
+        </nav>
+        <form method="post" th:action="@{/logout}"><button class="link" th:text="#{nav.sign-out}">Sign out</button></form>
+    </div>
 </header>
 <main th:replace="${content}"></main>
 <footer>

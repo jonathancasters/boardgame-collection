@@ -45,7 +45,7 @@ class CollectionTest : AppTest() {
         game("Skull King")
         fun parts(browser: Browser, order: String = "") = Regex("<h2 class=\"shelf-name\">([^<]+)|<strong>([^<]+)").findAll(browser.get("/$order").contentAsString)
             .map { it.groupValues.drop(1).joinToString("") }.toList()
-        assertEquals(listOf("Easy", "Azul", "Carcassonne", "Normal", "Citadels", "Hard", "Root", "Extreme", "Voyages", "Complexity unknown", "Skull King"), parts(friend))
+        assertEquals(listOf("Easy", "Azul", "Carcassonne", "Normal", "Citadels", "Challenging", "Root", "Hard", "Voyages", "Complexity unknown", "Skull King"), parts(friend))
         assertEquals(listOf("Azul", "Carcassonne", "Citadels", "Root", "Skull King", "Voyages"), parts(friend, "?sort=NAME"))
     }
 

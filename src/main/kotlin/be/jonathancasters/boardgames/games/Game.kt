@@ -9,14 +9,14 @@ enum class Status { OWNED, FOR_SALE, SOLD }
 
 /** Each level covers one point of the BGG complexity, which runs from 1 to 5. */
 enum class ComplexityLevel(val middle: Double) {
-    EASY(1.5), NORMAL(2.5), HARD(3.5), EXTREME(4.5);
+    EASY(1.5), NORMAL(2.5), CHALLENGING(3.5), HARD(4.5);
 
     companion object {
         fun of(complexity: BigDecimal): ComplexityLevel = when {
             complexity < BigDecimal(2) -> EASY
             complexity <= BigDecimal(3) -> NORMAL
-            complexity <= BigDecimal(4) -> HARD
-            else -> EXTREME
+            complexity <= BigDecimal(4) -> CHALLENGING
+            else -> HARD
         }
     }
 }

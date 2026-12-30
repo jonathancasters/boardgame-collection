@@ -13,7 +13,7 @@ Names alone are hard to recognise at a glance, and hardly anyone will upload a p
 ## Capabilities
 
 ### New Capabilities
-- `profiles`: how people are pictured, and the page where they see that and sign out
+- `profiles`: how people are pictured, and the menu behind their own picture
 
 ### Modified Capabilities
 
@@ -22,4 +22,4 @@ None.
 ## Impact
 
 - Pictures appear with ratings, on the taste map, and where the owner chooses players
-- Signing out moves to the new page
+- Signing out and the pages to manage the app move to the menu behind the picture

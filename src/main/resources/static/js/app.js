@@ -18,6 +18,10 @@ document.addEventListener("click", async (event) => {
     setTimeout(() => { button.textContent = label; }, 2000);
 });
 
+// Beside the shelf on a laptop, there is room for all filters.
+const filters = document.querySelector(".filters details");
+if (filters && matchMedia("(min-width: 64rem)").matches) filters.open = true;
+
 // Leaves empty filters out, so the address stays short enough to share.
 document.addEventListener("htmx:configRequest", (event) => {
     const { parameters, verb } = event.detail;

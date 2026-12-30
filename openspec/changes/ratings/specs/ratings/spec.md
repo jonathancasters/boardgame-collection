@@ -17,6 +17,17 @@ The system SHALL let the owner and friends give a game a whole number from 1 to 
 - **WHEN** a score of 11 is submitted
 - **THEN** it is refused and nothing is stored
 
+### Requirement: Explain what a score means
+The system SHALL give each score from 1 to 10 a short meaning in words, about how much someone wants to play the game again. It SHALL group the scores in pairs, from bad to top, each with a face. One tap on a number is enough to choose a score.
+
+#### Scenario: Read the meaning
+- **WHEN** a friend chooses 8
+- **THEN** they read that it is very good, and that they would suggest playing it themselves
+
+#### Scenario: See the scale at a glance
+- **WHEN** a friend opens a game they have not rated
+- **THEN** they see five faces from bad to top, each above its two numbers
+
 ### Requirement: Add a comment
 The system SHALL accept an optional comment of at most 1,000 characters with a score, and MUST refuse a comment without a score.
 
@@ -57,7 +68,7 @@ The system SHALL show the owner and friends each rating with the person's name a
 - **THEN** they see both names, scores and comments
 
 ### Requirement: Say how complex a game felt
-The system SHALL let people optionally say with their rating of a base game whether it felt easy, normal, hard or extreme. Only that person and the owner can see the answer.
+The system SHALL let people optionally say with their rating of a base game whether it felt easy, normal, challenging or hard. Only that person and the owner can see the answer.
 
 #### Scenario: More complex than expected
 - **WHEN** a friend rates a game 7 and says it felt hard

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{games.title(${ownerName})}, ~{::main})}">
 <body>
-<main>
+<main class="wide">
     <div class="heading">
         <h1 th:text="#{games.title(${ownerName})}">The game shelf</h1>
         <a class="button" href="/games/new" th:if="${me.isOwner}" th:text="#{games.add}">Add a game</a>
@@ -23,7 +23,7 @@
         </form>
     </section>
 
-    <th:block th:if="${hasGames}">
+    <div class="with-filters" th:if="${hasGames}">
         <form action="/" class="filters" data-hx-get="/" data-hx-replace-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
@@ -88,7 +88,7 @@
                 <div><dt><svg class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg></dt><dd th:text="#{legend.owner(${ownerName})}">Rating by Jonathan</dd></div>
                 <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg></dt><dd th:text="#{legend.friends}">Friends</dd></div>
                 <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg></dt><dd th:text="#{legend.players}">Players</dd></div>
-                <div><dt><span class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{legend.complexity}">Easy to extreme</dd></div>
+                <div><dt><span class="bars level-CHALLENGING"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{legend.complexity}">Easy to hard</dd></div>
                 <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#die}"/></svg></dt><dd th:text="#{legend.plays}">Times played</dd></div>
             </dl>
             <section class="tile" th:if="${shelf.isEmpty()}">
@@ -97,7 +97,7 @@
                 <a class="button" href="/" th:text="#{games.none.clear}">Clear the filters</a>
             </section>
         </div>
-    </th:block>
+    </div>
 </main>
 </body>
 </html>

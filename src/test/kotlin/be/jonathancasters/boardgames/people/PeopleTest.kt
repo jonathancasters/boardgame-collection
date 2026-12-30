@@ -71,7 +71,7 @@ class PeopleTest : AppTest() {
         assertNull(invites.of(anna.id))
 
         browser.post("/people/${anna.id}/invite")
-        assertContains(browserOf(anna).get("/me").contentAsString, "<title>Anna")
+        assertContains(browserOf(anna).get("/").contentAsString, "Menu of Anna")
         assertEquals(2, people.all().size)
     }
 

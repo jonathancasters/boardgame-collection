@@ -39,7 +39,7 @@ The system SHALL show a link to the BoardGameGeek page of every game that has a 
 - **THEN** the page links to that game on BoardGameGeek
 
 ### Requirement: Show complexity as a level
-The system SHALL show the exact complexity with its level: under 2 is easy, from 2 up to and including 3 is normal, above 3 up to and including 4 is hard, and above 4 is extreme.
+The system SHALL show the exact complexity with its level: under 2 is easy, from 2 up to and including 3 is normal, above 3 up to and including 4 is challenging, and above 4 is hard.
 
 #### Scenario: Boundary value
 - **WHEN** a game has complexity 3.0
@@ -138,11 +138,11 @@ The system SHALL let the owner and friends search by name and filter by main mec
 - **THEN** a message says so and offers to clear the filters
 
 ### Requirement: Arrange the shelf
-The system SHALL divide the shelf by complexity level, from easy to extreme, with games of unknown complexity last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
+The system SHALL divide the shelf by complexity level, from easy to hard, with games of unknown complexity last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
 
 #### Scenario: Open the shelf
 - **WHEN** a friend opens the collection
-- **THEN** easy, normal, hard and extreme games each stand under their own heading, and levels without games are left out
+- **THEN** easy, normal, challenging and hard games each stand under their own heading, and levels without games are left out
 
 #### Scenario: Most played
 - **WHEN** a friend sorts by number of plays

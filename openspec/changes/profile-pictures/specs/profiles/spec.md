@@ -17,11 +17,19 @@ The system SHALL show the first letters of a friend's first name and surname in 
 - **WHEN** the owner adds Anna
 - **THEN** her picture shows A
 
-### Requirement: Own page
-The system SHALL give everyone a page with their own name and picture, from which they sign out on that device.
+### Requirement: Profile menu
+The system SHALL open a menu when someone taps their own picture, on every page and without leaving it. The menu shows their full name and lets them sign out on that device. For the owner it also leads to the people, the mechanics and tags, and the QR codes.
+
+#### Scenario: Owner opens the menu
+- **WHEN** the owner taps their portrait on a game page
+- **THEN** the menu opens on that page, with the ways to manage the app
+
+#### Scenario: Friend opens the menu
+- **WHEN** a friend taps their picture
+- **THEN** the menu holds nothing that only the owner may do
 
 #### Scenario: Sign out
-- **WHEN** a friend signs out on their own page
+- **WHEN** a friend signs out in the menu
 - **THEN** that device no longer shows the collection
 
 ### Requirement: Show who said what

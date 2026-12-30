@@ -2,7 +2,6 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{qr.title}, ~{::main})}">
 <body>
 <main>
-    <p><a href="/me" th:text="#{me.back}">Your page</a></p>
     <h1 th:text="#{qr.title}">QR codes</h1>
     <section class="tile" th:unless="${canPrint}">
         <h2 th:text="#{qr.blocked.title}">Not yet</h2>

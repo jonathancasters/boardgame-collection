@@ -1,10 +1,12 @@
 package be.jonathancasters.boardgames.people
 
 import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class ProfileTest : AppTest() {
     private fun initialsOf(name: String) = Friend(3, name, null).initials.text
@@ -18,11 +20,27 @@ class ProfileTest : AppTest() {
         assertEquals(null, owner.initials)
     }
 
+    private fun menuOf(browser: Browser, page: String) =
+        browser.get(page).contentAsString.substringAfter("id=\"profile\"").substringBefore("</header>")
+
+    @Test
+    @Covers("profiles / Owner opens the menu", "profiles / Friend opens the menu")
+    fun `the menu leads the owner, and only the owner, to the pages to manage the app`() {
+        val azul = game()
+        val forOwner = listOf("href=\"/people\"", "href=\"/labels\"", "href=\"/qr-codes\"")
+        val (menuOfOwner, menuOfFriend) = listOf(ownerBrowser(), browserOf(friend("Anna Peeters"))).map { menuOf(it, "/games/$azul") }
+        forOwner.forEach {
+            assertContains(menuOfOwner, it)
+            assertFalse(it in menuOfFriend)
+        }
+        assertContains(menuOfFriend, "Anna Peeters")
+    }
+
     @Test
     @Covers("profiles / Sign out")
-    fun `signs out on the own page`() {
+    fun `signs out in the menu`() {
         val anna = browserOf(friend("Anna"))
-        assertContains(anna.get("/me").contentAsString, "action=\"/logout\"")
+        assertContains(menuOf(anna, "/"), "action=\"/logout\"")
         anna.post("/logout")
         assertContains(anna.get("/").redirectedUrl!!, "/invite")
     }

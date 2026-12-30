@@ -24,14 +24,14 @@
                 <label><input name="symbol" th:data-reaction="#{tour.shelf.owner}" type="radio"><span><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b><span class="hidden" th:text="#{legend.owner(${ownerName})}">Rating</span></span></label>
                 <label><input name="symbol" th:data-reaction="#{tour.shelf.friends}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b><span class="hidden" th:text="#{legend.friends}">Rating</span></span></label>
                 <label><input name="symbol" th:data-reaction="#{tour.shelf.players}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b><span class="hidden" th:text="#{legend.players}">Rating</span></span></label>
-                <label><input name="symbol" th:data-reaction="#{tour.shelf.complexity}" type="radio"><span><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span><span class="hidden" th:text="#{legend.complexity}">Rating</span></span></label>
+                <label><input name="symbol" th:data-reaction="#{tour.shelf.complexity}" type="radio"><span><span aria-hidden="true" class="bars level-CHALLENGING"><i></i><i></i><i></i><i></i></span><span class="hidden" th:text="#{legend.complexity}">Rating</span></span></label>
                 <label><input name="symbol" th:data-reaction="#{tour.shelf.plays}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b><span class="hidden" th:text="#{legend.plays}">Rating</span></span></label>
             </fieldset>
             <noscript><dl class="tile example">
                 <div><dt><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b>9</b></dt><dd th:text="#{tour.shelf.owner}">Meaning</dd></div>
                 <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b th:text="${#numbers.formatDecimal(7.5, 1, 1)}">7.5</b></dt><dd th:text="#{tour.shelf.friends}">Meaning</dd></div>
                 <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><b>2–4</b></dt><dd th:text="#{tour.shelf.players}">Meaning</dd></div>
-                <div><dt><span aria-hidden="true" class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.complexity}">Meaning</dd></div>
+                <div><dt><span aria-hidden="true" class="bars level-CHALLENGING"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{tour.shelf.complexity}">Meaning</dd></div>
                 <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><b>3×</b></dt><dd th:text="#{tour.shelf.plays}">Meaning</dd></div>
             </dl></noscript>
         </section>

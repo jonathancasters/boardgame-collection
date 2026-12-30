@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${game.name}, ~{::main})}">
 <body>
-<main>
+<main class="game">
     <p><a href="/" th:text="#{game.back}">All games</a></p>
     <div class="cover">
         <span aria-hidden="true" class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong></span>
@@ -22,76 +22,82 @@
         <div th:replace="~{fragments :: scores(${game}, ${ownerName})}"></div>
     </section>
 
-    <section class="photos" th:unless="${photos.isEmpty()}">
-        <h2 th:text="#{photos.title}">On the table</h2>
-        <ul>
-            <li th:each="photo : ${photos}"><a th:href="${photo.address}"><img loading="lazy" th:alt="#{photos.alt(${game.name}, ${#temporals.format(photo.date, 'd MMMM yyyy', #locale)})}" th:src="${photo.address}"></a></li>
-        </ul>
-    </section>
+    <aside>
+        <section class="photos" th:unless="${photos.isEmpty()}">
+            <h2 th:text="#{photos.title}">On the table</h2>
+            <ul>
+                <li th:each="photo : ${photos}"><a th:href="${photo.address}"><img loading="lazy" th:alt="#{photos.alt(${game.name}, ${#temporals.format(photo.date, 'd MMMM yyyy', #locale)})}" th:src="${photo.address}"></a></li>
+            </ul>
+        </section>
 
-    <dl class="facts more">
-        <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd><dd class="explanation" th:if="${game.explanation}" th:text="${game.explanation}">You lay tiles next to each other.</dd></div>
-        <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
-        <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
-        <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
-    </dl>
-    <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
+        <section class="known">
+            <dl class="facts more">
+                <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd><dd class="explanation" th:if="${game.explanation}" th:text="${game.explanation}">You lay tiles next to each other.</dd></div>
+                <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
+                <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
+                <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
+            </dl>
+            <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
+        </section>
 
-    <section class="tile" id="plays" th:if="${me.isOwner}">
-        <h2 th:text="#{plays.title}">Plays</h2>
-        <th:block th:each="play : ${plays}" th:if="${#strings.equals(param.logged, play.id)}">
-            <form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}">
-                <span th:text="#{plays.logged}">Logged.</span>
-                <button class="link" th:text="#{plays.logged.undo}">Undo</button>
-            </form>
-        </th:block>
-        <p th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
-        <p class="buttons" th:unless="${countingStarts}"><a class="button" data-dialog="play-dialog" th:href="@{/games/{id}/plays/new(id=${game.id})}" th:text="#{plays.today}">Played today</a></p>
-        <dialog aria-labelledby="play-dialog-title" id="play-dialog" th:unless="${countingStarts}">
-            <form enctype="multipart/form-data" method="post" novalidate th:action="@{/games/{id}/plays(id=${game.id})}">
-                <h2 id="play-dialog-title" th:text="#{plays.today.of(${game.name})}">Everdell, played today</h2>
-                <th:block th:replace="~{fragments :: play-fields(${playForm}, ${people}, ${expansions.?[isInCollection]}, ${start}, ${today}, false, false)}"></th:block>
-                <div class="buttons bottom">
-                    <button th:text="#{form.save}">Save</button>
-                    <button class="link" data-close type="button" th:text="#{form.cancel}">Cancel</button>
-                </div>
-            </form>
-        </dialog>
-        <ul class="plays">
-            <li th:each="play : ${plays}">
-                <div>
-                    <strong th:text="${#temporals.format(play.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.times > 1}" th:text="${play.times} + '×'">2×</span>
-                    <p class="quiet" th:unless="${play.players.isEmpty()}" th:text="${#strings.listJoin(play.players, ', ')}">Anna, Bram</p>
-                    <p class="quiet" th:unless="${play.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(play.expansions, ', ')})}">With Pearlbrook</p>
-                </div>
-                <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>
-            </li>
-        </ul>
-    </section>
+        <section class="tile" id="plays" th:if="${me.isOwner}">
+            <h2 th:text="#{plays.title}">Plays</h2>
+            <th:block th:each="play : ${plays}" th:if="${#strings.equals(param.logged, play.id)}">
+                <form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}">
+                    <span th:text="#{plays.logged}">Logged.</span>
+                    <button class="link" th:text="#{plays.logged.undo}">Undo</button>
+                </form>
+            </th:block>
+            <p th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
+            <p class="buttons" th:unless="${countingStarts}"><a class="button" data-dialog="play-dialog" th:href="@{/games/{id}/plays/new(id=${game.id})}" th:text="#{plays.today}">Played today</a></p>
+            <dialog aria-labelledby="play-dialog-title" id="play-dialog" th:unless="${countingStarts}">
+                <form enctype="multipart/form-data" method="post" novalidate th:action="@{/games/{id}/plays(id=${game.id})}">
+                    <h2 id="play-dialog-title" th:text="#{plays.today.of(${game.name})}">Everdell, played today</h2>
+                    <th:block th:replace="~{fragments :: play-fields(${playForm}, ${people}, ${expansions.?[isInCollection]}, ${start}, ${today}, false, false)}"></th:block>
+                    <div class="buttons bottom">
+                        <button th:text="#{form.save}">Save</button>
+                        <button class="link" data-close type="button" th:text="#{form.cancel}">Cancel</button>
+                    </div>
+                </form>
+            </dialog>
+            <ul class="plays">
+                <li th:each="play : ${plays}">
+                    <div>
+                        <strong th:text="${#temporals.format(play.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.times > 1}" th:text="${play.times} + '×'">2×</span>
+                        <p class="quiet" th:unless="${play.players.isEmpty()}" th:text="${#strings.listJoin(play.players, ', ')}">Anna, Bram</p>
+                        <p class="quiet" th:unless="${play.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(play.expansions, ', ')})}">With Pearlbrook</p>
+                    </div>
+                    <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>
+                </li>
+            </ul>
+        </section>
+    </aside>
 
-    <section class="tile" th:if="${!expansions.isEmpty() or me.isOwner}">
-        <h2 th:text="#{game.expansions}">Expansions</h2>
-        <p class="quiet" th:if="${expansions.isEmpty()}" th:text="#{game.expansions.none}">None yet.</p>
-        <ul class="expansions">
-            <li th:each="expansion : ${expansions}" th:id="'expansion-' + ${expansion.id}">
-                <strong th:text="${expansion.name}">Crystal Mosaic</strong>
-                <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
-                <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
-                <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
-                <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
-                <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
-                <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
-                <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
-                <details th:open="${ratedGame == expansion.id}">
-                    <summary th:text="${expansion.myRating == null} ? #{rating.expansion.add} : #{rating.expansion.change}">Rate it</summary>
-                    <p class="quiet" th:text="#{rating.expansion.text}">How good is the game with this expansion?</p>
-                    <form th:replace="~{fragments :: rating(${expansion})}"></form>
-                </details>
-            </li>
-        </ul>
-        <a class="button second" th:href="@{/games/{id}/expansions/new(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.expansions.add}">Add an expansion</a>
-    </section>
-    <a class="button second" th:href="@{/games/{id}/edit(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.edit.this}">Change this game</a>
+    <div>
+        <section class="tile" th:if="${!expansions.isEmpty() or me.isOwner}">
+            <h2 th:text="#{game.expansions}">Expansions</h2>
+            <p class="quiet" th:if="${expansions.isEmpty()}" th:text="#{game.expansions.none}">None yet.</p>
+            <ul class="expansions">
+                <li th:each="expansion : ${expansions}" th:id="'expansion-' + ${expansion.id}">
+                    <strong th:text="${expansion.name}">Crystal Mosaic</strong>
+                    <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
+                    <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
+                    <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
+                    <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
+                    <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
+                    <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
+                    <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
+                    <details th:open="${ratedGame == expansion.id}">
+                        <summary th:text="${expansion.myRating == null} ? #{rating.expansion.add} : #{rating.expansion.change}">Rate it</summary>
+                        <p class="quiet" th:text="#{rating.expansion.text}">How good is the game with this expansion?</p>
+                        <form th:replace="~{fragments :: rating(${expansion})}"></form>
+                    </details>
+                </li>
+            </ul>
+            <a class="button second" th:href="@{/games/{id}/expansions/new(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.expansions.add}">Add an expansion</a>
+        </section>
+        <a class="button second" th:href="@{/games/{id}/edit(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.edit.this}">Change this game</a>
+    </div>
 </main>
 </body>
 </html>
