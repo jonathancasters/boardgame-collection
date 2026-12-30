@@ -38,11 +38,11 @@ class Gamefound(settings: AppSettings) {
         .build()
 
     /** Null when Gamefound does not answer, or does not know the campaign. That is also so before a campaign starts. */
-    fun find(address: CampaignAddress): Campaign? = try {
+    fun find(address: CampaignAddress): Campaign? = if (address.site != CampaignSite.GAMEFOUND) null else try {
         client.get().uri("/api/public/projects/getCrowdfundingProject?urlName={name}", address.name)
             .retrieve().body(Answer::class.java)?.toCampaign()
     } catch (problem: RestClientException) {
-        log.info("No details about {} from Gamefound: {}", address.path, problem.message)
+        log.info("No details about {} from Gamefound: {}", address.link, problem.message)
         null
     }
 

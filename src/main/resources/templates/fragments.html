@@ -83,29 +83,67 @@
     <span aria-hidden="true" class="picture initials" th:classappend="'colour-' + ${initials.number % 8}" th:if="${initials}" th:text="${initials.text}">AP</span>
 </th:block>
 
-<article class="tile wish" th:fragment="wish(wish, isWanted)">
+<article class="tile wish" th:fragment="wish(wish)" th:id="|wish-${wish.id}|">
     <img alt="" loading="lazy" th:if="${wish.campaign?.picture}" th:src="${wish.campaign.picture}">
     <h3 th:text="${wish.name}">Dragon Eclipse</h3>
     <p class="quiet" th:if="${wish.base}" th:text="#{wishes.expansion-of(${wish.base.name})}">Expansion of Azul</p>
     <p th:if="${wish.expected}"><span class="label" th:text="#{wishes.expected(${wish.expected})}">Expected in spring 2027</span></p>
-    <p th:if="${wish.campaign}">
-        <a rel="noopener" target="_blank" th:href="${wish.campaign.link}">Gamefound</a>
-        <span class="quiet" th:if="${wish.campaign.maker}" th:text="#{wishes.campaign.by(${wish.campaign.maker})}">by Awaken Realms</span>
-        <span class="label" th:if="${wish.campaign.daysLeft != null}" th:text="${wish.campaign.daysLeft == 0} ? #{wishes.campaign.today} : (${wish.campaign.daysLeft == 1} ? #{wishes.campaign.tomorrow} : #{wishes.campaign.days(${wish.campaign.daysLeft}, ${#temporals.format(wish.campaign.ends, 'd MMMM', #locale)})})">5 days left, until 4 January</span>
-        <span class="quiet" th:if="${wish.campaign.daysLeft == null and wish.campaign.ends != null}" th:text="#{wishes.campaign.ended(${#temporals.format(wish.campaign.ends, 'd MMMM yyyy', #locale)})}">Ended on 4 January 2027</span>
-        <span class="quiet" th:unless="${wish.campaign.isKnown}" th:text="#{wishes.campaign.unknown}">No details yet.</span>
+    <p th:if="${wish.campaign}" th:with="campaign=${wish.campaign}">
+        <a rel="noopener" target="_blank" th:href="${campaign.link}" th:text="${campaign.site.title}">Gamefound</a>
+        <span class="quiet" th:if="${campaign.maker}" th:text="#{wishes.campaign.by(${campaign.maker})}">by Awaken Realms</span>
+        <span class="label" th:if="${campaign.daysLeft != null}" th:text="${campaign.daysLeft == 0} ? #{wishes.campaign.today} : (${campaign.daysLeft == 1} ? #{wishes.campaign.tomorrow} : #{wishes.campaign.days(${campaign.daysLeft}, ${#temporals.format(campaign.ends, 'd MMMM', #locale)})})">5 days left, until 4 January</span>
+        <span class="quiet" th:if="${campaign.daysLeft == null and campaign.ends != null}" th:text="#{wishes.campaign.ended(${#temporals.format(campaign.ends, 'd MMMM yyyy', #locale)})}">Ended on 4 January 2027</span>
+        <span class="quiet" th:if="${campaign.ends == null and campaign.site.name() == 'GAMEFOUND' and !campaign.isKnown}" th:text="#{wishes.campaign.unknown}">No details yet.</span>
+        <a th:href="@{/wishes/{id}(id=${wish.id})} + '#campaignEnds'" th:if="${campaign.ends == null and campaign.site.name() == 'KICKSTARTER'}" th:text="#{wishes.campaign.ask-end}">When does it end?</a>
     </p>
     <p class="note" th:if="${wish.note}" th:text="${wish.note}">With the metal coins.</p>
     <p class="links">
         <a rel="noopener" target="_blank" th:href="${wish.bgg}" th:text="${wish.isOnBgg} ? 'BoardGameGeek' : #{wishes.bgg.search}">BoardGameGeek</a>
         <a rel="noopener" target="_blank" th:each="shop : ${wish.shops}" th:href="${shop.address}" th:text="${shop.name}">example.com</a>
-        <a rel="noopener" target="_blank" th:href="${wish.comparison}" th:if="${isWanted}" th:text="#{wishes.compare}">Compare prices</a>
+        <a rel="noopener" target="_blank" th:href="${wish.comparison}" th:unless="${wish.stage.name() == 'ON_ITS_WAY'}" th:text="#{wishes.compare}">Compare prices</a>
     </p>
-    <p class="buttons">
-        <a class="button second" th:href="${wish.base} ? @{/games/{id}/expansions/new(id=${wish.base?.id},wish=${wish.id})} : @{/games/new(wish=${wish.id})}" th:text="#{wishes.arrived}">It’s here!</a>
+    <form class="buttons" method="post" th:action="@{/wishes/{id}/stage(id=${wish.id})}">
+        <button class="second" name="stage" th:if="${wish.stage.name() == 'TO_LOOK_INTO'}" th:text="#{wishes.convinced}" value="TO_BUY">I want it</button>
+        <a class="button second" th:href="${wish.base} ? @{/games/{id}/expansions/new(id=${wish.base?.id},wish=${wish.id})} : @{/games/new(wish=${wish.id})}" th:text="#{wishes.arrived}" th:unless="${wish.stage.name() == 'TO_LOOK_INTO'}">It’s here!</a>
+        <button class="link" name="stage" th:if="${wish.stage.name() == 'TO_BUY'}" th:text="${wish.campaign} ? #{wishes.backed} : #{wishes.ordered}" value="ON_ITS_WAY">Ordered</button>
         <a th:attr="aria-label=#{game.edit.of(${wish.name})}" th:href="@{/wishes/{id}(id=${wish.id})}" th:text="#{game.edit}">Change</a>
-    </p>
+        <details th:if="${wish.stage.name() == 'TO_LOOK_INTO'}">
+            <summary th:text="#{wishes.not-for-me}">Not for me</summary>
+            <button class="danger" th:formaction="@{/wishes/{id}/delete(id=${wish.id})}" th:text="#{confirm}">Yes, I’m sure</button>
+        </details>
+    </form>
 </article>
+
+<!-- The quick way to add a wish: what kind it is decides which one field appears -->
+<dialog aria-labelledby="wish-dialog-title" id="wish-dialog" th:fragment="wish-dialog">
+    <form class="quick" method="post" novalidate th:action="@{/wishes}">
+        <h2 id="wish-dialog-title" th:text="#{wish.new}">Add to the want list</h2>
+        <fieldset class="kinds">
+            <legend class="hidden" th:text="#{wish.kind}">What kind of game is it?</legend>
+            <label><input name="kind" type="radio" value="shop"><span><svg aria-hidden="true"><use th:href="@{/img/icons.svg#cart}"/></svg><b th:text="#{wish.kind.shop}">For sale</b><small th:text="#{wish.kind.shop.text}">In a shop or online</small></span></label>
+            <label><input name="kind" type="radio" value="campaign"><span><svg aria-hidden="true"><use th:href="@{/img/icons.svg#rocket}"/></svg><b th:text="#{wish.kind.campaign}">Campaign</b><small>Gamefound, Kickstarter</small></span></label>
+        </fieldset>
+        <div class="for-shop">
+            <label for="quick-name" th:text="#{wish.quick.name}">Which game?</label>
+            <input autocomplete="off" id="quick-name" maxlength="400" name="name" type="text">
+            <p class="quiet" th:text="#{wish.quick.name.help}">A name, or its address on BoardGameGeek.</p>
+        </div>
+        <div class="for-campaign">
+            <label for="quick-campaign" th:text="#{wish.campaign}">Address of the campaign</label>
+            <input autocapitalize="none" autocomplete="off" id="quick-campaign" inputmode="url" maxlength="400" name="campaign" placeholder="https://…" type="text">
+        </div>
+        <fieldset class="next">
+            <legend th:text="#{wish.stage}">How sure are you?</legend>
+            <label class="chip"><input checked name="stage" type="radio" value="TO_BUY"><span th:text="#{wishes.TO_BUY}">To buy</span></label>
+            <label class="chip"><input name="stage" type="radio" value="TO_LOOK_INTO"><span th:text="#{wishes.TO_LOOK_INTO}">Look into first</span></label>
+            <label class="chip"><input name="stage" type="radio" value="ON_ITS_WAY"><span th:text="#{wish.stage.done}">Ordered or backed</span></label>
+        </fieldset>
+        <div class="buttons bottom next">
+            <button th:text="#{form.save}">Save</button>
+            <button class="link" data-close type="button" th:text="#{form.cancel}">Cancel</button>
+        </div>
+    </form>
+</dialog>
 
 <!-- How close someone else is. The bar says the same as the number of points. -->
 <th:block th:fragment="compared(other)">

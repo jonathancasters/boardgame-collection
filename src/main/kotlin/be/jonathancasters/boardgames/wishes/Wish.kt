@@ -10,8 +10,10 @@ import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.games.bggIdFrom
 import be.jonathancasters.boardgames.optional
 import java.net.URI
+import java.time.LocalDate
 
-enum class Stage { WANTED, ON_ITS_WAY }
+/** From doubt to delivery. */
+enum class Stage { TO_LOOK_INTO, TO_BUY, ON_ITS_WAY }
 
 /** A game or expansion that is not here yet. It becomes a [be.jonathancasters.boardgames.games.Game] when it arrives. */
 data class Wish(val id: Long, val details: WishDetails)
@@ -20,35 +22,47 @@ data class WishDetails(
     val name: String,
     val bggId: Int? = null,
     val baseGameId: Long? = null,
-    val stage: Stage = Stage.WANTED,
+    val stage: Stage = Stage.TO_BUY,
     val expected: String? = null,
     val note: String? = null,
     val shops: List<String> = emptyList(),
     val campaign: CampaignAddress? = null,
+    /** Only needed when the site of the campaign does not tell. */
+    val campaignEnds: LocalDate? = null,
 )
 
-/** The part of a Gamefound address that names the campaign, like "awaken-realms/dragon-eclipse". */
+enum class CampaignSite(val title: String, val address: String) {
+    GAMEFOUND("Gamefound", "gamefound.com"),
+    KICKSTARTER("Kickstarter", "www.kickstarter.com"),
+}
+
+/** Always in the same form, like "https://gamefound.com/projects/awaken-realms/dragon-eclipse". */
 @JvmInline
-value class CampaignAddress(val path: String) {
-    val name get() = path.substringAfter('/')
-    /** "dragon-eclipse" is shown as "Dragon eclipse" until Gamefound tells more. */
-    val readableName get() = name.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
-    val link get() = "https://gamefound.com/projects/$path"
+value class CampaignAddress(val link: String) {
+    val site get() = CampaignSite.entries.first { link.startsWith("https://${it.address}/") }
+    val name get() = link.substringAfterLast('/')
+    /** "dragon-eclipse" is shown as "Dragon eclipse" until the site tells more. */
+    val readableName get() = readable(name)
 
     companion object {
-        private val address = Regex("^(?:https?://)?(?:www\\.)?gamefound\\.com/(?:[a-z]{2}/)?projects/([\\w-]{1,100}/[\\w-]{1,150})(?:[/?#].*)?$", RegexOption.IGNORE_CASE)
+        private val address = Regex("^(?:https?://)?(?:www\\.)?(gamefound|kickstarter)\\.com/(?:[a-z]{2}/)?projects/([\\w-]{1,100}/[\\w-]{1,150})(?:[/?#].*)?$", RegexOption.IGNORE_CASE)
 
-        fun from(typed: String): CampaignAddress? = address.find(typed.trim())?.let { CampaignAddress(it.groupValues[1]) }
+        fun from(typed: String): CampaignAddress? = address.find(typed.trim())?.destructured?.let { (site, path) ->
+            CampaignAddress("https://${CampaignSite.valueOf(site.uppercase()).address}/projects/$path")
+        }
     }
 }
+
+private fun readable(partOfAddress: String) = partOfAddress.replace('-', ' ').trim().replaceFirstChar(Char::uppercase)
 
 /** The form as it was typed, so nothing is lost when something needs a correction. */
 data class WishForm(
     val name: String = "",
-    val gamefound: String = "",
+    val campaign: String = "",
+    val campaignEnds: String = "",
     val bgg: String = "",
     val base: Long? = null,
-    val stage: Stage = Stage.WANTED,
+    val stage: Stage = Stage.TO_BUY,
     val expected: String = "",
     val shops: String = "",
     val note: String = "",
@@ -57,24 +71,31 @@ data class WishForm(
 enum class WishProblem(val field: String) {
     NAME_MISSING("name"),
     NAME_TOO_LONG("name"),
-    GAMEFOUND_INVALID("gamefound"),
+    CAMPAIGN_INVALID("campaign"),
+    CAMPAIGN_ENDS_INVALID("campaignEnds"),
     BGG_INVALID("bgg"),
     EXPECTED_TOO_LONG("expected"),
     SHOP_INVALID("shops"),
     NOTE_TOO_LONG("note"),
 }
 
+/** Instead of a name, people can paste the address of the game on BoardGameGeek. */
+private val bggPage = Regex("^\\S*boardgamegeek\\.com/boardgame(?:expansion)?/(\\d+)(?:/([\\w-]+))?\\S*$", RegexOption.IGNORE_CASE)
+
 /** A wish without a name takes the name of its campaign. */
 fun WishForm.toDetails(campaignName: String?): EitherNel<WishProblem, WishDetails> = either {
+    val page = bggPage.find(name.trim())?.groupValues
+    val typedName = if (page == null) name.cleanLine() else readable(page[2])
     zipOrAccumulate(
-        { nameFrom(name.cleanLine().ifEmpty { campaignName.orEmpty() }) },
-        { optional(gamefound, WishProblem.GAMEFOUND_INVALID, CampaignAddress::from) },
-        { optional(bgg, WishProblem.BGG_INVALID, ::bggIdFrom) },
+        { nameFrom(typedName.ifEmpty { campaignName.orEmpty() }) },
+        { optional(campaign, WishProblem.CAMPAIGN_INVALID, CampaignAddress::from) },
+        { optional(campaignEnds, WishProblem.CAMPAIGN_ENDS_INVALID) { runCatching { LocalDate.parse(it) }.getOrNull()?.takeIf { day -> day.year in 2000..2100 } } },
+        { optional(bgg.ifBlank { page?.get(1).orEmpty() }, WishProblem.BGG_INVALID, ::bggIdFrom) },
         { optional(expected.cleanLine(), WishProblem.EXPECTED_TOO_LONG) { text -> text.takeIf { it.length <= 50 } } },
         { shops.lines().filter { it.isNotBlank() }.mapNotNull { optional(it, WishProblem.SHOP_INVALID, ::webAddressFrom) } },
         { optional(note.cleanText(), WishProblem.NOTE_TOO_LONG) { text -> text.takeIf { it.length <= 1000 } } },
-    ) { name, campaign, bggId, expected, shops, note ->
-        WishDetails(name, bggId, base, stage, expected, note, shops, campaign)
+    ) { name, campaign, campaignEnds, bggId, expected, shops, note ->
+        WishDetails(name, bggId, base, stage, expected, note, shops, campaign, campaignEnds.takeIf { campaign != null })
     }
 }
 

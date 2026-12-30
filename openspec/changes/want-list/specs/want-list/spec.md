@@ -17,6 +17,21 @@ The system SHALL let the owner add, change and remove wanted games. A name is en
 - **WHEN** the owner adds an expansion for a game on the shelf
 - **THEN** the list shows which game it belongs to
 
+### Requirement: Add a wish quickly
+The system SHALL first ask what kind of wish it is: a game that is for sale, or a campaign on Gamefound or Kickstarter. It then asks only for what that kind needs: a name or an address on BoardGameGeek, or the address of the campaign. Everything else can be added later.
+
+#### Scenario: Game that is for sale
+- **WHEN** the owner chooses a game that is for sale, types Heat and saves
+- **THEN** Heat is on the list with a link to compare prices
+
+#### Scenario: Address on BoardGameGeek
+- **WHEN** the owner pastes the address of Heat on BoardGameGeek instead of a name
+- **THEN** Heat is on the list, linked to that page
+
+#### Scenario: Campaign
+- **WHEN** the owner chooses a campaign and pastes its address
+- **THEN** it is on the list with a link to that campaign
+
 ### Requirement: Keep it apart from the collection
 The system SHALL keep wishes out of the shelf, its totals and the statistics, and MUST NOT show them to friends.
 
@@ -24,8 +39,24 @@ The system SHALL keep wishes out of the shelf, its totals and the statistics, an
 - **WHEN** a friend opens the shelf or the address of the want list
 - **THEN** they learn nothing about what the owner wants
 
-### Requirement: Separate wanted from on its way
-The system SHALL let the owner mark a wish as ordered or backed, and show those apart from games that still have to be found.
+### Requirement: Know how sure a wish is
+The system SHALL keep each wish in one of three states: to look into, when the owner is not sure that it fits the collection, to buy, and on its way. The list shows these apart, and each wish offers its next step without opening a form.
+
+#### Scenario: Not sure yet
+- **WHEN** the owner adds a game to look into
+- **THEN** it stands apart from the games to buy
+
+#### Scenario: Convinced
+- **WHEN** the owner decides to get a game that they were looking into
+- **THEN** it moves to the games to buy with one tap, with its note and links
+
+#### Scenario: Not for me
+- **WHEN** the owner decides against a game that they were looking into, and confirms
+- **THEN** it leaves the list
+
+#### Scenario: Ordered
+- **WHEN** the owner says that a game to buy is ordered or backed
+- **THEN** it moves to the games that are on their way
 
 #### Scenario: Backed campaign
 - **WHEN** the owner marks a wish as on its way and expects it in spring 2027
@@ -57,7 +88,7 @@ The system SHALL let the owner paste the address of a Gamefound campaign, and sh
 - **THEN** it appears with the name, picture and end date of the campaign, and a link to it
 
 #### Scenario: Ending soon
-- **WHEN** two wanted games have running campaigns
+- **WHEN** two games to buy have running campaigns
 - **THEN** the one that ends first is listed first
 
 #### Scenario: Campaign ended
@@ -71,6 +102,17 @@ The system SHALL let the owner paste the address of a Gamefound campaign, and sh
 #### Scenario: Gamefound is away later
 - **WHEN** Gamefound cannot be reached after a campaign was shown before
 - **THEN** the list still shows what was known
+
+### Requirement: Follow a Kickstarter campaign
+The system SHALL let the owner add the address of a Kickstarter campaign, and take the name from that address. Kickstarter does not share the rest, so the owner can add the end date.
+
+#### Scenario: Paste a Kickstarter address
+- **WHEN** the owner adds only the address of a Kickstarter campaign
+- **THEN** it is on the list under the name in that address, with a link, and asks for the end date
+
+#### Scenario: End date by hand
+- **WHEN** the owner fills in when that campaign ends
+- **THEN** the list counts the days, and sorts it between the other running campaigns
 
 ### Requirement: Move an arrived game to the shelf
 The system SHALL let the owner add a wish to the collection with what is already known filled in. The wish leaves the list once the game is saved.

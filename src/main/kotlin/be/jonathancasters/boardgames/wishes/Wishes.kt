@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.wishes
 import be.jonathancasters.boardgames.toDb
 import java.sql.ResultSet
 import java.time.Clock
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.scheduling.annotation.Scheduled
@@ -19,8 +20,8 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
     fun add(details: WishDetails) {
         db.sql(
             """
-            insert into wishes (name, bgg_id, base_game_id, stage, expected, note, shops, campaign, created_at)
-            values (:name, :bgg, :base, :stage, :expected, :note, :shops, :campaign, :now)
+            insert into wishes (name, bgg_id, base_game_id, stage, expected, note, shops, campaign, campaign_ends, created_at)
+            values (:name, :bgg, :base, :stage, :expected, :note, :shops, :campaign, :campaignEnds, :now)
             """,
         ).details(details).param("now", clock.instant().toDb()).update()
     }
@@ -29,10 +30,14 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
         db.sql(
             """
             update wishes set name = :name, bgg_id = :bgg, base_game_id = :base, stage = :stage,
-                expected = :expected, note = :note, shops = :shops, campaign = :campaign
+                expected = :expected, note = :note, shops = :shops, campaign = :campaign, campaign_ends = :campaignEnds
             where id = :id
             """,
         ).details(details).param("id", id).update()
+    }
+
+    fun move(id: Long, stage: Stage) {
+        db.sql("update wishes set stage = :stage where id = :id").param("stage", stage.name).param("id", id).update()
     }
 
     fun remove(id: Long) {
@@ -47,7 +52,8 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
         .param("expected", details.expected)
         .param("note", details.note)
         .param("shops", details.shops.toTypedArray())
-        .param("campaign", details.campaign?.path)
+        .param("campaign", details.campaign?.link)
+        .param("campaignEnds", details.campaignEnds)
 
     private fun wishFrom(row: ResultSet) = Wish(
         id = row.getLong("id"),
@@ -60,6 +66,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
             note = row.getString("note"),
             shops = (row.getArray("shops").array as Array<*>).map { it as String },
             campaign = row.getString("campaign")?.let { CampaignAddress(it) },
+            campaignEnds = row.getObject("campaign_ends", LocalDate::class.java),
         ),
     )
 }
@@ -69,7 +76,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
 class Campaigns(private val db: JdbcClient, private val gamefound: Gamefound, private val clock: Clock) {
 
     fun known(): Map<CampaignAddress, Campaign> =
-        db.sql("select * from campaigns").query { row, _ -> CampaignAddress(row.getString("path")!!) to campaignFrom(row) }.list().toMap()
+        db.sql("select * from campaigns").query { row, _ -> CampaignAddress(row.getString("address")!!) to campaignFrom(row) }.list().toMap()
 
     /** The newest details, or else the last known ones. */
     fun lookUp(address: CampaignAddress): Campaign? = gamefound.find(address)?.also { remember(address, it) } ?: known()[address]
@@ -80,6 +87,7 @@ class Campaigns(private val db: JdbcClient, private val gamefound: Gamefound, pr
         val known = known()
         db.sql("select distinct campaign from wishes where campaign is not null").query(String::class.java).list()
             .filterNotNull().map(::CampaignAddress)
+            .filter { it.site == CampaignSite.GAMEFOUND }
             .filter { known[it]?.endsAt?.isAfter(clock.instant()) ?: true }
             .forEach(::lookUp)
     }
@@ -87,10 +95,10 @@ class Campaigns(private val db: JdbcClient, private val gamefound: Gamefound, pr
     private fun remember(address: CampaignAddress, campaign: Campaign) {
         db.sql(
             """
-            insert into campaigns (path, name, maker, picture, ends_at) values (:path, :name, :maker, :picture, :ends)
-            on conflict (path) do update set name = excluded.name, maker = excluded.maker, picture = excluded.picture, ends_at = excluded.ends_at
+            insert into campaigns (address, name, maker, picture, ends_at) values (:address, :name, :maker, :picture, :ends)
+            on conflict (address) do update set name = excluded.name, maker = excluded.maker, picture = excluded.picture, ends_at = excluded.ends_at
             """,
-        ).param("path", address.path).param("name", campaign.name).param("maker", campaign.maker).param("picture", campaign.picture)
+        ).param("address", address.link).param("name", campaign.name).param("maker", campaign.maker).param("picture", campaign.picture)
             .param("ends", campaign.endsAt?.toDb()).update()
     }
 

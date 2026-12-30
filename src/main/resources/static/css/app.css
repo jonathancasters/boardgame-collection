@@ -446,7 +446,21 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .wish .note { white-space: pre-line; }
 .wish .links { display: flex; flex-wrap: wrap; gap: 0 1rem; clear: both; }
 .wish .links a { padding-block: .375rem; }
-.wish .buttons { margin: .25rem 0 -.5rem; }
+.wish .buttons { gap: 0 1rem; margin: .25rem 0 -.5rem; }
+.wish .buttons > :is(.link, a:not(.button)) { margin-bottom: .75rem; }
+.wish .label { white-space: nowrap; }
+
+.wish .buttons details { margin: 0; }
+.wish .buttons details[open] { flex-basis: 100%; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.kinds label { position: relative; margin: 0; }
+.kinds input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kinds span { display: grid; justify-items: center; align-content: start; gap: .125rem; height: 100%; padding: 1rem .5rem; border: 2px solid transparent; border-radius: 14px; background: var(--field); box-shadow: 0 3px 0 var(--edge); text-align: center; line-height: 1.25; }
+.kinds svg { width: 2rem; height: 2rem; margin-bottom: .25rem; color: var(--main); }
+.kinds small { color: var(--quiet); font-size: .8125rem; font-weight: 500; }
+.kinds input:checked + span { border-color: var(--main); }
+.kinds input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
+.quick:not(:has([value=shop]:checked)) .for-shop, .quick:not(:has([value=campaign]:checked)) .for-campaign, .quick:not(:has([name=kind]:checked)) .next { display: none; }
 
 /* Statistics */
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
@@ -561,4 +575,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .statistics h1 { order: -2; }
     .statistics .rest { columns: 3; column-gap: 1.25rem; }
     .statistics .rest > .tile { break-inside: avoid; }
+
+    .wishes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
+    .wishes .tile { margin: 0; }
 }

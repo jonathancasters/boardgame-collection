@@ -84,12 +84,18 @@ document.addEventListener("click", (event) => {
     if (opener) {
         const dialog = document.getElementById(opener.dataset.dialog);
         const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Brussels" });
-        if (dialog.querySelector("[name=date]").max !== today) return; // Open since yesterday: the link has the right day
+        const date = dialog.querySelector("[name=date]");
+        if (date && date.max !== today) return; // Open since yesterday: the link has the right day
         event.preventDefault();
         dialog.showModal();
     } else if (event.target.closest("[data-close]") || isBeside(event.target, event)) {
         event.target.closest("dialog").close();
     }
+});
+
+// After choosing what kind of wish it is, typing can start at once.
+document.addEventListener("change", (event) => {
+    if (event.target.name === "kind") document.querySelector(`.for-${event.target.value} input`).focus();
 });
 
 // Shows which photo was chosen

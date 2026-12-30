@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.wishes
 
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,7 +15,9 @@ class WishFormTest {
             "https://Gamefound.com/projects/awaken-realms/dragon-eclipse",
             "https://www.gamefound.com/projects/awaken-realms/dragon-eclipse?ref=x#/section",
             " https://gamefound.com/en/projects/awaken-realms/dragon-eclipse/updates/12 ",
-        ).forEach { assertEquals("awaken-realms/dragon-eclipse", CampaignAddress.from(it)?.path, it) }
+        ).forEach { assertEquals("https://gamefound.com/projects/awaken-realms/dragon-eclipse", CampaignAddress.from(it)?.link, it) }
+
+        assertEquals("https://www.kickstarter.com/projects/a/b", CampaignAddress.from("Kickstarter.com/projects/a/b/description")?.link)
 
         listOf(
             "https://gamefound.com/projects/awaken-realms", "https://gamefound.com/", "dragon-eclipse",
@@ -25,7 +28,7 @@ class WishFormTest {
     @Test
     fun `reports everything that needs a correction at once`() {
         val everythingWrong = WishForm(
-            name = "a".repeat(151), gamefound = "kickstarter.com/x", bgg = "azul", expected = "a".repeat(51), shops = "nowhere", note = "a".repeat(1001),
+            name = "a".repeat(151), campaign = "kickstarter.com/x", campaignEnds = "soon", bgg = "azul", expected = "a".repeat(51), shops = "nowhere", note = "a".repeat(1001),
         )
         assertEquals(WishProblem.entries - WishProblem.NAME_MISSING, problems(everythingWrong))
         assertEquals(listOf(WishProblem.NAME_MISSING), problems(WishForm()))
@@ -36,6 +39,23 @@ class WishFormTest {
     fun `a typed name wins from the name of the campaign`() {
         assertEquals("Mine", WishForm(name = " Mine ").toDetails("Theirs").getOrNull()?.name)
         assertEquals("Theirs", WishForm().toDetails("Theirs").getOrNull()?.name)
+    }
+
+    @Test
+    fun `takes the number and name from an address on BoardGameGeek`() {
+        fun details(form: WishForm) = form.toDetails(null).getOrNull()?.let { it.name to it.bggId }
+        assertEquals("Heat pedal" to 366013, details(WishForm(name = " boardgamegeek.com/boardgame/366013/heat-pedal?x=1 ")))
+        assertEquals("Heat pedal" to 7, details(WishForm(name = "https://boardgamegeek.com/boardgame/366013/heat-pedal", bgg = "7")))
+        assertEquals("About boardgamegeek.com" to null, details(WishForm(name = "About boardgamegeek.com")))
+        assertEquals(listOf(WishProblem.NAME_MISSING), problems(WishForm(name = "https://boardgamegeek.com/boardgame/366013")))
+    }
+
+    @Test
+    fun `an end date needs a campaign`() {
+        fun endOf(form: WishForm) = form.toDetails("Azul").getOrNull()?.campaignEnds
+        assertEquals(null, endOf(WishForm(campaignEnds = "2027-01-12")))
+        assertEquals(LocalDate.of(2027, 1, 12), endOf(WishForm(campaign = "kickstarter.com/projects/a/b", campaignEnds = "2027-01-12")))
+        assertEquals(listOf(WishProblem.CAMPAIGN_ENDS_INVALID), problems(WishForm(name = "Azul", campaignEnds = "12027-01-12")))
     }
 
     @Test

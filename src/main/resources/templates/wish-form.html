@@ -9,10 +9,14 @@
         <label for="name" th:text="#{form.name}">name</label>
         <p class="problem" id="name-problem" role="alert" th:if="${problems['name']}" th:text="#{wish.problem.__${problems['name']}__}">Check this.</p>
         <input th:attr="aria-describedby=${problems['name']} ? 'name-problem'" autocomplete="off" id="name" maxlength="150" name="name" th:aria-invalid="${problems['name'] != null}" th:value="${form.name}" type="text">
-        <label for="gamefound" th:text="#{wish.gamefound}">gamefound</label>
-        <p class="problem" id="gamefound-problem" role="alert" th:if="${problems['gamefound']}" th:text="#{wish.problem.__${problems['gamefound']}__}">Check this.</p>
-        <input th:attr="aria-describedby=${problems['gamefound']} ? 'gamefound-problem gamefound-help' : 'gamefound-help'" autocomplete="off" id="gamefound" maxlength="400" name="gamefound" th:aria-invalid="${problems['gamefound'] != null}" th:value="${form.gamefound}" type="text" autocapitalize="none" inputmode="url" placeholder="https://gamefound.com/projects/…">
-        <p class="quiet" id="gamefound-help" th:text="#{wish.gamefound.help}">Help</p>
+        <label for="campaign" th:text="#{wish.campaign}">gamefound</label>
+        <p class="problem" id="campaign-problem" role="alert" th:if="${problems['campaign']}" th:text="#{wish.problem.__${problems['campaign']}__}">Check this.</p>
+        <input th:attr="aria-describedby=${problems['campaign']} ? 'campaign-problem campaign-help' : 'campaign-help'" autocomplete="off" id="campaign" maxlength="400" name="campaign" th:aria-invalid="${problems['campaign'] != null}" th:value="${form.campaign}" type="text" autocapitalize="none" inputmode="url" placeholder="https://…">
+        <p class="quiet" id="campaign-help" th:text="#{wish.campaign.help}">Help</p>
+        <label for="campaignEnds" th:text="#{wish.campaign.ends}">When does the campaign end?</label>
+        <p class="problem" id="campaignEnds-problem" role="alert" th:if="${problems['campaignEnds']}" th:text="#{wish.problem.__${problems['campaignEnds']}__}">Check this.</p>
+        <input aria-describedby="campaignEnds-help" id="campaignEnds" name="campaignEnds" th:aria-invalid="${problems['campaignEnds'] != null}" th:value="${form.campaignEnds}" type="date">
+        <p class="quiet" id="campaignEnds-help" th:text="#{wish.campaign.ends.help}">Only for Kickstarter.</p>
         <label for="bgg" th:text="#{form.bgg}">bgg</label>
         <p class="problem" id="bgg-problem" role="alert" th:if="${problems['bgg']}" th:text="#{wish.problem.__${problems['bgg']}__}">Check this.</p>
         <input th:attr="aria-describedby=${problems['bgg']} ? 'bgg-problem'" autocomplete="off" id="bgg" maxlength="400" name="bgg" th:aria-invalid="${problems['bgg'] != null}" th:value="${form.bgg}" type="text" autocapitalize="none">

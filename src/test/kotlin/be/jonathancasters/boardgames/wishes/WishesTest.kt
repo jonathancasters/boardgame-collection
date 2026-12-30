@@ -62,9 +62,72 @@ class WishesTest : AppTest() {
             "Expansion of Azul", "https://boardgamegeek.com/boardgameexpansion/287941\"", "Expected: spring 2027", "With the overlays",
             ">BoardGameGeek<", "href=\"https://www.shop.example/azul\">shop.example<", "href=\"https://other.example/p/1\">other.example<",
         ).forEach { assertContains(list, it) }
-        assertContains(list, "On its way")
-        assertFalse("Still to find" in list)
-        assertFalse("Compare prices" in list)
+        assertContains(list, "On its way</h2>")
+        assertFalse("To buy</h2>" in list)
+        assertFalse(">Compare prices<" in list)
+    }
+
+    @Test
+    @Covers("want-list / Game that is for sale", "want-list / Campaign")
+    fun `the popup asks for a name or a campaign, and nothing else`() {
+        val owner = ownerBrowser()
+        val popup = owner.wantList().substringAfter("<dialog").substringBefore("</dialog>")
+        assertEquals(listOf("kind", "kind", "name", "campaign", "stage", "stage", "stage"), Regex("<input[^>]* name=\"(\\w+)\"").findAll(popup).map { it.groupValues[1] }.toList() - "_csrf")
+        assertContains(owner.wish("kind" to "shop", "name" to "Heat", "campaign" to "", "stage" to "TO_BUY"), "href=\"https://bordspelprijzen.nl/item/search?search=Heat\"")
+        assertContains(owner.wish("kind" to "campaign", "name" to "", "campaign" to hubworld, "stage" to "TO_BUY"), "href=\"$hubworld\"")
+    }
+
+    @Test
+    @Covers("want-list / Address on BoardGameGeek")
+    fun `the address on BoardGameGeek is as good as a name`() {
+        val list = ownerBrowser().wish("name" to "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal")
+        assertContains(list, "<h3>Heat pedal to the metal</h3>")
+        assertContains(list, "href=\"https://boardgamegeek.com/boardgame/366013\"")
+    }
+
+    private fun Browser.sections(): Map<String, List<String>> = wantList().split("<h2 class=\"shelf-name\">").drop(1)
+        .associate { it.substringBefore("</h2>") to Regex("<h3>(.*?)</h3>").findAll(it).map { name -> name.groupValues[1] }.toList() }
+
+    @Test
+    @Covers("want-list / Not sure yet", "want-list / Convinced", "want-list / Ordered", "want-list / Not for me")
+    fun `a wish goes from doubt to delivery with one tap at a time`() {
+        val owner = ownerBrowser()
+        owner.wish("name" to "Azul")
+        owner.wish("name" to "Heat", "stage" to "TO_LOOK_INTO", "note" to "Too much like Azul?")
+        owner.wish("name" to "Root", "stage" to "TO_LOOK_INTO")
+        assertEquals(mapOf("To buy" to listOf("Azul"), "Look into first" to listOf("Heat", "Root")), owner.sections())
+
+        val (heat, root) = listOf("Heat", "Root").map { name -> wishes.all().single { it.details.name == name }.id }
+        assertEquals("/wishes#wish-$heat", owner.post("/wishes/$heat/stage", "stage" to "TO_BUY").redirectedUrl)
+        owner.post("/wishes/$root/delete")
+        assertEquals(mapOf("To buy" to listOf("Azul", "Heat")), owner.sections())
+        assertEquals("Too much like Azul?", wishes.find(heat)!!.details.note)
+
+        owner.post("/wishes/$heat/stage", "stage" to "ON_ITS_WAY")
+        assertEquals(mapOf("On its way" to listOf("Heat"), "To buy" to listOf("Azul")), owner.sections())
+        assertEquals(404, owner.post("/wishes/0/stage", "stage" to "TO_BUY").status)
+    }
+
+    @Test
+    @Covers("want-list / Paste a Kickstarter address", "want-list / End date by hand")
+    fun `follows Kickstarter with an end date by hand`() {
+        val owner = ownerBrowser()
+        val address = "https://www.kickstarter.com/projects/maker/lands-of-amazement"
+        val list = owner.wish("campaign" to "$address?ref=discovery")
+        listOf("<h3>Lands of amazement</h3>", "href=\"$address\">Kickstarter<", "When does it end?").forEach { assertContains(list, it) }
+        assertEquals(emptyList(), FakeGamefound.asked)
+
+        FakeGamefound.campaign("late", "Late", ends = "2027-02-01T12:00:00Z")
+        FakeGamefound.campaign("soon", "Soon", ends = "2027-01-11T12:00:00Z")
+        listOf("late", "soon").forEach { owner.wish("campaign" to "https://gamefound.com/projects/maker/$it") }
+        val id = wishes.all().single { it.details.campaign?.site == CampaignSite.KICKSTARTER }.id
+        owner.post("/wishes/$id", "name" to "Lands", "campaign" to address, "campaignEnds" to "2027-01-12")
+        assertEquals(listOf("Soon", "Lands", "Late"), owner.sections()["To buy"])
+        assertContains(owner.wantList(), "2 days left, until 12 January")
+        clock.forward(Duration.ofMinutes(2 * 24 * 60 + 239)) // One minute before midnight in Brussels
+        assertContains(owner.wantList(), "Ends today")
+        clock.forward(Duration.ofMinutes(1))
+        assertContains(owner.wantList(), "Campaign ended on 12 January 2027")
     }
 
     @Test
@@ -81,7 +144,7 @@ class WishesTest : AppTest() {
     @Test
     fun `a wish can be changed and removed`() {
         val owner = ownerBrowser()
-        owner.wish("name" to "Heat", "gamefound" to hubworld, "bgg" to "366013", "expected" to "soon", "shops" to "https://a.example/x\nhttps://b.example/y", "note" to "Nice")
+        owner.wish("name" to "Heat", "campaign" to hubworld, "bgg" to "366013", "expected" to "soon", "shops" to "https://a.example/x\nhttps://b.example/y", "note" to "Nice")
         val id = wishes.all().single().id
         val form = owner.get("/wishes/$id").contentAsString
         listOf("value=\"Heat\"", "value=\"$hubworld\"", "value=\"366013\"", "value=\"soon\"", "https://a.example/x\nhttps://b.example/y", "Nice").forEach { assertContains(form, it) }
@@ -98,7 +161,7 @@ class WishesTest : AppTest() {
     @Covers("want-list / Paste an address")
     fun `a campaign brings its own name, picture and end date`() {
         FakeGamefound.campaign("hubworld", "Hubworld: Aidalon", ends = "2027-01-15T20:16:50.36Z")
-        val list = ownerBrowser().wish("gamefound" to "$hubworld?ref=mail")
+        val list = ownerBrowser().wish("campaign" to "$hubworld?ref=mail")
         listOf("Hubworld: Aidalon", "href=\"$hubworld\"", "src=\"https://imgcdn.gamefound.com/projectimage/projects/4607/box.png\"", "by Earthborne Games", "5 days left, until 15 January")
             .forEach { assertContains(list, it) }
         assertEquals(listOf("hubworld"), FakeGamefound.asked)
@@ -112,7 +175,7 @@ class WishesTest : AppTest() {
         FakeGamefound.campaign("sooner", "Sooner", ends = "2027-01-11T11:00:00Z")
         FakeGamefound.campaign("over", "Aeon", ends = "2027-01-10T18:00:00Z")
         val owner = ownerBrowser()
-        listOf("late", "soon", "sooner", "over").forEach { owner.wish("gamefound" to "gamefound.com/projects/maker/$it") }
+        listOf("late", "soon", "sooner", "over").forEach { owner.wish("campaign" to "gamefound.com/projects/maker/$it") }
         val list = owner.wish("name" to "Azul")
 
         assertEquals(listOf("Sooner", "Soon", "Late", "Aeon", "Azul"), Regex("<h3>(.*?)</h3>").findAll(list).map { it.groupValues[1] }.toList())
@@ -125,7 +188,7 @@ class WishesTest : AppTest() {
     @Test
     @Covers("want-list / Gamefound does not know it")
     fun `a campaign without an answer keeps its link`() {
-        val list = ownerBrowser().wish("gamefound" to "https://gamefound.com/projects/maker/hubworld-aidalon")
+        val list = ownerBrowser().wish("campaign" to "https://gamefound.com/projects/maker/hubworld-aidalon")
         assertContains(list, "<h3>Hubworld aidalon</h3>")
         assertContains(list, "href=\"https://gamefound.com/projects/maker/hubworld-aidalon\"")
         assertContains(list, "No details yet")
@@ -137,9 +200,9 @@ class WishesTest : AppTest() {
         FakeGamefound.campaign("hubworld", "Hubworld", ends = "2027-01-15T20:00:00Z")
         FakeGamefound.campaign("over", "Over", ends = "2027-01-09T20:00:00Z")
         val owner = ownerBrowser()
-        owner.wish("gamefound" to hubworld)
-        owner.wish("gamefound" to "https://gamefound.com/projects/maker/over")
-        owner.wish("name" to "Not started", "gamefound" to "https://gamefound.com/projects/maker/new")
+        owner.wish("campaign" to hubworld)
+        owner.wish("campaign" to "https://gamefound.com/projects/maker/over")
+        owner.wish("name" to "Not started", "campaign" to "https://gamefound.com/projects/maker/new")
 
         FakeGamefound.asked.clear()
         FakeGamefound.isAway = true
@@ -160,14 +223,14 @@ class WishesTest : AppTest() {
         FakeGamefound.campaign("strange", "Strange", ends = "+999999-01-01T00:00:00Z")
         FakeGamefound.campaigns["rubbish"] = "<html>Be right back</html>"
         val owner = ownerBrowser()
-        listOf("strange", "rubbish").forEach { owner.wish("gamefound" to "https://gamefound.com/projects/maker/$it") }
+        listOf("strange", "rubbish").forEach { owner.wish("campaign" to "https://gamefound.com/projects/maker/$it") }
         assertContains(owner.wantList(), "<h3>Rubbish</h3>")
     }
 
     @Test
     fun `only pictures from Gamefound itself are shown`() {
         FakeGamefound.campaign("hubworld", "Hubworld", ends = "2027-01-15T20:00:00Z", picture = "https://elsewhere.example/box.png")
-        val list = ownerBrowser().wish("gamefound" to hubworld)
+        val list = ownerBrowser().wish("campaign" to hubworld)
         assertFalse("elsewhere.example" in list)
         assertContains(ownerBrowser().get("/wishes").getHeader("Content-Security-Policy")!!, "img-src 'self' https://imgcdn.gamefound.com;")
     }

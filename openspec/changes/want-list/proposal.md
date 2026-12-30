@@ -8,7 +8,10 @@ The owner keeps wanted games in his head, in shops' baskets and in Gamefound cam
 
 - Keep a want list of games and expansions, separate from the collection
 - Link each one to BoardGameGeek, shops and price comparison sites
+- Add a wish in a few taps: choose what kind it is, and give only a name or an address
+- Tell games to buy apart from games to look into, when the owner doubts whether they fit
 - Follow a Gamefound campaign: paste its address, and its name, picture and end date appear
+- Follow a Kickstarter campaign with an end date by hand
 - Move a game to the shelf when it arrives
 - Out of scope: showing the list to friends, watching prices, other campaign sites, and looking up games on BGG
 
