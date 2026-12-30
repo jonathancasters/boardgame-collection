@@ -15,11 +15,11 @@ class LanguageTest : AppTest() {
     private fun Browser.choose(language: Language, to: String = "/") = post("/language", "language" to language.name, "to" to to)
 
     @Test
-    @Covers("language-choice / Dutch phone", "language-choice / Other language")
-    fun `starts in the language of the phone`() {
+    @Covers("language-choice / English phone", "language-choice / Other language")
+    fun `starts in Dutch, unless the phone is in English`() {
         val link = "/i/${tokenOf(friend())}"
-        assertContains(phone("nl-BE,nl;q=0.9,en;q=0.8").get(link).contentAsString, "Verder als Anna")
-        listOf("en-GB", "fr-BE,fr;q=0.9,nl;q=0.8", "de").forEach { assertContains(phone(it).get(link).contentAsString, "Continue as Anna") }
+        listOf("en-GB,en;q=0.9,nl;q=0.8", "en").forEach { assertContains(phone(it).get(link).contentAsString, "Continue as Anna") }
+        listOf("nl-BE,nl;q=0.9,en;q=0.8", "fr-BE,fr;q=0.9,en;q=0.8").forEach { assertContains(phone(it).get(link).contentAsString, "Verder als Anna") }
     }
 
     @Test
@@ -57,12 +57,12 @@ class LanguageTest : AppTest() {
         val anna = friend()
         val link = "/i/${tokenOf(anna)}"
         val firstPhone = phone("nl").apply { choose(Language.ENGLISH); post(link) }
-        assertContains(firstPhone.get("/").contentAsString, "The game shelf")
+        assertContains(firstPhone.get("/").contentAsString, "Jonathan’s game shelf")
 
         val secondPhone = phone("nl").apply { post(link) }
-        assertContains(secondPhone.get("/").contentAsString, "The game shelf")
+        assertContains(secondPhone.get("/").contentAsString, "Jonathan’s game shelf")
         secondPhone.choose(Language.DUTCH)
-        assertContains(firstPhone.get("/").contentAsString, "De spellenkast")
+        assertContains(firstPhone.get("/").contentAsString, "De spellenkast van Jonathan")
     }
 
     @Test
@@ -78,15 +78,15 @@ class LanguageTest : AppTest() {
         val castles = game(GameDetails("The Castles of Burgundy", weight = "2.5".toBigDecimal()))
         val phone = phone("nl").apply { post("/i/${tokenOf(friend())}") }
         val dutch = phone.get("/games/$castles").contentAsString
-        assertContains(dutch, "2,5 · Middelzwaar")
+        assertContains(dutch, "2,5 · Gemiddeld")
         assertContains(dutch, "The Castles of Burgundy")
         phone.choose(Language.ENGLISH)
-        assertContains(phone.get("/games/$castles").contentAsString, "2.5 · Medium")
+        assertContains(phone.get("/games/$castles").contentAsString, "2.5 · Normal")
     }
 
     @Test
     fun `the app on the home screen has a name in the language of the phone`() {
-        assertContains(phone("nl").get("/app.webmanifest").contentAsString, "Bordspellen")
-        assertContains(phone("en").get("/app.webmanifest").contentAsString, "Board games")
+        assertContains(phone("nl").get("/app.webmanifest").contentAsString, "Nog eentje?")
+        assertContains(phone("en").get("/app.webmanifest").contentAsString, "One more game?")
     }
 }

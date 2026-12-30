@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{statistics.title}, ~{::main})}">
+<body>
+<main class="statistics">
+    <h1 th:text="#{statistics.title}">Statistics</h1>
+
+    <dl class="glance">
+        <div><dd th:text="${statistics.gameCount}">24</dd><dt th:text="#{statistics.glance.games}">games on the shelf</dt></div>
+        <div><dd th:text="${statistics.playCount}">31</dd><dt th:text="#{statistics.glance.plays}">times played</dt></div>
+        <div><dd th:text="${statistics.playedGameCount}">12</dd><dt th:text="#{statistics.glance.played}">different games played</dt></div>
+        <div><dd th:text="${statistics.gamesPlayedThatOften}">4</dd><dt th:text="#{statistics.glance.often(${statistics.gamesPlayedThatOften})}">games played 4 times or more</dt></div>
+    </dl>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.map.title}">Who has the same taste?</h2>
+        <th:block th:if="${map}">
+            <p class="quiet" th:text="#{statistics.map.text}">The closer together, the more alike.</p>
+            <svg class="map" role="img" th:aria-label="#{statistics.map.title}" th:viewBox="|0 0 ${map.width} ${map.height}|">
+                <line th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
+                <g th:each="dot : ${map.dots}"><circle r="9" th:class="${dot.isOwner} ? 'first' : 'second-colour'" th:cx="${dot.x}" th:cy="${dot.y}"/><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 25}">Anna</text></g>
+            </svg>
+            <p class="quiet" th:unless="${map.missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(map.missing, ', ')})}">Not on the map yet: Wout.</p>
+        </th:block>
+        <p th:unless="${map}" th:text="#{statistics.map.empty}">At least three people need three games in common.</p>
+        <th:block th:unless="${statistics.tasteMatches.isEmpty()}">
+            <h3 th:text="#{statistics.matches.title}">Most alike</h3>
+            <table class="pairs"><tr th:each="match, row : ${statistics.tasteMatches}" th:if="${row.index < 5}"><th:block th:replace="~{fragments :: pair(${match})}"></th:block></tr></table>
+            <details th:if="${statistics.tasteMatches.size() > 5}">
+                <summary th:text="#{statistics.matches.more}">Everyone else</summary>
+                <table class="pairs"><tr th:each="match, row : ${statistics.tasteMatches}" th:if="${row.index >= 5}"><th:block th:replace="~{fragments :: pair(${match})}"></th:block></tr></table>
+            </details>
+        </th:block>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.disagreements.title(${ownerName})}">Jonathan against the rest</h2>
+        <p class="quiet" th:text="${statistics.disagreements.isEmpty()} ? #{statistics.disagreements.empty} : #{statistics.disagreements.text}">Where opinions differ most.</p>
+        <th:block th:unless="${statistics.disagreements.isEmpty()}">
+            <p class="key"><span class="first" th:text="${ownerName}">Jonathan</span><span class="second-colour" th:text="#{statistics.friends}">Friends</span></p>
+            <ul class="spans">
+                <li th:each="game : ${statistics.disagreements}">
+                    <span th:text="${game.game.name}">Azul</span>
+                    <svg aria-hidden="true" th:with="one=${(game.ownerScore - 1) / 9.0 * 92 + 4}, two=${(game.friendsAverage - 1) / 9.0 * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line y1="50%" y2="50%" th:x1="|${one}%|" th:x2="|${two}%|"/><circle class="first" cy="50%" r="7" th:cx="|${one}%|"/><circle class="second-colour" cy="50%" r="7" th:cx="|${two}%|"/></svg>
+                    <b th:text="#{statistics.disagreements.value(${game.ownerScore}, ${#numbers.formatDecimal(game.friendsAverage, 1, 1)})}">9 against 4.0</b>
+                </li>
+            </ul>
+        </th:block>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.felt.title}">Heavier than it looks</h2>
+        <p class="quiet" th:text="${statistics.feltWeights.isEmpty()} ? #{statistics.felt.empty} : #{statistics.felt.text}">How heavy games felt, next to their BGG weight.</p>
+        <th:block th:unless="${statistics.feltWeights.isEmpty()}">
+            <p class="key"><span class="first" th:text="#{statistics.felt.felt}">Felt</span><span class="second-colour" th:text="#{statistics.felt.bgg}">BGG weight</span></p>
+            <ul class="spans">
+                <li th:each="game : ${statistics.feltWeights}">
+                    <span th:text="${game.game.name}">Azul</span>
+                    <svg aria-hidden="true" th:with="one=${(game.felt - 1) / 4.0 * 92 + 4}, two=${(game.weight - 1) / 4.0 * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line y1="50%" y2="50%" th:x1="|${one}%|" th:x2="|${two}%|"/><circle class="second-colour" cy="50%" r="7" th:cx="|${two}%|"/><circle class="first" cy="50%" r="7" th:cx="|${one}%|"/></svg>
+                    <b><th:block th:text="#{statistics.felt.value(${#numbers.formatDecimal(game.felt, 1, 1)}, ${#numbers.formatDecimal(game.weight, 1, 1)})}">3.5 against 2.0</th:block> <span class="quiet" th:text="${game.answers == 1} ? #{statistics.felt.answers.one} : #{statistics.felt.answers(${game.answers})}">2 answers</span></b>
+                </li>
+            </ul>
+        </th:block>
+    </section>
+
+    <section class="tile" th:unless="${statistics.judges.isEmpty()}">
+        <h2 th:text="#{statistics.judges.title}">Who is the strictest?</h2>
+        <p class="quiet" th:text="#{statistics.judges.text}">The average score that each person gives.</p>
+        <ul class="amounts"><li th:each="judge : ${statistics.judges}"><th:block th:replace="~{fragments :: amount(${judge.person.firstName}, ${judge.average}, 10, ${#numbers.formatDecimal(judge.average, 1, 1)})}"></th:block></li></ul>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.months.title}">On the table</h2>
+        <p class="quiet" th:text="#{statistics.months.text}">Plays in the last 12 months.</p>
+        <ol class="months" th:with="most=${statistics.busiestMonth}">
+            <li th:each="month : ${statistics.playsPerMonth}">
+                <b th:classappend="${month.number == 0} ? 'quiet'" th:text="${month.number}">3</b>
+                <svg aria-hidden="true"><rect rx="4" width="100%" th:height="|${most == 0 ? 0 : month.number * 100.0 / most}%|" th:y="|${most == 0 ? 100 : 100 - month.number * 100.0 / most}%|"/></svg>
+                <span th:text="${#temporals.format(month.of.atDay(1), 'MMM', #locale)}">Jan</span>
+            </li>
+        </ol>
+        <div class="columns" th:unless="${statistics.mostPlayed.isEmpty()}">
+            <div>
+                <h3 th:text="#{statistics.played.title}">Most played</h3>
+                <ul class="amounts"><li th:each="game, row : ${statistics.mostPlayed}" th:if="${row.index < 8}"><th:block th:replace="~{fragments :: amount(${game.of.name}, ${game.number}, ${statistics.mostPlayed[0].number}, ${game.number})}"></th:block></li></ul>
+            </div>
+            <div th:unless="${statistics.players.isEmpty()}">
+                <h3 th:text="#{statistics.players.title}">Most at the table</h3>
+                <ul class="amounts"><li th:each="player : ${statistics.players}"><th:block th:replace="~{fragments :: amount(${player.of.firstName}, ${player.number}, ${statistics.players[0].number}, ${player.number})}"></th:block></li></ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="tile" th:unless="${statistics.waitingForATurn.isEmpty()}">
+        <h2 th:text="#{statistics.waiting.title}">Gathering dust</h2>
+        <p class="quiet" th:text="#{statistics.waiting.text}">Longest without a turn.</p>
+        <ul class="waiting">
+            <li th:each="waiting : ${statistics.waitingForATurn}">
+                <a th:href="@{/games/{id}(id=${waiting.game.id})}" th:text="${waiting.game.name}">Azul</a>
+                <span class="quiet"><th:block th:if="${waiting.ownerScore}"><svg aria-hidden="true" class="icon star"><use href="/img/icons.svg#star"/></svg><span th:text="${waiting.ownerScore}">9</span> · </th:block><th:block th:text="${waiting.lastPlayed == null} ? #{statistics.waiting.never} : ${#temporals.format(waiting.lastPlayed, 'd MMM yyyy', #locale)}">never played</th:block></span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.offer.title}">What can we play?</h2>
+        <p class="quiet" th:text="#{statistics.offer.text}">Games per number of players and weight. A zero is a gap.</p>
+        <table class="offer">
+            <thead><tr><th><span class="hidden" th:text="#{game.weight}">Weight</span></th><th scope="col" th:each="players : ${#numbers.sequence(1, 8)}"><span th:text="${players == 8} ? '8+' : ${players}">4</span></th></tr></thead>
+            <tbody>
+                <tr th:each="row : ${statistics.offer}">
+                    <th scope="row" th:text="#{weight.__${row.key}__}">Easy</th>
+                    <td th:class="${'shade-' + (number > 4 ? 4 : number)}" th:each="number : ${row.value}" th:text="${number}">3</td>
+                </tr>
+            </tbody>
+        </table>
+        <th:block th:unless="${statistics.mechanics.isEmpty()}">
+            <h3 th:text="#{labels.MECHANICS}">Main mechanics</h3>
+            <ul class="amounts"><li th:each="mechanic : ${statistics.mechanics}"><th:block th:replace="~{fragments :: amount(${mechanicNames.get(mechanic.of)}, ${mechanic.number}, ${statistics.mechanics[0].number}, ${mechanic.number})}"></th:block></li></ul>
+        </th:block>
+    </section>
+</main>
+</body>
+</html>

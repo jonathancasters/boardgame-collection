@@ -28,6 +28,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
             row.getLong("game_id") to PlaySummary(row.getInt("count"), row.getObject("last", LocalDate::class.java))
         }.list().toMap()
 
+    fun all(): List<Play> = db.sql(SELECT_PLAYS).query { row, _ -> playFrom(row) }.list()
+
     fun of(gameId: Long): List<Play> =
         db.sql("$SELECT_PLAYS where p.game_id = :game order by p.played_on desc, p.id desc")
             .param("game", gameId).query { row, _ -> playFrom(row) }.list()
@@ -35,23 +37,22 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
     fun find(id: Long): Play? =
         db.sql("$SELECT_PLAYS where p.id = :id").param("id", id).query { row, _ -> playFrom(row) }.optional().orElse(null)
 
+    /** The same play again within a few seconds is a double tap. Locking the game keeps two taps apart. */
     @Transactional
     fun add(gameId: Long, details: PlayDetails): Long {
+        db.sql("select id from games where id = :game for update").param("game", gameId).query(Long::class.java).single()
+        val justAdded = db.sql("$SELECT_PLAYS where p.game_id = :game and p.created_at > :recently order by p.id desc")
+            .param("game", gameId).param("recently", (clock.instant() - DOUBLE_TAP).toDb())
+            .query { row, _ -> playFrom(row) }.list().find { it.details == details }
+        return justAdded?.id ?: insert(gameId, details)
+    }
+
+    private fun insert(gameId: Long, details: PlayDetails): Long {
         val id = db.sql("insert into plays (game_id, played_on, times, created_at) values (:game, :date, :times, :now) returning id")
             .param("game", gameId).param("date", details.date).param("times", details.times)
             .param("now", clock.instant().toDb()).query(Long::class.java).single()
         saveExtras(id, gameId, details)
         return id
-    }
-
-    /** A second tap right after the first one returns the same play. Locking the game keeps two taps apart. */
-    @Transactional
-    fun addOnce(gameId: Long, date: LocalDate): Long {
-        db.sql("select id from games where id = :game for update").param("game", gameId).query(Long::class.java).single()
-        val justAdded = db.sql("$SELECT_PLAYS where p.game_id = :game and p.created_at > :recently order by p.id desc")
-            .param("game", gameId).param("recently", (clock.instant() - DOUBLE_TAP).toDb())
-            .query { row, _ -> playFrom(row) }.list().find { it.details == PlayDetails(date) }
-        return justAdded?.id ?: add(gameId, PlayDetails(date))
     }
 
     @Transactional
@@ -65,6 +66,23 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
 
     fun delete(id: Long) {
         db.sql("delete from plays where id = :id").param("id", id).update()
+    }
+
+    fun photoOf(playId: Long): Photo? =
+        db.sql("select image from play_photos where play_id = :play").param("play", playId)
+            .query { row, _ -> Photo.stored(row.getBytes("image")) }.optional().orElse(null)
+
+    fun addPhoto(playId: Long, photo: Photo) {
+        db.sql(
+            """
+            insert into play_photos (play_id, image, added_at) values (:play, :image, :now)
+            on conflict (play_id) do update set image = excluded.image, added_at = excluded.added_at
+            """,
+        ).param("play", playId).param("image", photo.jpeg).param("now", clock.instant().toDb()).update()
+    }
+
+    fun removePhoto(playId: Long) {
+        db.sql("delete from play_photos where play_id = :play").param("play", playId).update()
     }
 
     fun peopleByLastPlay(): List<Person> =
@@ -93,6 +111,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
             id = row.getLong("id"),
             gameId = row.getLong("game_id"),
             details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players")),
+            hasPhoto = row.getBoolean("has_photo"),
         )
     }
 
@@ -101,7 +120,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         const val SELECT_PLAYS = """
             select p.*,
                 array(select expansion_id from play_expansions e where e.play_id = p.id) as expansions,
-                array(select person_id from play_players pp where pp.play_id = p.id) as players
+                array(select person_id from play_players pp where pp.play_id = p.id) as players,
+                exists(select from play_photos f where f.play_id = p.id) as has_photo
             from plays p
         """
     }

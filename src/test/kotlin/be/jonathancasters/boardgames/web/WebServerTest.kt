@@ -47,7 +47,7 @@ class WebServerTest : AppTest() {
         fun post(path: String, form: String): HttpResponse<String> =
             send(request(path).header("Content-Type", "application/x-www-form-urlencoded").POST(BodyPublishers.ofString(form)))
 
-        private fun request(path: String) = HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Accept", "text/html")
+        private fun request(path: String) = HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Accept", "text/html").header("Accept-Language", "en")
         private fun send(request: HttpRequest.Builder) = client.send(request.build(), BodyHandlers.ofString())
     }
 

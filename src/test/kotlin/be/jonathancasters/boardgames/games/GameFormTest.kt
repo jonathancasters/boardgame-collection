@@ -61,8 +61,8 @@ class GameFormTest {
 
     @Test
     @Covers("game-collection / Boundary value")
-    fun `weight bands meet at 2 and 3`() {
-        val bands = listOf("1.99", "2", "3.0", "3.01").map { bandOf(it.toBigDecimal()) }
-        assertEquals(listOf(WeightBand.LIGHT, WeightBand.MEDIUM, WeightBand.MEDIUM, WeightBand.HEAVY), bands)
+    fun `weight levels meet at 2, 3 and 4`() {
+        val levels = listOf("1.99", "2", "3.0", "3.01", "4", "4.01").map { WeightLevel.of(it.toBigDecimal()) }
+        assertEquals(listOf(WeightLevel.EASY, WeightLevel.NORMAL, WeightLevel.NORMAL, WeightLevel.HARD, WeightLevel.HARD, WeightLevel.EXTREME), levels)
     }
 }

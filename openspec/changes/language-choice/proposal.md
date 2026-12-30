@@ -7,7 +7,7 @@ The group of friends speaks Dutch and English, so everyone should be able to use
 ## What Changes
 
 - Use the whole app in English or Dutch
-- Start in the language of the phone
+- Start in Dutch, or in English when the phone is in English
 - Switch language on any page, and remember the choice
 - Out of scope: other languages, and translating game names, comments or BGG data
 

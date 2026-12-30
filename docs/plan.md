@@ -6,6 +6,7 @@ Features are described in `openspec/changes/`. This list holds the build order a
 
 - [x] Project setup: application, database, tests, Docker Compose and pipeline
 - [x] `invites-and-access`, `game-catalogue`, `ratings`, `language-choice`, `play-logging`, `qr-codes`
+- [x] `first-visit` (tour, light and dark look) and `statistics`, after the first feedback
 
 ## To go online
 
@@ -18,5 +19,5 @@ Features are described in `openspec/changes/`. This list holds the build order a
 
 ## Later
 
-- [ ] BGG lookup, once the token arrives
-- [ ] Insights: gaps in the collection, what to sell, the want list, what to bring
+- [ ] BGG lookup, once the token arrives, with the cover of each game on its box
+- [ ] Suggestions: what to sell, the want list, what to bring

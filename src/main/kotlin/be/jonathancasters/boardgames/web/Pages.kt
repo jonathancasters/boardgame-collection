@@ -28,7 +28,10 @@ class EveryPage {
     @ModelAttribute("me")
     fun me(request: HttpServletRequest): Person? = request.person
 
-    /** Where the language switch returns to. */
+    @ModelAttribute("look")
+    fun look(request: HttpServletRequest): Look = request.look()
+
+    /** Where the switches for language and look return to. */
     @ModelAttribute("here")
     fun here(request: HttpServletRequest): String {
         val path = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) as String? ?: request.requestURI

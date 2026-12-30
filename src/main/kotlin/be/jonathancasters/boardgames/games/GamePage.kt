@@ -5,6 +5,8 @@ import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.plays.PlayCalendar
+import be.jonathancasters.boardgames.plays.PlayDetails
+import be.jonathancasters.boardgames.plays.PlayForm
 import be.jonathancasters.boardgames.plays.Plays
 import org.springframework.stereotype.Component
 import org.springframework.ui.Model
@@ -22,16 +24,24 @@ class GamePage(
 ) {
     data class PlayView(val id: Long, val date: LocalDate, val times: Int, val expansions: List<String>, val players: List<String>)
 
+    data class PhotoView(val playId: Long, val date: LocalDate)
+
     fun show(game: Game, me: Person, model: Model, locale: Locale): String {
         val views = gameViews.seenBy(me, locale)
         val expansions = games.expansionsOf(game.id)
         model.addAttribute("game", views.of(game))
         model.addAttribute("expansions", expansions.filter { it.isVisibleTo(me) }.map(views::of))
-        model.addAttribute("ownerName", people.owner().name)
+        model.addAttribute("ownerName", people.owner().firstName)
+        val played = plays.of(game.id)
+        model.addAttribute("photos", played.filter { it.hasPhoto }.map { PhotoView(it.id, it.details.date) })
         if (me is Owner) {
-            val everyone = people.all()
-            model.addAttribute("plays", plays.of(game.id).map { view(it, expansions, everyone) })
+            val everyone = plays.peopleByLastPlay()
+            model.addAttribute("plays", played.map { view(it, expansions, everyone) })
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
+            model.addAttribute("playForm", PlayForm(PlayDetails(calendar.today())))
+            model.addAttribute("people", everyone)
+            model.addAttribute("start", calendar.start)
+            model.addAttribute("today", calendar.today())
         }
         return "game"
     }

@@ -3,8 +3,13 @@ package be.jonathancasters.boardgames.plays
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
+import java.io.File
 import java.time.Duration
 import java.time.LocalDate
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -25,41 +30,82 @@ class PlaysTest : AppTest() {
 
     @Test
     @Covers("play-tracking / Played today")
-    fun `one tap logs a play for today, with a way back`() {
-        val azul = game()
-        val page = browser.get(browser.post("/games/$azul/plays/today").redirectedUrl!!).contentAsString
-        val play = plays.of(azul).single()
-        assertEquals(PlaySummary(1, today), summary(azul))
+    fun `asks who played and with what, and offers a way back`() {
+        val everdell = game("Everdell")
+        val (pearlbrook, anna) = expansion(everdell, "Pearlbrook") to friend("Anna")
+        val question = browser.get("/games/$everdell").contentAsString.substringAfter("<dialog").substringBefore("</dialog>")
+        listOf("Anna", "Pearlbrook", "value=\"2027-01-10\"").forEach { assertContains(question, it) }
+
+        val page = browser.get(log(everdell, "2027-01-10", "players" to "${anna.id}", "expansions" to "$pearlbrook").redirectedUrl!!).contentAsString
+        val play = plays.of(everdell).single()
+        assertEquals(PlayDetails(today, 1, setOf(pearlbrook), setOf(anna.id)), play.details)
         assertContains(page, "once, on 10 Jan 2027")
         assertContains(page, "Undo")
-        assertContains(page, "href=\"/plays/${play.id}\"")
 
         browser.post("/plays/${play.id}/delete")
-        assertEquals(null, summary(azul))
+        assertEquals(null, summary(everdell))
     }
 
     @Test
     @Covers("play-tracking / Accidental double tap")
     fun `a quick second tap does not count`() {
         val azul = game()
-        repeat(2) { browser.post("/games/$azul/plays/today") }
+        repeat(2) { log(azul, "2027-01-10") }
         assertEquals(1, summary(azul)?.count)
+        log(azul, "2027-01-02")
         clock.forward(Duration.ofSeconds(10))
-        browser.post("/games/$azul/plays/today")
-        assertEquals(2, summary(azul)?.count)
+        log(azul, "2027-01-10")
+        assertEquals(3, summary(azul)?.count)
 
         val root = game("Root")
-        (1..8).toList().parallelStream().forEach { plays.addOnce(root, today) }
+        (1..8).toList().parallelStream().forEach { plays.add(root, PlayDetails(today)) }
         assertEquals(1, summary(root)?.count)
     }
 
     @Test
-    fun `a play for another day right before does not swallow the one of today`() {
+    @Covers("play-tracking / Photo of the table", "play-tracking / Photo with a location")
+    fun `friends see the table, but not where it stands`() {
         val azul = game()
-        log(azul, "2027-01-02", "times" to "3")
-        browser.post("/games/$azul/plays/today")
-        assertEquals(PlaySummary(4, today), summary(azul))
+        val taken = File("src/test/resources/table-with-location.jpg").readBytes()
+        assertContains(String(taken, Charsets.ISO_8859_1), "Exif")
+        logWithPhoto(azul, taken)
+
+        val play = plays.of(azul).single()
+        val phone = browserOf(friend())
+        assertContains(phone.get("/games/$azul").contentAsString, "src=\"/plays/${play.id}/photo\"")
+        val photo = phone.get("/plays/${play.id}/photo")
+        assertEquals("image/jpeg", photo.contentType)
+        assertFalse("Exif" in String(photo.contentAsByteArray, Charsets.ISO_8859_1))
+        val image = ImageIO.read(photo.contentAsByteArray.inputStream())
+        assertEquals(1200 to 1600, image.width to image.height, "a photo on its side is turned upright and made smaller")
+
+        browser.post("/plays/${play.id}", "date" to "2027-01-10", "removePhoto" to "true")
+        assertEquals(404, phone.get("/plays/${play.id}/photo").status)
     }
+
+    @Test
+    @Covers("play-tracking / Not a photo")
+    fun `a file that is not a photo is refused, and nothing typed is lost`() {
+        val azul = game()
+        val response = logWithPhoto(azul, "hello".toByteArray(), "times" to "3")
+        assertEquals(422, response.status)
+        assertContains(response.contentAsString, "This photo can’t be read")
+        assertContains(response.contentAsString, "value=\"3\"")
+        assertEquals(null, summary(azul))
+    }
+
+    @Test
+    fun `the photo of a sold game is gone for friends`() {
+        val azul = game()
+        logWithPhoto(azul, File("src/test/resources/table-with-location.jpg").readBytes())
+        browser.post("/games/$azul/status", "status" to "SOLD")
+        assertEquals(404, browserOf(friend()).get("/plays/${plays.of(azul).single().id}/photo").status)
+    }
+
+    private fun logWithPhoto(game: Long, photo: ByteArray, vararg fields: Pair<String, String>) = browser.send(
+        multipart("/games/$game/plays").file(MockMultipartFile("photo", "table.jpg", "image/jpeg", photo))
+            .param("date", "2027-01-10").apply { fields.forEach { (name, value) -> param(name, value) } }.with(csrf()),
+    )
 
     @Test
     @Covers("play-tracking / Two groups in one day")
@@ -78,7 +124,7 @@ class PlaysTest : AppTest() {
         val page = browser.get("/games/$azul").contentAsString
         assertContains(page, "Counting starts on 1 January 2027")
         assertFalse("Played today" in page)
-        browser.post("/games/$azul/plays/today")
+        assertEquals(422, log(azul, "2026-12-31").status)
         assertEquals(null, summary(azul))
     }
 
@@ -102,9 +148,7 @@ class PlaysTest : AppTest() {
     @Test
     fun `a new day starts at midnight in Belgium`() {
         clock.forward(Duration.ofMinutes(4 * 60 + 30))
-        val azul = game()
-        browser.post("/games/$azul/plays/today")
-        assertEquals(today.plusDays(1), summary(azul)?.last)
+        assertContains(browser.get("/games/${game()}").contentAsString, "value=\"2027-01-11\"")
     }
 
     @Test
@@ -124,7 +168,7 @@ class PlaysTest : AppTest() {
         log(everdell, "2027-01-05", "times" to "2", "expansions" to "$pearlbrook", "expansions" to "$other")
         assertEquals(listOf(2, 2, null), listOf(everdell, pearlbrook, other).map { summary(it)?.count })
         assertContains(browser.get("/games/$everdell").contentAsString, "Used 2×")
-        assertEquals(404, browser.post("/games/$pearlbrook/plays/today").status)
+        assertEquals(404, log(pearlbrook, "2027-01-05").status)
         assertEquals(409, browser.post("/games/$pearlbrook/delete").status)
     }
 
@@ -133,7 +177,7 @@ class PlaysTest : AppTest() {
     fun `players are optional, and the latest players come first`() {
         val azul = game()
         val (anna, bram) = friend("Anna") to friend("Bram")
-        assertEquals("/games/$azul#plays", log(azul, "2027-01-05").redirectedUrl)
+        log(azul, "2027-01-05")
         assertEquals(emptySet(), plays.of(azul).single().details.playerIds)
 
         log(azul, "2027-01-06", "players" to "${bram.id}", "players" to "${owner.id}")

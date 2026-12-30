@@ -17,6 +17,7 @@ sealed interface Person {
     val name: String
     val language: Language?
     val isOwner: Boolean get() = this is Owner
+    val firstName: String get() = name.substringBefore(' ')
 }
 
 data class Owner(override val id: Long, override val name: String, override val language: Language?) : Person

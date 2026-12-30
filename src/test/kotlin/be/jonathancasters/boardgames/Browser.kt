@@ -4,7 +4,7 @@ import jakarta.servlet.http.Cookie
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import java.net.URI
 
@@ -23,7 +23,7 @@ class Browser(private val mvc: MockMvc) {
     fun post(path: String, vararg fields: Pair<String, String>): MockHttpServletResponse =
         send(MockMvcRequestBuilders.post(path).with(csrf()).apply { fields.forEach { (name, value) -> param(name, value) } })
 
-    fun send(request: MockHttpServletRequestBuilder): MockHttpServletResponse {
+    fun send(request: AbstractMockHttpServletRequestBuilder<*>): MockHttpServletResponse {
         request.header("Accept-Language", language).header("CF-Connecting-IP", address)
         if (cookies.isNotEmpty()) request.cookie(*cookies.values.toTypedArray())
         val response = mvc.perform(request).andReturn().response

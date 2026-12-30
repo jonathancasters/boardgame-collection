@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.ratings
 
+import be.jonathancasters.boardgames.games.WeightLevel
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
@@ -12,10 +13,10 @@ import java.time.Clock
 class Ratings(private val db: JdbcClient, private val clock: Clock) {
 
     fun perGame(): Map<Long, GameRatings> =
-        db.sql("select r.game_id, r.score, r.comment, p.* from ratings r join people p on p.id = r.person_id order by r.rated_at desc")
+        db.sql("select r.game_id, r.score, r.comment, r.felt_weight, p.* from ratings r join people p on p.id = r.person_id order by r.rated_at desc")
             .query { row, number ->
                 row.getLong("game_id") to
-                    Rating(personMapper.mapRow(row, number), Opinion(row.getInt("score"), row.getString("comment")))
+                    Rating(personMapper.mapRow(row, number), Opinion(row.getInt("score"), row.getString("comment"), row.getString("felt_weight")?.let(WeightLevel::valueOf)))
             }.list()
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, ratings) -> GameRatings(ratings) }
@@ -23,12 +24,12 @@ class Ratings(private val db: JdbcClient, private val clock: Clock) {
     fun rate(gameId: Long, person: Person, opinion: Opinion) {
         db.sql(
             """
-            insert into ratings (game_id, person_id, score, comment, rated_at) values (:game, :person, :score, :comment, :now)
+            insert into ratings (game_id, person_id, score, comment, felt_weight, rated_at) values (:game, :person, :score, :comment, :felt, :now)
             on conflict (game_id, person_id) do update
-                set score = excluded.score, comment = excluded.comment, rated_at = excluded.rated_at
+                set score = excluded.score, comment = excluded.comment, felt_weight = excluded.felt_weight, rated_at = excluded.rated_at
             """,
         ).param("game", gameId).param("person", person.id)
-            .param("score", opinion.score).param("comment", opinion.comment)
+            .param("score", opinion.score).param("comment", opinion.comment).param("felt", opinion.felt?.name)
             .param("now", clock.instant().toDb()).update()
     }
 

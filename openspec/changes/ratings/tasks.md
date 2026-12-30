@@ -11,3 +11,4 @@
 - [x] 2.2 Show owner rating, friends' average and every rating, and verify the average scenario with a test
 - [x] 2.3 Show expansion scores on the base game page, and verify with a test
 - [x] 2.4 Add sorting to the collection list, and verify that unrated games come last
+- [x] 2.5 Ask how heavy a game felt, and verify that other friends cannot see it with a web test

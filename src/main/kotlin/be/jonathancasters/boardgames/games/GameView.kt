@@ -52,15 +52,17 @@ class GameView(
     val mostPlayers = game.details.players?.last
     val playtime = game.details.playtimeMinutes
     val weight = game.details.weight?.let { numberText(it, locale) }
-    val band = game.weightBand
+    val level = game.level
     val bggAddress = game.details.bggId?.let { "https://boardgamegeek.com/${if (isExpansion) "boardgameexpansion" else "boardgame"}/$it" }
 
     /** Friends may not learn that a game is for sale. */
     val status = game.status.takeIf { me is Owner && it != Status.OWNED }
+    val isInCollection = game.isInCollection
 
     val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 
     val ownerRating = ratings.owner
+    val exactFriendsAverage = ratings.friendsAverage
     val friendsAverage = ratings.friendsAverage?.let { numberText(it.setScale(1, RoundingMode.HALF_UP), locale) }
     val friendRatings = ratings.friends.map { RatingView(it.person.name, it.opinion.score, it.opinion.comment) }
     val myRating = ratings.of(me)

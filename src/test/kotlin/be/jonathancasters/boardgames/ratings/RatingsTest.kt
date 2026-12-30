@@ -3,11 +3,13 @@ package be.jonathancasters.boardgames.ratings
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.games.WeightLevel
 import be.jonathancasters.boardgames.people.Person
 import org.springframework.beans.factory.annotation.Autowired
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class RatingsTest : AppTest() {
@@ -110,6 +112,21 @@ class RatingsTest : AppTest() {
         ownerBrowser().rate(azul, 9, "A classic")
         val page = browserOf(friend("Cato")).get("/games/$azul").contentAsString.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ")
         listOf("6 Anna Too dry", "7 Bram Pretty", "A classic Jonathan").forEach { assertContains(page, it) }
+    }
+
+    @Test
+    @Covers("ratings / Heavier than expected", "ratings / Other friends", "ratings / Skip the question")
+    fun `says how heavy a game felt, for the owner's eyes only`() {
+        val azul = game()
+        phone.post("/games/$azul/rating", "score" to "7", "felt" to "HARD")
+        assertEquals(Opinion(7, null, WeightLevel.HARD), opinionOf(anna, azul))
+        val chosen = Regex("<input(?=[^>]*checked)[^>]*value=\"HARD\"")
+        assertContains(phone.get("/games/$azul").contentAsString, chosen)
+        val bram = browserOf(friend("Bram"))
+        assertFalse(chosen.containsMatchIn(bram.get("/games/$azul").contentAsString))
+
+        phone.rate(azul, 7)
+        assertEquals(Opinion(7, null, null), opinionOf(anna, azul))
     }
 
     @Test

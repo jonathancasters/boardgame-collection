@@ -38,12 +38,12 @@ The system SHALL show a link to the BoardGameGeek page of every game that has a 
 - **WHEN** a friend opens a game with a BGG number
 - **THEN** the page links to that game on BoardGameGeek
 
-### Requirement: Show weight as a band
-The system SHALL show the exact weight with its band: under 2 is light, from 2 up to and including 3 is medium, and above 3 is heavy.
+### Requirement: Show weight as a level
+The system SHALL show the exact weight with its level: under 2 is easy, from 2 up to and including 3 is normal, above 3 up to and including 4 is hard, and above 4 is extreme.
 
 #### Scenario: Boundary value
 - **WHEN** a game has weight 3.0
-- **THEN** it is shown as 3.0, medium
+- **THEN** it is shown as 3.0, normal
 
 #### Scenario: No weight known
 - **WHEN** a game has no weight
@@ -100,11 +100,11 @@ The system SHALL let the owner delete a game only while it has no ratings, plays
 - **THEN** it is kept and the owner is offered to mark it as sold
 
 ### Requirement: Search and filter the collection
-The system SHALL let the owner and friends search by name and filter by main mechanic, weight band, player count and tags. The list shows base games, sorted by name.
+The system SHALL let the owner and friends search by name and filter by main mechanic, weight level, player count and tags. The list shows base games.
 
 #### Scenario: Combine filters
-- **WHEN** a friend filters on 4 players and medium weight
-- **THEN** only medium games that support 4 players are listed
+- **WHEN** a friend filters on 4 players and normal weight
+- **THEN** only normal games that support 4 players are listed
 
 #### Scenario: Search for an expansion
 - **WHEN** a friend searches for the name of an expansion
@@ -121,3 +121,21 @@ The system SHALL let the owner and friends search by name and filter by main mec
 #### Scenario: Nothing found
 - **WHEN** no game matches the filters
 - **THEN** a message says so and offers to clear the filters
+
+### Requirement: Arrange the shelf
+The system SHALL divide the shelf by weight level, from easy to extreme, with games of unknown weight last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
+
+#### Scenario: Open the shelf
+- **WHEN** a friend opens the collection
+- **THEN** easy, normal, hard and extreme games each stand under their own heading, and levels without games are left out
+
+#### Scenario: Most played
+- **WHEN** a friend sorts by number of plays
+- **THEN** all games are in one list with the most played first and games that were never played last
+
+### Requirement: Show the essentials on the shelf
+The system SHALL show with each game on the shelf, as far as known, the owner's rating, the friends' average, the player count, the weight level and the number of plays. The shelf MUST explain what each symbol means.
+
+#### Scenario: At a glance
+- **WHEN** a friend looks at a game that is rated, played and fully described
+- **THEN** they see all five facts without opening the game

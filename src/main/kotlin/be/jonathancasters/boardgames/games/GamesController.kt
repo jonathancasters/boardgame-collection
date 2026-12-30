@@ -2,8 +2,10 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.flatMap
 import arrow.core.toEitherNel
+import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -25,13 +27,14 @@ class GamesController(
     private val gameViews: GameViews,
     private val people: People,
     private val gamePage: GamePage,
+    private val tour: Tour,
 ) {
 
     @GetMapping("/")
     fun collection(
         @RequestParam(defaultValue = "") q: String,
         @RequestParam mechanic: Long?,
-        @RequestParam weight: WeightBand?,
+        @RequestParam weight: WeightLevel?,
         @RequestParam players: Int?,
         @RequestParam tag: Set<Long>?,
         @RequestParam status: Status?,
@@ -51,9 +54,11 @@ class GamesController(
         model.addAttribute("filter", filter)
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
         model.addAttribute("total", baseGames.count { it.isInCollection })
-        model.addAttribute("games", found.sortedWith((sort ?: SortOrder.NAME).comparator(views::ratingsOf, locale)).map(views::of))
-        model.addAttribute("sort", sort ?: SortOrder.NAME)
-        model.addAttribute("ownerName", people.owner().name)
+        model.addAttribute("found", found.size)
+        model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.WEIGHT, locale))
+        model.addAttribute("sort", sort ?: SortOrder.WEIGHT)
+        model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
+        model.addAttribute("ownerName", people.owner().firstName)
         return "games"
     }
 

@@ -7,12 +7,18 @@ import java.math.BigDecimal
 
 enum class Status { OWNED, FOR_SALE, SOLD }
 
-enum class WeightBand { LIGHT, MEDIUM, HEAVY }
+/** Each level covers one point of the BGG weight, which runs from 1 to 5. */
+enum class WeightLevel(val middle: Double) {
+    EASY(1.5), NORMAL(2.5), HARD(3.5), EXTREME(4.5);
 
-fun bandOf(weight: BigDecimal): WeightBand = when {
-    weight < BigDecimal(2) -> WeightBand.LIGHT
-    weight <= BigDecimal(3) -> WeightBand.MEDIUM
-    else -> WeightBand.HEAVY
+    companion object {
+        fun of(weight: BigDecimal): WeightLevel = when {
+            weight < BigDecimal(2) -> EASY
+            weight <= BigDecimal(3) -> NORMAL
+            weight <= BigDecimal(4) -> HARD
+            else -> EXTREME
+        }
+    }
 }
 
 data class GameDetails(
@@ -31,7 +37,7 @@ data class Game(val id: Long, val code: String, val baseGameId: Long?, val statu
     val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD
     val name get() = details.name
-    val weightBand get() = details.weight?.let(::bandOf)
+    val level get() = details.weight?.let(WeightLevel::of)
 
     fun isVisibleTo(person: Person) = person is Owner || isInCollection
 }
@@ -39,7 +45,7 @@ data class Game(val id: Long, val code: String, val baseGameId: Long?, val statu
 data class CollectionFilter(
     val search: String = "",
     val mechanicId: Long? = null,
-    val band: WeightBand? = null,
+    val level: WeightLevel? = null,
     val players: Int? = null,
     val tagIds: Set<Long> = emptySet(),
     val status: Status? = null,
@@ -50,7 +56,7 @@ data class CollectionFilter(
     fun matches(game: Game, expansions: List<Game>): Boolean =
         (hasStatus(game) || (status != null && expansions.any(::hasStatus))) &&
             (mechanicId == null || game.details.mechanicId == mechanicId) &&
-            (band == null || game.weightBand == band) &&
+            (level == null || game.level == level) &&
             (players == null || game.details.players?.contains(players) == true) &&
             game.details.tagIds.containsAll(tagIds) &&
             (isNamed(game) || expansions.any { hasStatus(it) && isNamed(it) })

@@ -11,10 +11,10 @@ The system SHALL let the owner log plays of a base game with a date, which is to
 
 #### Scenario: Played today
 - **WHEN** the owner taps "Played today" on a game page
-- **THEN** the play count goes up by one, last played shows today, and the owner can undo it or add details
+- **THEN** they are asked who played and which expansions were used, and after saving, the play count goes up by one, last played shows today, and the owner can undo it
 
 #### Scenario: Accidental double tap
-- **WHEN** the owner taps "Played today" twice in quick succession
+- **WHEN** the owner taps save twice in quick succession
 - **THEN** one play is logged
 
 #### Scenario: Two groups in one day
@@ -49,6 +49,21 @@ The system SHALL let the owner choose who played from the people list, including
 #### Scenario: Skip players
 - **WHEN** the owner saves a play without choosing anyone
 - **THEN** the play is stored
+
+### Requirement: Show the game on the table
+The system SHALL let the owner optionally add one photo to a play, and replace or remove it later. The owner and friends see the photos on the game page, newest first. Location and other hidden data MUST be removed from a photo.
+
+#### Scenario: Photo of the table
+- **WHEN** the owner logs a play with a photo
+- **THEN** friends see that photo on the game page
+
+#### Scenario: Photo with a location
+- **WHEN** the owner adds a photo in which the phone stored where it was taken
+- **THEN** the photo that friends receive no longer holds that location
+
+#### Scenario: Not a photo
+- **WHEN** the owner adds a file that is not a photo
+- **THEN** the play is not saved, the form explains why, and the other values are kept
 
 ### Requirement: See and correct plays
 The system SHALL show the owner, on the game page, each logged play with date, number, expansions and players, newest first, and let only the owner edit or delete it.

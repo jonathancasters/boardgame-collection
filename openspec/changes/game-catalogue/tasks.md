@@ -16,3 +16,4 @@
 
 - [x] 3.1 Build the collection list with search and filters, and verify each filter scenario with tests
 - [x] 3.2 Check list, form and game page at 375 px wide, and verify nothing scrolls sideways
+- [x] 3.3 Divide the shelf by weight level and show five facts as symbols, and verify the shelf scenarios with web tests

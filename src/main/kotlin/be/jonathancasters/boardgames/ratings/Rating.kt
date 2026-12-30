@@ -5,6 +5,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
 import be.jonathancasters.boardgames.cleanText
+import be.jonathancasters.boardgames.games.WeightLevel
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -13,20 +14,20 @@ import java.math.RoundingMode
 
 const val MAX_COMMENT_LENGTH = 1000
 
-data class Opinion(val score: Int, val comment: String?)
+data class Opinion(val score: Int, val comment: String?, val felt: WeightLevel? = null)
 
 data class Rating(val person: Person, val opinion: Opinion)
 
 enum class RatingProblem { SCORE_MISSING, SCORE_INVALID, COMMENT_TOO_LONG }
 
-data class RatingForm(val score: String = "", val comment: String = "") {
+data class RatingForm(val score: String = "", val comment: String = "", val felt: WeightLevel? = null) {
 
     fun toOpinion(): Either<RatingProblem, Opinion> = either {
         ensure(score.isNotBlank()) { RatingProblem.SCORE_MISSING }
         val number = ensureNotNull(score.toIntOrNull()?.takeIf { it in 1..10 }) { RatingProblem.SCORE_INVALID }
         val text = comment.cleanText()
         ensure(text.length <= MAX_COMMENT_LENGTH) { RatingProblem.COMMENT_TOO_LONG }
-        Opinion(number, text.ifEmpty { null })
+        Opinion(number, text.ifEmpty { null }, felt)
     }
 }
 

@@ -35,7 +35,39 @@ class CollectionTest : AppTest() {
         game(GameDetails("Dominion", players = 2..4, weight = "2.35".toBigDecimal()))
         game(GameDetails("Azul", players = 2..4, weight = "1.76".toBigDecimal()))
         game(GameDetails("Patchwork", players = 2..2, weight = "2.1".toBigDecimal()))
-        assertEquals(listOf("Dominion", "everdell"), friend.shelf("?players=4&weight=MEDIUM"))
+        assertEquals(listOf("Dominion", "everdell"), friend.shelf("?players=4&weight=NORMAL"))
+    }
+
+    @Test
+    @Covers("game-collection / Open the shelf")
+    fun `divides the shelf from easy to extreme`() {
+        listOf("Root" to "3.8", "Azul" to "1.7", "Voyages" to "4.01", "Citadels" to "2", "Carcassonne" to "1.9").forEach { (name, weight) -> game(GameDetails(name, weight = weight.toBigDecimal())) }
+        game("Skull King")
+        fun parts(browser: Browser, order: String = "") = Regex("<h2 class=\"shelf-name\">([^<]+)|<strong>([^<]+)").findAll(browser.get("/$order").contentAsString)
+            .map { it.groupValues.drop(1).joinToString("") }.toList()
+        assertEquals(listOf("Easy", "Azul", "Carcassonne", "Normal", "Citadels", "Hard", "Root", "Extreme", "Voyages", "Weight unknown", "Skull King"), parts(friend))
+        assertEquals(listOf("Azul", "Carcassonne", "Citadels", "Root", "Skull King", "Voyages"), parts(friend, "?sort=NAME"))
+    }
+
+    @Test
+    @Covers("game-collection / Most played")
+    fun `sorts by number of plays`() {
+        val (azul, root) = game("Azul") to game("Root")
+        game("Catan")
+        ownerBrowser.post("/games/$azul/plays", "date" to "2027-01-05")
+        ownerBrowser.post("/games/$root/plays", "date" to "2027-01-05", "times" to "3")
+        assertEquals(listOf("Root", "Azul", "Catan"), friend.shelf("?sort=PLAYS"))
+    }
+
+    @Test
+    @Covers("game-collection / At a glance")
+    fun `shows five facts with each game`() {
+        val azul = game(GameDetails("Azul", players = 2..4, weight = "1.76".toBigDecimal()))
+        ownerBrowser.post("/games/$azul/rating", "score" to "9")
+        friend.post("/games/$azul/rating", "score" to "7")
+        ownerBrowser.post("/games/$azul/plays", "date" to "2027-01-05", "times" to "3")
+        val facts = friend.get("/").contentAsString.substringAfter("class=\"facts\"").substringBefore("</a>")
+        listOf("Jonathan 9", "Friends 7.0", "2–4", ">Easy<", "Played 3×").forEach { assertContains(facts, it) }
     }
 
     @Test
@@ -131,7 +163,7 @@ class CollectionTest : AppTest() {
         val azul = game()
         val pages = listOf("/", "/games/$azul")
         fun links(browser: Browser) = pages.flatMap { Regex("(?:href|action)=\"([^\"]+)\"").findAll(browser.get(it).contentAsString).map { link -> link.groupValues[1] } }
-        val ownerOnly = Regex("/games/new|/edit|/expansions/new|/plays|/people|/labels|/qr-codes")
+        val ownerOnly = Regex("/games/new|/edit|/expansions/new|/plays|/people|/labels|/qr-codes|/statistics")
         assertEquals(emptyList(), links(friend).filter(ownerOnly::containsMatchIn))
         assertTrue(links(ownerBrowser).any(ownerOnly::containsMatchIn))
     }
@@ -148,7 +180,7 @@ class CollectionTest : AppTest() {
     @Covers("game-collection / No weight known")
     fun `shows the weight with its band, or that it is unknown`() {
         val everdell = game(GameDetails("Everdell", weight = "3.0".toBigDecimal()))
-        assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Medium")
+        assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Normal")
         assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
     }
 }

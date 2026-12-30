@@ -13,16 +13,16 @@ The system SHALL show every menu, button, message and error in the chosen langua
 - **WHEN** a visitor using Dutch pastes an invalid invite link
 - **THEN** the page and the error message are both in Dutch
 
-### Requirement: Start in the phone's language
-The system SHALL use Dutch when a new person's phone or browser prefers Dutch, and English in all other cases.
+### Requirement: Start in Dutch, unless the phone is in English
+The system SHALL use English when a new person's phone or browser prefers English, and Dutch in all other cases.
 
-#### Scenario: Dutch phone
-- **WHEN** a friend with a Dutch phone opens their invite link for the first time
-- **THEN** the page is in Dutch
+#### Scenario: English phone
+- **WHEN** a friend with an English phone opens their invite link for the first time
+- **THEN** the page is in English
 
 #### Scenario: Other language
 - **WHEN** a visitor with a French phone opens the app
-- **THEN** the page is in English
+- **THEN** the page is in Dutch
 
 ### Requirement: Switch language
 The system SHALL let everyone switch language from any page, including the login and invite pages, and stay on that page.

@@ -16,6 +16,7 @@ People and games exist. A friend usually arrives by scanning a code, holding a p
 ## Decisions
 
 - **Ten large buttons instead of a slider.** A slider is hard to set exactly on a phone.
+- **Four levels for how heavy a game felt, each one point of the BGG weight.** People answer in words, and the answers can still be compared with the weight.
 - **Averages are calculated when needed.** One collection is small, so a stored average would only add a way to be wrong.
 - **The database enforces one rating per person and game.** This also covers double taps.
 

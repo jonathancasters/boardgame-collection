@@ -23,11 +23,11 @@ data class PlayDetails(
     }
 }
 
-data class Play(val id: Long, val gameId: Long, val details: PlayDetails)
+data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val hasPhoto: Boolean)
 
 data class PlaySummary(val count: Int, val last: LocalDate)
 
-enum class PlayProblem { DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID }
+enum class PlayProblem { DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, PHOTO_UNREADABLE }
 
 @Component
 class PlayCalendar(private val clock: Clock, private val settings: AppSettings) {

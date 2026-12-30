@@ -130,7 +130,7 @@ class ManageGamesTest : AppTest() {
         browser.post("/labels/TAGS/${rainy.id}", "english" to "Rainy day", "dutch" to "Regenachtige dag")
         assertContains(browser.get("/games/new").contentAsString, "Rainy day")
         browser.post("/labels/TAGS/${rainy.id}/delete")
-        assertEquals(5, labels.all(LabelKind.TAGS).size)
+        assertFalse("Rainy day" in browser.get("/games/new").contentAsString)
     }
 
     @Test

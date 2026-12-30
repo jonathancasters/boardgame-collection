@@ -35,6 +35,10 @@ docker compose up --build
 
 Open <http://localhost:8080> and sign in through "I'm the owner". To put it online, see [docs/server.md](docs/server.md).
 
+### Changing the texts
+
+All texts are in [`messages_nl.properties`](src/main/resources/messages_nl.properties) (Dutch) and [`messages.properties`](src/main/resources/messages.properties) (English). Change the part after `=`, keep `{0}` where it stands, and use ’ instead of '. Then run `docker compose up --build` again.
+
 ## Work on the code
 
 You need Java 25 and Docker. The tests start their own database.

@@ -1,0 +1,144 @@
+package be.jonathancasters.boardgames.statistics
+
+import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Status
+import be.jonathancasters.boardgames.games.WeightLevel
+import be.jonathancasters.boardgames.people.Friend
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.plays.Play
+import be.jonathancasters.boardgames.plays.PlayDetails
+import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.Opinion
+import be.jonathancasters.boardgames.ratings.Rating
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlin.math.hypot
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private const val ANY = 0.05
+
+class StatisticsTest {
+    private val jonathan = Owner(1, "Jonathan", null)
+    private val anna = Friend(2, "Anna", null)
+    private val bram = Friend(3, "Bram", null)
+    private val cato = Friend(4, "Cato", null)
+    private val daan = Friend(5, "Daan", null)
+    private val people = listOf(jonathan, anna, bram, cato, daan)
+    private val today = LocalDate.of(2027, 2, 10)
+
+    private fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, weight: String? = null) =
+        Game(id, "$id", null, status, GameDetails(name, mechanicId = 1, players = players, weight = weight?.toBigDecimal()))
+
+    private fun play(game: Long, date: String, times: Int = 1, vararg players: Person) =
+        Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet()), hasPhoto = false)
+
+    private fun scores(vararg scores: Pair<Person, Int>) = GameRatings(scores.map { (person, score) -> Rating(person, Opinion(score, null)) })
+
+    private fun felt(vararg levels: Pair<Person, WeightLevel>) = GameRatings(levels.map { (person, level) -> Rating(person, Opinion(7, null, level)) })
+
+    private fun statistics(games: List<Game> = emptyList(), plays: List<Play> = emptyList(), ratings: Map<Long, GameRatings> = emptyMap()) =
+        Statistics(games, plays, ratings, people, today)
+
+    @Test
+    @Covers("statistics / Plays per month")
+    fun `counts plays per month for a year`() {
+        val months = statistics(listOf(game(1)), listOf(play(1, "2027-01-01", 2), play(1, "2027-01-31"), play(1, "2027-02-10"), play(1, "2026-02-28"))).playsPerMonth
+        assertEquals(12, months.size)
+        assertEquals(listOf(Count(YearMonth.of(2027, 1), 3), Count(YearMonth.of(2027, 2), 1)), months.takeLast(2))
+        assertEquals(4, months.sumOf { it.number })
+    }
+
+    @Test
+    @Covers("statistics / Sold game")
+    fun `a sold game only counts in its month`() {
+        val plays = listOf(play(1, "2027-01-05", 5, anna), play(2, "2027-01-06", 2, bram), play(3, "2027-01-06", 2, bram, anna))
+        val statistics = statistics(listOf(game(1, status = Status.SOLD), game(2), game(3)), plays, mapOf(1L to scores(jonathan to 9, anna to 2)))
+        assertEquals(listOf(2L to 2, 3L to 2), statistics.mostPlayed.map { it.of.id to it.number })
+        assertEquals(listOf(bram to 4, anna to 2), statistics.players.map { it.of to it.number })
+        assertEquals(9, statistics.playsPerMonth.sumOf { it.number })
+        assertEquals(emptyList(), statistics.disagreements)
+        assertEquals(listOf(2, 4, 2, 2), statistics.run { listOf(gameCount, playCount, playedGameCount, gamesPlayedThatOften) })
+    }
+
+    @Test
+    @Covers("statistics / Never played")
+    fun `games that were never played wait at the front, favourites first`() {
+        val games = listOf(game(1, "Azul"), game(2, "Root"), game(3, "Coup"), game(4, "Dixit"))
+        val statistics = statistics(games, listOf(play(3, "2027-01-02"), play(4, "2027-01-01"), play(4, "2027-02-01")), mapOf(2L to scores(jonathan to 9)))
+        assertEquals(listOf("Root", "Azul", "Coup", "Dixit"), statistics.waitingForATurn.map { it.game.name })
+    }
+
+    @Test
+    @Covers("statistics / Same taste", "statistics / Too little in common")
+    fun `compares two people on at least three games`() {
+        val twoGames = listOf(scores(anna to 8, bram to 7), scores(anna to 5, bram to 5, cato to 1))
+        assertEquals(emptyList(), compareTaste(twoGames))
+        val match = compareTaste(twoGames + scores(anna to 9, bram to 9, cato to 1)).single()
+        assertEquals(1 / 3.0, match.difference, 1e-9)
+        assertEquals(setOf(anna, bram), setOf(match.one, match.other))
+    }
+
+    @Test
+    @Covers("statistics / Two groups", "statistics / Not enough ratings")
+    fun `puts people with the same taste together on the map`() {
+        val games = (1L..4L).associateWith { scores(anna to 9, bram to 8, cato to 2, daan to 2) }
+        val map = statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!
+        fun distance(one: Person, other: Person): Double {
+            val (a, b) = listOf(one, other).map { person -> map.places.single { it.person == person } }
+            return hypot(a.x - b.x, a.y - b.y)
+        }
+        assertEquals(1.0, distance(anna, bram), ANY)
+        assertEquals(0.0, distance(cato, daan), ANY)
+        assertTrue(distance(bram, cato) > 5)
+        assertEquals(setOf(setOf(anna, bram), setOf(cato, daan)), map.lines.map { (from, to) -> setOf(from.person, to.person) }.toSet())
+        assertEquals(listOf<Person>(jonathan), map.missing)
+
+        assertNull(statistics(listOf(game(1)), ratings = mapOf(1L to scores(anna to 9, bram to 9, cato to 9))).tasteMap)
+    }
+
+    @Test
+    fun `names on the map do not cover each other`() {
+        val games = (1L..3L).associateWith { scores(jonathan to 5, anna to 9, bram to 9, cato to 9, daan to 1) }
+        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!)
+        val dots = drawing.dots
+        dots.forEachIndexed { index, one -> dots.drop(index + 1).forEach { assertTrue(hypot(one.x - it.x, one.y - it.y) > 30, "$one $it") } }
+        dots.forEach { assertTrue(it.x in 0.0..drawing.width.toDouble() && it.y in 0.0..drawing.height.toDouble(), "$it") }
+        assertEquals(3, drawing.lines.size)
+    }
+
+    @Test
+    @Covers("statistics / Biggest difference")
+    fun `shows where the owner stands alone, and who is strict`() {
+        val ratings = mapOf(1L to scores(jonathan to 8, anna to 6), 2L to scores(jonathan to 9, anna to 3, bram to 5), 3L to scores(jonathan to 7, anna to 7), 4L to scores(anna to 1))
+        val statistics = statistics((1L..4L).map { game(it) }, ratings = ratings)
+        assertEquals(listOf(2L to 5.0, 1L to 2.0), statistics.disagreements.map { it.game.id to it.difference })
+        assertEquals(listOf(Judge(anna, 4.25, 4), Judge(jonathan, 8.0, 3)), statistics.judges)
+    }
+
+    @Test
+    @Covers("statistics / Heavier than it looks")
+    fun `compares the weight with how heavy a game felt`() {
+        val games = listOf(game(1, weight = "3.0"), game(2, weight = "2.0"), game(3))
+        val ratings = mapOf(
+            1L to felt(anna to WeightLevel.NORMAL),
+            2L to felt(anna to WeightLevel.HARD, bram to WeightLevel.HARD),
+            3L to felt(anna to WeightLevel.EXTREME),
+        )
+        assertEquals(listOf(FeltWeight(games[1], 2.0, 3.5, 2), FeltWeight(games[0], 3.0, 2.5, 1)), statistics(games, ratings = ratings).feltWeights)
+        assertEquals(1.5, statistics(games, ratings = ratings).feltWeights.first().difference)
+    }
+
+    @Test
+    @Covers("statistics / Gap")
+    fun `shows for how many players there is nothing to play`() {
+        val offer = statistics(listOf(game(1, players = 2..4, weight = "3.5"), game(2, players = 4..12, weight = "1.2"), game(3, weight = "3.5"), game(4, players = 1..2))).offer
+        assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[WeightLevel.HARD])
+        assertEquals(listOf(0, 0, 0, 1, 1, 1, 1, 1), offer[WeightLevel.EASY])
+    }
+}

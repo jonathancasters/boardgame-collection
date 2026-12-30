@@ -19,12 +19,12 @@ import java.time.Duration
 
 val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/actuator/health")
 
-val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/app.webmanifest")
+val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/look", "/app.webmanifest")
 
 /** Everything that is not listed here or above is only for the owner. */
 val friendPages: Map<HttpMethod, Array<String>> = mapOf(
-    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*"),
-    HttpMethod.POST to arrayOf("/logout", "/games/{id:\\d+}/rating", "/games/{id:\\d+}/rating/remove"),
+    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*", "/tour", "/plays/{id:\\d+}/photo"),
+    HttpMethod.POST to arrayOf("/logout", "/tour/done", "/games/{id:\\d+}/rating", "/games/{id:\\d+}/rating/remove"),
 )
 
 @Configuration

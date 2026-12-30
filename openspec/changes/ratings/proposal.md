@@ -9,6 +9,7 @@ Ratings show how much the owner and friends like each game. They are the reason 
 - Rate a game or expansion from 1 to 10 with an optional comment
 - Show the owner's rating first, next to the friends' average
 - Show who gave which rating
+- Optionally say how heavy a game felt
 - Change or remove your own rating
 - Out of scope: half points and rating history
 

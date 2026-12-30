@@ -1,0 +1,11 @@
+# Tasks
+
+## 1. Numbers
+
+- [x] 1.1 Compare taste and place people on the map, and verify the taste scenarios with tests
+- [x] 1.2 Calculate plays, waiting games, differences, felt weight and what the collection offers, and verify each scenario with a test
+
+## 2. Page
+
+- [x] 2.1 Build the page for the owner, and verify that friends are refused
+- [x] 2.2 Look at the page at 375 px and on a laptop, with no data, little data and much data

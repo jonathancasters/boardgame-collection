@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{games.title}, ~{::main})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{games.title(${ownerName})}, ~{::main})}">
 <body>
 <main>
     <div class="heading">
-        <h1 th:text="#{games.title}">The game shelf</h1>
+        <h1 th:text="#{games.title(${ownerName})}">The game shelf</h1>
         <a class="button" href="/games/new" th:if="${me.isOwner}" th:text="#{games.add}">Add a game</a>
     </div>
 
@@ -13,12 +13,21 @@
         <p th:text="${me.isOwner} ? #{games.empty.owner} : #{games.empty.friend}">The first games will appear here soon.</p>
     </section>
 
+    <section class="tile invitation" th:if="${invitedToTour}">
+        <h2 th:text="#{tour.invitation.title(${me.name})}">Nice to see you, Anna</h2>
+        <p th:text="#{tour.invitation.text}">Shall I show you around?</p>
+        <form class="buttons" method="post" th:action="@{/tour/done}">
+            <a class="button" href="/tour" th:text="#{tour.invitation.yes}">Show me around</a>
+            <button class="link" th:text="#{tour.invitation.no}">No, thanks</button>
+        </form>
+    </section>
+
     <th:block th:if="${hasGames}">
         <form action="/" class="filters" data-hx-get="/" data-hx-replace-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
-            <details th:open="${filter.mechanicId != null or filter.band != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'NAME'}">
+            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'WEIGHT'}">
                 <summary th:text="#{filter.more}">Filter and sort</summary>
                 <div class="fields">
                     <div>
@@ -29,7 +38,7 @@
                         <label for="weight" th:text="#{filter.weight}">Weight</label>
                         <select id="weight" name="weight">
                             <option th:text="#{filter.any}" value="">Any</option>
-                            <option th:each="band : ${T(be.jonathancasters.boardgames.games.WeightBand).values()}" th:selected="${band == filter.band}" th:text="#{weight.__${band}__}" th:value="${band}">Light</option>
+                            <option th:each="level : ${T(be.jonathancasters.boardgames.games.WeightLevel).values()}" th:selected="${level == filter.level}" th:text="#{weight.__${level}__}" th:value="${level}">Easy</option>
                         </select>
                     </div>
                     <div>
@@ -42,9 +51,7 @@
                     <div>
                         <label for="sort" th:text="#{sort}">Sort by</label>
                         <select id="sort" name="sort">
-                            <option th:text="#{sort.NAME}" value="">Name</option>
-                            <option th:selected="${sort.name() == 'OWNER'}" th:text="#{sort.OWNER(${ownerName})}" value="OWNER">Rating by Jonathan</option>
-                            <option th:selected="${sort.name() == 'FRIENDS'}" th:text="#{sort.FRIENDS}" value="FRIENDS">Rating by friends</option>
+                            <option th:each="order : ${T(be.jonathancasters.boardgames.games.SortOrder).values()}" th:selected="${order == sort}" th:text="#{sort.__${order}__(${ownerName})}" th:value="${order.name() == 'WEIGHT'} ? '' : ${order}">Weight</option>
                         </select>
                     </div>
                     <div th:if="${me.isOwner}">
@@ -64,16 +71,26 @@
         </form>
 
         <div id="results">
-            <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${games.size() == 1} ? #{games.found.one} : #{games.found(${games.size()})})">12 games</p>
-            <ul class="shelf" th:unless="${games.isEmpty()}">
-                <li th:each="game : ${games}">
-                    <a th:href="@{/games/{id}(id=${game.id})}">
-                        <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em></span>
-                        <span class="facts"><span class="stars" th:if="${game.ownerRating != null or game.friendsAverage != null}"><span th:if="${game.ownerRating != null}" th:text="${ownerName} + ' ' + ${game.ownerRating.score}">Jonathan 9</span><span th:if="${game.friendsAverage != null}" th:text="#{rating.friends.short(${game.friendsAverage})}">Friends 6.5</span></span><span th:if="${game.fewestPlayers}" th:text="${game.fewestPlayers == game.mostPlayers} ? #{game.players.short.exact(${game.mostPlayers})} : #{game.players.short(${game.fewestPlayers}, ${game.mostPlayers})}">2–4 players</span><span th:if="${game.band}" th:text="#{weight.__${game.band}__}">Light</span><span th:if="${game.plays}" th:text="#{games.played(${game.plays.count})}">Played 3×</span></span>
-                    </a>
-                </li>
-            </ul>
-            <section class="tile" th:if="${games.isEmpty()}">
+            <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${found == 1} ? #{games.found.one} : #{games.found(${found})})">12 games</p>
+            <section th:each="part : ${shelf}">
+                <h2 class="shelf-name" th:if="${part.name}" th:text="${part.name.level} ? #{weight.__${part.name.level}__} : #{weight.none}">Easy</h2>
+                <ul class="shelf">
+                    <li th:each="game : ${part.games}">
+                        <a th:href="@{/games/{id}(id=${game.id})}">
+                            <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em></span>
+                            <span class="facts" th:replace="~{fragments :: facts(${game})}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+            <dl class="legend" th:unless="${shelf.isEmpty()}">
+                <div><dt><svg class="icon star"><use href="/img/icons.svg#star"/></svg></dt><dd th:text="${ownerName}">Jonathan</dd></div>
+                <div><dt><svg class="icon"><use href="/img/icons.svg#friends"/></svg></dt><dd th:text="#{legend.friends}">Friends</dd></div>
+                <div><dt><svg class="icon"><use href="/img/icons.svg#meeple"/></svg></dt><dd th:text="#{legend.players}">Players</dd></div>
+                <div><dt><span class="bars level-HARD"><i></i><i></i><i></i><i></i></span></dt><dd th:text="#{legend.weight}">Easy to extreme</dd></div>
+                <div><dt><svg class="icon"><use href="/img/icons.svg#die"/></svg></dt><dd th:text="#{legend.plays}">Times played</dd></div>
+            </dl>
+            <section class="tile" th:if="${shelf.isEmpty()}">
                 <h2 th:text="#{games.none.title}">No game matches</h2>
                 <p th:text="#{games.none.text}">Try fewer filters.</p>
                 <a class="button" href="/" th:text="#{games.none.clear}">Clear the filters</a>
