@@ -13,7 +13,7 @@ import java.time.Instant
 
 const val CAMPAIGN_PICTURES = "https://imgcdn.gamefound.com"
 
-data class Campaign(val name: String, val maker: String?, val picture: String?, val startsAt: Instant?, val endsAt: Instant?)
+data class Campaign(val name: String, val maker: String?, val picture: String?, val endsAt: Instant?)
 
 /** Reads campaigns from the public API: https://help.gamefound.com/article/425-gamefound-public-api */
 @Component
@@ -22,7 +22,6 @@ class Gamefound(settings: AppSettings) {
         val projectName: String?,
         val creatorName: String?,
         val projectImageUrl: String?,
-        val campaignStartDate: Instant?,
         val campaignEndDate: Instant?,
     )
 
@@ -46,6 +45,6 @@ class Gamefound(settings: AppSettings) {
     }
 
     private fun Answer.toCampaign(): Campaign? = projectName?.cleanLine()?.take(150)?.trim()?.ifEmpty { null }?.let { name ->
-        Campaign(name, creatorName?.cleanLine(), projectImageUrl?.takeIf { it.startsWith("$CAMPAIGN_PICTURES/") }, campaignStartDate, campaignEndDate)
+        Campaign(name, creatorName?.cleanLine(), projectImageUrl?.takeIf { it.startsWith("$CAMPAIGN_PICTURES/") }, campaignEndDate)
     }
 }

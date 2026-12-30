@@ -39,6 +39,7 @@ class WishesTest : AppTest() {
     fun `a name is enough, and friends never see it`() {
         val list = ownerBrowser().wish("name" to "Heat & Co")
         assertContains(list, "Heat &amp; Co")
+        assertContains(list, ">Search on BoardGameGeek<")
         assertContains(list, "https://boardgamegeek.com/geeksearch.php?action=search&amp;objecttype=boardgame&amp;q=Heat%20%26%20Co")
         assertContains(list, "https://bordspelprijzen.nl/item/search?search=Heat%20%26%20Co")
 
@@ -59,7 +60,7 @@ class WishesTest : AppTest() {
         )
         listOf(
             "Expansion of Azul", "https://boardgamegeek.com/boardgameexpansion/287941\"", "Expected: spring 2027", "With the overlays",
-            "href=\"https://www.shop.example/azul\">shop.example<", "href=\"https://other.example/p/1\">other.example<",
+            ">BoardGameGeek<", "href=\"https://www.shop.example/azul\">shop.example<", "href=\"https://other.example/p/1\">other.example<",
         ).forEach { assertContains(list, it) }
         assertContains(list, "On its way")
         assertFalse("Still to find" in list)
@@ -70,6 +71,7 @@ class WishesTest : AppTest() {
     @Covers("want-list / Not an address")
     fun `explains what is wrong and keeps the rest`() {
         val owner = ownerBrowser()
+        assertContains(owner.get("/wishes/new").contentAsString, "A name is enough")
         val answer = owner.post("/wishes", "name" to "Heat", "shops" to "the shop around the corner", "note" to "Red one")
         assertEquals(422, answer.status)
         listOf("Use one web address per line", "value=\"Heat\"", "the shop around the corner", "Red one").forEach { assertContains(answer.contentAsString, it) }
@@ -206,6 +208,7 @@ class WishesTest : AppTest() {
         owner.wish("name" to "Crystal Mosaic", "base" to "$azul")
         owner.post("/games/$azul/delete")
         assertTrue(games.all().isEmpty())
+        owner.wish("name" to "Another", "base" to "$azul")
         assertContains(owner.wantList(), "/games/new?wish=")
     }
 }

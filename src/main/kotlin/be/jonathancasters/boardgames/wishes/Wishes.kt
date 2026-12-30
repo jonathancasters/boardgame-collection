@@ -89,19 +89,17 @@ class Campaigns(private val db: JdbcClient, private val gamefound: Gamefound, pr
     private fun remember(address: CampaignAddress, campaign: Campaign) {
         db.sql(
             """
-            insert into campaigns (path, name, maker, picture, starts_at, ends_at) values (:path, :name, :maker, :picture, :starts, :ends)
-            on conflict (path) do update set name = excluded.name, maker = excluded.maker, picture = excluded.picture,
-                starts_at = excluded.starts_at, ends_at = excluded.ends_at
+            insert into campaigns (path, name, maker, picture, ends_at) values (:path, :name, :maker, :picture, :ends)
+            on conflict (path) do update set name = excluded.name, maker = excluded.maker, picture = excluded.picture, ends_at = excluded.ends_at
             """,
         ).param("path", address.path).param("name", campaign.name).param("maker", campaign.maker).param("picture", campaign.picture)
-            .param("starts", campaign.startsAt?.toDb()).param("ends", campaign.endsAt?.toDb()).update()
+            .param("ends", campaign.endsAt?.toDb()).update()
     }
 
     private fun campaignFrom(row: ResultSet) = Campaign(
         name = row.getString("name"),
         maker = row.getString("maker"),
         picture = row.getString("picture"),
-        startsAt = row.getObject("starts_at", OffsetDateTime::class.java)?.toInstant(),
         endsAt = row.getObject("ends_at", OffsetDateTime::class.java)?.toInstant(),
     )
 }
