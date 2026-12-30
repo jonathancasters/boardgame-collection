@@ -8,10 +8,10 @@
         <h2 th:text="#{mine.title(${me.firstName})}">Anna at the table</h2>
         <p th:if="${mine.ratedGames == 0}"><th:block th:text="#{mine.empty}">Rate your first game, and your favourites appear here.</th:block> <a href="/" th:text="#{mine.empty.link}">To the games</a></p>
         <dl>
-            <div th:unless="${mine.favourites.isEmpty()}"><dt th:text="${mine.favourites.size() == 1} ? #{mine.favourite} : #{mine.favourites}">Favourite game so far</dt><dd><th:block th:each="game, row : ${mine.favourites}" th:if="${row.index < 3}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Azul</a><th:block th:unless="${row.last or row.index == 2}">, </th:block></th:block> <span class="score" th:text="${mine.highestScore}">9</span></dd></div>
+            <div th:unless="${mine.favourites.isEmpty()}"><dt th:text="${mine.favourites.size() == 1} ? #{mine.favourite} : #{mine.favourites}">Favourite game so far</dt><dd><th:block th:each="game, row : ${mine.favourites}" th:if="${row.index < 3}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Azul</a><th:block th:unless="${row.last or row.index == 2}">, </th:block></th:block> <span th:if="${mine.favourites.size() > 3}" th:text="#{mine.favourites.more(${mine.favourites.size() - 3})}">and 1 more</span> <span class="score" th:text="${mine.highestScore}">9</span></dd></div>
             <div th:if="${mine.mechanic}"><dt th:text="#{mine.mechanic}">Favourite kind of game</dt><dd><th:block th:text="${mechanicNames.get(mine.mechanic.of)}">Dice</th:block> <span class="score" th:text="${numbers.one(mine.mechanic.average)}">8.5</span></dd></div>
             <div th:if="${mine.level}"><dt th:text="#{mine.level}">Favourite weight</dt><dd><th:block th:text="#{weight.__${mine.level?.of}__}">Normal</th:block> <span class="score" th:text="${numbers.one(mine.level.average)}">8.0</span></dd></div>
-            <div th:unless="${mine.compared.isEmpty()}"><dt th:text="#{mine.closest}">Closest to your taste</dt><dd><th:block th:text="${names.get(mine.compared[0].person.id)}">Bram</th:block> <span class="quiet" th:text="#{statistics.matches.points(${numbers.one(mine.compared[0].match.difference)})}">0.3 points apart</span></dd></div>
+            <div th:if="${!mine.compared.isEmpty() and mine.compared[0].match.isAlike}"><dt th:text="#{mine.closest}">Closest to your taste</dt><dd><th:block th:text="${names.get(mine.compared[0].person.id)}">Bram</th:block> <span class="quiet" th:text="#{statistics.matches.points(${numbers.one(mine.compared[0].match.difference)})}">0.3 points apart</span></dd></div>
         </dl>
         <th:block th:unless="${mine.mostPlayed.isEmpty()}">
             <h3 th:text="${mine.timesPlayed == 1} ? #{mine.played.one} : #{mine.played(${mine.timesPlayed})}">You joined 12 times</h3>
@@ -41,7 +41,8 @@
                 <line th:each="line : ${map.lines}" th:x1="${line.from.x}" th:x2="${line.to.x}" th:y1="${line.from.y}" th:y2="${line.to.y}"/>
                 <g th:each="dot : ${map.dots}"><circle r="9" th:class="${dot.isOwner} ? 'first' : 'second-colour'" th:cx="${dot.x}" th:cy="${dot.y}"/><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 25}">Anna</text></g>
             </svg>
-            <p class="quiet" th:unless="${map.missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(map.missing, ', ')})}">Not on the map yet: Wout.</p>
+            <p class="quiet" th:if="${statistics != null and !missing.isEmpty()}" th:text="#{statistics.map.missing(${#strings.listJoin(missing, ', ')})}">Not on the map yet: Wout.</p>
+            <p class="quiet" th:if="${statistics == null and isMissing}" th:text="#{statistics.map.missing.me}">You are not on the map yet.</p>
         </th:block>
         <p th:unless="${map}" th:text="#{statistics.map.empty}">At least three people need three games in common.</p>
         <th:block th:if="${statistics != null and !statistics.tasteMatches.isEmpty()}">

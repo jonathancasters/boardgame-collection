@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 
 class StatisticsPageTest : AppTest() {
     @Test
-    @Covers("statistics / Friend opens the statistics", "statistics / Nothing rated yet")
+    @Covers("statistics / Friend opens the statistics", "statistics / Nothing rated yet", "statistics / Someone who never rated")
     fun `a friend sees their own part and the map, and nothing meant for the owner`() {
         val owner = ownerBrowser()
         val (anna, bram) = friend("Anna") to friend("Bram")
@@ -20,9 +20,15 @@ class StatisticsPageTest : AppTest() {
         games.forEach { game -> listOf(phone, browserOf(bram), owner).forEach { it.post("/games/$game/rating", "score" to "8", "felt" to "HARD") } }
         owner.post("/games/${games[0]}/plays", "date" to "2027-01-05", "times" to "7", "players" to "${bram.id}")
 
+        val dixit = game("Dixit")
+        browserOf(bram).post("/games/$dixit/rating", "score" to "9")
+        owner.post("/games/${games[1]}/plays", "date" to "2027-01-05", "times" to "2", "players" to "${anna.id}")
+        friend("Someone who only plays")
+        assertContains(browserOf(friend("Cato")).get("/statistics").contentAsString, "You’re not on the map yet")
+
         val page = phone.get("/statistics").contentAsString
-        listOf("Anna at the table", "Your favourite games so far", "<svg class=\"map\"", "You and the others", ">Bram<").forEach { assertContains(page, it) }
-        listOf(" and Bram", "Most played", "Most often at the table", "Heavier than it looks", "Gathering dust", "Who is the strictest", "times played", ">7<")
+        listOf("Anna at the table", "Your favourite games so far", "<svg class=\"map\"", "You and the others", ">Bram<", "You joined 2 times", "Bram gave it a 9").forEach { assertContains(page, it) }
+        listOf(" and Bram", "Most played", "Most often at the table", "Heavier than it looks", "Gathering dust", "Who is the strictest", "times played", ">7<", "Someone")
             .forEach { assertFalse(it in page, it) }
     }
 

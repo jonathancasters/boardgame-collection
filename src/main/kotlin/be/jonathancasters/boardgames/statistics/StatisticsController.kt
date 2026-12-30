@@ -32,7 +32,11 @@ class StatisticsController(
         val everyone = people.all()
         val statistics = Statistics(games.all(), plays.all(), ratings.perGame(), everyone, calendar.today())
         val names = shortNames(everyone)
-        if (me is Owner) model.addAttribute("statistics", statistics)
+        if (me is Owner) {
+            model.addAttribute("statistics", statistics)
+            model.addAttribute("missing", statistics.tasteMap?.missing?.map { names.getValue(it.id) })
+        }
+        model.addAttribute("isMissing", statistics.tasteMap?.let { me in it.missing })
         model.addAttribute("mine", statistics.of(me))
         model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
         model.addAttribute("names", names)

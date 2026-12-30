@@ -75,11 +75,15 @@ The system SHALL show the owner all comparisons, and friends the comparisons wit
 - **THEN** they are not compared
 
 ### Requirement: Draw a taste map
-The system SHALL place people on a map where a small difference in taste means a short distance, and connect people whose scores differ by 1.5 points or less on average. People who cannot be compared yet are named below the map.
+The system SHALL place people on a map where a small difference in taste means a short distance, and connect people whose scores differ by 1.5 points or less on average. Below the map, the owner sees the names of people who cannot be compared yet, and a friend sees only whether they are missing themselves.
 
 #### Scenario: Two groups
 - **WHEN** Anna and Bram agree, Cato and Daan agree, and the two pairs do not
 - **THEN** each pair stands close together and is connected, far from the other pair
+
+#### Scenario: Someone who never rated
+- **WHEN** the owner added someone only as a player, and a friend opens the statistics
+- **THEN** the friend does not see that name
 
 #### Scenario: Not enough ratings
 - **WHEN** fewer than three people can be compared

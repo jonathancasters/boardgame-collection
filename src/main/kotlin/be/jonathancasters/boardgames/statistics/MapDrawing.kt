@@ -25,7 +25,6 @@ class MapDrawing(map: TasteMap, nameOf: (Person) -> String) {
     val height: Int
     val dots: List<Dot>
     val lines: List<Line>
-    val missing = map.missing.map(nameOf)
 
     init {
         val scaled = scaled(turnedToWidth(map.places), nameOf)

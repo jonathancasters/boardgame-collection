@@ -118,7 +118,6 @@ class StatisticsTest {
         assertEquals(2.0, hypot(two.x - three.x, two.y - three.y) / hypot(one.x - two.x, one.y - two.y), ANY)
         assertEquals(one.y, three.y, 5.0)
         assertEquals(drawing.width.toDouble(), one.x + three.x, 1.0)
-        assertEquals(listOf("Cato", "Daan"), drawing.missing)
     }
 
     @Test
@@ -189,8 +188,14 @@ class StatisticsTest {
     @Covers("statistics / Something for you")
     fun `suggests what people with the same taste love`() {
         val common = (1L..3L).associateWith { scores(anna to 7, bram to 7, cato to 2) }
-        val ratings = common + mapOf(4L to scores(bram to 9), 5L to scores(bram to 7), 6L to scores(cato to 10), 7L to scores(bram to 8, anna to 6))
-        val suggestions = statistics((1L..7L).map { game(it) }, ratings = ratings).of(anna).suggestions
-        assertEquals(listOf(Suggestion(game(4), bram, 9)), suggestions)
+        val ratings = common + mapOf(
+            4L to scores(bram to 8), 5L to scores(bram to 7), 6L to scores(cato to 10), 7L to scores(bram to 8, anna to 6),
+            8L to scores(bram to 9, jonathan to 9), 9L to scores(bram to 10),
+        ) + (10L..12L).associateWith { scores(anna to 5, jonathan to 5) }
+        val games = (1L..12L).map { game(it, status = if (it == 9L) Status.SOLD else Status.OWNED) }
+        val mine = statistics(games, ratings = ratings).of(anna)
+        assertEquals(listOf(8L to 9, 4L to 8), mine.suggestions.map { it.game.id to it.score })
+        assertEquals(setOf(jonathan, bram, cato), mine.compared.map { it.person }.toSet())
+        assertEquals(3, mine.compared.size)
     }
 }
