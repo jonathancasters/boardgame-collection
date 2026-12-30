@@ -1,6 +1,6 @@
 # Plan for version 1
 
-Features are described in `openspec/changes/`. This list holds the build order and the technical work around them.
+What the app does is described in `openspec/specs/`, and a feature that is being built in `openspec/changes/`. This list holds the build order and the technical work around them.
 
 ## Built
 
@@ -13,10 +13,12 @@ Features are described in `openspec/changes/`. This list holds the build order a
 
 ## To go online
 
-- [ ] Owner approves the features, then archive the changes in OpenSpec
+- [x] Owner approves the features, then archive the changes in OpenSpec
 - [x] First push, and a green pipeline on GitHub
 - [x] Domain active at Cloudflare
-- [ ] Server, tunnel and nightly backup, with one restore tried out: [server.md](server.md)
+- [x] Server, tunnel and nightly backup: [server.md](server.md)
+- [ ] A copy of the backups on another disk and in Proton Drive
+- [ ] One wish with a real Gamefound campaign
 - [ ] The whole journey on a real iPhone and Android phone, starting from a link in a chat app
 - [ ] One printed QR code scanned with a phone, before printing them all
 
