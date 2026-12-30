@@ -15,13 +15,10 @@ It asks for a user name and a password, and makes a VM named `games` with Debian
 Open the **Console** of that VM and sign in. The first start takes a minute or two. Then:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git
-git clone -b version-1 https://github.com/jonathancasters/boardgame-collection.git
-boardgame-collection/server/install-docker.sh
-exit
+sudo apt-get update && sudo apt-get install -y git && git clone -b version-1 https://github.com/jonathancasters/boardgame-collection.git && boardgame-collection/server/install-docker.sh
 ```
 
-This installs Docker, sets the clock to Belgian time so backups run at the right hour, and lets Debian install its security updates by itself. Sign in again after `exit`, or Docker refuses you.
+This installs Docker, sets the clock to Belgian time so backups run at the right hour, and lets Debian install its security updates by itself. When it is ready, type `exit` and sign in again, or Docker refuses you.
 
 ## 2. The tunnel
 

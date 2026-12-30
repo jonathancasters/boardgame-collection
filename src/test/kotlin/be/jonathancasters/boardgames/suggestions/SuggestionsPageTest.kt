@@ -4,10 +4,13 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.plays.PlayDetails
+import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Opinion
 import be.jonathancasters.boardgames.ratings.Ratings
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -16,6 +19,9 @@ import kotlin.test.assertFalse
 class SuggestionsPageTest : AppTest() {
     @Autowired
     lateinit var ratings: Ratings
+
+    @Autowired
+    lateinit var plays: Plays
 
     private lateinit var me: Browser
 
@@ -40,6 +46,19 @@ class SuggestionsPageTest : AppTest() {
 
         val address = Regex("href=\"(/games/$root/plays/new[^\"]*)\"").find(page)!!.groupValues[1].replace("&amp;", "&")
         assertEquals(setOf(anna.id, bram.id), chosenIn(me.get(address).contentAsString))
+    }
+
+    @Test
+    fun `shows what each person thinks, and when they last played`() {
+        val people = listOf(friend("Anna Peeters"), friend("Anna Smet"), friend("Bram"))
+        val azul = game(GameDetails("Azul", players = 2..4))
+        ratings.rate(azul, people[0], Opinion(10, null))
+        plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(people[0].id)))
+        val page = me.get("/suggestions?guests=0&${people.joinToString("&") { "players=${it.id}" }}").contentAsString
+        val opinions = Regex("<span>([^<]+)</span>\\s*<b( class=\"guess\")?>(?:.*?</span></span>)?.*?([\\d.]+)</b>", RegexOption.DOT_MATCHES_ALL).findAll(page.substringAfter("opinions-short")).map { it.groupValues }.toList()
+        assertEquals(listOf("Anna Peeters" to "10", "Anna Smet" to "7.0", "Bram" to "7.0"), opinions.map { it[1] to it[3] })
+        assertEquals(listOf(false, true, true), opinions.map { "guess" in it[2] })
+        listOf("New for Anna Smet and Bram", "Last played on 2 January 2027").forEach { assertContains(page, it) }
     }
 
     @Test

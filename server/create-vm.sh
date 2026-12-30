@@ -12,7 +12,7 @@ id=$(pvesh get /cluster/nextid | tr -d '"')
 
 read -rp "User name for the new machine: " user
 [[ "$user" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "Use small letters, digits and dashes." >&2; exit 1; }
-echo "Choose a password. You use it to sign in to this machine and for sudo."
+echo "Choose a password. You use it to sign in to this machine."
 password=$(openssl passwd -6)
 
 folder=$(mktemp -d)
