@@ -48,7 +48,9 @@ class StatisticsTest {
     @Test
     @Covers("statistics / Plays per month")
     fun `counts plays per month for a year`() {
-        val months = statistics(listOf(game(1)), listOf(play(1, "2027-01-01", 2), play(1, "2027-01-31"), play(1, "2027-02-10"), play(1, "2026-02-28"))).playsPerMonth
+        val statistics = statistics(listOf(game(1)), listOf(play(1, "2027-01-01", 2), play(1, "2027-01-31"), play(1, "2027-02-10"), play(1, "2026-02-28")))
+        val months = statistics.playsPerMonth
+        assertEquals(3, statistics.busiestMonth)
         assertEquals(12, months.size)
         assertEquals(listOf(Count(YearMonth.of(2027, 1), 3), Count(YearMonth.of(2027, 2), 1)), months.takeLast(2))
         assertEquals(4, months.sumOf { it.number })
@@ -57,13 +59,13 @@ class StatisticsTest {
     @Test
     @Covers("statistics / Sold game")
     fun `a sold game only counts in its month`() {
-        val plays = listOf(play(1, "2027-01-05", 5, anna), play(2, "2027-01-06", 2, bram), play(3, "2027-01-06", 2, bram, anna))
+        val plays = listOf(play(1, "2027-01-05", 5, anna), play(2, "2027-01-06", 2, bram), play(3, "2027-01-06", 3, bram, anna))
         val statistics = statistics(listOf(game(1, status = Status.SOLD), game(2), game(3)), plays, mapOf(1L to scores(jonathan to 9, anna to 2)))
-        assertEquals(listOf(2L to 2, 3L to 2), statistics.mostPlayed.map { it.of.id to it.number })
-        assertEquals(listOf(bram to 4, anna to 2), statistics.players.map { it.of to it.number })
-        assertEquals(9, statistics.playsPerMonth.sumOf { it.number })
+        assertEquals(listOf(3L to 3, 2L to 2), statistics.mostPlayed.map { it.of.id to it.number })
+        assertEquals(listOf(bram to 5, anna to 3), statistics.players.map { it.of to it.number })
+        assertEquals(10, statistics.playsPerMonth.sumOf { it.number })
         assertEquals(emptyList(), statistics.disagreements)
-        assertEquals(listOf(2, 4, 2, 2), statistics.run { listOf(gameCount, playCount, playedGameCount, gamesPlayedThatOften) })
+        assertEquals(listOf(2, 5, 2, 2), statistics.run { listOf(gameCount, playCount, playedGameCount, gamesPlayedThatOften) })
     }
 
     @Test
@@ -100,6 +102,17 @@ class StatisticsTest {
         assertEquals(listOf<Person>(jonathan), map.missing)
 
         assertNull(statistics(listOf(game(1)), ratings = mapOf(1L to scores(anna to 9, bram to 9, cato to 9))).tasteMap)
+    }
+
+    @Test
+    fun `the picture keeps the proportions of the map and lies flat`() {
+        val games = (1L..3L).associateWith { scores(jonathan to 1, anna to 4, bram to 10) }
+        val drawing = MapDrawing(statistics(games.keys.map { game(it) }, ratings = games).tasteMap!!)
+        val (one, two, three) = drawing.dots
+        assertEquals(2.0, hypot(two.x - three.x, two.y - three.y) / hypot(one.x - two.x, one.y - two.y), ANY)
+        assertEquals(one.y, three.y, 5.0)
+        assertEquals(drawing.width.toDouble(), one.x + three.x, 1.0)
+        assertEquals(listOf("Cato", "Daan"), drawing.missing)
     }
 
     @Test
