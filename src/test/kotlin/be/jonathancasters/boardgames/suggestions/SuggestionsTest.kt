@@ -52,10 +52,15 @@ class SuggestionsTest {
     fun `suggests only games for this number of players`() {
         val games = listOf(game("Azul", 2..4), game("Codenames", 2..8), game("Root", null), game("Coup", 2..8, status = Status.SOLD), game("Pandemic", 2..5, status = Status.FOR_SALE))
         val five = suggest(Table(listOf(jonathan, anna, bram), guests = 2), games)
-        assertEquals(listOf("Codenames", "Pandemic"), five.names)
+        assertEquals(setOf("Codenames", "Pandemic"), five.names.toSet())
         assertEquals(listOf("Root"), five.incomplete.map { it.name })
-        assertEquals(listOf("Azul", "Codenames", "Pandemic"), suggest(Table(listOf(jonathan, anna, bram), guests = 1), games).names)
+        assertEquals(setOf("Azul", "Codenames", "Pandemic"), suggest(Table(listOf(jonathan, anna, bram), guests = 1), games).names.toSet())
         assertEquals(emptyList(), suggest(Table(listOf(jonathan)), games).names)
+
+        val unknown = game("Unknown", null)
+        val bigger = game("Bigger", 5..6, base = unknown)
+        assertEquals(listOf("Unknown"), suggest(Table(listOf(jonathan), guests = 3), listOf(unknown, bigger)).incomplete.map { it.name })
+        assertEquals(listOf("Unknown"), suggest(Table(listOf(jonathan), guests = 4), listOf(unknown, bigger)).names)
     }
 
     @Test
@@ -88,9 +93,11 @@ class SuggestionsTest {
     fun `pleases the whole table`() {
         val games = listOf(root, azul)
         assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 9, bram to 9), root.scored(anna to 6, bram to 6)).names)
-        assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 8, bram to 8), root.scored(anna to 10, bram to 6)).names)
+        assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 8, bram to 8), root.scored(anna to 10, bram to 7)).names, "although Root has the higher average")
+        assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 6, bram to 6), root.scored(anna to 10, bram to 4)).names)
         val hated = arrayOf(azul.scored(anna to 5, bram to 4), root.scored(anna to 10, bram to 3))
         assertEquals(listOf("Azul"), suggest(both, games, *hated).names)
+        assertEquals(listOf("Root"), suggest(both, games, *hated).disliked.map { it.name })
         assertEquals("Root", suggest(Table(listOf(anna)), games, *hated).names.first())
     }
 
@@ -162,7 +169,7 @@ class SuggestionsTest {
         fun names(vararg people: Person) = suggest(Table(people.toList()), listOf(azul, root), *ratings, plays = plays).names
         assertEquals(listOf("Root", "Azul"), names(jonathan, bram, cato), "one of three is tired of it, so it moves down")
         assertEquals(listOf("Root", "Azul"), names(jonathan, bram))
-        assertEquals(listOf("Azul", "Root"), names(bram, cato))
+        assertEquals(setOf("Azul", "Root"), names(bram, cato).toSet())
         assertEquals(listOf("Root"), names(jonathan, anna, bram))
         val logged = suggest(Table(listOf(jonathan)), listOf(azul), plays = listOf(azul.played(yesterday)))
         assertEquals(1, logged.resting.size, "a play without players is one of the owner")
@@ -175,15 +182,35 @@ class SuggestionsTest {
         val alone = Table(listOf(anna))
         val equal = arrayOf(azul.scored(anna to 8), root.scored(anna to 8))
         assertEquals(listOf("Root", "Azul"), suggest(alone, listOf(azul, root), *equal, plays = listOf(azul.played(spring, anna, times = 5))).names)
-        assertEquals(listOf("Azul", "Root"), suggest(alone, listOf(azul, root), *equal, plays = listOf(azul.played(today.minusYears(1), anna, times = 5))).names, "a year ago no longer counts")
+        assertEquals(8.0, suggest(alone, listOf(azul), azul.scored(anna to 8), plays = listOf(azul.played(today.minusYears(1), anna, times = 5))).best!!.points, 0.001, "a year ago no longer counts")
+        assertEquals(listOf("Root", "Azul"), suggest(alone, listOf(azul, root), azul.scored(anna to 9), root.scored(anna to 8), plays = listOf(azul.played(spring, anna, times = 4))).names, "after a while, a favourite makes room")
 
         val known = (0..9).map { game("Known $it", mechanic = PARTY) }
         val unknown = listOf(game("New 1"), game("New 2"))
-        val suggestions = suggest(both, known + unknown, *known.map { it.scored(anna to 9) }.toTypedArray())
-        assertEquals("Known 0", suggestions.best?.game?.name)
-        assertEquals(listOf("Known 1", "Known 2", "Known 3"), suggestions.familiar.map { it.game.name })
-        assertEquals(listOf("New 1", "New 2"), suggestions.new.map { it.game.name })
-        assertEquals(listOf<Person>(bram), suggestions.best?.newFor)
+        val three = Table(listOf(jonathan, anna, bram))
+        val suggestions = suggest(three, known + unknown, *known.map { it.scored(anna to 9) }.toTypedArray(), *unknown.map { it.scored(jonathan to 7) }.toTypedArray())
+        assertEquals(3, suggestions.familiar.size)
+        assertEquals(setOf("New 1", "New 2"), suggestions.new.map { it.game.name }.toSet())
+        assertEquals(listOf(jonathan, bram), suggestions.best?.newFor)
+    }
+
+    @Test
+    fun `without scores and plays, games take turns`() {
+        val games = (1..20).map { game("Game $it") }
+        val firsts = (0L..13L).map { Suggestions(both, games, emptyMap(), emptyList(), today.plusDays(it)) }
+        assertTrue(firsts.map { it.best?.game }.toSet().size > 5)
+        assertEquals(7, firsts.first().names.size)
+        assertEquals(firsts.first().names, Suggestions(both, games.reversed(), emptyMap(), emptyList(), today).names, "the same all day")
+    }
+
+    @Test
+    fun `adds up joy, rest, plays and what is new`() {
+        fun points(table: Table, plays: List<Play>, vararg scores: Pair<Person, Int>) = suggest(table, listOf(azul), azul.scored(*scores), plays = plays).best!!.points
+        assertEquals(7.5, points(both, emptyList(), anna to 9, bram to 7), 0.001)
+        val three = Table(listOf(anna, bram, cato))
+        val play = azul.played(today.minusDays(7), anna)
+        assertEquals(9.0 - 3 * 0.5 / 3 - 0.3 / 3, points(three, listOf(play), anna to 9, bram to 9, cato to 9), 0.001)
+        assertEquals(0.3, points(Table(listOf(anna)), emptyList()) - 6.5, 0.001)
     }
 
     @Test

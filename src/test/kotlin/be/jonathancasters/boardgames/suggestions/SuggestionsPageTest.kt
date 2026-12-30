@@ -82,6 +82,36 @@ class SuggestionsPageTest : AppTest() {
         val none = me.get("/suggestions?players=${owner.id}&guests=1").contentAsString
         assertContains(none, "No game suits this table")
         assertContains(none, "I don’t know enough about these")
+        assertContains(none, "suits 2 players")
+
+        games.change(game("Coup"), GameDetails("Coup", mechanic(), players = 1..2))
+        val coup = games.all().single { it.name == "Coup" }.id
+        plays.add(coup, PlayDetails(LocalDate.of(2027, 1, 9)))
+        assertContains(me.get("/suggestions?players=${owner.id}&guests=0").contentAsString, "The first one to play again is Coup, from 9 March")
+    }
+
+    @Test
+    fun `keeps what was asked, and shows each game in its section`() {
+        val anna = friend("Anna")
+        fun add(name: String, minutes: Int, complexity: String, score: Int? = null) =
+            game(GameDetails(name, players = 1..4, playtimeMinutes = minutes, complexity = complexity.toBigDecimal())).also { id -> score?.let { ratings.rate(id, anna, Opinion(it, null)) } }
+        add("Azul", 45, "1.8", 10)
+        add("Splendor", 30, "1.8", 9)
+        add("Cascadia", 45, "1.8")
+        add("Root", 90, "3.8", 10)
+        add("Hive", 20, "3.5", 10)
+        add("Risk", 60, "2", 2)
+        val page = me.get("/suggestions?players=${anna.id}&guests=&minutes=60&complexity=NORMAL").contentAsString
+        fun section(from: String, to: String) = page.substringAfter(">$from<").substringBefore(">$to<")
+        assertContains(section("My first choice", "Also good"), "Azul")
+        assertContains(section("My first choice", "Also good"), "45 min")
+        assertContains(section("Also good", "Something new"), "Splendor")
+        assertContains(section("Something new", "Not for everyone"), "Cascadia")
+        assertContains(page.substringAfter(">Not for everyone<"), "Risk")
+        assertFalse("Root" in page || "Hive" in page)
+        assertEquals(setOf(anna.id), chosenIn(page))
+        listOf("60", "NORMAL").forEach { assertContains(page, Regex("<option[^>]*(value=\"$it\"[^>]*selected|selected[^>]*value=\"$it\")")) }
+        assertContains(page, "value=\"0\"")
     }
 
     @Test

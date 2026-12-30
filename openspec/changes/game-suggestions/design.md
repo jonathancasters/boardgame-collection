@@ -9,10 +9,10 @@ Ratings, plays and facts about games are all there. The shelf holds tens of game
 For a game that can be played, that nobody at the table gave 3 or lower, and that does not rest for more than half of the table:
 
 ```
-points = joy - 3 × tired + 0.5 × variety
+points = joy - 3 × tired - 0.3 × plays + 0.3 × new
 ```
 
-**Joy** is `0.7 × average + 0.3 × lowest` of what each person scores or is expected to score. The lowest counts extra, so nobody sits through a game they dislike.
+**Joy** is halfway between the average and the lowest of what each person scores or is expected to score. The lowest counts extra, so nobody sits through a game they dislike: 6 and 6 goes before 10 and 4.
 
 **An expected score** is a weighted average of:
 
@@ -28,7 +28,9 @@ points = joy - 3 × tired + 0.5 × variety
 
 **Tired** is the average over the table of the part of the rest that is left, 0 for who is not resting.
 
-**Variety** is the average over the table of `1 / (1 + plays in the past year)`. A score without a logged play counts as one play, because plays are only logged since 2027.
+**Plays** is how often the people at the table played it in the past year, on average. Without this, a simulated year of weekly evenings with 45 games came down to 11 different ones.
+
+**New** is the part of the table for whom the game is new.
 
 ## Decisions
 

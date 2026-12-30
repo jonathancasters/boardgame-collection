@@ -7,7 +7,7 @@ The app runs in Docker on its own Linux VM on Proxmox. Cloudflare Tunnel makes i
 In Proxmox, click your server on the left, open **Shell**, and paste this line:
 
 ```bash
-wget -qO create-vm.sh https://raw.githubusercontent.com/jonathancasters/boardgame-collection/version-1/server/create-vm.sh && bash create-vm.sh
+wget -qO create-vm.sh https://raw.githubusercontent.com/jonathancasters/boardgame-collection/main/server/create-vm.sh && bash create-vm.sh
 ```
 
 It asks for a user name and a password, and makes a VM named `games` with Debian 13: 2 cores, 4 GB memory, 32 GB disk, started together with the server. It gets an address from the router. That address may change, because the tunnel finds its own way out.
@@ -15,7 +15,7 @@ It asks for a user name and a password, and makes a VM named `games` with Debian
 Open the **Console** of that VM and sign in. The first start takes a minute or two. Then:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git && git clone -b version-1 https://github.com/jonathancasters/boardgame-collection.git && boardgame-collection/server/install-docker.sh
+sudo apt-get update && sudo apt-get install -y git && git clone https://github.com/jonathancasters/boardgame-collection.git && boardgame-collection/server/install-docker.sh
 ```
 
 This installs Docker, sets the clock to Belgian time so backups run at the right hour, and lets Debian install its security updates by itself. When it is ready, type `exit` and sign in again, or Docker refuses you.

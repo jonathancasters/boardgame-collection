@@ -2,14 +2,17 @@ package be.jonathancasters.boardgames.suggestions
 
 import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.ratings.GameRatings
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.random.Random
 
 private const val DISLIKED = 3
 private const val LONGEST_LIST = 3
+private const val MOST_IDEAS = 6
 
 /** Who plays, and what they feel like. Guests are not in the app, so only their number is known. */
 data class Table(val people: List<Person>, val guests: Int = 0, val minutes: Int? = null, val hardest: ComplexityLevel? = null) {
@@ -26,7 +29,8 @@ data class Idea(
     val lastPlayed: LocalDate?,
     val points: Double,
 ) {
-    val isNew = newFor.size == expected.size
+    /** The owner knows most of his own games, and can explain this one to the others. */
+    val isNew = expected.map { it.person }.let { people -> people.filterNot { it is Owner }.ifEmpty { people } }.all { it in newFor }
 }
 
 /** Played too recently to bring again before that day. */
@@ -47,22 +51,28 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
     private val expansions = games.filter { it.isExpansion && it.isInCollection }.groupBy { it.baseGameId }
     private val playsPerGame = plays.groupBy { it.gameId }
     private val shelf = games.filter { !it.isExpansion && it.isInCollection }.groupBy(::suits)
-    private val playable = shelf[Suits.YES].orEmpty().filter { game -> table.people.none { (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
+    private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
+    private val playable = byTaste.first
+
+    val disliked: List<Game> = byTaste.second.sortedBy { it.name }
 
     val incomplete: List<Game> = shelf[Suits.UNKNOWN].orEmpty().sortedBy { it.name }
     val resting: List<Resting> = playable.mapNotNull { game -> restsUntil(game)?.let { Resting(game, it) } }.sortedBy { it.until }
 
     private val ideas = playable.filter { game -> resting.none { it.game == game } }.map(::idea)
-        .sortedWith(compareByDescending<Idea> { it.points }.thenBy { it.game.name })
+        .sortedWith(compareByDescending<Idea> { it.points }.thenBy { luckOfTheDay(it.game) })
 
     val best: Idea? = ideas.firstOrNull()
     val familiar: List<Idea> = ideas.drop(1).filterNot { it.isNew }.take(LONGEST_LIST)
-    val new: List<Idea> = ideas.drop(1).filter { it.isNew }.take(LONGEST_LIST)
+    val new: List<Idea> = ideas.drop(1).filter { it.isNew }.take(MOST_IDEAS - familiar.size)
+
+    /** Without scores and plays, every game is equally good. This way it is not always the same one that comes first. */
+    private fun luckOfTheDay(game: Game) = Random(today.toEpochDay() * 31 + game.id).nextInt()
 
     private fun suits(game: Game): Suits {
         val players = (listOf(game) + expansions[game.id].orEmpty()).mapNotNull { it.details.players }
         val answers = listOfNotNull(
-            if (players.isEmpty()) null else players.any { table.size in it },
+            if (players.any { table.size in it }) true else if (game.details.players == null) null else false,
             table.minutes.let { most -> if (most == null) true else game.details.playtimeMinutes?.let { it <= most } },
             table.hardest.let { hardest -> if (hardest == null) true else game.level?.let { it <= hardest } },
         )
@@ -72,9 +82,10 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
     private fun idea(game: Game): Idea {
         val expected = table.people.map { expectations.of(it, game) }
         val scores = expected.map { it.score }
-        val joy = 0.7 * scores.average() + 0.3 * scores.min()
+        val joy = (scores.average() + scores.min()) / 2
         val tired = expected.map { partOfRestLeft(game, it) }.average()
-        val variety = table.people.map { 1.0 / (1 + timesKnown(it, game)) }.average()
+        val unknown = table.people.count { isNewFor(it, game) } / table.people.size.toDouble()
+        val plays = table.people.map { playsPastYear(it, game) }.average()
         return Idea(
             game = game,
             expansion = if (game.details.players?.contains(table.size) == true) null else expansions[game.id].orEmpty().first { it.details.players?.contains(table.size) == true },
@@ -82,7 +93,7 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
             newFor = table.people.filter { isNewFor(it, game) },
             favourites = expected.filter { it.isGuess }.mapNotNull { (person) -> expectations.favouriteLike(game, person)?.let { it to person } }.groupBy({ it.first }, { it.second }),
             lastPlayed = table.people.mapNotNull { lastPlay(it, game) }.maxOrNull(),
-            points = joy - 3 * tired + variety / 2,
+            points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown,
         )
     }
 
@@ -103,10 +114,6 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
 
     private fun isNewFor(person: Person, game: Game) = ratings[game.id]?.of(person) == null && playsOf(person, game).isEmpty()
 
-    /** A score without a play means that it was played before plays were logged. */
-    private fun timesKnown(person: Person, game: Game): Int {
-        val plays = playsOf(person, game)
-        return if (plays.isEmpty()) (if (isNewFor(person, game)) 0 else 1)
-        else plays.filter { it.details.date > today.minusYears(1) }.sumOf { it.details.times }
-    }
+    private fun playsPastYear(person: Person, game: Game) =
+        playsOf(person, game).filter { it.details.date > today.minusYears(1) }.sumOf { it.details.times }
 }

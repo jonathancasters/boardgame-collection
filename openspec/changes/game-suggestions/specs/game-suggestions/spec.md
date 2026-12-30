@@ -52,7 +52,7 @@ The system SHALL expect of each person at the table what score they would give a
 - **THEN** Anna is expected to like Root more than Azul
 
 ### Requirement: Please the whole table
-The system SHALL prefer a game that everyone likes to a game that some love and others do not. A game that someone at the table gave 3 or lower is not suggested.
+The system SHALL prefer a game that everyone likes to a game that some love and others do not. A game that someone at the table gave 3 or lower is not suggested, but listed as such.
 
 #### Scenario: Loved by both
 - **WHEN** Anna and Bram both gave Azul a 9 and Root a 6
@@ -82,15 +82,18 @@ The system SHALL let a game rest for everyone who played it: 2 weeks for who giv
 - **THEN** Azul can be suggested
 
 ### Requirement: Bring variety
-The system SHALL prefer games that people at the table played less often in the past year. Besides the best suggestion, it shows up to three games that somebody at the table knows, and up to three that are new to everyone there. A game is new to someone who never played it, as far as was logged, and never gave it a score.
+The system SHALL prefer games that people at the table played less often in the past year. Games that are equally good take turns from day to day.
 
 #### Scenario: Equally good
 - **WHEN** Anna likes two games equally, and played one of them five times this year, and the other never
 - **THEN** the other one is suggested first
 
+### Requirement: Suggest something new
+The system SHALL show, besides the best suggestion, games that the table knows and games that are new to it: at most six together, and at most three known ones. A game is new to someone who never played it, as far as was logged, and never gave it a score. It is new to the table when it is new to everyone but the owner, who can explain it.
+
 #### Scenario: Something new
-- **WHEN** the table knows ten games that suit it, and does not know two others
-- **THEN** both of those are suggested as something new
+- **WHEN** Anna and Bram know ten games that suit them, and only the owner knows two others
+- **THEN** both of those are suggested as something new to the three of them
 
 ### Requirement: Explain and play
 The system SHALL give the reasons with each suggestion: what each person thinks or probably thinks of it, for whom it is new, which favourite it looks like, and when the table last played it. The owner can log a play from a suggestion, with the same people already chosen.
@@ -105,4 +108,4 @@ The system SHALL give the reasons with each suggestion: what each person thinks 
 
 #### Scenario: Nothing suits
 - **WHEN** no game on the shelf suits the table
-- **THEN** the page says so, and what the owner can change
+- **THEN** the page says so, and what the owner can change. If a game only rests, the page says from when it can be played

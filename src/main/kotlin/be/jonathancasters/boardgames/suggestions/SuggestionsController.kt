@@ -37,11 +37,11 @@ class SuggestionsController(
 
     data class IdeaView(val game: GameView, val opinions: List<Opinion>, val reasons: List<String>, val playAddress: String)
 
-    /** The number of guests is always sent along, so without it nobody asked anything yet. */
+    /** The form always sends the number of guests, even when it is empty. */
     @GetMapping("/suggestions")
     fun suggest(
         @RequestParam players: Set<Long>?,
-        @RequestParam guests: Int?,
+        @RequestParam guests: String?,
         @RequestParam minutes: Int?,
         @RequestParam complexity: ComplexityLevel?,
         @ModelAttribute("me") me: Owner,
@@ -49,13 +49,14 @@ class SuggestionsController(
         locale: Locale,
     ): String {
         val everyone = plays.peopleByLastPlay().sortedBy { it !is Owner }
-        val chosen = if (guests == null) setOf(me.id) else players.orEmpty()
-        val table = Table(everyone.filter { it.id in chosen }, (guests ?: 0).coerceIn(0, MOST_GUESTS), minutes?.takeIf { it > 0 }, complexity)
+        val isAsked = guests != null || players != null
+        val chosen = if (isAsked) players.orEmpty() else setOf(me.id)
+        val table = Table(everyone.filter { it.id in chosen }, (guests?.trim()?.toIntOrNull() ?: 0).coerceIn(0, MOST_GUESTS), minutes?.takeIf { it > 0 }, complexity)
         model.addAttribute("everyone", everyone)
         model.addAttribute("table", table)
         model.addAttribute("ownerName", me.firstName)
-        model.addAttribute("isAsked", guests != null)
-        if (guests == null) return "suggestions"
+        model.addAttribute("isAsked", isAsked)
+        if (!isAsked) return "suggestions"
 
         val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today())
         val words = Words(gameViews.seenBy(me, locale), table, locale)

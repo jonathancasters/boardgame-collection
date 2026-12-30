@@ -15,7 +15,7 @@ Features are described in `openspec/changes/`. This list holds the build order a
 
 - [ ] Owner approves the features, then archive the changes in OpenSpec
 - [x] First push, and a green pipeline on GitHub
-- [ ] Domain active at Cloudflare
+- [x] Domain active at Cloudflare
 - [ ] Server, tunnel and nightly backup, with one restore tried out: [server.md](server.md)
 - [ ] The whole journey on a real iPhone and Android phone, starting from a link in a chat app
 - [ ] One printed QR code scanned with a phone, before printing them all

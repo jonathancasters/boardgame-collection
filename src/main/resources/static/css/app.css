@@ -475,13 +475,13 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .quick:not(:has([value=shop]:checked)) .for-shop, .quick:not(:has([value=campaign]:checked)) .for-campaign, .quick:not(:has([name=kind]:checked)) .next { display: none; }
 
 /* What to play next */
-.ideas { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
 .idea { display: flex; gap: 1rem; margin: 0; }
 .idea.best { margin-bottom: 1.5rem; }
 .idea > div { flex: 1; min-width: 0; }
 .idea .box { flex: 0 0 6rem; align-self: start; min-height: 7.5rem; border-bottom-left-radius: 7px; border-bottom-right-radius: 10px; text-decoration: none; }
 .idea .box strong { font-size: .9375rem; }
-.idea .facts { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .875rem; }
+.at-a-glance, .idea .facts { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .875rem; }
 .idea .button { margin: .5rem 0 0; }
 .opinions-short, .reasons, .facts-list { margin: .5rem 0; padding: 0; list-style: none; }
 .opinions-short { display: flex; flex-wrap: wrap; gap: .25rem .875rem; font-size: .9375rem; }

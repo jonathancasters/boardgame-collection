@@ -5,7 +5,6 @@
     <h1 th:text="#{suggestions.title}">What shall we play?</h1>
     <div class="with-filters">
         <form action="/suggestions#results" class="tile table" method="get">
-            <p class="problem" role="alert" th:if="${isAsked and suggestions == null}" th:text="#{suggestions.nobody}">Choose who plays along.</p>
             <fieldset>
                 <legend th:text="#{suggestions.players}">Who plays along?</legend>
                 <label class="chip" th:each="person : ${everyone}"><input name="players" th:checked="${#lists.contains(table.people, person)}" th:value="${person.id}" type="checkbox"><span><th:block th:replace="~{fragments :: picture(${person.initials})}"></th:block> <th:block th:text="${person.name}">Anna</th:block></span></label>
@@ -32,6 +31,7 @@
         </form>
 
         <div id="results">
+            <p class="problem" role="alert" th:if="${isAsked and suggestions == null}" th:text="#{suggestions.nobody}">Choose who plays along.</p>
             <p class="quiet" th:unless="${isAsked}" th:text="#{suggestions.intro}">Choose who comes, and I look for a game that suits everyone.</p>
             <th:block th:if="${suggestions}">
                 <section th:if="${best}">
@@ -48,13 +48,19 @@
                 </section>
                 <section class="tile" th:unless="${best}">
                     <h2 th:text="#{suggestions.none.title}">No game suits this table</h2>
-                    <p th:text="#{suggestions.none.text(${table.size})}">Choose more time.</p>
+                    <p th:if="${suggestions.resting.isEmpty()}" th:text="${table.size == 1} ? #{suggestions.none.text.one} : #{suggestions.none.text(${table.size})}">Choose more time.</p>
+                    <p th:unless="${suggestions.resting.isEmpty()}" th:text="#{suggestions.none.resting(${suggestions.resting[0].game.name}, ${#temporals.format(suggestions.resting[0].until, 'd MMMM', #locale)})}">You just played what suits you.</p>
                 </section>
                 <p class="quiet" th:if="${best}" th:text="#{suggestions.guess}">A score with ± is a guess.</p>
-                <section class="tile" th:unless="${suggestions.resting.isEmpty() and suggestions.incomplete.isEmpty()}">
+                <section class="tile" th:unless="${suggestions.resting.isEmpty() and suggestions.disliked.isEmpty() and suggestions.incomplete.isEmpty()}">
                     <th:block th:unless="${suggestions.resting.isEmpty()}">
                         <h2 th:text="#{suggestions.resting}">Played recently</h2>
                         <ul class="facts-list"><li th:each="game : ${suggestions.resting}"><a th:href="${game.game.address}" th:text="${game.game.name}">Azul</a> <span class="quiet" th:text="#{suggestions.resting.until(${#temporals.format(game.until, 'd MMMM', #locale)})}">again from 24 January</span></li></ul>
+                    </th:block>
+                    <th:block th:unless="${suggestions.disliked.isEmpty()}">
+                        <h2 th:text="#{suggestions.disliked}">Not for everyone</h2>
+                        <p class="quiet" th:text="#{suggestions.disliked.text}">Somebody gave these 3 or lower.</p>
+                        <ul class="facts-list"><li th:each="game : ${suggestions.disliked}"><a th:href="${game.address}" th:text="${game.name}">Root</a></li></ul>
                     </th:block>
                     <th:block th:unless="${suggestions.incomplete.isEmpty()}">
                         <h2 th:text="#{suggestions.incomplete}">I don’t know enough about these</h2>
@@ -69,7 +75,7 @@
 <th:block th:fragment="idea(idea)">
     <a class="box" th:classappend="${idea.game.colour}" th:href="@{/games/{id}(id=${idea.game.id})}"><strong th:text="${idea.game.name}">Azul</strong><em th:if="${idea.game.status}" th:text="#{status.__${idea.game.status}__}">For sale</em></a>
     <div>
-        <span class="facts" th:replace="~{fragments :: facts(${idea.game})}"></span>
+        <div class="at-a-glance"><span class="facts" th:replace="~{fragments :: facts(${idea.game})}"></span><span class="quiet" th:if="${idea.game.playtime}" th:text="#{suggestions.time(${idea.game.playtime})}">60 min</span></div>
         <ul class="opinions-short"><li th:each="opinion : ${idea.opinions}"><th:block th:replace="~{fragments :: picture(${opinion.initials})}"></th:block> <span th:text="${opinion.name}">Anna</span> <b th:classappend="${opinion.isGuess} ? 'guess'"><th:block th:if="${opinion.isGuess}"><span aria-hidden="true">±</span><span class="hidden" th:text="#{suggestions.guess.word}">probably</span></th:block><th:block th:text="${opinion.score}">8</th:block></b></li></ul>
         <ul class="reasons"><li th:each="reason : ${idea.reasons}" th:text="${reason}">New for Anna</li></ul>
         <a class="button second" th:attr="aria-label=#{suggestions.play.of(${idea.game.name})}" th:href="${idea.playAddress}" th:text="#{suggestions.play}">We play this one</a>
