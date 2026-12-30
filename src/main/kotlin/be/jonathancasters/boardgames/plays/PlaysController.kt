@@ -44,8 +44,8 @@ class PlaysController(
         save(form, photo, null, null, model, response) { playedGames.log(form.game, it, me).bind() }
 
     @GetMapping("/games/{id}/plays/new")
-    fun newPlay(@PathVariable id: Long, model: Model): String =
-        showForm(PlayForm(PlayDetails(calendar.today())), baseGame(id), null, null, model)
+    fun newPlay(@PathVariable id: Long, @RequestParam players: Set<Long>?, @RequestParam expansions: Set<Long>?, model: Model): String =
+        showForm(PlayForm(PlayDetails(calendar.today(), 1, expansions.orEmpty(), players.orEmpty())), baseGame(id), null, null, model)
 
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {

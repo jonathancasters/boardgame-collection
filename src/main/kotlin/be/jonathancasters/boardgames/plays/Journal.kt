@@ -14,8 +14,7 @@ data class JournalEntry(val id: Long, val name: String, val bggId: Int?, val own
 
 /** Everything that the owner played in one year, whoever owns the game. */
 class Journal(val year: Int, me: Owner, shelf: List<Game>, others: List<OtherGame>, allPlays: List<Play>, scores: Map<Long, Int>) {
-    /** A play without players was logged by the owner, without saying who played. */
-    private val myPlays = allPlays.filter { it.details.playerIds.isEmpty() || me.id in it.details.playerIds }
+    private val myPlays = allPlays.filter { it.includes(me) }
 
     val years: List<Int> = (myPlays.map { it.details.date.year } + year).distinct().sortedDescending()
 

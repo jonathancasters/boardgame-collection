@@ -1,0 +1,194 @@
+package be.jonathancasters.boardgames.suggestions
+
+import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.games.ComplexityLevel
+import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Status
+import be.jonathancasters.boardgames.people.Friend
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.plays.Play
+import be.jonathancasters.boardgames.plays.PlayDetails
+import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.Opinion
+import be.jonathancasters.boardgames.ratings.Rating
+import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private const val WORKERS = 1L
+private const val PARTY = 2L
+
+class SuggestionsTest {
+    private val jonathan = Owner(1, "Jonathan", null)
+    private val anna = Friend(2, "Anna", null)
+    private val bram = Friend(3, "Bram", null)
+    private val cato = Friend(4, "Cato", null)
+    private val today = LocalDate.of(2027, 6, 15)
+
+    private fun game(name: String, players: IntRange? = 1..8, mechanic: Long = WORKERS, minutes: Int? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
+        Game(name.hashCode().toLong(), name, base?.id, status, GameDetails(name, mechanic, players, minutes, complexity?.toBigDecimal(), tagIds = tags))
+
+    private val azul = game("Azul")
+    private val root = game("Root")
+
+    private fun Game.scored(vararg scores: Pair<Person, Int>) = id to GameRatings(scores.map { (person, score) -> Rating(person, Opinion(score, null)) })
+
+    private fun Game.played(date: LocalDate, vararg players: Person, times: Int = 1) = Play(0, id, PlayDetails(date, times, playerIds = players.map { it.id }.toSet()))
+
+    private fun suggest(table: Table, games: List<Game>, vararg ratings: Pair<Long, GameRatings>, plays: List<Play> = emptyList()) =
+        Suggestions(table, games, ratings.toMap(), plays, today)
+
+    /** The best first, then what is known, then what is new. */
+    private val Suggestions.names get() = (listOfNotNull(best) + familiar + new).map { it.game.name }
+
+    private val both = Table(listOf(anna, bram))
+
+    @Test
+    @Covers("game-suggestions / Five players", "game-suggestions / Four at the table", "game-suggestions / Unknown number of players")
+    fun `suggests only games for this number of players`() {
+        val games = listOf(game("Azul", 2..4), game("Codenames", 2..8), game("Root", null), game("Coup", 2..8, status = Status.SOLD), game("Pandemic", 2..5, status = Status.FOR_SALE))
+        val five = suggest(Table(listOf(jonathan, anna, bram), guests = 2), games)
+        assertEquals(listOf("Codenames", "Pandemic"), five.names)
+        assertEquals(listOf("Root"), five.incomplete.map { it.name })
+        assertEquals(listOf("Azul", "Codenames", "Pandemic"), suggest(Table(listOf(jonathan, anna, bram), guests = 1), games).names)
+        assertEquals(emptyList(), suggest(Table(listOf(jonathan)), games).names)
+    }
+
+    @Test
+    @Covers("game-suggestions / Room for one more")
+    fun `an expansion makes room for more people`() {
+        val everdell = game("Everdell", 1..4)
+        val newleaf = game("Newleaf", 1..6, base = everdell)
+        fun ideaFor(size: Int, vararg games: Game) = suggest(Table(listOf(jonathan), guests = size - 1), games.toList()).best
+        assertEquals(newleaf, ideaFor(5, everdell, newleaf)?.expansion)
+        assertNull(ideaFor(4, everdell, newleaf)?.expansion)
+        assertNull(ideaFor(7, everdell, newleaf))
+        assertNull(ideaFor(5, everdell, newleaf.copy(status = Status.SOLD)))
+    }
+
+    @Test
+    @Covers("game-suggestions / Short evening")
+    fun `keeps to the time and complexity that were asked`() {
+        val games = listOf(
+            game("Azul", minutes = 60, complexity = "3"), game("Root", minutes = 61, complexity = "3"), game("Brass", minutes = 60, complexity = "3.1"),
+            game("Coup", minutes = null, complexity = "1"), game("Skull", minutes = 15, complexity = null), game("Arcs", minutes = 90),
+        )
+        val short = suggest(Table(listOf(anna), minutes = 60, hardest = ComplexityLevel.NORMAL), games)
+        assertEquals(listOf("Azul"), short.names)
+        assertEquals(listOf("Coup", "Skull"), short.incomplete.map { it.name }, "Arcs is too long whatever its complexity")
+        assertEquals(emptyList(), suggest(Table(listOf(anna)), games).incomplete)
+    }
+
+    @Test
+    @Covers("game-suggestions / Loved by both", "game-suggestions / Nobody bored", "game-suggestions / Somebody would hate it")
+    fun `pleases the whole table`() {
+        val games = listOf(root, azul)
+        assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 9, bram to 9), root.scored(anna to 6, bram to 6)).names)
+        assertEquals(listOf("Azul", "Root"), suggest(both, games, azul.scored(anna to 8, bram to 8), root.scored(anna to 10, bram to 6)).names)
+        val hated = arrayOf(azul.scored(anna to 5, bram to 4), root.scored(anna to 10, bram to 3))
+        assertEquals(listOf("Azul"), suggest(both, games, *hated).names)
+        assertEquals("Root", suggest(Table(listOf(anna)), games, *hated).names.first())
+    }
+
+    @Test
+    @Covers("game-suggestions / Looks like a favourite")
+    fun `guesses from games that look alike`() {
+        val scored = listOf(game("Everdell", complexity = "2.8"), game("Lacerda", complexity = "4"), game("Codenames", mechanic = PARTY, complexity = "1.3"), game("Dixit", mechanic = PARTY, complexity = "1.2"))
+        val (agricola, wavelength) = game("Agricola", complexity = "3") to game("Wavelength", mechanic = PARTY, complexity = "1.1")
+        val ratings = scored.mapIndexed { index, game -> game.scored(anna to if (index < 2) 9 else 4) }.toTypedArray()
+        val expected = Expectations(scored + agricola + wavelength, ratings.toMap())
+        val (worker, party) = expected.of(anna, agricola) to expected.of(anna, wavelength)
+        assertTrue(worker.isGuess && worker.score > 7 && party.score < 6, "$worker $party")
+        assertEquals("Everdell", expected.favouriteLike(agricola, anna)?.name)
+        assertNull(expected.favouriteLike(wavelength, anna))
+        assertEquals(Expectation(anna, 9.0, isGuess = false), expected.of(anna, scored.first()))
+
+        val names = suggest(Table(listOf(anna)), scored + wavelength + agricola, *ratings).names
+        assertTrue(names.indexOf("Agricola") < names.indexOf("Wavelength"), "$names")
+    }
+
+    @Test
+    @Covers("game-suggestions / Same taste")
+    fun `listens more to people with the same taste`() {
+        val common = (1..4).map { game("Common $it", mechanic = PARTY, complexity = "1") }
+        val ratings = common.mapIndexed { index, game -> if (index % 2 == 0) game.scored(anna to 9, bram to 9, cato to 4) else game.scored(anna to 4, bram to 4, cato to 9) } +
+            root.scored(bram to 9) + azul.scored(cato to 9)
+        val expected = Expectations(common + root + azul, ratings.toMap())
+        assertTrue(expected.of(anna, root).score > expected.of(anna, azul).score + 0.5)
+    }
+
+    @Test
+    fun `corrects for people who always score high`() {
+        val others = (1..6).map { game("Other $it", mechanic = PARTY) }
+        val expected = Expectations(others + root + azul, (others.map { it.scored(bram to 10, cato to 5) } + root.scored(bram to 10) + azul.scored(cato to 7)).toMap())
+        assertTrue(expected.of(anna, azul).score > expected.of(anna, root).score)
+    }
+
+    @Test
+    fun `games are alike in what they share`() {
+        val one = game("One", complexity = "2", tags = setOf(1, 2))
+        assertEquals(1.0, likeness(one, one), 0.001)
+        assertEquals(0.5 + 0.15 + 0.2 / 3, likeness(one, game("Two", complexity = "3", tags = setOf(2, 3))), 0.001)
+        assertEquals(0.3, likeness(one, game("Three", mechanic = PARTY, complexity = "2")), 0.001)
+        assertEquals(0.0, likeness(one, game("Four", mechanic = PARTY, complexity = "4.5")), 0.001)
+        assertEquals(0.5, likeness(game("Five"), game("Six")), 0.001)
+    }
+
+    @Test
+    @Covers("game-suggestions / Played last week", "game-suggestions / They love it")
+    fun `a game rests, and shorter when they love it`() {
+        fun table(score: Int, weeksAgo: Long) = suggest(both, listOf(azul), azul.scored(anna to score, bram to score), plays = listOf(azul.played(today.minusWeeks(weeksAgo), anna, bram)))
+        val resting = table(7, weeksAgo = 1)
+        assertEquals(emptyList(), resting.names)
+        assertEquals(listOf(Resting(azul, LocalDate.of(2027, 8, 8))), resting.resting)
+        assertEquals(listOf("Azul"), table(9, weeksAgo = 3).names)
+        assertEquals(emptyList(), table(9, weeksAgo = 3).resting)
+
+        val play = LocalDate.of(2027, 1, 1)
+        assertEquals(listOf("2027-01-15", "2027-02-01", "2027-03-01", "2027-03-01", "2027-05-01"), listOf(9.0, 8.0, 7.9, 6.0, 5.9).map { "${restAfter(play, it)}" })
+        assertEquals(listOf("Azul"), table(9, weeksAgo = 2).names, "it can be played again on the last day of the rest")
+    }
+
+    @Test
+    @Covers("game-suggestions / Other people")
+    fun `rests only for who played it`() {
+        val yesterday = today.minusDays(1)
+        val plays = listOf(azul.played(yesterday, jonathan, anna))
+        val ratings = arrayOf(azul.scored(jonathan to 8, anna to 8, bram to 8, cato to 8), root.scored(jonathan to 8, anna to 8, bram to 8, cato to 8))
+        fun names(vararg people: Person) = suggest(Table(people.toList()), listOf(azul, root), *ratings, plays = plays).names
+        assertEquals(listOf("Root", "Azul"), names(jonathan, bram, cato), "one of three is tired of it, so it moves down")
+        assertEquals(listOf("Root", "Azul"), names(jonathan, bram))
+        assertEquals(listOf("Azul", "Root"), names(bram, cato))
+        assertEquals(listOf("Root"), names(jonathan, anna, bram))
+        val logged = suggest(Table(listOf(jonathan)), listOf(azul), plays = listOf(azul.played(yesterday)))
+        assertEquals(1, logged.resting.size, "a play without players is one of the owner")
+    }
+
+    @Test
+    @Covers("game-suggestions / Equally good", "game-suggestions / Something new")
+    fun `brings variety`() {
+        val spring = today.minusMonths(3)
+        val alone = Table(listOf(anna))
+        val equal = arrayOf(azul.scored(anna to 8), root.scored(anna to 8))
+        assertEquals(listOf("Root", "Azul"), suggest(alone, listOf(azul, root), *equal, plays = listOf(azul.played(spring, anna, times = 5))).names)
+        assertEquals(listOf("Azul", "Root"), suggest(alone, listOf(azul, root), *equal, plays = listOf(azul.played(today.minusYears(1), anna, times = 5))).names, "a year ago no longer counts")
+
+        val known = (0..9).map { game("Known $it", mechanic = PARTY) }
+        val unknown = listOf(game("New 1"), game("New 2"))
+        val suggestions = suggest(both, known + unknown, *known.map { it.scored(anna to 9) }.toTypedArray())
+        assertEquals("Known 0", suggestions.best?.game?.name)
+        assertEquals(listOf("Known 1", "Known 2", "Known 3"), suggestions.familiar.map { it.game.name })
+        assertEquals(listOf("New 1", "New 2"), suggestions.new.map { it.game.name })
+        assertEquals(listOf<Person>(bram), suggestions.best?.newFor)
+    }
+
+    @Test
+    fun `tells when the table last played it`() {
+        val plays = listOf(azul.played(today.minusMonths(8), anna), azul.played(today.minusMonths(6), bram), azul.played(today, cato))
+        assertEquals(today.minusMonths(6), suggest(both, listOf(azul), plays = plays).best?.lastPlayed)
+    }
+}

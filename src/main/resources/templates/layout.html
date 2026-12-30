@@ -28,7 +28,7 @@
         </a>
         <!-- A bar at the bottom of a phone, and at the top of a larger screen -->
         <nav class="menu" th:aria-label="#{nav.menu}" th:if="${me != null}" th:with="path=${#strings.substringBefore(here + '?', '?')}">
-            <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
+            <a href="/" th:aria-current="${path == '/' or #strings.startsWith(path, '/games') or path == '/suggestions'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#shelf}"/></svg><span th:text="#{nav.shelf}">Shelf</span></a>
             <a href="/wishes" th:aria-current="${#strings.startsWith(path, '/wishes')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#heart}"/></svg><span th:text="#{nav.wishes}">Want list</span></a>
             <button class="add" popovertarget="add" th:if="${me.isOwner}" type="button"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#plus}"/></svg><span th:text="#{add}">Add</span></button>
             <a href="/journal" th:aria-current="${path == '/journal' or #strings.startsWith(path, '/plays')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{nav.journal}">Played</span></a>

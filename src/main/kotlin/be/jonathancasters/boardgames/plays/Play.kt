@@ -4,6 +4,8 @@ import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.Person
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.Instant
@@ -29,6 +31,9 @@ data class PlayDetails(
 data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null) {
     /** Changes with the photo, because phones keep pictures for a while. */
     val photoAddress get() = photoAddedAt?.let { "/plays/$id/photo?v=${it.toEpochMilli()}" }
+
+    /** A play without players was logged by the owner, without saying who played. */
+    fun includes(person: Person) = person.id in details.playerIds || (details.playerIds.isEmpty() && person is Owner)
 }
 
 data class PlaySummary(val count: Int, val last: LocalDate)

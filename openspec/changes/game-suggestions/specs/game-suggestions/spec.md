@@ -1,0 +1,108 @@
+# Spec Delta
+
+## Purpose
+
+Helps the owner choose a game for the people who come to play, so that they enjoy it and get to know many different games.
+
+## ADDED Requirements
+
+### Requirement: Say who plays along
+The system SHALL let the owner choose who is at the table: people in the app, and a number of others who are not in it. The owner is chosen from the start, and at least one person must be. Only the owner can ask for suggestions, because they show who played what.
+
+#### Scenario: Four at the table
+- **WHEN** the owner chooses Anna and Bram, and one person who is not in the app
+- **THEN** every suggestion suits four players
+
+#### Scenario: Nobody chosen
+- **WHEN** the owner chooses nobody
+- **THEN** the app asks who plays along
+
+#### Scenario: Friend asks for suggestions
+- **WHEN** a friend opens the suggestions
+- **THEN** they are refused
+
+### Requirement: Suggest only what can be played
+The system SHALL suggest only base games on the shelf that suit the number of players, and the longest playing time and highest complexity if the owner gives those. An expansion on the shelf can make a game suit more or fewer players, and is then named. A game that lacks one of the facts that were asked for is not suggested, but listed so that the owner can complete it. Sold games and games of others are never suggested.
+
+#### Scenario: Five players
+- **WHEN** five people play, Azul is for 2 to 4 players and Codenames for 2 to 8
+- **THEN** Codenames can be suggested and Azul cannot
+
+#### Scenario: Room for one more
+- **WHEN** five people play, Everdell is for 1 to 4 players and its expansion on the shelf for 1 to 6
+- **THEN** Everdell can be suggested, together with that expansion
+
+#### Scenario: Short evening
+- **WHEN** the owner asks for at most 60 minutes and nothing harder than normal
+- **THEN** no longer or more complex game is suggested
+
+#### Scenario: Unknown number of players
+- **WHEN** nobody filled in for how many players Root is
+- **THEN** Root is not suggested, and the page says that this is missing
+
+### Requirement: Expect who will like it
+The system SHALL expect of each person at the table what score they would give a game. Their own score counts when they gave one. Otherwise it is a guess, shown as a guess, from three things: how high they usually score, their scores for games that look like it, and the scores of others, where someone with the same taste counts more. Games look alike when they share the main mechanic, tags and complexity.
+
+#### Scenario: Looks like a favourite
+- **WHEN** Anna gave two worker placement games a 9 and two party games a 4, and she knows neither of two other games
+- **THEN** the other worker placement game is suggested before the other party game
+
+#### Scenario: Same taste
+- **WHEN** Anna agrees with Bram and disagrees with Cato about many games, Bram gave Root a 9 and Cato gave Azul a 9
+- **THEN** Anna is expected to like Root more than Azul
+
+### Requirement: Please the whole table
+The system SHALL prefer a game that everyone likes to a game that some love and others do not. A game that someone at the table gave 3 or lower is not suggested.
+
+#### Scenario: Loved by both
+- **WHEN** Anna and Bram both gave Azul a 9 and Root a 6
+- **THEN** Azul is suggested before Root
+
+#### Scenario: Nobody bored
+- **WHEN** Anna and Bram both gave Azul an 8, and gave Root a 10 and a 6
+- **THEN** Azul is suggested before Root
+
+#### Scenario: Somebody would hate it
+- **WHEN** Anna gave Root a 10 and Bram gave it a 3
+- **THEN** Root is not suggested to them
+
+### Requirement: Let a game rest
+The system SHALL let a game rest for everyone who played it: 2 weeks for who gives it a 9 or 10, a month for an 8, two months for a 6 or 7, and four months for less. For who gave no score, the expected score counts. A game that rests for more than half of the people at the table is not suggested, and the page shows until when. When it rests for fewer people, it moves down the list. A play that was logged without players was played by the owner.
+
+#### Scenario: Played last week
+- **WHEN** Anna and Bram gave Azul a 7 and played it last week
+- **THEN** Azul is not suggested to them, and the page shows when it is again
+
+#### Scenario: They love it
+- **WHEN** Anna and Bram gave Azul a 9 and played it three weeks ago
+- **THEN** Azul is suggested to them again
+
+#### Scenario: Other people
+- **WHEN** the owner played Azul with Anna yesterday, and now plays with Bram and Cato
+- **THEN** Azul can be suggested
+
+### Requirement: Bring variety
+The system SHALL prefer games that people at the table played less often in the past year. Besides the best suggestion, it shows up to three games that somebody at the table knows, and up to three that are new to everyone there. A game is new to someone who never played it, as far as was logged, and never gave it a score.
+
+#### Scenario: Equally good
+- **WHEN** Anna likes two games equally, and played one of them five times this year, and the other never
+- **THEN** the other one is suggested first
+
+#### Scenario: Something new
+- **WHEN** the table knows ten games that suit it, and does not know two others
+- **THEN** both of those are suggested as something new
+
+### Requirement: Explain and play
+The system SHALL give the reasons with each suggestion: what each person thinks or probably thinks of it, for whom it is new, which favourite it looks like, and when the table last played it. The owner can log a play from a suggestion, with the same people already chosen.
+
+#### Scenario: Reasons
+- **WHEN** Root is suggested because Anna loves Everdell, which looks like it, and it is new to her
+- **THEN** the suggestion says both
+
+#### Scenario: We play this one
+- **WHEN** the owner picks a suggestion for Anna and Bram
+- **THEN** they can log the play with Anna and Bram already chosen
+
+#### Scenario: Nothing suits
+- **WHEN** no game on the shelf suits the table
+- **THEN** the page says so, and what the owner can change

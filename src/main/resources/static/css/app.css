@@ -474,6 +474,22 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .kinds input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
 .quick:not(:has([value=shop]:checked)) .for-shop, .quick:not(:has([value=campaign]:checked)) .for-campaign, .quick:not(:has([name=kind]:checked)) .next { display: none; }
 
+/* What to play next */
+.ideas { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.idea { display: flex; gap: 1rem; margin: 0; }
+.idea.best { margin-bottom: 1.5rem; }
+.idea > div { flex: 1; min-width: 0; }
+.idea .box { flex: 0 0 6rem; align-self: start; min-height: 7.5rem; border-bottom-left-radius: 7px; border-bottom-right-radius: 10px; text-decoration: none; }
+.idea .box strong { font-size: .9375rem; }
+.idea .facts { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .875rem; }
+.idea .button { margin: .5rem 0 0; }
+.opinions-short, .reasons, .facts-list { margin: .5rem 0; padding: 0; list-style: none; }
+.opinions-short { display: flex; flex-wrap: wrap; gap: .25rem .875rem; font-size: .9375rem; }
+.opinions-short li { display: flex; align-items: center; gap: .375rem; }
+.opinions-short .picture { width: 1.5rem; height: 1.5rem; margin: 0; font-size: .625rem; }
+.opinions-short .guess { color: var(--quiet); }
+.facts-list li { padding: .375rem 0; }
+
 /* What the owner played */
 .years { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .years a { display: flex; align-items: center; min-height: 44px; padding-inline: 1rem; border-radius: 999px; background: var(--tile); color: inherit; font-weight: 700; text-decoration: none; }
@@ -611,4 +627,5 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 
     .journal { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; align-items: start; }
     .journal .tile { margin: 0; }
+    .ideas { grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); }
 }
