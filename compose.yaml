@@ -8,12 +8,11 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/boardgames
       DB_USERNAME: boardgames
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       OWNER_USERNAME: ${OWNER_USERNAME:?Set OWNER_USERNAME in .env}
-      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
       OWNER_NAME: ${OWNER_NAME:?Set OWNER_NAME in .env}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       PLAYS_COUNT_FROM: ${PLAYS_COUNT_FROM:-2027-01-01}
+    secrets: [DB_PASSWORD, OWNER_PASSWORD]
     ports:
       # Only reachable from this machine. The public address goes through the tunnel.
       - "127.0.0.1:8080:8080"
@@ -37,7 +36,8 @@ services:
     environment:
       POSTGRES_DB: boardgames
       POSTGRES_USER: boardgames
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+    secrets: [DB_PASSWORD]
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -45,6 +45,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+# Made by server/secrets.sh. Each one is a file in /run/secrets, only in the containers that list it.
+secrets:
+  DB_PASSWORD:
+    file: ./secrets/DB_PASSWORD
+  OWNER_PASSWORD:
+    file: ./secrets/OWNER_PASSWORD
 
 volumes:
   db-data:

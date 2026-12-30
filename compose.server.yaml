@@ -9,7 +9,12 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
+      TUNNEL_TOKEN_FILE: /run/secrets/TUNNEL_TOKEN
+    secrets: [TUNNEL_TOKEN]
     depends_on:
       app:
         condition: service_healthy
+
+secrets:
+  TUNNEL_TOKEN:
+    file: ./secrets/TUNNEL_TOKEN

@@ -20,7 +20,7 @@ This needs the domain to be active at Cloudflare.
 3. On the tunnel's **Routes** tab, add a **Published application**: subdomain `games`, domain `jonathancasters.be`, service URL `http://app:8080`.
 4. For the domain, turn on **SSL/TLS > Edge Certificates > Always Use HTTPS**. Without it, someone who types the address by hand cannot sign in.
 
-Whoever has the token can take over the address. Keep it in `.env` and nowhere else.
+Whoever has the token can take over the address. Step 3 asks for it, keep it nowhere else.
 
 ## 3. The app
 
@@ -30,13 +30,14 @@ cd boardgame-collection
 cp .env.example .env && chmod 600 .env
 ```
 
-Fill in `.env`, with new passwords and not the ones from your laptop. On the server these also matter:
+Fill in `.env`. On the server these also matter:
 
 ```bash
 PUBLIC_URL=https://games.jonathancasters.be
 COMPOSE_FILE=compose.yaml:compose.server.yaml
-TUNNEL_TOKEN=eyJ...
 ```
+
+Then run `server/secrets.sh`. It makes a password for the database, and asks for your login password and the token of the tunnel. Choose another login password than on your laptop.
 
 Start it with `docker compose up -d --build`, and open <https://games.jonathancasters.be> on a phone that is not on your Wi-Fi.
 

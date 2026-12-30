@@ -4,5 +4,6 @@
 .kotlin
 build
 .env
+secrets
 openspec
 docs

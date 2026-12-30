@@ -4,6 +4,7 @@ import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 import org.springframework.context.annotation.Bean
+import java.io.File
 import java.time.Clock
 import kotlin.system.exitProcess
 
@@ -15,7 +16,7 @@ class Application {
 }
 
 fun main(args: Array<String>) {
-    val settings = System.getenv()
+    val settings = System.getenv() + secretsIn(File("/run/secrets"))
     val problems = problemsIn(settings)
     if (problems.isNotEmpty()) {
         problems.forEach { System.err.println("Cannot start: $it") }

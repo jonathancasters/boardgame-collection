@@ -18,7 +18,7 @@ The app is invite-only. It has no ads, payments or donations.
 
 Game information comes from the [BoardGameGeek XML API](https://boardgamegeek.com/using_the_xml_api). The app is meant to complement BoardGameGeek, not replace it.
 
-- The API is used to search for a game by name and to show its name, image, player count, playtime, weight and mechanics.
+- The API is used to search for a game by name and to show its name, image, player count, playtime, complexity and mechanics.
 - All requests come from the server, and results are cached to keep traffic low.
 - Game pages link back to BoardGameGeek, and the app shows the "Powered by BGG" logo.
 - BoardGameGeek data is not passed on to other applications or used to train AI models.
@@ -29,15 +29,16 @@ Game information comes from the [BoardGameGeek XML API](https://boardgamegeek.co
 You need Docker.
 
 ```bash
-cp .env.example .env    # then fill in the passwords and names
-docker compose up --build
+cp .env.example .env    # then fill in your names
+server/secrets.sh       # makes the passwords, in a folder that Git ignores
+docker compose up --build --watch
 ```
 
 Open <http://localhost:8080> and sign in through "I'm the owner". To put it online, see [docs/server.md](docs/server.md).
 
 ### Changing the texts
 
-All texts are in [`messages_nl.properties`](src/main/resources/messages_nl.properties) (Dutch) and [`messages.properties`](src/main/resources/messages.properties) (English). Change the part after `=`, keep `{0}` where it stands, and use ’ instead of '. Then run `docker compose up --build` again.
+All texts are in [`messages_nl.properties`](src/main/resources/messages_nl.properties) (Dutch) and [`messages.properties`](src/main/resources/messages.properties) (English). Change the part after `=`, keep `{0}` where it stands, and use ’ instead of '. With `--watch`, the app rebuilds by itself.
 
 ## Work on the code
 

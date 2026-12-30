@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames
 
 import be.jonathancasters.boardgames.people.PersonName
 import org.springframework.boot.context.properties.ConfigurationProperties
+import java.io.File
 import java.net.URI
 import java.time.LocalDate
 
@@ -30,10 +31,14 @@ data class OwnerSettings(val username: String, val password: String, val name: S
 
 private const val MIN_PASSWORD_LENGTH = 14
 
+/** Docker gives each secret to the app as a file with its name. */
+fun secretsIn(folder: File): Map<String, String> =
+    folder.listFiles { file -> file.canRead() && file.isFile }.orEmpty().associate { it.name to it.readText().trimEnd('\r', '\n') }
+
 fun problemsIn(settings: Map<String, String>): List<String> = buildList {
     listOf("DB_PASSWORD", "OWNER_USERNAME", "OWNER_PASSWORD", "OWNER_NAME").forEach { name ->
         val value = settings[name].orEmpty()
-        if (value.isBlank()) add("$name is missing, see .env.example")
+        if (value.isBlank()) add("$name is missing, see " + if (name.endsWith("PASSWORD")) "server/secrets.sh" else ".env.example")
         // Spring would try to fill this in, and print the whole password when that fails
         if ("\${" in value) add("$name cannot contain \${")
     }

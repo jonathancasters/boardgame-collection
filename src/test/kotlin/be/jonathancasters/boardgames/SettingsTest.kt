@@ -1,11 +1,13 @@
 package be.jonathancasters.boardgames
 
+import java.io.File
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.io.TempDir
 
 class SettingsTest {
     private val complete = mapOf(
@@ -26,6 +28,13 @@ class SettingsTest {
         assertContains(problemWith("OWNER_PASSWORD", "13 characters"), "at least 14")
         listOf("games.example.com", "https://my games").forEach { assertContains(problemWith("PUBLIC_URL", it), "not a web address") }
         assertContains(problemWith("OWNER_NAME", "a".repeat(51)), "OWNER_NAME")
+    }
+
+    @Test
+    fun `reads each secret from a file with its name`(@TempDir folder: File) {
+        assertEquals(emptyMap(), secretsIn(File(folder, "nothing")))
+        File(folder, "DB_PASSWORD").writeText("a secret \n")
+        assertEquals(mapOf("DB_PASSWORD" to "a secret "), secretsIn(folder))
     }
 
     @Test

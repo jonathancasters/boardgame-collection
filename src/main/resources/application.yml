@@ -1,6 +1,9 @@
 spring:
   application:
     name: boardgame-collection
+  config:
+    # Docker gives each secret to the app as a file with its name
+    import: optional:configtree:/run/secrets/
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/boardgames}
     username: ${DB_USERNAME:boardgames}
