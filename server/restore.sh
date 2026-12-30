@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Replaces everything in the app with a backup. Usage: server/restore.sh <file>
+# Replaces everything in the app with a backup. Usage: server/restore.sh [--yes] <file>
 set -euo pipefail
-file=$(realpath "${1:?Usage: server/restore.sh <file>}")
+sure=no
+if [ "${1:-}" = --yes ]; then sure=yes; shift; fi
+file=$(realpath "${1:?Usage: server/restore.sh [--yes] <file>}")
 cd "$(dirname "$0")/.."
 
-read -rp "This replaces all current data with $(basename "$file"). Type yes to go on: " answer
-[ "$answer" = yes ] || exit 1
+[ "$sure" = yes ] || read -rp "This replaces all current data with $(basename "$file"). Type yes to go on: " sure
+[ "$sure" = yes ] || exit 1
 
 in_db() { docker compose exec -T db "$@" < "${input:-/dev/null}"; }
 
