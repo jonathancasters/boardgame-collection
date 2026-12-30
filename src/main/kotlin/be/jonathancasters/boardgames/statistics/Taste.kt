@@ -16,6 +16,12 @@ private const val STEPS = 300
 /** How far the scores of two people lie apart on average, in points. */
 data class TasteMatch(val one: Person, val other: Person, val difference: Double, val gamesInCommon: Int) {
     val isAlike get() = difference <= ALIKE
+
+    fun otherThan(person: Person): Person? = when (person.id) {
+        one.id -> other
+        other.id -> one
+        else -> null
+    }
 }
 
 fun compareTaste(ratings: Collection<GameRatings>): List<TasteMatch> {

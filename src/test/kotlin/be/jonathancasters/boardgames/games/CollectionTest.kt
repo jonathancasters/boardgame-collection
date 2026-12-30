@@ -165,7 +165,7 @@ class CollectionTest : AppTest() {
         val azul = game()
         val pages = listOf("/", "/games/$azul")
         fun links(browser: Browser) = pages.flatMap { Regex("(?:href|action)=\"([^\"]+)\"").findAll(browser.get(it).contentAsString).map { link -> link.groupValues[1] } }
-        val ownerOnly = Regex("/games/new|/edit|/expansions/new|/plays|/people|/labels|/qr-codes|/statistics")
+        val ownerOnly = Regex("/games/new|/edit|/expansions/new|/plays|/people|/labels|/qr-codes")
         assertEquals(emptyList(), links(friend).filter(ownerOnly::containsMatchIn))
         assertTrue(links(ownerBrowser).any(ownerOnly::containsMatchIn))
     }

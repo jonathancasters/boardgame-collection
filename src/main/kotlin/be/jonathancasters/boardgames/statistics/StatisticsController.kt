@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
 import be.jonathancasters.boardgames.games.averageText
+import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.PlayCalendar
@@ -12,6 +13,7 @@ import be.jonathancasters.boardgames.ratings.Ratings
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import java.util.Locale
 
 private const val LONGEST_NAME = 14
@@ -26,11 +28,12 @@ class StatisticsController(
     private val calendar: PlayCalendar,
 ) {
     @GetMapping("/statistics")
-    fun show(model: Model, locale: Locale): String {
+    fun show(@ModelAttribute("me") me: Person, model: Model, locale: Locale): String {
         val everyone = people.all()
         val statistics = Statistics(games.all(), plays.all(), ratings.perGame(), everyone, calendar.today())
         val names = shortNames(everyone)
-        model.addAttribute("statistics", statistics)
+        if (me is Owner) model.addAttribute("statistics", statistics)
+        model.addAttribute("mine", statistics.of(me))
         model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
         model.addAttribute("names", names)
         model.addAttribute("numbers", Rounded(locale))

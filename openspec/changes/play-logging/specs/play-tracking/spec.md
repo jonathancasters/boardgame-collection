@@ -73,8 +73,12 @@ The system SHALL show the owner, on the game page, each logged play with date, n
 - **THEN** it leaves the list and the play count goes down by two
 
 ### Requirement: Show play information
-The system SHALL show the play count and last played date to the owner and friends. Who played MUST be shown to the owner only.
+The system SHALL show the play count and last played date to the owner and friends. Friends also see how often they joined a game themselves. Who else played MUST be shown to the owner only.
 
 #### Scenario: Friend views a game
 - **WHEN** a friend opens a game page
 - **THEN** they see the play count and last played date, but no player names
+
+#### Scenario: Friend joined
+- **WHEN** a friend who was a player in 2 of 5 plays opens that game
+- **THEN** they see that it was played 5 times and that they joined 2 times

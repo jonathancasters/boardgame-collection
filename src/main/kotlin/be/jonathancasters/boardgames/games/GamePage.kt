@@ -34,6 +34,7 @@ class GamePage(
         model.addAttribute("ownerName", people.owner().firstName)
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
+        model.addAttribute("joined", played.filter { me.id in it.details.playerIds }.sumOf { it.details.times })
         if (me is Owner) {
             val everyone = plays.peopleByLastPlay()
             model.addAttribute("plays", played.map { view(it, expansions, everyone) })

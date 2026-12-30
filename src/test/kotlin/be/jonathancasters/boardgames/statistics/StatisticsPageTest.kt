@@ -5,12 +5,26 @@ import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameDetails
 import kotlin.test.Test
 import kotlin.test.assertContains
-import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class StatisticsPageTest : AppTest() {
     @Test
-    @Covers("statistics / Friend opens the statistics")
-    fun `only the owner sees statistics`() = assertEquals(403, browserOf(friend()).get("/statistics").status)
+    @Covers("statistics / Friend opens the statistics", "statistics / Nothing rated yet")
+    fun `a friend sees their own part and the map, and nothing meant for the owner`() {
+        val owner = ownerBrowser()
+        val (anna, bram) = friend("Anna") to friend("Bram")
+        val phone = browserOf(anna)
+        assertContains(phone.get("/statistics").contentAsString, "Rate your first game")
+
+        val games = listOf("Azul", "Root", "Coup").map { game(GameDetails(it, weight = "2.0".toBigDecimal())) }
+        games.forEach { game -> listOf(phone, browserOf(bram), owner).forEach { it.post("/games/$game/rating", "score" to "8", "felt" to "HARD") } }
+        owner.post("/games/${games[0]}/plays", "date" to "2027-01-05", "times" to "7", "players" to "${bram.id}")
+
+        val page = phone.get("/statistics").contentAsString
+        listOf("Anna at the table", "Your favourite games so far", "<svg class=\"map\"", "You and the others", ">Bram<").forEach { assertContains(page, it) }
+        listOf(" and Bram", "Most played", "Most often at the table", "Heavier than it looks", "Gathering dust", "Who is the strictest", "times played", ">7<")
+            .forEach { assertFalse(it in page, it) }
+    }
 
     @Test
     fun `explains what is missing at the start`() {
@@ -30,7 +44,7 @@ class StatisticsPageTest : AppTest() {
         }
         friend("Cato")
         val page = owner.get("/statistics").contentAsString
-        listOf("the same games: Cato", "<svg class=\"map\"", "Anna and Bram", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
+        listOf("Jonathan at the table", "the same games: Cato", "<svg class=\"map\"", "Anna and Bram", "0.0 points apart", "9 against 5.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
             .forEach { assertContains(page, it) }
     }
 }

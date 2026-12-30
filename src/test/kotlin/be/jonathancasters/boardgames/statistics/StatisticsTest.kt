@@ -32,8 +32,8 @@ class StatisticsTest {
     private val people = listOf(jonathan, anna, bram, cato, daan)
     private val today = LocalDate.of(2027, 2, 10)
 
-    private fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, weight: String? = null) =
-        Game(id, "$id", null, status, GameDetails(name, mechanicId = 1, players = players, weight = weight?.toBigDecimal()))
+    private fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, weight: String? = null, mechanic: Long = 1) =
+        Game(id, "$id", null, status, GameDetails(name, mechanicId = mechanic, players = players, weight = weight?.toBigDecimal()))
 
     private fun play(game: Long, date: String, times: Int = 1, vararg players: Person) =
         Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet()))
@@ -159,5 +159,38 @@ class StatisticsTest {
         val offer = statistics(listOf(game(1, players = 2..4, weight = "3.5"), game(2, players = 4..12, weight = "1.2"), game(3, weight = "3.5"), game(4, players = 1..2))).offer
         assertEquals(listOf(0, 1, 1, 1, 0, 0, 0, 0), offer[WeightLevel.HARD])
         assertEquals(listOf(0, 0, 0, 1, 1, 1, 1, 1), offer[WeightLevel.EASY])
+    }
+
+    @Test
+    @Covers("statistics / Favourite game", "statistics / Favourite mechanic")
+    fun `knows what someone likes best`() {
+        val (dice, cooperative) = 7L to 8L
+        val games = listOf(game(1, "Azul", weight = "1.5", mechanic = dice), game(2, "Root", weight = "3.5", mechanic = dice), game(3, "Pandemic", weight = "1.5", mechanic = cooperative))
+        val mine = statistics(games, ratings = mapOf(1L to scores(anna to 9, bram to 1), 2L to scores(anna to 8), 3L to scores(anna to 10))).of(anna)
+        assertEquals(listOf("Pandemic") to 10, mine.favourites.map { it.name } to mine.highestScore)
+        assertEquals(Favourite(dice, 8.5), mine.mechanic)
+        assertEquals(Favourite(WeightLevel.EASY, 9.5), mine.level)
+
+        val tied = statistics(games, ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9))).of(anna)
+        assertEquals(listOf("Azul", "Root"), tied.favourites.map { it.name })
+        assertNull(statistics(games).of(anna).highestScore)
+    }
+
+    @Test
+    @Covers("statistics / Own plays")
+    fun `counts only the plays that someone joined`() {
+        val plays = listOf(play(1, "2027-01-01", 3, bram), play(1, "2027-01-02", 2, anna, bram), play(2, "2027-01-03", 4, anna))
+        val mine = statistics(listOf(game(1), game(2)), plays).of(anna)
+        assertEquals(listOf(2L to 4, 1L to 2), mine.mostPlayed.map { it.of.id to it.number })
+        assertEquals(6, mine.timesPlayed)
+    }
+
+    @Test
+    @Covers("statistics / Something for you")
+    fun `suggests what people with the same taste love`() {
+        val common = (1L..3L).associateWith { scores(anna to 7, bram to 7, cato to 2) }
+        val ratings = common + mapOf(4L to scores(bram to 9), 5L to scores(bram to 7), 6L to scores(cato to 10), 7L to scores(bram to 8, anna to 6))
+        val suggestions = statistics((1L..7L).map { game(it) }, ratings = ratings).of(anna).suggestions
+        assertEquals(listOf(Suggestion(game(4), bram, 9)), suggestions)
     }
 }

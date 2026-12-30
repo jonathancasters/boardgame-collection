@@ -219,6 +219,19 @@ class PlaysTest : AppTest() {
     }
 
     @Test
+    @Covers("play-tracking / Friend joined")
+    fun `friends see how often they joined themselves`() {
+        val azul = game()
+        val anna = friend("Anna")
+        log(azul, "2027-01-05", "times" to "3", "players" to "${friend("Bram").id}")
+        log(azul, "2027-01-06", "times" to "2", "players" to "${anna.id}")
+        val page = browserOf(anna).get("/games/$azul").contentAsString
+        assertContains(page, "5 times, last on 6 Jan 2027")
+        assertContains(page, "<dt>You joined</dt><dd>2 times</dd>")
+        assertFalse("You joined" in browserOf(friend("Cato")).get("/games/$azul").contentAsString)
+    }
+
+    @Test
     @Covers("play-tracking / Friend views a game")
     fun `friends see how often, but not who`() {
         val azul = game()

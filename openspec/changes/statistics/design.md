@@ -12,6 +12,8 @@ One collection, a handful of friends, and at first very few ratings and plays.
 - **The map is made with multidimensional scaling from a fixed starting position.** The same ratings always give the same map. The directions have no meaning, only the distances do.
 - **Four felt levels of one point each on the BGG scale from 1 to 5.** That makes the comparison direct, although a felt weight is never more exact than half a point.
 
+- **Friends get their own class of numbers, `MyStatistics`.** The page for a friend never receives the owner's numbers, so a mistake in the page cannot show them.
+
 ## Risks / Trade-offs
 
 - [With few ratings, a map suggests more than it knows] → Three games in common are needed before two people are compared

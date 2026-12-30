@@ -2,16 +2,45 @@
 
 ## Purpose
 
-Shows the owner what ratings, plays and the collection say when they are put together.
+Shows people what their ratings and plays say about them, and the owner what they say about the collection.
 
 ## ADDED Requirements
 
-### Requirement: Keep statistics for the owner
-The system SHALL show the statistics to the owner only.
+### Requirement: Show friends only their own part
+The system SHALL show friends the statistics about themselves and the taste map. Everything else MUST be shown to the owner only, including how often other people played and how heavy games felt.
 
 #### Scenario: Friend opens the statistics
-- **WHEN** a friend opens the address of the statistics
-- **THEN** access is refused
+- **WHEN** a friend opens the statistics
+- **THEN** they see their own favourites and the taste map, and nothing about the plays of other people
+
+### Requirement: Show personal favourites
+The system SHALL show the owner and friends the games they gave their highest score, and the main mechanic and weight level that they score highest on average. A mechanic or level needs at least two games that they rated.
+
+#### Scenario: Favourite game
+- **WHEN** a friend rated Azul 9 and Root 7
+- **THEN** Azul is shown as their favourite so far
+
+#### Scenario: Favourite mechanic
+- **WHEN** a friend rated two games with dice 8 and 9, and one cooperative game 10
+- **THEN** dice is their favourite mechanic, with 8.5 on average
+
+#### Scenario: Nothing rated yet
+- **WHEN** a friend who rated nothing opens the statistics
+- **THEN** the page invites them to rate a first game
+
+### Requirement: Show how often someone joined
+The system SHALL show the owner and friends how often they played themselves, and which games they played most.
+
+#### Scenario: Own plays
+- **WHEN** a friend was a player in 2 of the 5 plays of a game
+- **THEN** their statistics show 2 for that game
+
+### Requirement: Suggest games from people with the same taste
+The system SHALL suggest the owner and friends games that they have not rated, and that someone rated 8 or higher whose scores differ from theirs by 1.5 points or less on average.
+
+#### Scenario: Something for you
+- **WHEN** Anna and Bram have the same taste, and Bram rated a game 9 that Anna has not rated
+- **THEN** Anna sees that game as a suggestion, with Bram's name and score
 
 ### Requirement: Count base games in the collection
 The system SHALL base the statistics on base games that are in the collection. Plays and ratings of sold games MUST NOT count, except in the number of plays per month.
@@ -21,21 +50,21 @@ The system SHALL base the statistics on base games that are in the collection. P
 - **THEN** it leaves the most played games, and its plays still count in their month
 
 ### Requirement: Show when games are played
-The system SHALL show the number of plays in each of the last 12 months, the most played games, and how often each person played.
+The system SHALL show the owner the number of plays in each of the last 12 months, the most played games, and how often each person played.
 
 #### Scenario: Plays per month
 - **WHEN** 3 plays were logged in January and 1 in February
 - **THEN** the page shows 3 for January and 1 for February
 
 ### Requirement: Show which games wait for a turn
-The system SHALL list the games that were not played for the longest time, with games that were never played first. Among equals, the owner's favourites come first.
+The system SHALL show the owner the games that were not played for the longest time, with games that were never played first. Among equals, the owner's favourites come first.
 
 #### Scenario: Never played
 - **WHEN** two games were never played and the owner rated one of them 9
 - **THEN** that game is first on the list
 
 ### Requirement: Compare taste
-The system SHALL compare two people by the average difference between their scores for the base games that both rated, and MUST NOT compare them on fewer than three games.
+The system SHALL show the owner all comparisons, and friends the comparisons with themselves. It compares two people by the average difference between their scores for the base games that both rated, and MUST NOT compare them on fewer than three games.
 
 #### Scenario: Same taste
 - **WHEN** Anna and Bram rated the same three games and differ by 1 point on one of them
@@ -57,21 +86,21 @@ The system SHALL place people on a map where a small difference in taste means a
 - **THEN** the page explains what is still needed instead of showing a map
 
 ### Requirement: Show where opinions differ
-The system SHALL show the games on which the owner's rating and the friends' average differ most, and the average score of each person who rated at least three games, with the strictest first.
+The system SHALL show the owner the games on which the owner's rating and the friends' average differ most, and the average score of each person who rated at least three games, with the strictest first.
 
 #### Scenario: Biggest difference
 - **WHEN** the owner rates a game 9 and friends rate it 4 on average
 - **THEN** it is listed before a game where they differ by 2 points
 
 ### Requirement: Compare weight with how heavy games felt
-The system SHALL show, for each game with a weight and at least one answer, the average felt weight next to the weight, with the biggest difference first. Easy counts as 1.5, normal as 2.5, hard as 3.5 and extreme as 4.5.
+The system SHALL show the owner, for each game with a weight and at least one answer, the average felt weight next to the weight, with the biggest difference first. Easy counts as 1.5, normal as 2.5, hard as 3.5 and extreme as 4.5.
 
 #### Scenario: Heavier than it looks
 - **WHEN** a game has weight 2.0 and two people say it felt hard
 - **THEN** the page shows a felt weight of 3.5, which is 1.5 heavier
 
 ### Requirement: Show what the collection offers
-The system SHALL show how many games suit each number of players at each weight level, and how many games there are per main mechanic.
+The system SHALL show the owner how many games suit each number of players at each weight level, and how many games there are per main mechanic.
 
 #### Scenario: Gap
 - **WHEN** no hard game supports 6 players

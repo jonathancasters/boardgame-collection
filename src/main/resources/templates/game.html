@@ -32,6 +32,7 @@
     <dl class="facts more">
         <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd></div>
         <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
+        <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
         <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
     </dl>
     <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>

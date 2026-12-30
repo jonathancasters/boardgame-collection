@@ -12,3 +12,4 @@
 - [x] 2.3 Show play information, and verify that friends do not receive player names
 - [x] 2.4 Ask for players and expansions in a pop-up that also works as a page, and verify the played today scenario
 - [x] 2.5 Add a photo to a play, and verify the size, the missing location and a refused file with tests
+- [x] 2.6 Show friends how often they joined a game, and verify with a web test

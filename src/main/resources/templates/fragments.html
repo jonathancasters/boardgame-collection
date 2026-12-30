@@ -68,8 +68,8 @@
     </details>
 </th:block>
 
-<th:block th:fragment="pair(match)">
-    <th scope="row"><span th:text="#{statistics.matches.pair(${names.get(match.one.id)}, ${names.get(match.other.id)})}">Anna and Bram</span> <span class="quiet" th:text="#{statistics.matches.common(${match.gamesInCommon})}">6 games</span></th>
+<th:block th:fragment="pair(match, who)">
+    <th scope="row"><span th:text="${who}">Anna and Bram</span> <span class="quiet" th:text="#{statistics.matches.common(${match.gamesInCommon})}">6 games</span></th>
     <td th:text="#{statistics.matches.points(${numbers.one(match.difference)})}">0.3 points apart</td>
 </th:block>
 

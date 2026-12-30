@@ -27,9 +27,9 @@
         <img alt="" height="32" th:src="@{/icons/icon.svg}" width="32">
         <span th:text="#{app.name}">Board games</span>
     </a>
-    <nav th:if="${me != null and me.isOwner}">
+    <nav th:if="${me != null}">
         <a href="/statistics" th:text="#{nav.statistics}">Statistics</a>
-        <a href="/people" th:text="#{nav.people}">People</a>
+        <a href="/people" th:if="${me.isOwner}" th:text="#{nav.people}">People</a>
     </nav>
 </header>
 <main th:replace="${content}"></main>

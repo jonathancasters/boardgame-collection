@@ -104,6 +104,8 @@ class Statistics(
         }
     }
 
+    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches)
+
     private fun <T> countPlays(who: (Play) -> List<T>): List<Count<T>> =
         plays.flatMap { play -> who(play).map { it to play.details.times } }
             .groupBy({ it.first }, { it.second })
