@@ -28,6 +28,7 @@ class PageAccessTest : AppTest() {
         "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
         "GET /games/{id}/plays/new", "POST /games/{id}/plays",
         "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete",
+        "GET /wishes", "GET /wishes/new", "POST /wishes", "GET /wishes/{id}", "POST /wishes/{id}", "POST /wishes/{id}/delete",
         "GET /qr-codes", "GET /qr-codes/print",
         "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name",
         "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove",

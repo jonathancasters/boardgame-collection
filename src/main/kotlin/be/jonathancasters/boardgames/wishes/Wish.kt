@@ -1,0 +1,92 @@
+package be.jonathancasters.boardgames.wishes
+
+import arrow.core.EitherNel
+import arrow.core.raise.Raise
+import arrow.core.raise.either
+import arrow.core.raise.ensure
+import arrow.core.raise.zipOrAccumulate
+import be.jonathancasters.boardgames.cleanLine
+import be.jonathancasters.boardgames.cleanText
+import be.jonathancasters.boardgames.games.bggIdFrom
+import be.jonathancasters.boardgames.games.optional
+import java.net.URI
+
+enum class Stage { WANTED, ON_ITS_WAY }
+
+/** A game or expansion that is not here yet. It becomes a [be.jonathancasters.boardgames.games.Game] when it arrives. */
+data class Wish(val id: Long, val details: WishDetails)
+
+data class WishDetails(
+    val name: String,
+    val bggId: Int? = null,
+    val baseGameId: Long? = null,
+    val stage: Stage = Stage.WANTED,
+    val expected: String? = null,
+    val note: String? = null,
+    val shops: List<String> = emptyList(),
+    val campaign: CampaignAddress? = null,
+)
+
+/** The part of a Gamefound address that names the campaign, like "awaken-realms/dragon-eclipse". */
+@JvmInline
+value class CampaignAddress(val path: String) {
+    val name get() = path.substringAfter('/')
+    val link get() = "https://gamefound.com/projects/$path"
+
+    companion object {
+        private val address = Regex("^(?:https?://)?(?:www\\.)?gamefound\\.com/(?:[a-z]{2}/)?projects/([\\w-]{1,100}/[\\w-]{1,150})(?:[/?#].*)?$")
+
+        fun from(typed: String): CampaignAddress? = address.find(typed.trim())?.let { CampaignAddress(it.groupValues[1]) }
+    }
+}
+
+/** The form as it was typed, so nothing is lost when something needs a correction. */
+data class WishForm(
+    val name: String = "",
+    val gamefound: String = "",
+    val bgg: String = "",
+    val base: Long? = null,
+    val stage: Stage = Stage.WANTED,
+    val expected: String = "",
+    val shops: String = "",
+    val note: String = "",
+)
+
+enum class WishProblem(val field: String) {
+    NAME_MISSING("name"),
+    NAME_TOO_LONG("name"),
+    GAMEFOUND_INVALID("gamefound"),
+    BGG_INVALID("bgg"),
+    EXPECTED_TOO_LONG("expected"),
+    SHOP_INVALID("shops"),
+    NOTE_TOO_LONG("note"),
+}
+
+/** A wish without a name takes the name of its campaign. */
+fun WishForm.toDetails(campaignName: String?): EitherNel<WishProblem, WishDetails> = either {
+    zipOrAccumulate(
+        { nameFrom(name.cleanLine().ifEmpty { campaignName.orEmpty() }) },
+        { optional(gamefound, WishProblem.GAMEFOUND_INVALID, CampaignAddress::from) },
+        { optional(bgg, WishProblem.BGG_INVALID, ::bggIdFrom) },
+        { optional(expected.cleanLine(), WishProblem.EXPECTED_TOO_LONG) { text -> text.takeIf { it.length <= 50 } } },
+        { shops.lines().filter { it.isNotBlank() }.mapNotNull { optional(it, WishProblem.SHOP_INVALID, ::webAddressFrom) } },
+        { optional(note.cleanText(), WishProblem.NOTE_TOO_LONG) { text -> text.takeIf { it.length <= 1000 } } },
+    ) { name, campaign, bggId, expected, shops, note ->
+        WishDetails(name, bggId, base, stage, expected, note, shops, campaign)
+    }
+}
+
+private fun Raise<WishProblem>.nameFrom(name: String): String {
+    ensure(name.isNotEmpty()) { WishProblem.NAME_MISSING }
+    ensure(name.length <= 150) { WishProblem.NAME_TOO_LONG }
+    return name
+}
+
+private fun webAddressFrom(typed: String): String? {
+    val address = if ("://" in typed) typed else "https://$typed"
+    val uri = runCatching { URI(address) }.getOrNull() ?: return null
+    return address.takeIf { uri.scheme in setOf("http", "https") && '.' in uri.host.orEmpty() && address.length <= 1000 }
+}
+
+/** "https://www.example.com/azul" is shown as "example.com". */
+fun shopName(address: String): String = URI(address).host.removePrefix("www.")

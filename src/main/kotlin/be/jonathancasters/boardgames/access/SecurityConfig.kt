@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.wishes.CAMPAIGN_PICTURES
 import jakarta.servlet.http.HttpServletRequest
 import java.time.Duration
 import org.springframework.context.annotation.Bean
@@ -70,7 +71,7 @@ class SecurityConfig {
             .headers { headers ->
                 headers.referrerPolicy { it.policy(ReferrerPolicy.NO_REFERRER) }
                 headers.contentSecurityPolicy {
-                    it.policyDirectives("default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+                    it.policyDirectives("default-src 'self'; img-src 'self' $CAMPAIGN_PICTURES; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
                 }
             }
             .build()

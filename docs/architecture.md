@@ -19,7 +19,7 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 ## Rules
 
 - Every scenario in the specs has a test that names it with `@Covers`. The build fails when one is missing.
-- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `tour`, `qrcodes`, `language`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
+- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `wishes`, `tour`, `qrcodes`, `language`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
 - Domain types carry the rules: `PersonName` cannot be empty, and only a `Friend` can have an invite.
 - Exceptions are for bugs and a database that is down.
 - One command starts the app and its database. Data is kept when containers are rebuilt.
@@ -29,6 +29,7 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 - All visible text comes from two files: `src/main/resources/messages_nl.properties` (Dutch, the default) and `messages.properties` (English). A test checks that both hold the same texts.
 - Charts are SVG made on the server, without a chart library. Every value is also there as text.
 - Photos are stored in the database, so one backup holds everything. They are made smaller and lose their hidden data before they are stored.
+- The want list asks Gamefound about campaigns through its [public API](https://help.gamefound.com/article/425-gamefound-public-api), which needs no key. Tests use a stand-in for it. Campaign pictures are the only thing a page loads from another website, and only the owner sees them.
 - Secrets come from a local `.env` file that Git ignores. The app refuses to start when one is missing, and names it.
 - The health check shows whether the app can reach its database, without details.
 - Ports are bound to localhost. The public address goes through Cloudflare Tunnel.

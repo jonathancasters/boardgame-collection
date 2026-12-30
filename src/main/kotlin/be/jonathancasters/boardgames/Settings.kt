@@ -10,6 +10,7 @@ data class AppSettings(
     val publicUrl: String,
     val behindTunnel: Boolean,
     val playsCountFrom: LocalDate,
+    val gamefoundUrl: String,
     val owner: OwnerSettings,
 ) {
     val usesHttps get() = publicUrl.startsWith("https://")

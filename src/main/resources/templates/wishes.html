@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{wishes.title}, ~{::main})}">
+<body>
+<main>
+    <div class="heading">
+        <h1 th:text="#{wishes.title}">Want list</h1>
+        <a class="button" href="/wishes/new" th:text="#{games.add}">Add</a>
+    </div>
+    <p class="quiet" th:text="#{wishes.private}">Only you see this.</p>
+
+    <section class="tile" th:if="${wanted.isEmpty() and onTheirWay.isEmpty()}">
+        <h2 th:text="#{wishes.empty.title}">Nothing to wish for?</h2>
+        <p th:text="#{wishes.empty.text}">Add a game, or paste the address of a Gamefound campaign.</p>
+    </section>
+
+    <section th:unless="${onTheirWay.isEmpty()}">
+        <h2 class="shelf-name" th:text="#{wishes.ON_ITS_WAY}">On its way</h2>
+        <th:block th:each="wish : ${onTheirWay}" th:insert="~{fragments :: wish(${wish}, false)}"></th:block>
+    </section>
+    <section th:unless="${wanted.isEmpty()}">
+        <h2 class="shelf-name" th:text="#{wishes.WANTED}">Still to find</h2>
+        <th:block th:each="wish : ${wanted}" th:insert="~{fragments :: wish(${wish}, true)}"></th:block>
+    </section>
+</main>
+</body>
+</html>

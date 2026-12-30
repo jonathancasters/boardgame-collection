@@ -408,6 +408,15 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .steps i { width: .625rem; height: .625rem; border-radius: 50%; background: var(--field-edge); opacity: .4; }
 .steps .reached { background: var(--main); opacity: 1; }
 
+/* Want list */
+.wish > img { float: right; width: 6.5rem; height: 6.5rem; margin: 0 0 .5rem .875rem; border-radius: 12px; object-fit: cover; }
+.wish h3 { margin: 0; font: 600 1.25rem/1.25 Fraunces, Georgia, serif; overflow-wrap: anywhere; }
+.wish p { margin-bottom: .375rem; }
+.wish .note { white-space: pre-line; }
+.wish .links { display: flex; flex-wrap: wrap; gap: 0 1rem; clear: both; }
+.wish .links a { padding-block: .375rem; }
+.wish .buttons { margin: .25rem 0 -.5rem; }
+
 /* Statistics */
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
 .glance div { padding: .75rem 1rem; border-radius: var(--radius); background: var(--tile); box-shadow: 0 var(--press) 0 var(--edge); }

@@ -44,6 +44,7 @@
             <legend th:text="#{game.tags}">Good for</legend>
             <label class="chip" th:each="tag : ${tags}"><input name="tags" th:checked="${#sets.contains(form.tags, tag.id)}" th:value="${tag.id}" type="checkbox"><span th:text="${tag.name}">Family</span></label>
         </fieldset>
+        <input name="wish" th:if="${form.wish}" th:value="${form.wish}" type="hidden">
         <button th:text="#{form.save}">Save</button>
     </form>
 

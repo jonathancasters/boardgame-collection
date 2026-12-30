@@ -8,6 +8,7 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
+import be.jonathancasters.boardgames.wishes.Wishes
 import jakarta.servlet.http.HttpServletResponse
 import java.text.Collator
 import java.util.Locale
@@ -28,6 +29,7 @@ class GamesController(
     private val people: People,
     private val gamePage: GamePage,
     private val tour: Tour,
+    private val wishes: Wishes,
 ) {
 
     @GetMapping("/")
@@ -74,16 +76,16 @@ class GamesController(
     }
 
     @GetMapping("/games/new")
-    fun newGame(model: Model, locale: Locale): String =
-        showForm(GameForm(), null, null, emptyList(), model, locale)
+    fun newGame(@RequestParam wish: Long?, model: Model, locale: Locale): String =
+        showForm(formFor(wish), null, null, emptyList(), model, locale)
 
     @PostMapping("/games")
     fun addGame(form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
         save(form, null, null, model, locale, response)
 
     @GetMapping("/games/{id}/expansions/new")
-    fun newExpansion(@PathVariable id: Long, model: Model, locale: Locale): String =
-        showForm(GameForm(), null, baseGame(id), emptyList(), model, locale)
+    fun newExpansion(@PathVariable id: Long, @RequestParam wish: Long?, model: Model, locale: Locale): String =
+        showForm(formFor(wish), null, baseGame(id), emptyList(), model, locale)
 
     @PostMapping("/games/{id}/expansions")
     fun addExpansion(@PathVariable id: Long, form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
@@ -145,7 +147,10 @@ class GamesController(
                     response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
                     showForm(form, game, base, problems, model, locale)
                 },
-                { id -> goTo("/games/$id") },
+                { id ->
+                    form.wish?.let(wishes::remove)
+                    goTo("/games/$id")
+                },
             )
 
     private fun withoutDeletedLabels(form: GameForm) = form.copy(
@@ -162,6 +167,10 @@ class GamesController(
         model.addAttribute("ownedExpansions", game?.let { games.expansionsOf(it.id).count(Game::isInCollection) } ?: 0)
         return "game-form"
     }
+
+    /** What is known about a wish does not have to be typed again when it arrives. */
+    private fun formFor(wish: Long?): GameForm =
+        wish?.let(wishes::find)?.let { GameForm(name = it.details.name, bgg = it.details.bggId?.toString().orEmpty(), wish = it.id) } ?: GameForm()
 
     private fun formOf(details: GameDetails, locale: Locale) = GameForm(
         name = details.name,

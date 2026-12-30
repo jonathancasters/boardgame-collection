@@ -79,6 +79,30 @@
     <span aria-hidden="true" class="picture initials" th:case="'Initials'" th:classappend="'colour-' + ${picture.number % 8}" th:text="${picture.text}">AP</span>
 </th:block>
 
+<article class="tile wish" th:fragment="wish(wish, isWanted)">
+    <img alt="" loading="lazy" th:if="${wish.campaign?.picture}" th:src="${wish.campaign.picture}">
+    <h3 th:text="${wish.name}">Dragon Eclipse</h3>
+    <p class="quiet" th:if="${wish.base}" th:text="#{wishes.expansion-of(${wish.base.name})}">Expansion of Azul</p>
+    <p th:if="${wish.expected}"><span class="label" th:text="#{wishes.expected(${wish.expected})}">Expected in spring 2027</span></p>
+    <p th:if="${wish.campaign}">
+        <a rel="noopener" target="_blank" th:href="${wish.campaign.link}">Gamefound</a>
+        <span class="quiet" th:if="${wish.campaign.maker}" th:text="#{wishes.campaign.by(${wish.campaign.maker})}">by Awaken Realms</span>
+        <span class="label" th:if="${wish.campaign.daysLeft != null}" th:text="${wish.campaign.daysLeft == 0} ? #{wishes.campaign.today} : (${wish.campaign.daysLeft == 1} ? #{wishes.campaign.tomorrow} : #{wishes.campaign.days(${wish.campaign.daysLeft}, ${#temporals.format(wish.campaign.ends, 'd MMMM', #locale)})})">5 days left, until 4 January</span>
+        <span class="quiet" th:if="${wish.campaign.daysLeft == null and wish.campaign.ends != null}" th:text="#{wishes.campaign.ended(${#temporals.format(wish.campaign.ends, 'd MMMM yyyy', #locale)})}">Ended on 4 January 2027</span>
+        <span class="quiet" th:unless="${wish.campaign.isKnown}" th:text="#{wishes.campaign.unknown}">No details yet.</span>
+    </p>
+    <p class="note" th:if="${wish.note}" th:text="${wish.note}">With the metal coins.</p>
+    <p class="links">
+        <a rel="noopener" target="_blank" th:href="${wish.bgg}" th:text="${wish.isOnBgg} ? 'BoardGameGeek' : #{wishes.bgg.search}">BoardGameGeek</a>
+        <a rel="noopener" target="_blank" th:each="shop : ${wish.shops}" th:href="${shop.address}" th:text="${shop.name}">example.com</a>
+        <a rel="noopener" target="_blank" th:href="${wish.comparison}" th:if="${isWanted}" th:text="#{wishes.compare}">Compare prices</a>
+    </p>
+    <p class="buttons">
+        <a class="button second" th:href="${wish.base} ? @{/games/{id}/expansions/new(id=${wish.base?.id},wish=${wish.id})} : @{/games/new(wish=${wish.id})}" th:text="#{wishes.arrived}">It’s here!</a>
+        <a th:attr="aria-label=#{game.edit.of(${wish.name})}" th:href="@{/wishes/{id}(id=${wish.id})}" th:text="#{game.edit}">Change</a>
+    </p>
+</article>
+
 <!-- One row of a bar chart -->
 <th:block th:fragment="amount(name, number, most, text)"><span th:text="${name}">Azul</span><svg aria-hidden="true"><rect height="100%" rx="4" th:width="|${number * 100.0 / most}%|"/></svg><b th:text="${text}">12</b></th:block>
 </body>

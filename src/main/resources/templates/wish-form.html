@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${wish == null} ? #{wish.new} : ${wish.details.name}, ~{::main})}">
+<body>
+<main>
+    <p><a href="/wishes" th:text="#{wish.back}">Back to the want list</a></p>
+    <h1 th:text="${wish == null} ? #{wish.new} : ${wish.details.name}">Add to the want list</h1>
+    <p th:if="${wish == null}" th:text="#{wish.text}">A name or the address of a Gamefound campaign is enough.</p>
+    <form class="tile" method="post" novalidate th:action="${wish == null} ? @{/wishes} : @{/wishes/{id}(id=${wish.id})}">
+        <label for="name" th:text="#{form.name}">name</label>
+        <p class="problem" id="name-problem" role="alert" th:if="${problems['name']}" th:text="#{wish.problem.__${problems['name']}__}">Check this.</p>
+        <input aria-describedby="name-problem name-help" autocomplete="off" id="name" maxlength="150" name="name" th:aria-invalid="${problems['name'] != null}" th:value="${form.name}" type="text">
+        <label for="gamefound" th:text="#{wish.gamefound}">gamefound</label>
+        <p class="problem" id="gamefound-problem" role="alert" th:if="${problems['gamefound']}" th:text="#{wish.problem.__${problems['gamefound']}__}">Check this.</p>
+        <input aria-describedby="gamefound-problem gamefound-help" autocomplete="off" id="gamefound" maxlength="400" name="gamefound" th:aria-invalid="${problems['gamefound'] != null}" th:value="${form.gamefound}" type="text" autocapitalize="none" inputmode="url" placeholder="https://gamefound.com/projects/…">
+        <p class="quiet" id="gamefound-help" th:text="#{wish.gamefound.help}">Help</p>
+        <label for="bgg" th:text="#{form.bgg}">bgg</label>
+        <p class="problem" id="bgg-problem" role="alert" th:if="${problems['bgg']}" th:text="#{wish.problem.__${problems['bgg']}__}">Check this.</p>
+        <input aria-describedby="bgg-problem bgg-help" autocomplete="off" id="bgg" maxlength="400" name="bgg" th:aria-invalid="${problems['bgg'] != null}" th:value="${form.bgg}" type="text" autocapitalize="none">
+        <label for="base" th:text="#{wish.base}">Expansion of</label>
+        <select id="base" name="base">
+            <option th:text="#{wish.base.none}" value="">It is a game of its own</option>
+            <option th:each="game : ${baseGames}" th:selected="${game.id == form.base}" th:text="${game.name}" th:value="${game.id}">Azul</option>
+        </select>
+        <fieldset>
+            <legend th:text="#{wish.stage}">How far is it?</legend>
+            <label class="chip" th:each="stage : ${T(be.jonathancasters.boardgames.wishes.Stage).values()}"><input name="stage" th:checked="${stage == form.stage}" th:value="${stage}" type="radio"><span th:text="#{wishes.__${stage}__}">Still to find</span></label>
+        </fieldset>
+        <label for="expected" th:text="#{wish.expected}">expected</label>
+        <p class="problem" id="expected-problem" role="alert" th:if="${problems['expected']}" th:text="#{wish.problem.__${problems['expected']}__}">Check this.</p>
+        <input aria-describedby="expected-problem expected-help" autocomplete="off" id="expected" maxlength="50" name="expected" th:aria-invalid="${problems['expected'] != null}" th:value="${form.expected}" type="text" th:placeholder="#{wish.expected.example}">
+        <label for="shops" th:text="#{wish.shops}">shops</label>
+        <p class="problem" id="shops-problem" role="alert" th:if="${problems['shops']}" th:text="#{wish.problem.__${problems['shops']}__}">Check this.</p>
+        <textarea aria-describedby="shops-problem shops-help" id="shops" maxlength="10000" name="shops" rows="2" th:aria-invalid="${problems['shops'] != null}" th:text="${form.shops}" autocapitalize="none" placeholder="https://…"></textarea>
+        <p class="quiet" id="shops-help" th:text="#{wish.shops.help}">Help</p>
+        <label for="note" th:text="#{wish.note}">note</label>
+        <p class="problem" id="note-problem" role="alert" th:if="${problems['note']}" th:text="#{wish.problem.__${problems['note']}__}">Check this.</p>
+        <textarea aria-describedby="note-problem note-help" id="note" maxlength="1000" name="note" rows="2" th:aria-invalid="${problems['note'] != null}" th:text="${form.note}"></textarea>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+    <form method="post" th:action="@{/wishes/{id}/delete(id=${wish.id})}" th:if="${wish != null}">
+        <details>
+            <summary th:text="#{wish.delete}">Remove from the list</summary>
+            <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+        </details>
+    </form>
+</main>
+</body>
+</html>

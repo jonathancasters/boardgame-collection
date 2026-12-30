@@ -63,6 +63,7 @@ class TestClockConfig {
         "app.public-url=https://games.example.com",
         "app.behind-tunnel=true",
         "app.plays-count-from=2027-01-01",
+        "app.campaigns-refresh=-",
     ],
 )
 @AutoConfigureMockMvc
@@ -79,7 +80,7 @@ abstract class AppTest {
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("wishes", "campaigns", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 
@@ -118,6 +119,7 @@ abstract class AppTest {
         fun database(registry: DynamicPropertyRegistry) {
             registry.add("spring.datasource.url") { runningDatabase?.let { "$it?currentSchema=$schema" } ?: container.jdbcUrl }
             if (runningDatabase != null) registry.add("spring.flyway.default-schema") { schema }
+            registry.add("app.gamefound-url") { FakeGamefound.address }
             registry.add("spring.datasource.username") { if (runningDatabase != null) "postgres" else container.username }
             registry.add("spring.datasource.password") { if (runningDatabase != null) "postgres" else container.password }
         }

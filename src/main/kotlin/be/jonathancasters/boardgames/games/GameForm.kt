@@ -19,6 +19,8 @@ data class GameForm(
     val complexity: String = "",
     val bgg: String = "",
     val tags: Set<Long> = emptySet(),
+    /** The wish that came true with this game. */
+    val wish: Long? = null,
 )
 
 enum class GameProblem(val field: String) {
