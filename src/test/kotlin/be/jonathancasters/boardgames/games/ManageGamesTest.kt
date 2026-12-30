@@ -32,13 +32,14 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
-    @Covers("game-collection / Players the wrong way round")
+    @Covers("game-collection / Players the wrong way round", "game-collection / Playtime the wrong way round")
     fun `keeps what was typed when something needs a correction`() {
         val page = browser.post(
-            "/games", "name" to "Azul", "mechanic" to "${mechanic()}", "minPlayers" to "5", "maxPlayers" to "2", "playtime" to "45",
+            "/games", "name" to "Azul", "mechanic" to "${mechanic()}", "minPlayers" to "5", "maxPlayers" to "2", "minPlaytime" to "80", "maxPlaytime" to "40",
         ).contentAsString
         assertContains(page, "The first number can’t be higher")
-        listOf("Azul", "5", "2", "45").forEach { assertContains(page, "value=\"$it\"") }
+        assertContains(page, "The shortest playtime can’t be longer")
+        listOf("Azul", "5", "2", "80", "40").forEach { assertContains(page, "value=\"$it\"") }
         assertEquals(0, games.all().size)
     }
 
@@ -56,17 +57,21 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / From and up to", "game-collection / One number")
     fun `the page of a game shows what was filled in`() {
-        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, tagIds = setOf(tag("Family"))))
-        val page = browser.get("/games/$azul").contentAsString
-        listOf("2–4", "45 min", "Tile placement", "Family").forEach { assertContains(page, "<dd>$it</dd>") }
+        fun pageOf(name: String, vararg fields: Pair<String, String>): String =
+            browser.get(browser.post("/games", "name" to name, "mechanic" to "${mechanic()}", *fields).redirectedUrl!!).contentAsString
+        val page = pageOf("Everdell", "minPlayers" to "1", "maxPlayers" to "4", "minPlaytime" to "40", "maxPlaytime" to "80", "tags" to "${tag("Family")}")
+        listOf("1–4", "40–80 min", "Tile placement", "Family").forEach { assertContains(page, "<dd>$it</dd>") }
+        assertContains(pageOf("Azul", "minPlaytime" to "45"), "<dd>45 min</dd>")
+        assertContains(pageOf("Root", "maxPlaytime" to "1200"), "<dd>1200 min</dd>")
     }
 
     @Test
     fun `a game can be changed without retyping it`() {
-        val azul = game(GameDetails("Azul", players = 2..4, playtimeMinutes = 45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
+        val azul = game(GameDetails("Azul", players = 2..4, playtime = 30..45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString
-        listOf("Azul", "2", "4", "45", "1.76", "230802").forEach { assertContains(form, "value=\"$it\"") }
+        listOf("Azul", "2", "4", "30", "45", "1.76", "230802").forEach { assertContains(form, "value=\"$it\"") }
         fun isChosen(id: Long) = Regex("<(?:input|option)[^>]*>").findAll(form).map { it.value }.any { "value=\"$id\"" in it && Regex("checked|selected").containsMatchIn(it) }
         assertTrue(isChosen(mechanic()) && isChosen(tag("Family")))
         assertFalse(isChosen(tag("Party")))

@@ -16,7 +16,8 @@ data class GameForm(
     val mechanic: String = "",
     val minPlayers: String = "",
     val maxPlayers: String = "",
-    val playtime: String = "",
+    val minPlaytime: String = "",
+    val maxPlaytime: String = "",
     val complexity: String = "",
     val bgg: String = "",
     val tags: Set<Long> = emptySet(),
@@ -34,6 +35,7 @@ enum class GameProblem(val field: String) {
     PLAYERS_INCOMPLETE("players"),
     PLAYERS_REVERSED("players"),
     PLAYTIME_INVALID("playtime"),
+    PLAYTIME_REVERSED("playtime"),
     COMPLEXITY_INVALID("complexity"),
     BGG_INVALID("bgg"),
     BGG_TAKEN("bgg"),
@@ -46,7 +48,7 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
         { nameFrom(name) },
         { mechanicFrom(mechanic, isRequired = !isExpansion) },
         { playersFrom(minPlayers, maxPlayers) },
-        { optional(playtime, GameProblem.PLAYTIME_INVALID) { it.toIntOrNull()?.takeIf { minutes -> minutes in 1..6000 } } },
+        { playtimeFrom(minPlaytime, maxPlaytime) },
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
     ) { name, mechanic, players, playtime, complexity, bggId ->
@@ -74,6 +76,19 @@ private fun Raise<GameProblem>.playersFrom(typedFewest: String, typedMost: Strin
     ensure(fewest != null && most != null) { GameProblem.PLAYERS_INCOMPLETE }
     ensure(fewest <= most) { GameProblem.PLAYERS_REVERSED }
     return fewest..most
+}
+
+/** One number is enough, and then it always takes that long. */
+private fun Raise<GameProblem>.playtimeFrom(typedShortest: String, typedLongest: String): IntRange? {
+    fun minutes(typed: String) =
+        optional(typed, GameProblem.PLAYTIME_INVALID) { it.toIntOrNull()?.takeIf { minutes -> minutes in 1..6000 } }
+
+    val shortest = minutes(typedShortest)
+    val longest = minutes(typedLongest)
+    val from = shortest ?: longest ?: return null
+    val to = longest ?: from
+    ensure(from <= to) { GameProblem.PLAYTIME_REVERSED }
+    return from..to
 }
 
 private val complexityNotation = Regex("\\d(?:[.,]\\d{1,2})?")

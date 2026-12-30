@@ -29,7 +29,7 @@ class SuggestionsTest {
     private val cato = Friend(4, "Cato", null)
     private val today = LocalDate.of(2027, 6, 15)
 
-    private fun game(name: String, players: IntRange? = 1..8, mechanic: Long = WORKERS, minutes: Int? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
+    private fun game(name: String, players: IntRange? = 1..8, mechanic: Long = WORKERS, minutes: IntRange? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
         Game(name.hashCode().toLong(), name, base?.id, status, GameDetails(name, mechanic, players, minutes, complexity?.toBigDecimal(), tagIds = tags))
 
     private val azul = game("Azul")
@@ -76,11 +76,11 @@ class SuggestionsTest {
     }
 
     @Test
-    @Covers("game-suggestions / Short evening")
+    @Covers("game-suggestions / Short evening", "game-suggestions / Might take too long")
     fun `keeps to the time and complexity that were asked`() {
         val games = listOf(
-            game("Azul", minutes = 60, complexity = "3"), game("Root", minutes = 61, complexity = "3"), game("Brass", minutes = 60, complexity = "3.1"),
-            game("Coup", minutes = null, complexity = "1"), game("Skull", minutes = 15, complexity = null), game("Arcs", minutes = 90),
+            game("Azul", minutes = 30..60, complexity = "3"), game("Root", minutes = 45..61, complexity = "3"), game("Brass", minutes = 60..60, complexity = "3.1"),
+            game("Coup", minutes = null, complexity = "1"), game("Skull", minutes = 15..15, complexity = null), game("Arcs", minutes = 90..90),
         )
         val short = suggest(Table(listOf(anna), minutes = 60, hardest = ComplexityLevel.NORMAL), games)
         assertEquals(listOf("Azul"), short.names)

@@ -73,7 +73,7 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
         val players = (listOf(game) + expansions[game.id].orEmpty()).mapNotNull { it.details.players }
         val answers = listOfNotNull(
             if (players.any { table.size in it }) true else if (game.details.players == null) null else false,
-            table.minutes.let { most -> if (most == null) true else game.details.playtimeMinutes?.let { it <= most } },
+            table.minutes.let { most -> if (most == null) true else game.details.playtime?.let { it.last <= most } },
             table.hardest.let { hardest -> if (hardest == null) true else game.level?.let { it <= hardest } },
         )
         return if (false in answers) Suits.NO else if (answers.size < 3) Suits.UNKNOWN else Suits.YES

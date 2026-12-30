@@ -25,7 +25,8 @@ data class GameDetails(
     val name: String,
     val mechanicId: Long? = null,
     val players: IntRange? = null,
-    val playtimeMinutes: Int? = null,
+    /** In minutes. */
+    val playtime: IntRange? = null,
     val complexity: BigDecimal? = null,
     val bggId: Int? = null,
     val tagIds: Set<Long> = emptySet(),

@@ -52,7 +52,7 @@ class GameView(
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
-    val playtime = game.details.playtimeMinutes
+    val playtime = game.details.playtime?.let { if (it.first == it.last) "${it.first}" else "${it.first}–${it.last}" }
     val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level
     val bggAddress = game.details.bggId?.let { bggAddress(it, isExpansion) }

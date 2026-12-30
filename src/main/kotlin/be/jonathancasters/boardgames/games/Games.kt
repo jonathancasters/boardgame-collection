@@ -85,8 +85,8 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     private fun insert(details: GameDetails, baseGameId: Long?): Long =
         db.sql(
             """
-            insert into games (base_game_id, name, mechanic_id, min_players, max_players, playtime_minutes, complexity, bgg_id, created_at)
-            values (:base, :name, :mechanic, :min, :max, :playtime, :complexity, :bgg, :now) returning id
+            insert into games (base_game_id, name, mechanic_id, min_players, max_players, min_playtime, max_playtime, complexity, bgg_id, created_at)
+            values (:base, :name, :mechanic, :min, :max, :shortest, :longest, :complexity, :bgg, :now) returning id
             """,
         ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
 
@@ -94,7 +94,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         db.sql(
             """
             update games set name = :name, mechanic_id = :mechanic, min_players = :min, max_players = :max,
-                playtime_minutes = :playtime, complexity = :complexity, bgg_id = :bgg
+                min_playtime = :shortest, max_playtime = :longest, complexity = :complexity, bgg_id = :bgg
             where id = :id
             """,
         ).details(details).param("id", id).update()
@@ -128,7 +128,8 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         .param("mechanic", details.mechanicId)
         .param("min", details.players?.first)
         .param("max", details.players?.last)
-        .param("playtime", details.playtimeMinutes)
+        .param("shortest", details.playtime?.first)
+        .param("longest", details.playtime?.last)
         .param("complexity", details.complexity)
         .param("bgg", details.bggId)
 
@@ -137,6 +138,8 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         fun int(column: String) = row.getInt(column).takeUnless { row.wasNull() }
         val fewest = int("min_players")
         val most = int("max_players")
+        val shortest = int("min_playtime")
+        val longest = int("max_playtime")
         return Game(
             id = row.getLong("id"),
             code = row.getString("code"),
@@ -146,7 +149,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
                 name = row.getString("name"),
                 mechanicId = long("mechanic_id"),
                 players = if (fewest != null && most != null) fewest..most else null,
-                playtimeMinutes = int("playtime_minutes"),
+                playtime = shortest?.let { it..longest!! },
                 complexity = row.getBigDecimal("complexity"),
                 bggId = int("bgg_id"),
                 tagIds = (row.getArray("tag_ids").array as Array<*>).map { it as Long }.toSet(),
