@@ -149,7 +149,7 @@
             </tbody>
         </table>
         <th:block th:unless="${statistics.mechanics.isEmpty()}">
-            <h3 th:text="#{labels.MECHANICS}">Main mechanics</h3>
+            <h3 th:text="#{statistics.mechanics}">Main mechanics</h3>
             <ul class="amounts"><li th:each="mechanic : ${statistics.mechanics}"><th:block th:replace="~{fragments :: amount(${mechanicNames.get(mechanic.of)}, ${mechanic.number}, ${statistics.mechanics[0].number}, ${mechanic.number})}"></th:block></li></ul>
         </th:block>
     </section>
