@@ -247,6 +247,9 @@ footer [aria-pressed=true] { color: var(--ink); font-weight: 800; }
 .heading .button { min-height: 44px; padding: .5rem 1rem; }
 
 /* Filters */
+/* Always dark on white, also in the evening, because many cameras cannot read it the other way around */
+.scan { margin-bottom: 1rem; }
+.scan svg { display: block; width: 100%; max-width: 20rem; margin: 0 auto; border-radius: .75rem; background: #fff; fill: #000; }
 .filters details { margin: -.25rem 0 1rem; }
 .extra { margin: 0 0 1.25rem; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 1rem; align-items: end; }

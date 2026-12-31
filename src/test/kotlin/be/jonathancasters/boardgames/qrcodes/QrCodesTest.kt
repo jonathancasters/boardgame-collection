@@ -63,6 +63,25 @@ class QrCodesTest : AppTest() {
     }
 
     @Test
+    @Covers("access-control / Friend next to the owner", "access-control / Code of a replaced link")
+    fun `a friend scans their invite from the phone of the owner`() {
+        val (owner, anna) = ownerBrowser() to friend("Anna")
+        fun code() = printedAddresses(owner.get("/people/${anna.id}").contentAsString).single().removePrefix("https://games.example.com")
+        val first = code()
+        val phone = browser()
+        assertContains(phone.get(first).contentAsString, "Continue as Anna")
+        phone.post(first)
+        assertContains(phone.get("/").contentAsString, "Menu of Anna")
+
+        owner.post("/people/${anna.id}/invite")
+        assertEquals(404, browser().get(first).status)
+        assertContains(browser().get(code()).contentAsString, "Continue as Anna")
+
+        owner.post("/people/${anna.id}/invite/remove")
+        assertFalse("class=\"scan\"" in owner.get("/people/${anna.id}").contentAsString)
+    }
+
+    @Test
     fun `expansions and sold games have no code to print`() {
         expansion(game("Everdell"), "Pearlbrook")
         games.setStatus(game("Root"), Status.SOLD, withExpansions = false)

@@ -12,6 +12,11 @@
         <label class="hidden" for="link" th:text="#{person.link.title}">Invite link</label>
         <input id="link" readonly th:value="${person.link}" type="text">
         <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+        <details class="scan">
+            <summary th:text="#{person.code.title}">Show as a QR code</summary>
+            <p th:text="#{person.code.text(${person.name})}">Let Anna scan this.</p>
+            <svg role="img" shape-rendering="crispEdges" th:attr="viewBox=${code.viewBox},aria-label=#{person.code.label(${person.name})}"><path th:attr="d=${code.path}"></path></svg>
+        </details>
         <p class="quiet" th:if="${person.lastUsedAt == null}" th:text="#{people.link-unused}">Not used yet</p>
         <p class="quiet" th:if="${person.lastUsedAt != null}" th:text="#{person.link.last-used(${#temporals.format(person.lastUsedAt, 'd MMMM yyyy, HH:mm', #locale)})}">Last used to sign in</p>
         <details>
