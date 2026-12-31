@@ -5,6 +5,7 @@ import arrow.core.raise.either
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invite
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.qrcodes.QrCode
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
@@ -112,7 +113,9 @@ class PeopleController(
     }
 
     private fun showPerson(person: Person, model: Model): String {
-        model.addAttribute("person", view(person, invites.of(person.id)))
+        val view = view(person, invites.of(person.id))
+        model.addAttribute("person", view)
+        model.addAttribute("code", view.link?.let(QrCode::of))
         model.addAttribute("ratings", (person as? Friend)?.let(ratings::countOf) ?: 0)
         return "person"
     }

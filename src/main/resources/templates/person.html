@@ -11,7 +11,18 @@
         <p th:text="#{person.link.text(${person.name})}">Send this link to Anna.</p>
         <label class="hidden" for="link" th:text="#{person.link.title}">Invite link</label>
         <input id="link" readonly th:value="${person.link}" type="text">
-        <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+        <div class="buttons">
+            <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+            <button class="second" data-dialog="code-dialog" th:text="#{person.code.show}" type="button">Show QR code</button>
+        </div>
+        <dialog aria-labelledby="code-dialog-title" class="scan" id="code-dialog">
+            <svg role="img" shape-rendering="crispEdges" th:attr="viewBox=${code.viewBox},aria-label=#{person.code.label(${person.name})}"><path th:attr="d=${code.path}"></path></svg>
+            <div>
+                <h2 id="code-dialog-title" th:text="#{person.code.title(${person.name})}">Invite for Anna</h2>
+                <p th:text="#{person.code.text}">Scan this with the camera of your phone.</p>
+                <button data-close th:text="#{person.code.close}" type="button">Close</button>
+            </div>
+        </dialog>
         <p class="quiet" th:if="${person.lastUsedAt == null}" th:text="#{people.link-unused}">Not used yet</p>
         <p class="quiet" th:if="${person.lastUsedAt != null}" th:text="#{person.link.last-used(${#temporals.format(person.lastUsedAt, 'd MMMM yyyy, HH:mm', #locale)})}">Last used to sign in</p>
         <details>

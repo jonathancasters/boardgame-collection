@@ -396,6 +396,16 @@ dialog .bottom { position: sticky; bottom: -.75rem; margin: 0 -1.125rem -.75rem;
 .photo-picker:focus-within { outline: 3px solid var(--main); outline-offset: 3px; }
 .photo-picker + .quiet { margin: .25rem 0 .75rem; font-size: .875rem; }
 dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
+/* Always dark on white, also in the evening, because many cameras cannot read it the other way around */
+.scan { max-width: 24rem; text-align: center; }
+.scan svg { width: min(100%, 100dvh - 17rem); min-width: 12rem; border-radius: .75rem; background: #fff; fill: #000; }
+.scan h2 { margin-top: .5rem; }
+/* On a phone that lies on its side */
+@media (max-height: 30rem) and (min-width: 34rem) {
+    .scan { max-width: 40rem; }
+    .scan[open] { display: flex; align-items: center; gap: 1.25rem; text-align: left; }
+    .scan svg { flex: none; width: calc(100dvh - 5rem); }
+}
 .when { margin: 0 0 1rem; }
 .felt { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
 .felt legend { font-size: .9375rem; }
