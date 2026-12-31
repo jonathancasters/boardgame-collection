@@ -2,7 +2,7 @@
 
 ## Context
 
-The public address is expected to be `games.jonathancasters.be`.
+The public address is expected to be `an address of the owner`.
 
 ## Goals / Non-Goals
 

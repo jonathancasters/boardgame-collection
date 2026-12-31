@@ -1,5 +1,7 @@
 .env
 secrets/
+# How your own server is reached, see docs/setup.md
+compose.override.yaml
 .gradle/
 build/
 .kotlin/

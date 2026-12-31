@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
         exitProcess(1)
     }
     SpringApplication(Application::class.java).apply {
-        if (settings["BEHIND_TUNNEL"] == "true") {
+        if (settings["BEHIND_PROXY"] == "true") {
             setDefaultProperties(mapOf("server.forward-headers-strategy" to "native"))
         }
     }.run(*args)

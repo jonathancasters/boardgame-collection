@@ -83,21 +83,21 @@ class ReturnAddressTest {
 
 class VisitorsTest {
     @Test
-    fun `believes the Cloudflare address only behind the tunnel`() {
-        assertEquals("203.0.113.7", visitorKey("172.18.0.2", "203.0.113.7", behindTunnel = true))
-        assertEquals("172.18.0.2", visitorKey("172.18.0.2", "203.0.113.7", behindTunnel = false))
-        assertEquals("172.18.0.2", visitorKey("172.18.0.2", "not an address", behindTunnel = true))
+    fun `believes the reported address only behind a proxy`() {
+        assertEquals("203.0.113.7", visitorKey("172.18.0.2", "203.0.113.7", behindProxy = true))
+        assertEquals("172.18.0.2", visitorKey("172.18.0.2", "203.0.113.7", behindProxy = false))
+        assertEquals("172.18.0.2", visitorKey("172.18.0.2", "not an address", behindProxy = true))
     }
 
     @Test
     fun `counts one IPv6 network as one visitor`() {
         assertEquals(
-            visitorKey("::1", "2001:db8:1:2::1", behindTunnel = true),
-            visitorKey("::1", "2001:db8:1:2:ffff::9", behindTunnel = true),
+            visitorKey("::1", "2001:db8:1:2::1", behindProxy = true),
+            visitorKey("::1", "2001:db8:1:2:ffff::9", behindProxy = true),
         )
         assertNotEquals(
-            visitorKey("::1", "2001:db8:1:2::1", behindTunnel = true),
-            visitorKey("::1", "2001:db8:1:3::1", behindTunnel = true),
+            visitorKey("::1", "2001:db8:1:2::1", behindProxy = true),
+            visitorKey("::1", "2001:db8:1:3::1", behindProxy = true),
         )
     }
 }

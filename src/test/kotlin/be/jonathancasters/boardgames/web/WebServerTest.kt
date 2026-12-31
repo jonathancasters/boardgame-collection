@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 /** What only the real web server shows: error pages, and the token behind every form. */
 @SpringBootTest(
     webEnvironment = RANDOM_PORT,
-    properties = ["app.owner.username=x", "app.owner.password=x", "app.owner.name=Jonathan", "app.public-url=http://localhost", "app.behind-tunnel=false"],
+    properties = ["app.owner.username=x", "app.owner.password=x", "app.owner.name=Jonathan", "app.public-url=http://localhost", "app.behind-proxy=false"],
 )
 class WebServerTest : AppTest() {
     @LocalServerPort

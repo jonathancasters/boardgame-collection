@@ -38,7 +38,7 @@ class SignInController(
         request: HttpServletRequest,
         response: HttpServletResponse,
     ): Any {
-        val visitor = visitorKey(request.remoteAddr, request.getHeader("CF-Connecting-IP"), settings.behindTunnel)
+        val visitor = visitorKey(request.remoteAddr, request.getHeader(settings.visitorHeader), settings.behindProxy)
         return ownerLogin.signIn(visitor, username, password).fold(
             { problem ->
                 response.status = when (problem) {

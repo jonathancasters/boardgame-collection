@@ -34,7 +34,7 @@ server/secrets.sh       # makes the passwords, in a folder that Git ignores
 docker compose up --build --watch
 ```
 
-Open <http://localhost:8080> and sign in through "I'm the owner". To put it online, see [docs/server.md](docs/server.md).
+Open <http://localhost:8080> and sign in through "I'm the owner". To put it online for your own collection, see [docs/setup.md](docs/setup.md).
 
 ### Changing the texts
 
