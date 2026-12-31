@@ -8,6 +8,9 @@ folder="${BACKUP_FOLDER:-$HOME/boardgames-backups}"
 file="$folder/boardgames-$(date +%Y-%m-%d-%H%M%S).dump"
 mkdir -p "$folder"
 trap 'rm -f "$file.part"' EXIT
+# One at a time, because they share the scratch database
+exec 8> "$folder/.lock"
+flock -w 3600 8
 
 in_db() { docker compose exec -T db "$@" < "${input:-/dev/null}"; }
 
