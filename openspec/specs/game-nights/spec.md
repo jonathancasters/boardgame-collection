@@ -1,0 +1,99 @@
+# game-nights Specification
+
+## Purpose
+
+Plan an evening with friends: who comes, what they want to play most, and until when it takes.
+
+## Requirements
+
+### Requirement: Plan a game night
+The system SHALL let the owner plan a game night with a day that is not over and at least one invited friend. A time, a place and a note are optional. The owner can change and cancel it. When the day changes, everybody is asked again if they come.
+
+#### Scenario: Friday at my place
+- **WHEN** the owner plans Friday at 20:00 and invites Anna and Bram
+- **THEN** all three see it on top of the shelf and in their list of game nights, and Cato does not
+
+#### Scenario: Forgot something
+- **WHEN** the owner chooses yesterday, or invites nobody
+- **THEN** the app says what is wrong, and keeps the rest that was filled in
+
+#### Scenario: Another day
+- **WHEN** Anna said yes, and the owner moves the evening to Saturday
+- **THEN** Anna is asked again
+
+#### Scenario: Cancelled
+- **WHEN** the owner cancels it
+- **THEN** nobody sees it any more
+
+### Requirement: Say if you come
+The system SHALL let invited friends answer yes, maybe or no, and change that until the day is over. Everyone who is invited sees who else is invited and what they answered. A friend who is not invited cannot open the evening.
+
+#### Scenario: Anna comes
+- **WHEN** Anna answers yes
+- **THEN** the owner and Bram see that she comes
+
+#### Scenario: Not invited
+- **WHEN** Cato opens the link that somebody passed on
+- **THEN** he sees nothing of the evening
+
+#### Scenario: Too late
+- **WHEN** the day is over
+- **THEN** answers and votes can no longer change
+
+### Requirement: Propose games
+The system SHALL let the owner put up to eight base games from the shelf on the list, and take them off. It offers games that suit the owner and everyone who did not say no, as the suggestions would on that day.
+
+#### Scenario: Four people come
+- **WHEN** three invited friends did not say no
+- **THEN** the games that the app offers suit four players
+
+#### Scenario: Rested by then
+- **WHEN** a game is played too recently for tonight, but not for the evening itself
+- **THEN** the app can offer it
+
+#### Scenario: Sold in the meantime
+- **WHEN** a game on the list is sold
+- **THEN** it is no longer shown there
+
+### Requirement: Vote for games
+The system SHALL let everyone who is invited, and the owner, vote in advance for the games on the list that they want to play most, also before they say if they come. Friends see how many votes a game has, and only the owner sees whose. Votes of someone who does not come do not count.
+
+#### Scenario: Two votes for Root
+- **WHEN** Anna and Bram vote for Root, and Anna for Azul too
+- **THEN** Root comes first with two votes, and Bram does not see who voted
+
+#### Scenario: Not coming after all
+- **WHEN** Anna voted for Azul and then answers no
+- **THEN** her vote does not count
+
+### Requirement: Rank the list
+The system SHALL put the game with the most votes first. With as many votes, the game that everyone together rated higher comes first. Among games that nobody voted for, the newest on the list comes first.
+
+#### Scenario: As many votes
+- **WHEN** Azul and Root have one vote each, and Azul is rated higher
+- **THEN** Azul comes first
+
+#### Scenario: New on the list
+- **WHEN** the owner adds Coup
+- **THEN** it comes above the other games without votes, and below the games with votes
+
+### Requirement: Decide what is played
+The system SHALL let the owner choose games from the list, whatever the votes are. Everyone who is invited sees which ones.
+
+#### Scenario: What we really play
+- **WHEN** Root has the most votes, and the owner chooses Azul
+- **THEN** everyone sees that Azul is played
+
+### Requirement: Estimate how long it takes
+The system SHALL estimate how long the chosen games take together, from their shortest to their longest playtime, with fifteen minutes per game to set up and explain. When the evening has a time, and the games take less than a day, it also says until when. While nothing is chosen, it does this for the whole list. Games without a playtime are named, because they are not counted.
+
+#### Scenario: Until when
+- **WHEN** the evening starts at 20:00, and the chosen game takes 30 to 45 minutes
+- **THEN** the page says that it takes 45 minutes to an hour, until between 20:45 and 21:00
+
+### Requirement: Play what was chosen
+The system SHALL let the owner log a play from the list, from the day itself, with that day and everyone who said yes already filled in.
+
+#### Scenario: On the table
+- **WHEN** Anna said yes, Bram said no, and the owner picks Root from the list the day after
+- **THEN** the play has the day of the evening, with the owner and Anna

@@ -2,7 +2,7 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
-## 1.2.0 (not released yet)
+## 1.2.0 (31 December 2026)
 
 **New**
 

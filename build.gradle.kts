@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "be.jonathancasters"
-version = "1.1.0"
+version = "1.2.0"
 
 kotlin {
     jvmToolchain((findProperty("javaVersion") as String? ?: "25").toInt())

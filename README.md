@@ -11,6 +11,8 @@ A small, non-commercial web app for one board game collection: mine. It helps me
 - Shows which kinds of games the collection has many or few of
 - Finds similar games within the collection
 - Suggests which games to bring, based on who is coming
+- Plans game nights, where friends say if they come and vote for what they want to play
+- Remembers who borrowed a game
 
 The app is invite-only. It has no ads, payments or donations.
 

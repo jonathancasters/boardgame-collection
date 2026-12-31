@@ -121,3 +121,29 @@ The system SHALL give the reasons with each suggestion: what each person thinks 
 #### Scenario: Nothing suits
 - **WHEN** no game on the shelf suits the table
 - **THEN** the page says so, and what the owner can change. If a game only rests, the page says from when it can be played
+
+### Requirement: Leave out what is lent
+The system SHALL not suggest a game that is lent out, but list it with who has it. When that person is at the table, the game can be suggested, with the reminder to bring it.
+
+#### Scenario: Somebody else has it
+- **WHEN** Bram has Azul, and the owner plays with Anna
+- **THEN** Azul is not suggested, and the page says that Bram has it
+
+#### Scenario: The borrower comes along
+- **WHEN** Bram has Azul, and the owner plays with Bram
+- **THEN** Azul can be suggested, and the page says to ask Bram to bring it
+
+### Requirement: Prefer what somebody asked for
+The system SHALL suggest a game sooner when people at the table marked it as one they want to play, and name them. For them it does not rest, even if they played it recently, and their own low score does not keep it away.
+
+#### Scenario: Asked for
+- **WHEN** Anna is a bit fonder of Azul than of Root, but wants to play Root
+- **THEN** Root is suggested first, and the reason is that Anna wants to play it
+
+#### Scenario: Not with other people
+- **WHEN** Cato wants to play Root, and Cato is not at the table
+- **THEN** that does not change the suggestions
+
+#### Scenario: Again already
+- **WHEN** Anna and Bram played Root yesterday, and Anna wants to play it again
+- **THEN** Root can be suggested to them
