@@ -26,7 +26,7 @@ Open <http://localhost:8080> and choose "I'm the owner". Only that computer can 
 | | |
 |---|---|
 | A computer that is always on | A small PC, a virtual machine or a rented server with Linux. 2 processor cores, 4 GB memory and 20 GB of free disk are plenty |
-| Docker Engine with Compose, and Git | On Debian, `server/install-docker.sh` installs both from Docker's own source and turns on automatic security updates |
+| Docker Engine with Compose, and Git | On Debian, `server/install-docker.sh` installs Docker from its own source, and turns on automatic security updates with a restart at 5:00 when needed. It sets the clock to Belgian time. For another: `TIMEZONE=Europe/Paris server/install-docker.sh` |
 | A name on the internet | A domain or subdomain that will stay yours: it is printed in the QR codes on your boxes |
 | HTTPS in front of the app | A reverse proxy or a tunnel service that you trust and that takes care of the certificate. The app itself only speaks plain HTTP |
 | A second place for backups | Another disk, or online storage |
@@ -55,7 +55,7 @@ Choose a way to put it online that you understand. If you open a port on the rou
 
    `VISITOR_HEADER` is the header in which your proxy puts the address of the visitor. The app uses it to stop someone who keeps guessing your password. The proxy must **replace** that header, not pass on what a visitor sent, otherwise a visitor can pretend to be somebody else each time. Without the right header, all visitors count as one, and five wrong passwords from a stranger keep you out as well.
 
-3. **Point the proxy** at `http://127.0.0.1:8080`. The app listens only there, so nobody can go around the proxy. A proxy in a container of its own can join the network of this project and use `http://app:8080`.
+3. **Point the proxy** at `http://127.0.0.1:8080`. The app listens only there, so nobody can go around the proxy. A proxy in a container of its own can join the network `web` of this project and use `http://app:8080`.
 
 4. **Start it** with `docker compose up -d --build`, and open your address on a phone that is not on your Wi-Fi.
 
@@ -85,7 +85,7 @@ To go back to a backup: `server/restore.sh <file>`. Try this once before you inv
 The server can follow the version tags on GitHub by itself. Turn that on once, on the server. The first line brings the running website and its files to the same version:
 
 ```bash
-cd ~/boardgame-collection && git switch main && git pull && docker compose up -d --build --wait
+cd ~/boardgame-collection && git switch main && server/backup.sh && git pull && docker compose up -d --build --wait
 (crontab -l 2>/dev/null; echo '*/10 * * * * $HOME/boardgame-collection/server/update.sh >> $HOME/update.log 2>&1') | crontab -
 ```
 
@@ -99,11 +99,25 @@ Within ten minutes after the build on GitHub succeeds, `server/update.sh` builds
 
 To see what happened: `tail ~/update.log`. To update right now: `server/update.sh`. To give a version that did not work a second chance: `rm .git/broken-version`.
 
-Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication.
+Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication. Better still, let the server only accept tags that you signed. Then somebody who steals your GitHub account still cannot install anything. On your own computer, in the repository, with a passphrase when it asks for one:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/boardgames-release -C release
+git config gpg.format ssh && git config user.signingkey ~/.ssh/boardgames-release.pub && git config tag.gpgSign true
+echo "release $(cat ~/.ssh/boardgames-release.pub)"
+```
+
+Put the line that the last command shows in `~/.config/boardgames-release-signers` on the server. From then on it refuses every tag without your signature. Try it once with a tag that you did not sign (`git tag -a --no-sign`), because a typing mistake in the name of that file means that nothing is checked.
+
+The database, Java and the Linux in the containers need updates as well, also when the app does not change. `server/refresh.sh` makes a backup and gets them. Every Monday night:
+
+```bash
+(crontab -l 2>/dev/null; echo '40 3 * * 1 $HOME/boardgame-collection/server/refresh.sh >> $HOME/update.log 2>&1') | crontab -
+```
 
 ## Make it yours
 
-- **Your fork.** The server follows the tags of the copy it was cloned from. To decide yourself what runs, fork the repository and clone your fork.
+- **Your fork.** The server follows the tags of the copy it was cloned from. To decide yourself what runs, fork the repository and clone your fork. Keep the fork public and turn on **Actions** in it, because the server only installs a version that GitHub built.
 - **Your face.** The guide in the tour is the owner. Replace the pictures in `src/main/resources/static/img/owner`, with the same names and sizes.
 - **Your words.** All texts, the name of the app included, are in [`messages_nl.properties`](../src/main/resources/messages_nl.properties) and [`messages.properties`](../src/main/resources/messages.properties).
 - **Your mechanics and tags.** Change them in the app, in the menu behind your picture.

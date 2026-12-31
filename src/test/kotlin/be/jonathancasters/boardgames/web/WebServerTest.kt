@@ -2,7 +2,8 @@ package be.jonathancasters.boardgames.web
 
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.access.DEVICE_COOKIE
+import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.access.deviceCookie
 import be.jonathancasters.boardgames.access.Sessions
 import be.jonathancasters.boardgames.people.Person
 import org.springframework.beans.factory.annotation.Autowired
@@ -11,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDO
 import org.springframework.boot.test.web.server.LocalServerPort
 import java.net.CookieManager
 import java.net.HttpCookie
+import java.net.Socket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -33,12 +35,15 @@ class WebServerTest : AppTest() {
     @Autowired
     lateinit var sessions: Sessions
 
+    @Autowired
+    lateinit var settings: AppSettings
+
     private inner class Phone(person: Person) {
         private val cookies = CookieManager()
         private val client = HttpClient.newBuilder().cookieHandler(cookies).build()
 
         init {
-            val cookie = HttpCookie(DEVICE_COOKIE, sessions.start(person).token).apply { path = "/"; version = 0 }
+            val cookie = HttpCookie(settings.deviceCookie, sessions.start(person).token).apply { path = "/"; version = 0 }
             cookies.cookieStore.add(URI("http://localhost:$port"), cookie)
         }
 
@@ -71,6 +76,20 @@ class WebServerTest : AppTest() {
         phone.get("/")
         assertEquals(303, phone.post("/games/$azul/rating", "score=8&_csrf=$token").statusCode())
         assertEquals(403, phone.post("/games/$azul/rating", "score=8").statusCode())
+    }
+
+    /** Only the start of the file is sent, so an answer means that nobody waited for the rest. */
+    @Test
+    fun `does not even read a file from a stranger`() {
+        listOf("/login", "/css/app.css", "/actuator/health").forEach { path ->
+            val head = "POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: multipart/form-data; boundary=x\r\nContent-Length: 1000000\r\n\r\n--x\r\n"
+            val answer = Socket("localhost", port).use { socket ->
+                socket.soTimeout = 5000
+                socket.getOutputStream().apply { write(head.toByteArray()); flush() }
+                socket.getInputStream().bufferedReader().readLine()
+            }
+            assertContains(answer, "403", message = path)
+        }
     }
 
     @Test

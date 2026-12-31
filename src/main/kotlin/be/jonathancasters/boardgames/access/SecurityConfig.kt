@@ -12,9 +12,9 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
+import org.springframework.security.web.csrf.CsrfFilter
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.util.UriComponentsBuilder
 
@@ -38,6 +38,8 @@ class SecurityConfig {
     @Bean
     fun securityFilterChain(http: HttpSecurity, sessions: Sessions, settings: AppSettings): SecurityFilterChain {
         val csrfTokens = CookieCsrfTokenRepository().apply {
+            setCookieName(settings.cookieName("boardgames_form"))
+            setCookiePath("/")
             setCookieCustomizer { it.secure(settings.usesHttps).sameSite("Lax").maxAge(Duration.ofDays(365)) }
         }
         return http
@@ -48,7 +50,7 @@ class SecurityConfig {
             .formLogin { it.disable() }
             .httpBasic { it.disable() }
             .logout { it.disable() }
-            .addFilterBefore(DeviceSignIn(sessions, settings), AnonymousAuthenticationFilter::class.java)
+            .addFilterBefore(DeviceSignIn(sessions, settings), CsrfFilter::class.java)
             .authorizeHttpRequests {
                 it.requestMatchers(*openFiles).permitAll()
                 it.requestMatchers(*openPages).permitAll()

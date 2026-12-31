@@ -40,9 +40,9 @@ class SettingsTest {
     @Test
     fun `knows which addresses will last on paper`() {
         fun lasts(address: String) = AppSettings(address, false, "", LocalDate.EPOCH, "", OwnerSettings("", "", "")).hasLastingAddress
-        assertTrue(lasts("https://games.jonathancasters.be"))
+        assertTrue(lasts("https://games.example.com"))
         listOf(
-            "http://games.jonathancasters.be", "https://localhost", "https://192.168.0.250", "https://203.0.113.7", "https://[2001:db8::1]",
+            "http://games.example.com", "https://localhost", "https://192.168.1.10", "https://203.0.113.7", "https://[2001:db8::1]",
             "https://server.LOCAL.", "https://games.fritz.box",
         ).forEach { assertFalse(lasts(it), it) }
     }

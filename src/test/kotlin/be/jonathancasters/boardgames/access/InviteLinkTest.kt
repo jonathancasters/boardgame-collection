@@ -96,7 +96,7 @@ class InviteLinkTest : AppTest() {
         clock.forward(Duration.ofDays(335))
         val visit = browser.get("/")
         assertEquals(200, visit.status)
-        val renewed = assertNotNull(visit.getCookie(DEVICE_COOKIE), "the browser must also keep the cookie longer")
+        val renewed = assertNotNull(visit.getCookie("__Host-boardgames_device"), "the browser must also keep the cookie longer")
         assertEquals(Duration.ofDays(365).seconds.toInt(), renewed.maxAge)
 
         clock.forward(Duration.ofDays(270))
@@ -113,7 +113,7 @@ class InviteLinkTest : AppTest() {
 
     @Test
     fun `the cookie cannot be read by scripts or sent without HTTPS`() {
-        val cookie = browser().post("/i/${tokenOf(friend())}").getCookie(DEVICE_COOKIE)!!
+        val cookie = browser().post("/i/${tokenOf(friend())}").getCookie("__Host-boardgames_device")!!
         assertTrue(cookie.isHttpOnly)
         assertTrue(cookie.secure)
     }

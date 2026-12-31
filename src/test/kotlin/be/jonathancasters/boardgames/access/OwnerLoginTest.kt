@@ -6,6 +6,8 @@ import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.OWNER_PASSWORD
 import be.jonathancasters.boardgames.OWNER_USERNAME
 import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import java.time.Duration
@@ -14,6 +16,8 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class OwnerLoginTest : AppTest() {
+    @Autowired
+    lateinit var ownerPassword: OwnerPassword
 
     /** The app remembers wrong passwords longer than one test. */
     @BeforeEach
@@ -100,6 +104,35 @@ class OwnerLoginTest : AppTest() {
         browser.post("/logout")
         assertEquals(302, browser.get("/").status)
         assertEquals(0, db.sql("select count(*) from sessions").query(Int::class.java).single())
+    }
+
+    @Test
+    @Covers("access-control / Lost phone")
+    fun `signing out everywhere ends every device of the owner`() {
+        val (lost, laptop) = ownerBrowser() to ownerBrowser()
+        val anna = browserOf(friend("Anna"))
+        assertEquals("/login", laptop.post("/people/sign-out-everywhere").redirectedUrl)
+        assertEquals(listOf(302, 302, 200), listOf(lost, laptop, anna).map { it.get("/").status })
+    }
+
+    @Test
+    @Covers("access-control / New password")
+    fun `a new password signs the owner out everywhere`() {
+        val (phone, anna) = ownerBrowser() to browserOf(friend("Anna"))
+        ownerPassword.compareWithLastTime(OWNER_PASSWORD)
+        assertEquals(200, phone.get("/").status, "a restart changes nothing")
+        try {
+            ownerPassword.compareWithLastTime("another ${"very ".repeat(20)}long password")
+            assertEquals(listOf(302, 200), listOf(phone, anna).map { it.get("/").status })
+        } finally {
+            ownerPassword.compareWithLastTime(OWNER_PASSWORD)
+        }
+    }
+
+    @Test
+    fun `only the owner can send a file`() {
+        fun upload() = MockMvcRequestBuilders.post("/login").contentType(MediaType.MULTIPART_FORM_DATA).content("--x")
+        listOf(browser(), browserOf(friend())).forEach { assertEquals(403 to null, it.send(upload()).run { status to redirectedUrl }) }
     }
 
     @Test

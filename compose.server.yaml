@@ -12,6 +12,13 @@ services:
     environment:
       TUNNEL_TOKEN_FILE: /run/secrets/TUNNEL_TOKEN
     secrets: [TUNNEL_TOKEN]
+    networks: [web]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging: { options: { max-size: 10m, max-file: "3" } }
+    pids_limit: 128
     depends_on:
       app:
         condition: service_healthy
