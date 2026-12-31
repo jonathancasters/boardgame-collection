@@ -312,6 +312,16 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .colour-6 { --box: #a9572a; --on-box: #fffaf3; }
 .colour-7 { --box: #6b5040; --on-box: #fff6e9; }
 
+.lent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.lent > p { flex: 1 1 12rem; margin: 0; overflow-wrap: anywhere; }
+.lent button { margin-bottom: 0; }
+.loans { padding-block: .25rem; list-style: none; }
+.loans li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .875rem; }
+.loans li + li { border-top: 2px solid var(--edge); }
+.loans li > div { flex: 1 1 12rem; min-width: 0; }
+.loans a { font-weight: 700; overflow-wrap: anywhere; }
+.loans p, .loans button { margin: 0; overflow-wrap: anywhere; }
+
 /* One game */
 .cover { display: flex; gap: 1.25rem; align-items: start; margin-bottom: 1rem; }
 .cover > div { flex: 1; min-width: 0; }
@@ -381,6 +391,11 @@ blockquote p { margin: 0; }
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 .buttons button, .buttons .button { margin-bottom: .75rem; }
 .invitation .buttons { margin-bottom: -.5rem; }
+.borrowed { background: var(--note-tint); }
+.borrowed h2 { font-size: 1.125rem; }
+.borrowed h2 .icon { color: var(--main); }
+.borrowed ul { margin: 0; padding: 0; list-style: none; }
+.borrowed a { display: inline-block; padding-block: .5rem; font-weight: 700; }
 form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: .5rem 0 1rem; }
 .plays { margin: .75rem 0 0; padding: 0; list-style: none; }
 .plays li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .625rem; border-top: 2px solid var(--edge); }

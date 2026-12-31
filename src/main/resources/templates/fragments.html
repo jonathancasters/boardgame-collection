@@ -79,6 +79,17 @@
     </details>
 </th:block>
 
+<th:block th:fragment="loan-fields(form, borrowers, today)">
+    <fieldset th:unless="${borrowers.isEmpty()}">
+        <legend th:text="#{loan.person}">Who gets it?</legend>
+        <label class="chip" th:each="person : ${borrowers}"><input name="person" th:checked="${person.id == form.person}" th:value="${person.id}" type="radio"><span><th:block th:replace="~{fragments :: picture(${person.initials})}"></th:block> <th:block th:text="${person.name}">Anna</th:block></span></label>
+    </fieldset>
+    <label for="loan-name" th:text="${borrowers.isEmpty()} ? #{loan.person} : #{loan.name}">Or somebody else</label>
+    <input autocomplete="off" id="loan-name" maxlength="50" name="name" th:value="${form.name}" type="text">
+    <label for="loan-date" th:text="#{loan.date}">Since</label>
+    <input id="loan-date" name="date" required th:max="${today}" th:value="${form.date}" type="date">
+</th:block>
+
 <!-- Stands next to a name, which says the same in words -->
 <th:block th:fragment="picture(initials)">
     <img alt="" class="picture" th:src="@{/img/owner/portrait.webp}" th:unless="${initials}">

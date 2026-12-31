@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{loan.of(${game.name})}, ~{::main})}">
+<body>
+<main>
+    <p><a th:href="@{/games/{id}(id=${game.id})}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
+    <h1 th:text="#{loan.of(${game.name})}">Lend Everdell</h1>
+    <form class="tile" method="post" novalidate th:action="@{/games/{id}/loan(id=${game.id})}">
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{loan.problem.__${problem}__}">Choose who gets it.</p>
+        <th:block th:replace="~{fragments :: loan-fields(${loanForm}, ${borrowers}, ${today})}"></th:block>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+</main>
+</body>
+</html>

@@ -30,6 +30,7 @@ class PageAccessTest : AppTest() {
         "GET /plays/new", "POST /plays/new", "GET /journal", "GET /suggestions", "POST /journal/{id}/score",
         "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete",
         "GET /wishes", "GET /wishes/new", "POST /wishes", "GET /wishes/{id}", "POST /wishes/{id}", "POST /wishes/{id}/stage", "POST /wishes/{id}/delete",
+        "GET /loans", "GET /games/{id}/loan", "POST /games/{id}/loan", "POST /games/{id}/loan/end",
         "GET /qr-codes", "GET /qr-codes/print",
         "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name", "POST /people/sign-out-everywhere",
         "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove",

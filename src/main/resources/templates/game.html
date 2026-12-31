@@ -15,6 +15,10 @@
             </dl>
         </div>
     </div>
+    <div class="notice lent" th:if="${game.loan}" th:with="day=${game.loan.since} ? ${#temporals.format(game.loan.since, 'd MMMM yyyy', #locale)}">
+        <p th:text="${me.isOwner} ? #{loan.to(${game.loan.borrower}, ${day})} : (${game.loan.isToMe} ? #{loan.to-me(${day})} : #{loan.away.text})">Bram has it, since 3 January 2027</p>
+        <form method="post" th:action="@{/games/{id}/loan/end(id=${game.id})}" th:if="${me.isOwner}"><button class="second" th:text="#{loan.back}">It’s back</button></form>
+    </div>
     <p class="description" th:if="${game.description}" th:text="${game.description}">Build a city of critters.</p>
     <section class="tile" id="rating">
         <h2 th:text="#{rating.title}">What did you think?</h2>
@@ -101,7 +105,20 @@
             </ul>
             <a class="button second" th:href="@{/games/{id}/expansions/new(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.expansions.add}">Add an expansion</a>
         </section>
-        <a class="button second" th:href="@{/games/{id}/edit(id=${game.id})}" th:if="${me.isOwner}" th:text="#{game.edit.this}">Change this game</a>
+        <div class="buttons" th:if="${me.isOwner}">
+            <a class="button second" th:href="@{/games/{id}/edit(id=${game.id})}" th:text="#{game.edit.this}">Change this game</a>
+            <a class="button second" data-dialog="loan-dialog" th:href="@{/games/{id}/loan(id=${game.id})}" th:if="${game.isInCollection and game.loan == null}" th:text="#{loan.start}">Lend it</a>
+        </div>
+        <dialog aria-labelledby="loan-dialog-title" id="loan-dialog" th:if="${me.isOwner and game.isInCollection and game.loan == null}">
+            <form method="post" novalidate th:action="@{/games/{id}/loan(id=${game.id})}">
+                <h2 id="loan-dialog-title" th:text="#{loan.of(${game.name})}">Lend Everdell</h2>
+                <th:block th:replace="~{fragments :: loan-fields(${loanForm}, ${borrowers}, ${today})}"></th:block>
+                <div class="buttons bottom">
+                    <button th:text="#{form.save}">Save</button>
+                    <button class="link" data-close type="button" th:text="#{form.cancel}">Cancel</button>
+                </div>
+            </form>
+        </dialog>
     </div>
 </main>
 </body>

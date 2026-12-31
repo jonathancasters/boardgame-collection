@@ -5,6 +5,8 @@ import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameDetails
 import be.jonathancasters.boardgames.games.Status
+import be.jonathancasters.boardgames.loans.KnownBorrower
+import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -73,6 +75,22 @@ class SuggestionsTest {
         assertNull(ideaFor(4, everdell, newleaf)?.expansion)
         assertNull(ideaFor(7, everdell, newleaf))
         assertNull(ideaFor(5, everdell, newleaf.copy(status = Status.SOLD)))
+    }
+
+    @Test
+    @Covers("game-suggestions / Somebody else has it", "game-suggestions / The borrower comes along")
+    fun `a lent game only comes with who has it`() {
+        val loan = Loan(azul.id, KnownBorrower(bram), today)
+        fun with(vararg people: Person) = Suggestions(Table(people.toList()), listOf(azul, root), emptyMap(), emptyList(), today, listOf(loan))
+        with(jonathan, anna).run {
+            assertEquals(listOf("Root"), names)
+            assertEquals(listOf(Away(azul, loan)), away)
+        }
+        with(jonathan, bram).run {
+            assertEquals(setOf("Azul", "Root"), names.toSet())
+            assertEquals(mapOf("Azul" to bram, "Root" to null), (listOf(best!!) + familiar + new).associate { it.game.name to it.broughtBy })
+            assertEquals(emptyList(), away)
+        }
     }
 
     @Test

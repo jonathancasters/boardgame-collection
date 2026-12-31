@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.suggestions
 
 import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
@@ -27,6 +28,8 @@ data class Idea(
     val newFor: List<Person>,
     val favourites: Map<Game, List<Person>>,
     val lastPlayed: LocalDate?,
+    /** Has the game at home now, and can bring it. */
+    val broughtBy: Person?,
     val points: Double,
 ) {
     /** The owner knows most of his own games, and can explain this one to the others. */
@@ -36,6 +39,9 @@ data class Idea(
 /** Played too recently to bring again before that day. */
 data class Resting(val game: Game, val until: LocalDate)
 
+/** Someone who is not at the table has it. */
+data class Away(val game: Game, val loan: Loan)
+
 /** The better someone likes a game, the sooner they want to play it again. */
 fun restAfter(play: LocalDate, score: Double): LocalDate = when {
     score >= 9 -> play.plusWeeks(2)
@@ -44,7 +50,14 @@ fun restAfter(play: LocalDate, score: Double): LocalDate = when {
     else -> play.plusMonths(4)
 }
 
-class Suggestions(private val table: Table, games: List<Game>, private val ratings: Map<Long, GameRatings>, plays: List<Play>, private val today: LocalDate) {
+class Suggestions(
+    private val table: Table,
+    games: List<Game>,
+    private val ratings: Map<Long, GameRatings>,
+    plays: List<Play>,
+    private val today: LocalDate,
+    loans: List<Loan> = emptyList(),
+) {
     private enum class Suits { YES, NO, UNKNOWN }
 
     private val expectations = Expectations(games, ratings)
@@ -52,7 +65,9 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
     private val playsPerGame = plays.groupBy { it.gameId }
     private val shelf = games.filter { !it.isExpansion && it.isInCollection }.groupBy(::suits)
     private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
-    private val playable = byTaste.first
+    private val loanPerGame = loans.associateBy { it.gameId }
+    val away: List<Away> = byTaste.first.mapNotNull { game -> loanPerGame[game.id]?.takeIf { broughtBy(game) == null }?.let { Away(game, it) } }.sortedBy { it.game.name }
+    private val playable = byTaste.first.filter { game -> away.none { it.game == game } }
 
     val disliked: List<Game> = byTaste.second.sortedBy { it.name }
 
@@ -79,6 +94,8 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
         return if (false in answers) Suits.NO else if (answers.size < 3) Suits.UNKNOWN else Suits.YES
     }
 
+    private fun broughtBy(game: Game): Person? = loanPerGame[game.id]?.let { loan -> table.people.find(loan::isTo) }
+
     private fun idea(game: Game): Idea {
         val expected = table.people.map { expectations.of(it, game) }
         val scores = expected.map { it.score }
@@ -93,6 +110,7 @@ class Suggestions(private val table: Table, games: List<Game>, private val ratin
             newFor = table.people.filter { isNewFor(it, game) },
             favourites = expected.filter { it.isGuess }.mapNotNull { (person) -> expectations.favouriteLike(game, person)?.let { it to person } }.groupBy({ it.first }, { it.second }),
             lastPlayed = table.people.mapNotNull { lastPlay(it, game) }.maxOrNull(),
+            broughtBy = broughtBy(game),
             points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown,
         )
     }

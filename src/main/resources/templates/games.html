@@ -23,6 +23,13 @@
         </form>
     </section>
 
+    <section class="tile borrowed" th:unless="${borrowed.isEmpty()}">
+        <h2><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#shelf}"/></svg> <span th:text="#{loan.borrowed(${ownerName})}">Still to give back to Jonathan</span></h2>
+        <ul>
+            <li th:each="loan : ${borrowed}"><a th:href="${loan.game.address}" th:text="${loan.game.name}">Azul</a> <span class="quiet" th:text="#{loan.since(${#temporals.format(loan.since, 'd MMMM yyyy', #locale)})}">since 3 January 2027</span></li>
+        </ul>
+    </section>
+
     <div class="with-filters" th:if="${hasGames}">
         <form action="/" class="filters" data-hx-get="/" data-hx-replace-url="true" data-hx-select="#results" data-hx-swap="outerHTML"
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
@@ -78,7 +85,7 @@
                 <ul class="shelf">
                     <li th:each="game : ${part.games}">
                         <a th:href="@{/games/{id}(id=${game.id})}">
-                            <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em></span>
+                            <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em><em th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em></span>
                             <span class="facts" th:replace="~{fragments :: facts(${game})}"></span>
                         </a>
                     </li>

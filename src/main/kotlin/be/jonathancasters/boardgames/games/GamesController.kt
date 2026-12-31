@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.flatMap
 import arrow.core.toEitherNel
+import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.plays.OtherGames
@@ -13,6 +14,7 @@ import be.jonathancasters.boardgames.web.notFound
 import be.jonathancasters.boardgames.wishes.Wishes
 import jakarta.servlet.http.HttpServletResponse
 import java.text.Collator
+import java.time.LocalDate
 import java.util.Locale
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
@@ -33,7 +35,9 @@ class GamesController(
     private val tour: Tour,
     private val wishes: Wishes,
     private val otherGames: OtherGames,
+    private val loans: Loans,
 ) {
+    data class Borrowed(val game: Game, val since: LocalDate)
 
     @GetMapping("/")
     fun collection(
@@ -64,6 +68,7 @@ class GamesController(
         model.addAttribute("sort", sort ?: SortOrder.COMPLEXITY)
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
         model.addAttribute("ownerName", people.owner().firstName)
+        model.addAttribute("borrowed", loans.all().filter { it.isTo(me) }.mapNotNull { loan -> baseGames.find { it.id == loan.gameId }?.let { Borrowed(it, loan.since) } })
         return "games"
     }
 
@@ -124,6 +129,7 @@ class GamesController(
     ): Any {
         val game = games.find(id) ?: notFound()
         games.setStatus(id, status, withExpansions && status == Status.SOLD)
+        if (status == Status.SOLD) loans.end(id)
         return goTo(game.address)
     }
 

@@ -4,6 +4,9 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.loans.KnownBorrower
+import be.jonathancasters.boardgames.loans.Loan
+import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.plays.PlayDetails
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Opinion
@@ -22,6 +25,9 @@ class SuggestionsPageTest : AppTest() {
 
     @Autowired
     lateinit var plays: Plays
+
+    @Autowired
+    lateinit var loans: Loans
 
     private lateinit var me: Browser
 
@@ -59,6 +65,15 @@ class SuggestionsPageTest : AppTest() {
         assertEquals(listOf("Anna Peeters" to "10", "Anna Smet" to "7.0", "Bram" to "7.0"), opinions.map { it[1] to it[3] })
         assertEquals(listOf(false, true, true), opinions.map { "guess" in it[2] })
         listOf("New for Anna Smet and Bram", "Last played on 2 January 2027").forEach { assertContains(page, it) }
+    }
+
+    @Test
+    fun `says who has a lent game`() {
+        val bram = friend("Bram")
+        val azul = game(GameDetails("Azul", players = 1..4))
+        loans.start(Loan(azul, KnownBorrower(bram), LocalDate.of(2027, 1, 3)))
+        assertContains(me.get("/suggestions?players=${owner.id}&guests=0").contentAsString, "Bram has it")
+        assertContains(me.get("/suggestions?players=${bram.id}&guests=0").contentAsString, "Ask Bram to bring it")
     }
 
     @Test

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{loans.title}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{loans.title}">Lent out</h1>
+    <section class="tile" th:if="${lent.isEmpty()}">
+        <h2 th:text="#{loans.none.title}">Everything is at home</h2>
+        <p th:text="#{loans.none.text}">Open a game to lend it.</p>
+    </section>
+    <ul class="tile loans" th:unless="${lent.isEmpty()}">
+        <li th:each="one : ${lent}">
+            <div>
+                <a th:href="@{/games/{id}(id=${one.game.id})}" th:text="${one.game.name}">Azul</a>
+                <p class="quiet" th:text="#{loan.to(${one.loan.borrower.name}, ${#temporals.format(one.loan.since, 'd MMMM yyyy', #locale)})}">Bram has it, since 3 January 2027</p>
+            </div>
+            <form method="post" th:action="@{/games/{id}/loan/end(id=${one.game.id})}">
+                <input name="toList" type="hidden" value="true">
+                <button class="second" th:attr="aria-label=#{loan.back.of(${one.game.name})}" th:text="#{loan.back}">It’s back</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

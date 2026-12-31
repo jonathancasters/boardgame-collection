@@ -52,10 +52,14 @@
                     <p th:unless="${suggestions.resting.isEmpty()}" th:text="#{suggestions.none.resting(${suggestions.resting[0].game.name}, ${#temporals.format(suggestions.resting[0].until, 'd MMMM', #locale)})}">You just played what suits you.</p>
                 </section>
                 <p class="quiet" th:if="${best}" th:text="#{suggestions.guess}">A score with ± is a guess.</p>
-                <section class="tile" th:unless="${suggestions.resting.isEmpty() and suggestions.disliked.isEmpty() and suggestions.incomplete.isEmpty()}">
+                <section class="tile" th:unless="${suggestions.resting.isEmpty() and suggestions.disliked.isEmpty() and suggestions.away.isEmpty() and suggestions.incomplete.isEmpty()}">
                     <th:block th:unless="${suggestions.resting.isEmpty()}">
                         <h2 th:text="#{suggestions.resting}">Played recently</h2>
                         <ul class="facts-list"><li th:each="game : ${suggestions.resting}"><a th:href="${game.game.address}" th:text="${game.game.name}">Azul</a> <span class="quiet" th:text="#{suggestions.resting.until(${#temporals.format(game.until, 'd MMMM', #locale)})}">again from 24 January</span></li></ul>
+                    </th:block>
+                    <th:block th:unless="${suggestions.away.isEmpty()}">
+                        <h2 th:text="#{loans.title}">Lent out</h2>
+                        <ul class="facts-list"><li th:each="one : ${suggestions.away}"><a th:href="${one.game.address}" th:text="${one.game.name}">Azul</a> <span class="quiet" th:text="#{suggestions.away(${one.loan.borrower.name})}">Bram has it</span></li></ul>
                     </th:block>
                     <th:block th:unless="${suggestions.disliked.isEmpty()}">
                         <h2 th:text="#{suggestions.disliked}">Not for everyone</h2>

@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.loans.Loan
+import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -10,16 +12,28 @@ import be.jonathancasters.boardgames.ratings.Ratings
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.util.Locale
 import org.springframework.stereotype.Component
 
 private const val COVER_COLOURS = 8
 
+/** Friends only see that a game is away, unless they have it themselves. */
+data class LoanView(val since: LocalDate?, val borrower: String?, val isToMe: Boolean) {
+    companion object {
+        fun of(loan: Loan, me: Person) = LoanView(
+            since = loan.since.takeIf { me is Owner || loan.isTo(me) },
+            borrower = loan.borrower.name.takeIf { me is Owner },
+            isToMe = loan.isTo(me),
+        )
+    }
+}
+
 data class RatingView(val name: String, val initials: Initials?, val score: Int, val comment: String?)
 
 /** Turns games into what one person may see, in their language. */
 @Component
-class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays) {
+class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans) {
 
     fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
@@ -28,8 +42,9 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
         private val ratingsPerGame = ratings.perGame()
         private val playsPerGame = plays.summaries()
+        private val loanPerGame = loans.all().associateBy { it.gameId }
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], mechanics, tags, me, locale)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], mechanics, tags, me, locale)
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }
@@ -39,6 +54,7 @@ class GameView(
     game: Game,
     ratings: GameRatings,
     val plays: PlaySummary?,
+    loan: Loan?,
     mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
     me: Person,
@@ -62,6 +78,7 @@ class GameView(
     /** Friends may not learn that a game is for sale. */
     val status = game.status.takeIf { me is Owner && it != Status.OWNED }
     val isInCollection = game.isInCollection
+    val loan = loan?.let { LoanView.of(it, me) }
 
     val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 

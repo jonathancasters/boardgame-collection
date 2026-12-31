@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.averageText
+import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -31,6 +32,7 @@ class SuggestionsController(
     private val plays: Plays,
     private val ratings: Ratings,
     private val calendar: PlayCalendar,
+    private val loans: Loans,
     private val texts: MessageSource,
 ) {
     data class Opinion(val name: String, val initials: Initials?, val score: String, val isGuess: Boolean)
@@ -58,7 +60,7 @@ class SuggestionsController(
         model.addAttribute("isAsked", isAsked)
         if (!isAsked) return "suggestions"
 
-        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today())
+        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today(), loans.all())
         val words = Words(gameViews.seenBy(me, locale), table, locale)
         model.addAttribute("suggestions", suggestions)
         model.addAttribute("best", suggestions?.best?.let(words::of))
@@ -77,6 +79,7 @@ class SuggestionsController(
             game = views.of(idea.game),
             opinions = idea.expected.map { Opinion(clearNames.getValue(it.person), it.person.initials, if (it.isGuess) averageText(it.score.toBigDecimal(), locale) else "${it.score.toInt()}", it.isGuess) },
             reasons = listOfNotNull(
+                idea.broughtBy?.let { say("brought", clearNames.getValue(it)) },
                 idea.expansion?.let { say("with-expansion", it.name) },
                 if (idea.isNew) say("new.all") else idea.newFor.ifEmpty { null }?.let { say("new.for", listed(it)) },
             ) + idea.favourites.map { (favourite, people) -> say(if (people.size == 1) "like.one" else "like", favourite.name, listed(people)) } +

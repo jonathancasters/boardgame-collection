@@ -50,6 +50,7 @@
         <p><b th:text="${me.name}">Anna Peeters</b></p>
         <nav th:aria-label="#{nav.profile(${me.firstName})}" th:if="${me.isOwner}">
             <a href="/people" th:text="#{people.title}">People</a>
+            <a href="/loans" th:text="#{loans.title}">Lent out</a>
             <a href="/labels" th:text="#{labels.title}">Mechanics and tags</a>
             <a href="/qr-codes" th:text="#{qr.title}">QR codes</a>
         </nav>

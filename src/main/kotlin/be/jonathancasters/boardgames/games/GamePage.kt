@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.loans.LoanForm
+import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
@@ -41,6 +43,8 @@ class GamePage(
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
             model.addAttribute("playForm", PlayForm(PlayDetails(calendar.today())))
             model.addAttribute("people", everyone)
+            model.addAttribute("loanForm", LoanForm(date = calendar.today().toString()))
+            model.addAttribute("borrowers", everyone.filterIsInstance<Friend>())
             model.addAttribute("start", calendar.start)
             model.addAttribute("today", calendar.today())
         }
