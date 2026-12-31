@@ -14,7 +14,6 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
 
-const val DEVICE_COOKIE = "boardgames_device"
 const val OWNER_ROLE = "OWNER"
 const val FRIEND_ROLE = "FRIEND"
 
@@ -24,7 +23,12 @@ var HttpServletRequest.person: Person?
     get() = getAttribute(SIGNED_IN_PERSON) as Person?
     private set(value) = setAttribute(SIGNED_IN_PERSON, value)
 
-fun HttpServletRequest.deviceToken(): String? = cookies?.firstOrNull { it.name == DEVICE_COOKIE }?.value
+/** A browser only accepts this start of a name from this exact address over HTTPS, so another site on the same domain cannot plant a cookie. */
+fun AppSettings.cookieName(name: String): String = if (usesHttps) "__Host-$name" else name
+
+val AppSettings.deviceCookie: String get() = cookieName("boardgames_device")
+
+fun HttpServletRequest.deviceToken(settings: AppSettings): String? = cookies?.firstOrNull { it.name == settings.deviceCookie }?.value
 
 class DeviceSignIn(private val sessions: Sessions, private val settings: AppSettings) : OncePerRequestFilter() {
     private val openFileMatchers = openFiles.map(PathPatternRequestMatcher.withDefaults()::matcher)
@@ -34,7 +38,7 @@ class DeviceSignIn(private val sessions: Sessions, private val settings: AppSett
         openFileMatchers.any { it.matches(request) }
 
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
-        val token = request.deviceToken()
+        val token = request.deviceToken(settings)
         val person = token?.let(sessions::personFor)
         if (token != null && person != null) {
             request.person = person
@@ -44,15 +48,20 @@ class DeviceSignIn(private val sessions: Sessions, private val settings: AppSett
                 listOf(SimpleGrantedAuthority("ROLE_" + if (person.isOwner) OWNER_ROLE else FRIEND_ROLE)),
             )
             if (sessions.renew(token, person)) {
-                response.setDeviceCookie(token, person.sessionDuration, settings.usesHttps)
+                response.setDeviceCookie(token, person.sessionDuration, settings)
             }
         }
-        chain.doFilter(request, response)
+        // Only the owner has a form with a photo. Anyone else could fill the disk, because a file is stored before it is checked.
+        if (person?.isOwner != true && request.contentType.orEmpty().startsWith("multipart/", ignoreCase = true)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN)
+        } else {
+            chain.doFilter(request, response)
+        }
     }
 }
 
-fun HttpServletResponse.setDeviceCookie(token: String, duration: Duration, secure: Boolean) {
-    val cookie = ResponseCookie.from(DEVICE_COOKIE, token)
-        .path("/").httpOnly(true).secure(secure).sameSite("Lax").maxAge(duration).build()
+fun HttpServletResponse.setDeviceCookie(token: String, duration: Duration, settings: AppSettings) {
+    val cookie = ResponseCookie.from(settings.deviceCookie, token)
+        .path("/").httpOnly(true).secure(settings.usesHttps).sameSite("Lax").maxAge(duration).build()
     addHeader(HttpHeaders.SET_COOKIE, cookie.toString())
 }

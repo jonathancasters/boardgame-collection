@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run this once on the new Debian machine. It installs Docker from Docker's own source, and keeps Debian up to date by itself.
+# Run this on the new Debian machine. It installs Docker from Docker's own source, and keeps Debian and Docker up to date by itself.
+# Running it again does no harm.
 set -euo pipefail
 
 . /etc/os-release
@@ -27,5 +28,11 @@ Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+# Debian only keeps its own packages up to date by itself. This adds Docker, and restarts at night when an update asks for it.
+sudo tee /etc/apt/apt.conf.d/52boardgames > /dev/null <<'EOF'
+Unattended-Upgrade::Origins-Pattern:: "origin=Docker,codename=${distro_codename}";
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "05:00";
+EOF
 sudo usermod -aG docker "$USER"
 echo "Docker is ready. Sign out with 'exit' and sign in again before you use it."

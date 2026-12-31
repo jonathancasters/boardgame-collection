@@ -54,9 +54,16 @@ class SignInController(
 
     @PostMapping("/logout")
     fun logout(request: HttpServletRequest, response: HttpServletResponse): Any {
-        request.deviceToken()?.let(sessions::end)
-        response.setDeviceCookie("", Duration.ZERO, settings.usesHttps)
+        request.deviceToken(settings)?.let(sessions::end)
+        response.setDeviceCookie("", Duration.ZERO, settings)
         return goTo("/invite")
+    }
+
+    @PostMapping("/people/sign-out-everywhere")
+    fun signOutEverywhere(response: HttpServletResponse): Any {
+        sessions.endAllOf(people.owner())
+        response.setDeviceCookie("", Duration.ZERO, settings)
+        return goTo("/login")
     }
 
     @GetMapping("/invite")
@@ -95,11 +102,11 @@ class SignInController(
     }
 
     private fun startOnThisDevice(session: NewSession, to: String?, request: HttpServletRequest, response: HttpServletResponse): Any {
-        request.deviceToken()?.let(sessions::end)
+        request.deviceToken(settings)?.let(sessions::end)
         if (session.person.language == null) {
             request.languageOfDevice()?.let { people.rememberLanguage(session.person, it) }
         }
-        response.setDeviceCookie(session.token, session.duration, settings.usesHttps)
+        response.setDeviceCookie(session.token, session.duration, settings)
         return goTo(safeReturnAddress(to))
     }
 

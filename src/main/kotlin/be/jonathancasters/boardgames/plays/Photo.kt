@@ -9,7 +9,8 @@ import java.io.IOException
 import javax.imageio.ImageIO
 
 private const val LONGEST_SIDE = 1600.0
-private const val MOST_PIXELS = 100_000_000L
+/** Of four bytes each, while the photo is made smaller. */
+private const val MOST_PIXELS = 64_000_000L
 
 /** A JPEG that is small enough for a phone. It is drawn again, which leaves out where and when it was taken. */
 class Photo private constructor(val jpeg: ByteArray) {
@@ -19,6 +20,8 @@ class Photo private constructor(val jpeg: ByteArray) {
         fun of(file: ByteArray): Either<PlayProblem, Photo> =
             Either.catchOrThrow<IOException, Photo> { Photo(drawAgain(file)) }.mapLeft { PlayProblem.PHOTO_UNREADABLE }
 
+        /** One at a time, because a large photo takes a lot of memory. */
+        @Synchronized
         private fun drawAgain(file: ByteArray): ByteArray {
             val (width, height) = sizeOf(file)
             if (width.toLong() * height > MOST_PIXELS) throw IOException("The photo has too many pixels")

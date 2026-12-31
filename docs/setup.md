@@ -26,7 +26,7 @@ Open <http://localhost:8080> and choose "I'm the owner". Only that computer can 
 | | |
 |---|---|
 | A computer that is always on | A small PC, a virtual machine or a rented server with Linux. 2 processor cores, 4 GB memory and 20 GB of free disk are plenty |
-| Docker Engine with Compose, and Git | On Debian, `server/install-docker.sh` installs both from Docker's own source and turns on automatic security updates |
+| Docker Engine with Compose, and Git | On Debian, `server/install-docker.sh` installs Docker from its own source, and turns on automatic security updates with a restart at night when needed |
 | A name on the internet | A domain or subdomain that will stay yours: it is printed in the QR codes on your boxes |
 | HTTPS in front of the app | A reverse proxy or a tunnel service that you trust and that takes care of the certificate. The app itself only speaks plain HTTP |
 | A second place for backups | Another disk, or online storage |
@@ -55,7 +55,7 @@ Choose a way to put it online that you understand. If you open a port on the rou
 
    `VISITOR_HEADER` is the header in which your proxy puts the address of the visitor. The app uses it to stop someone who keeps guessing your password. The proxy must **replace** that header, not pass on what a visitor sent, otherwise a visitor can pretend to be somebody else each time. Without the right header, all visitors count as one, and five wrong passwords from a stranger keep you out as well.
 
-3. **Point the proxy** at `http://127.0.0.1:8080`. The app listens only there, so nobody can go around the proxy. A proxy in a container of its own can join the network of this project and use `http://app:8080`.
+3. **Point the proxy** at `http://127.0.0.1:8080`. The app listens only there, so nobody can go around the proxy. A proxy in a container of its own can join the network `web` of this project and use `http://app:8080`.
 
 4. **Start it** with `docker compose up -d --build`, and open your address on a phone that is not on your Wi-Fi.
 
@@ -99,7 +99,21 @@ Within ten minutes after the build on GitHub succeeds, `server/update.sh` builds
 
 To see what happened: `tail ~/update.log`. To update right now: `server/update.sh`. To give a version that did not work a second chance: `rm .git/broken-version`.
 
-Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication.
+Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication. Better still, let the server only accept tags that you signed. Then somebody who steals your GitHub account still cannot install anything. On your own computer, in the repository, with a passphrase when it asks for one:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/boardgames-release -C release
+git config gpg.format ssh && git config user.signingkey ~/.ssh/boardgames-release.pub && git config tag.gpgSign true
+echo "release $(cat ~/.ssh/boardgames-release.pub)"
+```
+
+Put the line that the last command shows in `~/.config/boardgames-release-signers` on the server. From then on it refuses every tag without your signature.
+
+The database, Java and the Linux in the containers need updates as well, also when the app does not change. `server/refresh.sh` gets them. Every Monday night:
+
+```bash
+(crontab -l 2>/dev/null; echo '40 4 * * 1 $HOME/boardgame-collection/server/refresh.sh >> $HOME/update.log 2>&1') | crontab -
+```
 
 ## Make it yours
 

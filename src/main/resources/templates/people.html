@@ -25,6 +25,11 @@
         <p class="quiet" th:text="#{people.add.help}">Without a link, someone can only be chosen as a player.</p>
         <button th:text="#{people.add.button}">Add</button>
     </form>
+    <form class="tile" method="post" th:action="@{/people/sign-out-everywhere}">
+        <h2 th:text="#{people.sign-out.title}">Lost your phone?</h2>
+        <p th:text="#{people.sign-out.text}">This signs you out on all your devices.</p>
+        <button class="second" th:text="#{people.sign-out.button}">Sign out everywhere</button>
+    </form>
 </main>
 </body>
 </html>

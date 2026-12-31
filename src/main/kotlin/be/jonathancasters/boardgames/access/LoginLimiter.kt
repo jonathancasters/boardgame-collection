@@ -12,8 +12,9 @@ class LoginLimiter(private val clock: Clock) {
     @Synchronized
     fun isRefused(visitor: String): Boolean = visitors[visitor]?.refusedUntil?.isAfter(clock.instant()) ?: false
 
+    /** Whether this was one too many. */
     @Synchronized
-    fun wrongPassword(visitor: String) {
+    fun wrongPassword(visitor: String): Boolean {
         val now = clock.instant()
         forgetOldVisitors(now)
         val attempts = visitors.getOrPut(visitor) { Attempts() }
@@ -23,6 +24,7 @@ class LoginLimiter(private val clock: Clock) {
             attempts.refusedUntil = now + WINDOW
             attempts.failures.clear()
         }
+        return attempts.refusedUntil?.isAfter(now) ?: false
     }
 
     @Synchronized

@@ -57,7 +57,7 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
         { playtimeFrom(minPlaytime, maxPlaytime) },
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
-        { optional(description.cleanText(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
+        { optional(description.cleanText().takeUnless { it.cleanLine().isEmpty() }.orEmpty(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
     ) { name, mechanic, _, players, playtime, complexity, bggId, description ->
         GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description, extraMechanics - setOfNotNull(mechanic))
     }

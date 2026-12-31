@@ -21,6 +21,12 @@ except ValueError: runs = []
 sys.exit(not runs or any(result != "success" for result in runs))'
 }
 
+# Only checked when this server knows the release key, see docs/setup.md
+is_signed() {
+    local signers="${RELEASE_SIGNERS:-$HOME/.config/boardgames-release-signers}"
+    [ ! -e "$signers" ] || git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signers" verify-tag "$1" > /dev/null 2>&1
+}
+
 remember() { printf '%s=%q\n' "$1" "${!1}" >> "$progress"; }
 
 start() { docker compose up -d --no-build --wait --wait-timeout 300; }
@@ -87,6 +93,7 @@ main() {
     ! git merge-base --is-ancestor "$commit" HEAD || exit 0
     [ "$(cat "$broken" 2> /dev/null || true)" != "$commit" ] || exit 0
 
+    is_signed "$version" || { say "Version $version is not signed with the release key, so it is not installed."; exit 1; }
     git diff --quiet HEAD || { say "Somebody changed files on the server, so version $version has to wait. See: git status"; exit 1; }
     if ! git merge-base --is-ancestor "$commit" origin/main || ! git merge-base --is-ancestor HEAD "$commit"; then
         say "Version $version is not on main, or misses something that runs here, so it is not installed."

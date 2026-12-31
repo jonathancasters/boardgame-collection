@@ -29,6 +29,10 @@ spring:
 server:
   compression:
     enabled: true
+  tomcat:
+    threads:
+      # With the usual 200, somebody with 200 very slow requests blocks everybody else
+      max: 1000
 
 management:
   endpoints:

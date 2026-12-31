@@ -2,7 +2,8 @@ package be.jonathancasters.boardgames.web
 
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.access.DEVICE_COOKIE
+import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.access.deviceCookie
 import be.jonathancasters.boardgames.access.Sessions
 import be.jonathancasters.boardgames.people.Person
 import org.springframework.beans.factory.annotation.Autowired
@@ -33,12 +34,15 @@ class WebServerTest : AppTest() {
     @Autowired
     lateinit var sessions: Sessions
 
+    @Autowired
+    lateinit var settings: AppSettings
+
     private inner class Phone(person: Person) {
         private val cookies = CookieManager()
         private val client = HttpClient.newBuilder().cookieHandler(cookies).build()
 
         init {
-            val cookie = HttpCookie(DEVICE_COOKIE, sessions.start(person).token).apply { path = "/"; version = 0 }
+            val cookie = HttpCookie(settings.deviceCookie, sessions.start(person).token).apply { path = "/"; version = 0 }
             cookies.cookieStore.add(URI("http://localhost:$port"), cookie)
         }
 

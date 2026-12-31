@@ -5,6 +5,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.people.People
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.security.MessageDigest
 import java.time.Clock
@@ -18,15 +19,18 @@ class OwnerLogin(
     private val settings: AppSettings,
     clock: Clock,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
     private val limiter = LoginLimiter(clock)
 
     fun signIn(visitor: String, username: String, password: String): Either<LoginProblem, NewSession> = either {
         ensure(!limiter.isRefused(visitor)) { LoginProblem.REFUSED }
         ensure(isOwner(username, password)) {
-            limiter.wrongPassword(visitor)
+            log.warn("Wrong password for the owner, from {}", visitor)
+            if (limiter.wrongPassword(visitor)) log.warn("No more attempts for a while from {}", visitor)
             LoginProblem.WRONG
         }
         limiter.signedIn(visitor)
+        log.info("The owner signed in, from {}", visitor)
         sessions.start(people.owner())
     }
 
