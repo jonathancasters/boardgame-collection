@@ -11,7 +11,7 @@
     <meta property="og:description" th:content="#{app.description}">
     <title th:text="${title} + ' · ' + #{app.name}">Board games</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
-    <link rel="icon" type="image/svg+xml" th:href="@{/icons/icon.svg}">
+    <link rel="icon" type="image/png" th:href="@{/icons/icon-tab.png}">
     <link rel="apple-touch-icon" th:href="@{/icons/icon-180.png}">
     <link rel="manifest" th:href="@{/app.webmanifest}">
     <!-- No code from texts, no pages kept in the browser's storage, and no style rules added by HTMX -->
@@ -23,7 +23,7 @@
 <header class="top">
     <div class="bar">
         <a class="brand" href="/">
-            <img alt="" height="36" th:src="@{/icons/icon.svg}" width="36">
+            <img alt="" height="36" th:src="@{/icons/icon-96.png}" width="36">
             <span th:text="#{app.name}">Board games</span>
         </a>
         <!-- A bar at the bottom of a phone, and at the top of a larger screen -->

@@ -79,7 +79,7 @@ class PageAccessTest : AppTest() {
 
     @Test
     fun `styles, icons and the health check are open`() {
-        listOf("/css/app.css", "/js/app.js", "/fonts/nunito.woff2", "/img/game-night.svg", "/icons/icon-192.png", "/app.webmanifest").forEach {
+        listOf("/css/app.css", "/js/app.js", "/fonts/nunito.woff2", "/img/game-night.svg", "/icons/icon-192.png", "/icons/icon-round-192.png", "/app.webmanifest").forEach {
             assertEquals(200, browser().get(it).status, it)
         }
         val health = browser().get("/actuator/health")
