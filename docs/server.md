@@ -72,9 +72,10 @@ To go back to a backup: `server/restore.sh <file>`. Try this once before you inv
 
 ## Update
 
-The server can follow the version tags on GitHub by itself. Turn that on once, in the console of the VM:
+The server can follow the version tags on GitHub by itself. Turn that on once, in the console of the VM. The first line brings the running website and its files to the same version:
 
 ```bash
+cd ~/boardgame-collection && git switch main && git pull && docker compose up -d --build --wait
 (crontab -l 2>/dev/null; echo '*/10 * * * * $HOME/boardgame-collection/server/update.sh >> $HOME/update.log 2>&1') | crontab -
 ```
 
@@ -84,9 +85,9 @@ From then on, a new version is a tag with three numbers on `main`, higher than t
 git switch main && git pull && git tag -a 1.1.0 -m "Version 1.1.0" && git push origin 1.1.0
 ```
 
-Within ten minutes after the build on GitHub succeeds, `server/update.sh` builds that version while the website keeps running. Then it stops the app, makes a backup and starts the new version. The website is away for a minute or so. When the new version does not become healthy, the old version and that backup come back, and the server leaves that tag alone.
+Within ten minutes after the build on GitHub succeeds, `server/update.sh` builds that version while the website keeps running. Then it stops the app, makes a backup and starts the new version. The website is away for a minute or so. When the new version does not become healthy, the old version and that backup come back, and the server leaves that tag alone. After a power cut in the middle, the next run goes on where it stopped.
 
-To see what happened: `tail ~/update.log`. To update right now: `server/update.sh`.
+To see what happened: `tail ~/update.log`. To update right now: `server/update.sh`. To give a version that did not work a second chance: `rm .git/broken-version`.
 
 Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication.
 

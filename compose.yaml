@@ -1,6 +1,8 @@
 services:
   app:
     build: .
+    # server/update.sh uses this name too
+    image: boardgames-app
     restart: unless-stopped
     depends_on:
       db:
