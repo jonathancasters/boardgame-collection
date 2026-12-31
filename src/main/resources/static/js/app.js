@@ -167,10 +167,16 @@ document.addEventListener("click", (event) => {
     document.querySelector(".taste:not([hidden]) h3 span").focus({ preventScroll: true });
 });
 
-// The tour: every answer is said in the balloon of the same step
+// The tour: every answer is said in the balloon of the same step. The title was read by then, so it makes room.
 document.addEventListener("change", (event) => {
     const { reaction } = event.target.dataset;
-    if (reaction) event.target.closest(".step").querySelector("[data-reply]").textContent = reaction;
+    if (!reaction) return;
+    const step = event.target.closest(".step");
+    const balloon = step.querySelector(".balloon");
+    // The buttons below stay where they are
+    balloon.style.minHeight = `${balloon.offsetHeight}px`;
+    step.querySelector("h2").classList.add("hidden");
+    step.querySelector("[data-reply]").textContent = reaction;
 });
 const next = document.querySelector("[data-next]");
 if (next) {

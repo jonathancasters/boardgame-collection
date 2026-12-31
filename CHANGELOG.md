@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.2.1 (not released yet)
+
+**Better**
+
+- In the tour, the title of a step makes room for the answer when you tap a symbol or a score, so that you don't read it again every time
+
 ## 1.2.0 (31 December 2026)
 
 **New**

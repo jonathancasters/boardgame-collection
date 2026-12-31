@@ -497,6 +497,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     main.tour { padding-bottom: 0; }
 }
 .balloon p { margin: 0; }
+.balloon h2.hidden + p { font-size: 1.125rem; }
 .symbols { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .symbols .box { flex: 0 0 8.5rem; min-height: 4.5rem; }
 .symbols label { position: relative; margin: 0; }
