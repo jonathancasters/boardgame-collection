@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDO
 import org.springframework.boot.test.web.server.LocalServerPort
 import java.net.CookieManager
 import java.net.HttpCookie
+import java.net.Socket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -75,6 +76,20 @@ class WebServerTest : AppTest() {
         phone.get("/")
         assertEquals(303, phone.post("/games/$azul/rating", "score=8&_csrf=$token").statusCode())
         assertEquals(403, phone.post("/games/$azul/rating", "score=8").statusCode())
+    }
+
+    /** Only the start of the file is sent, so an answer means that nobody waited for the rest. */
+    @Test
+    fun `does not even read a file from a stranger`() {
+        listOf("/login", "/css/app.css", "/actuator/health").forEach { path ->
+            val head = "POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: multipart/form-data; boundary=x\r\nContent-Length: 1000000\r\n\r\n--x\r\n"
+            val answer = Socket("localhost", port).use { socket ->
+                socket.soTimeout = 5000
+                socket.getOutputStream().apply { write(head.toByteArray()); flush() }
+                socket.getInputStream().bufferedReader().readLine()
+            }
+            assertContains(answer, "403", message = path)
+        }
     }
 
     @Test

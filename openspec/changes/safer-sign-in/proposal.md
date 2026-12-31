@@ -22,4 +22,4 @@ None.
 ## Impact
 
 - One more button on the page with people
-- The owner has to sign in again once after this version is installed
+- Everybody has to sign in again once after this version is installed. The invite links stay the same

@@ -30,12 +30,14 @@ val AppSettings.deviceCookie: String get() = cookieName("boardgames_device")
 
 fun HttpServletRequest.deviceToken(settings: AppSettings): String? = cookies?.firstOrNull { it.name == settings.deviceCookie }?.value
 
+private val HttpServletRequest.bringsFile: Boolean get() = contentType.orEmpty().startsWith("multipart/", ignoreCase = true)
+
 class DeviceSignIn(private val sessions: Sessions, private val settings: AppSettings) : OncePerRequestFilter() {
     private val openFileMatchers = openFiles.map(PathPatternRequestMatcher.withDefaults()::matcher)
 
     // The health check must also answer when the database is down
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        openFileMatchers.any { it.matches(request) }
+        openFileMatchers.any { it.matches(request) } && !request.bringsFile
 
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
         val token = request.deviceToken(settings)
@@ -52,8 +54,9 @@ class DeviceSignIn(private val sessions: Sessions, private val settings: AppSett
             }
         }
         // Only the owner has a form with a photo. Anyone else could fill the disk, because a file is stored before it is checked.
-        if (person?.isOwner != true && request.contentType.orEmpty().startsWith("multipart/", ignoreCase = true)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN)
+        if (person?.isOwner != true && request.bringsFile) {
+            // Not sendError, because the error page would read the file after all
+            response.status = HttpServletResponse.SC_FORBIDDEN
         } else {
             chain.doFilter(request, response)
         }

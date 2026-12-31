@@ -10,13 +10,20 @@ exec 9> .git/update.lock
 flock -w 3600 9
 [ ! -e .git/update-in-progress ] || { say "An update was interrupted. That has to be finished first, see server/update.sh."; exit 1; }
 
+server/backup.sh
+# Docker forgets an image without a name, so the ones in use get a second name
+for service in $(docker compose config --services); do
+    image=$(docker inspect -f '{{.Image}}' "$(docker compose ps -aq "$service")")
+    docker tag "$image" "boardgames-before:$service"
+done
 docker compose pull -q --ignore-buildable
-docker tag boardgames-app boardgames-app:previous
 docker compose build -q --pull app
 if ! docker compose up -d --no-build --wait --wait-timeout 300; then
-    docker tag boardgames-app:previous boardgames-app
-    docker compose up -d --no-build
-    say "The website did not start with the newest Java and Linux, so the app runs on the old ones again."
+    for service in $(docker compose config --services); do
+        docker tag "boardgames-before:$service" "$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -aq "$service")")"
+    done
+    docker compose up -d --no-build || true
+    say "The website did not start with the newest images, so everything goes back to the old ones."
     exit 1
 fi
 docker image prune -f > /dev/null
