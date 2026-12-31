@@ -49,7 +49,7 @@ You need Java 25 and Docker. The tests start their own database.
 ./gradlew mutationTest   # check how good the tests are, takes several minutes
 ```
 
-What the app does is described in [openspec](openspec), how it is built in [docs/architecture.md](docs/architecture.md), and what comes next in [docs/plan.md](docs/plan.md).
+What changed in each version is in the [release notes](CHANGELOG.md). What the app does is described in [openspec](openspec), how it is built in [docs/architecture.md](docs/architecture.md), and what comes next in [docs/plan.md](docs/plan.md).
 
 ## Technology
 

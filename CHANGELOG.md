@@ -1,0 +1,31 @@
+# Release notes
+
+What changed for the people who use the app. Everything else is in the commits.
+
+## 1.1.0 (31 December 2026)
+
+Everybody signs in again once after this version. The invite links stay the same.
+
+**New**
+
+- Playtime as a range, like 60 to 90 minutes
+- A short description of a game, to remember what it is about
+- Up to three extra mechanics next to the main one
+- Tableau building, auctions, and a label for games that suit children
+- An invite as a QR code, for a friend who sits next to you
+
+**Safer**
+
+- Sign out on all your devices at once, for when a phone is lost
+- A new password signs you out everywhere
+- The website stays up when somebody floods it with slow requests, and strangers cannot send files
+
+**For who runs it**
+
+- The server can follow the version tags by itself, and goes back when a new version does not work
+- A general guide to run your own copy: [docs/setup.md](docs/setup.md)
+- The code is shared under the MIT license
+
+## 1.0.0 (31 December 2026)
+
+The first version: the shelf, scores of friends, plays and the play journal, the want list, statistics with the taste map, suggestions for tonight, and QR codes for the boxes.
