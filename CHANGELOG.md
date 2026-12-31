@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.2.2 (not released yet)
+
+**Better**
+
+- The app is now called Spellenkast, or Game Shelf in English. On an iPhone, add it to the home screen again to see the new name
+
 ## 1.2.1 (31 December 2026)
 
 **Better**

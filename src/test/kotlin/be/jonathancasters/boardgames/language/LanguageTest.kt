@@ -86,7 +86,7 @@ class LanguageTest : AppTest() {
 
     @Test
     fun `the app on the home screen has a name in the language of the phone`() {
-        assertContains(phone("nl").get("/app.webmanifest").contentAsString, "Nog eentje?")
-        assertContains(phone("en").get("/app.webmanifest").contentAsString, "One more game?")
+        assertContains(phone("nl").get("/app.webmanifest").contentAsString, "Spellenkast")
+        assertContains(phone("en").get("/app.webmanifest").contentAsString, "Game Shelf")
     }
 }
