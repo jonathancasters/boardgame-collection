@@ -21,6 +21,14 @@ The system SHALL let the owner give a game or expansion up to three extra mechan
 - **WHEN** the owner deletes a mechanic that is only used as an extra one
 - **THEN** it is kept and the owner sees how many games use it
 
+#### Scenario: Change something else
+- **WHEN** the owner corrects the name of a game with three extra mechanics
+- **THEN** the game still has all three
+
+#### Scenario: Count the main mechanic
+- **WHEN** the only game is a worker placement game with drafting as an extra mechanic
+- **THEN** the statistics count worker placement once, and do not count drafting
+
 ## MODIFIED Requirements
 
 ### Requirement: Search and filter the collection

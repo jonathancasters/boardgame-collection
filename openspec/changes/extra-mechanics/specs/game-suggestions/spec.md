@@ -16,3 +16,7 @@ The system SHALL expect of each person at the table what score they would give a
 #### Scenario: Shares an extra mechanic
 - **WHEN** a game has drafting as its main mechanic, a second one has it as an extra mechanic, and a third one does not have it
 - **THEN** the first looks more like the second than like the third
+
+#### Scenario: Only an extra in common
+- **WHEN** Anna loves Everdell, a worker placement game with some drafting, and Blood Rage is an area control game with some drafting
+- **THEN** Blood Rage is not said to look like Everdell

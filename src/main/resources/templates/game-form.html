@@ -21,9 +21,9 @@
         </select>
         <details class="extra" th:open="${problems['extraMechanics'] != null or !form.extraMechanics.isEmpty()}">
             <summary th:text="#{form.mechanics.extra}">Something else in it too?</summary>
-            <fieldset>
+            <fieldset aria-describedby="extra-mechanics-problem">
                 <legend th:text="#{form.mechanics.extra.text}">Choose at most three extra mechanics</legend>
-                <p class="problem" role="alert" th:if="${problems['extraMechanics']}" th:text="#{game.problem.__${problems['extraMechanics']}__}">At most three.</p>
+                <p class="problem" id="extra-mechanics-problem" role="alert" th:if="${problems['extraMechanics']}" th:text="#{game.problem.__${problems['extraMechanics']}__}">At most three.</p>
                 <label class="chip" th:each="mechanic : ${mechanics}"><input name="extraMechanics" th:checked="${#sets.contains(form.extraMechanics, mechanic.id)}" th:value="${mechanic.id}" type="checkbox"><span th:text="${mechanic.name}">Dice</span></label>
             </fieldset>
         </details>
