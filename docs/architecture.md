@@ -30,10 +30,10 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 - Charts are SVG made on the server, without a chart library. Every value is also there as text.
 - Photos are stored in the database, so one backup holds everything. They are made smaller and lose their hidden data before they are stored.
 - The want list asks Gamefound about campaigns through its [public API](https://help.gamefound.com/article/425-gamefound-public-api), which needs no key. Tests use a stand-in for it. Campaign pictures are the only thing a page loads from another website, and only the owner sees them.
-- Passwords and the tunnel token are Docker secrets: files in the folder `secrets`, which Git ignores. Each container only gets its own, and `docker inspect` does not show them. Other settings are in `.env`. The app refuses to start when one is missing, and names it.
+- Passwords are Docker secrets: files in the folder `secrets`, which Git ignores. Each container only gets its own, and `docker inspect` does not show them. Other settings are in `.env`. The app refuses to start when one is missing, and names it.
 - The health check shows whether the app can reach its database, without details.
-- Ports are bound to localhost. The public address goes through Cloudflare Tunnel.
-- The app trusts forwarded headers (client address, HTTPS) only from the tunnel.
+- Ports are bound to localhost. The public address goes through a proxy or tunnel in front of the app.
+- The app trusts forwarded headers (client address, HTTPS) only when it is told that a proxy stands in front of it.
 
 ## Why HTMX and not React
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-The first feature to be built. The app becomes reachable from the internet, with traffic passing through Cloudflare, which handles HTTPS.
+The first feature to be built. The app becomes reachable from the internet, with a proxy in front of it that handles HTTPS.
 
 ## Goals / Non-Goals
 
@@ -20,7 +20,7 @@ The first feature to be built. The app becomes reachable from the internet, with
 - **Random 256-bit tokens, stored readable.** The owner can send a lost link again. A leaked link only gives access to a game list and one person's ratings, and it can be replaced.
 - **Sessions are stored in the database.** Replacing a link can end every session, and restarts do not sign people out. The app keeps its own small sessions table with a hash of the cookie, because Spring's sessions do not renew the cookie on each visit. A visit within an hour of the last one changes nothing, to save writes. Visitors who are not signed in get no session at all.
 - **The owner is a row in the people table.** Username and password come from the settings file on the server, next to the database password, and are never stored in the database. A hash in the settings was considered, but anyone who can read that file can already read the database. The app requires a password of at least 14 characters.
-- **Login attempts are counted per client address from Cloudflare.** Behind the tunnel every visitor seems to have the same address. The Cloudflare header is only trusted for traffic that comes through the tunnel.
+- **Login attempts are counted per client address that the proxy reports.** Behind the proxy every visitor seems to have the same address. That header is only trusted for traffic that comes through the proxy.
 - **Standard protections stay on.** CSRF protection also covers HTMX requests, signing in always issues a new session ID, and an expired session causes a full page load instead of a login page inside a fragment.
 - **Deny by default.** Open pages are listed explicitly. The health check and static files are open too, and hold no collection information.
 

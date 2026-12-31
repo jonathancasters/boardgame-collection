@@ -9,7 +9,9 @@ import java.time.LocalDate
 @ConfigurationProperties("app")
 data class AppSettings(
     val publicUrl: String,
-    val behindTunnel: Boolean,
+    val behindProxy: Boolean,
+    /** In which the proxy puts the address of the visitor. */
+    val visitorHeader: String,
     val playsCountFrom: LocalDate,
     val gamefoundUrl: String,
     val owner: OwnerSettings,

@@ -2,7 +2,8 @@
 services:
   app:
     environment:
-      BEHIND_TUNNEL: "true"
+      BEHIND_PROXY: "true"
+      VISITOR_HEADER: CF-Connecting-IP
 
   tunnel:
     image: cloudflare/cloudflared:latest

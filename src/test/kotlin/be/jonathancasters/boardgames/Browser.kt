@@ -15,7 +15,7 @@ class Browser(private val mvc: MockMvc) {
     /** The language the phone asks for. */
     var language = "en"
 
-    /** The address Cloudflare reports for this visitor. */
+    /** The address that the proxy reports for this visitor. */
     var address = "203.0.113.7"
 
     fun get(path: String): MockHttpServletResponse = send(MockMvcRequestBuilders.get(URI.create(path)))
@@ -24,7 +24,7 @@ class Browser(private val mvc: MockMvc) {
         send(MockMvcRequestBuilders.post(path).with(csrf()).apply { fields.forEach { (name, value) -> param(name, value) } })
 
     fun send(request: AbstractMockHttpServletRequestBuilder<*>): MockHttpServletResponse {
-        request.header("Accept-Language", language).header("CF-Connecting-IP", address)
+        request.header("Accept-Language", language).header("X-Real-IP", address)
         if (cookies.isNotEmpty()) request.cookie(*cookies.values.toTypedArray())
         val response = mvc.perform(request).andReturn().response
         response.cookies.forEach { if (it.maxAge == 0) cookies.remove(it.name) else cookies[it.name] = it }

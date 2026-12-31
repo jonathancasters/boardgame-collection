@@ -15,8 +15,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 
 - [x] Owner approves the features, then archive the changes in OpenSpec
 - [x] First push, and a green pipeline on GitHub
-- [x] Domain active at Cloudflare
-- [x] Server, tunnel and nightly backup: [server.md](server.md)
+- [x] Domain, server and nightly backup
 - [ ] A copy of the backups on another disk and in Proton Drive
 - [ ] One wish with a real Gamefound campaign
 - [ ] The whole journey on a real iPhone and Android phone, starting from a link in a chat app

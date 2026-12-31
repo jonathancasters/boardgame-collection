@@ -12,7 +12,7 @@ context: |
   - Scores and winners are not recorded.
   - Every text the app shows exists in English and Dutch, from the first page on.
   - Friends never see that a game is for sale. A sold game only shows friends that it left the collection.
-  - Secrets (database password, owner login, BGG token, tunnel token) never go in the repository.
+  - Secrets (database password, owner login, BGG token) never go in the repository.
   Build order: docs/plan.md. Technical choices: docs/architecture.md.
   BoardGameGeek rules:
   - The app stays non-commercial: no ads, payments or donations.

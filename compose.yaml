@@ -14,7 +14,7 @@ services:
       PLAYS_COUNT_FROM: ${PLAYS_COUNT_FROM:-2027-01-01}
     secrets: [DB_PASSWORD, OWNER_PASSWORD]
     ports:
-      # Only reachable from this machine. The public address goes through the tunnel.
+      # Only reachable from this machine. The public address goes through a proxy, see docs/setup.md.
       - "127.0.0.1:8080:8080"
     mem_limit: 768m
     # With "docker compose up --watch", a change in the code rebuilds and restarts the app

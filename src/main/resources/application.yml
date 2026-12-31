@@ -41,7 +41,8 @@ management:
 
 app:
   public-url: ${PUBLIC_URL:http://localhost:8080}
-  behind-tunnel: ${BEHIND_TUNNEL:false}
+  behind-proxy: ${BEHIND_PROXY:false}
+  visitor-header: ${VISITOR_HEADER:X-Real-IP}
   plays-count-from: ${PLAYS_COUNT_FROM:2027-01-01}
   gamefound-url: https://gamefound.com
   campaigns-refresh: 0 17 1,7,13,19 * * *
