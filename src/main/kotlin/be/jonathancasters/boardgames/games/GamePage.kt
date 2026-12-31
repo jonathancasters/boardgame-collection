@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.LoanForm
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
@@ -23,6 +24,7 @@ class GamePage(
     private val people: People,
     private val plays: Plays,
     private val calendar: PlayCalendar,
+    private val interests: Interests,
 ) {
     data class PlayView(val id: Long, val date: LocalDate, val times: Int, val place: String?, val expansions: List<String>, val players: List<String>)
 
@@ -37,7 +39,10 @@ class GamePage(
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
         model.addAttribute("joined", played.filter { me.id in it.details.playerIds }.sumOf { it.details.times })
+        val interested = interests.perGame()[game.id].orEmpty()
+        model.addAttribute("wantsToPlay", interested.any { it.id == me.id })
         if (me is Owner) {
+            model.addAttribute("interested", interested.map { it.name })
             val everyone = plays.peopleByLastPlay()
             model.addAttribute("plays", played.map { view(it, expansions, everyone) })
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })

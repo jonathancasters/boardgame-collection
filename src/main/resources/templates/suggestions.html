@@ -33,6 +33,10 @@
         <div id="results">
             <p class="problem" role="alert" th:if="${isAsked and suggestions == null}" th:text="#{suggestions.nobody}">Choose who plays along.</p>
             <p class="quiet" th:unless="${isAsked}" th:text="#{suggestions.intro}">Choose who comes, and I look for a game that suits everyone.</p>
+            <section class="tile" th:unless="${isAsked or wanted.isEmpty()}">
+                <h2 th:text="#{suggestions.wanted.title}">Asked for</h2>
+                <ul class="facts-list"><li th:each="one : ${wanted}"><a th:href="${one.game.address}" th:text="${one.game.name}">Azul</a> <span class="quiet" th:text="${#strings.listJoin(one.people.![firstName], ', ')}">Anna, Bram</span></li></ul>
+            </section>
             <th:block th:if="${suggestions}">
                 <section th:if="${best}">
                     <h2 class="shelf-name" th:text="#{suggestions.best}">My favourite for this table</h2>

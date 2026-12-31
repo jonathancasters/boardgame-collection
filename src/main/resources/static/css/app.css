@@ -322,6 +322,10 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .loans a { font-weight: 700; overflow-wrap: anywhere; }
 .loans p, .loans button { margin: 0; overflow-wrap: anywhere; }
 
+.wants { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-bottom: 1.25rem; }
+.wants > * { margin: 0; }
+.wants p { font-weight: 600; }
+
 /* One game */
 .cover { display: flex; gap: 1.25rem; align-items: start; margin-bottom: 1rem; }
 .cover > div { flex: 1; min-width: 0; }

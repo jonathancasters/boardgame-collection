@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
 import be.jonathancasters.boardgames.games.averageText
+import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
@@ -26,12 +27,14 @@ class StatisticsController(
     private val people: People,
     private val labels: Labels,
     private val calendar: PlayCalendar,
+    private val interests: Interests,
 ) {
     @GetMapping("/statistics")
     fun show(@ModelAttribute("me") me: Person, model: Model, locale: Locale): String {
         val everyone = people.all()
+        val allGames = games.all()
         val allRatings = ratings.perGame()
-        val statistics = Statistics(games.all(), plays.all(), allRatings, everyone, calendar.today())
+        val statistics = Statistics(allGames, plays.all(), allRatings, everyone, calendar.today())
         // A surname only appears next to a name that this person can see
         val raters = allRatings.values.flatMap { it.all }.map { it.person.id }.toSet()
         val names = shortNames(if (me is Owner) everyone else everyone.filter { it.id in raters || it.id == me.id })
@@ -42,6 +45,8 @@ class StatisticsController(
         }
         model.addAttribute("isMissing", statistics.tasteMap?.let { me in it.missing })
         model.addAttribute("mine", statistics.of(me))
+        val wanted = interests.perGame().filterValues { people -> people.any { it.id == me.id } }.keys
+        model.addAttribute("wantsToPlay", allGames.filter { it.id in wanted && it.isInCollection }.sortedBy { it.name })
         model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
         model.addAttribute("needed", GAMES_NEEDED)
         model.addAttribute("names", names)

@@ -1,10 +1,12 @@
 package be.jonathancasters.boardgames.suggestions
 
 import be.jonathancasters.boardgames.games.ComplexityLevel
+import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.averageText
+import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
@@ -33,9 +35,12 @@ class SuggestionsController(
     private val ratings: Ratings,
     private val calendar: PlayCalendar,
     private val loans: Loans,
+    private val interests: Interests,
     private val texts: MessageSource,
 ) {
     data class Opinion(val name: String, val initials: Initials?, val score: String, val isGuess: Boolean)
+
+    data class Wanted(val game: Game, val people: List<Person>)
 
     data class IdeaView(val game: GameView, val opinions: List<Opinion>, val reasons: List<String>, val playAddress: String)
 
@@ -58,9 +63,13 @@ class SuggestionsController(
         model.addAttribute("table", table)
         model.addAttribute("ownerName", me.firstName)
         model.addAttribute("isAsked", isAsked)
-        if (!isAsked) return "suggestions"
+        val wanted = interests.perGame()
+        if (!isAsked) {
+            model.addAttribute("wanted", games.all().filter { it.isInCollection && it.id in wanted }.map { Wanted(it, wanted.getValue(it.id)) }.sortedByDescending { it.people.size })
+            return "suggestions"
+        }
 
-        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today(), loans.all())
+        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today(), loans.all(), wanted)
         val words = Words(gameViews.seenBy(me, locale), table, locale)
         model.addAttribute("suggestions", suggestions)
         model.addAttribute("best", suggestions?.best?.let(words::of))
@@ -79,6 +88,7 @@ class SuggestionsController(
             game = views.of(idea.game),
             opinions = idea.expected.map { Opinion(clearNames.getValue(it.person), it.person.initials, if (it.isGuess) averageText(it.score.toBigDecimal(), locale) else "${it.score.toInt()}", it.isGuess) },
             reasons = listOfNotNull(
+                idea.wantedBy.ifEmpty { null }?.let { say(if (it.size == 1) "wanted.one" else "wanted", listed(it)) },
                 idea.broughtBy?.let { say("brought", clearNames.getValue(it)) },
                 idea.expansion?.let { say("with-expansion", it.name) },
                 if (idea.isNew) say("new.all") else idea.newFor.ifEmpty { null }?.let { say("new.for", listed(it)) },

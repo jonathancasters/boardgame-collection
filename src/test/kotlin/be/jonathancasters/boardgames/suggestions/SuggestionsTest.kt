@@ -94,6 +94,26 @@ class SuggestionsTest {
     }
 
     @Test
+    @Covers("game-suggestions / Asked for", "game-suggestions / Not with other people", "game-suggestions / Again already")
+    fun `what somebody at the table asked for comes first`() {
+        fun with(table: Table, vararg asked: Pair<Game, List<Person>>, plays: List<Play> = emptyList(), scores: Map<Long, GameRatings> = mapOf(azul.scored(anna to 8))) =
+            Suggestions(table, listOf(azul, root), scores, plays, today, interests = asked.associate { (game, people) -> game.id to people })
+        assertEquals("Azul", with(both).best?.game?.name)
+        val asked = with(both, root to listOf(anna, cato)).best!!
+        assertEquals("Root" to listOf(anna), asked.game.name to asked.wantedBy)
+        assertEquals("Azul", with(both, root to listOf(cato)).best?.game?.name)
+
+        val yesterday = listOf(root.played(today.minusDays(1), anna, bram))
+        assertEquals(listOf("Root"), with(both, plays = yesterday).resting.map { it.game.name })
+        assertEquals(emptyList(), with(both, root to listOf(anna), plays = yesterday).resting)
+        assertEquals("Root", with(both, root to listOf(anna, bram), plays = yesterday).best?.game?.name)
+
+        val hated = mapOf(root.scored(anna to 2, bram to 7))
+        assertEquals(emptyList(), with(both, root to listOf(anna), scores = hated).disliked)
+        assertEquals(listOf(root), with(both, root to listOf(bram), scores = hated).disliked)
+    }
+
+    @Test
     @Covers("game-suggestions / Short evening", "game-suggestions / Might take too long")
     fun `keeps to the time and complexity that were asked`() {
         val games = listOf(

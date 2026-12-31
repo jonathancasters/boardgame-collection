@@ -15,6 +15,9 @@ private const val DISLIKED = 3
 private const val LONGEST_LIST = 3
 private const val MOST_IDEAS = 6
 
+/** When everybody at the table wants to play it. */
+private const val POINTS_FOR_INTEREST = 2
+
 /** Who plays, and what they feel like. Guests are not in the app, so only their number is known. */
 data class Table(val people: List<Person>, val guests: Int = 0, val minutes: Int? = null, val hardest: ComplexityLevel? = null) {
     val size = people.size + guests
@@ -30,6 +33,7 @@ data class Idea(
     val lastPlayed: LocalDate?,
     /** Has the game at home now, and can bring it. */
     val broughtBy: Person?,
+    val wantedBy: List<Person>,
     val points: Double,
 ) {
     /** The owner knows most of his own games, and can explain this one to the others. */
@@ -57,6 +61,8 @@ class Suggestions(
     plays: List<Play>,
     private val today: LocalDate,
     loans: List<Loan> = emptyList(),
+    /** Per game, who would like to play it. */
+    private val interests: Map<Long, List<Person>> = emptyMap(),
 ) {
     private enum class Suits { YES, NO, UNKNOWN }
 
@@ -64,7 +70,7 @@ class Suggestions(
     private val expansions = games.filter { it.isExpansion && it.isInCollection }.groupBy { it.baseGameId }
     private val playsPerGame = plays.groupBy { it.gameId }
     private val shelf = games.filter { !it.isExpansion && it.isInCollection }.groupBy(::suits)
-    private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
+    private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { !wants(it, game) && (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
     private val loanPerGame = loans.associateBy { it.gameId }
     val away: List<Away> = byTaste.first.mapNotNull { game -> loanPerGame[game.id]?.takeIf { broughtBy(game) == null }?.let { Away(game, it) } }.sortedBy { it.game.name }
     private val playable = byTaste.first.filter { game -> away.none { it.game == game } }
@@ -103,6 +109,7 @@ class Suggestions(
         val tired = expected.map { partOfRestLeft(game, it) }.average()
         val unknown = table.people.count { isNewFor(it, game) } / table.people.size.toDouble()
         val plays = table.people.map { playsPastYear(it, game) }.average()
+        val wantedBy = table.people.filter { wants(it, game) }
         return Idea(
             game = game,
             expansion = if (game.details.players?.contains(table.size) == true) null else expansions[game.id].orEmpty().first { it.details.players?.contains(table.size) == true },
@@ -111,20 +118,23 @@ class Suggestions(
             favourites = expected.filter { it.isGuess }.mapNotNull { (person) -> expectations.favouriteLike(game, person)?.let { it to person } }.groupBy({ it.first }, { it.second }),
             lastPlayed = table.people.mapNotNull { lastPlay(it, game) }.maxOrNull(),
             broughtBy = broughtBy(game),
-            points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown,
+            wantedBy = wantedBy,
+            points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown + POINTS_FOR_INTEREST * wantedBy.size / table.people.size.toDouble(),
         )
     }
 
     /** Null when at most half of the table still has enough of it. */
     private fun restsUntil(game: Game): LocalDate? = table.people
-        .map { person -> lastPlay(person, game)?.let { restAfter(it, expectations.of(person, game).score) } ?: today }
+        .map { person -> lastPlay(person, game)?.takeUnless { wants(person, game) }?.let { restAfter(it, expectations.of(person, game).score) } ?: today }
         .sortedDescending()[table.people.size / 2].takeIf { it > today }
 
     private fun partOfRestLeft(game: Game, expected: Expectation): Double {
-        val played = lastPlay(expected.person, game) ?: return 0.0
+        val played = lastPlay(expected.person, game)?.takeUnless { wants(expected.person, game) } ?: return 0.0
         val until = restAfter(played, expected.score)
         return (ChronoUnit.DAYS.between(today, until).toDouble() / ChronoUnit.DAYS.between(played, until)).coerceAtLeast(0.0)
     }
+
+    private fun wants(person: Person, game: Game) = interests[game.id].orEmpty().any { it.id == person.id }
 
     private fun lastPlay(person: Person, game: Game) = playsOf(person, game).maxOfOrNull { it.details.date }
 

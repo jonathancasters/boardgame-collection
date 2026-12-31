@@ -81,7 +81,7 @@ abstract class AppTest {
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("wishes", "campaigns", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("wishes", "campaigns", "loans", "play_interest", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 

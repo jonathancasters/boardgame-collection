@@ -20,6 +20,13 @@
         <form method="post" th:action="@{/games/{id}/loan/end(id=${game.id})}" th:if="${me.isOwner}"><button class="second" th:text="#{loan.back}">It’s back</button></form>
     </div>
     <p class="description" th:if="${game.description}" th:text="${game.description}">Build a city of critters.</p>
+    <form class="wants" method="post" th:action="@{/games/{id}/interest(id=${game.id})}" th:if="${game.isInCollection}">
+        <button class="second" th:text="#{interest.show}" th:unless="${wantsToPlay}">I want to play this</button>
+        <th:block th:if="${wantsToPlay}">
+            <p><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg> <span th:text="${me.isOwner} ? #{interest.mine} : #{interest.mine.friend(${ownerName})}">You want to play this.</span></p>
+            <button class="link" th:formaction="@{/games/{id}/interest/remove(id=${game.id})}" th:text="#{interest.withdraw}">Not any more</button>
+        </th:block>
+    </form>
     <section class="tile" id="rating">
         <h2 th:text="#{rating.title}">What did you think?</h2>
         <p class="done" role="status" th:if="${#strings.equals(param.saved, game.id)}" th:text="#{rating.saved}">Saved!</p>
@@ -41,6 +48,7 @@
                 <div th:unless="${game.extraMechanics.isEmpty()}"><dt th:text="#{game.mechanics.extra}">Also has</dt><dd th:text="${#strings.listJoin(game.extraMechanics, ', ')}">Drafting, dice</dd></div>
                 <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
                 <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
+                <div th:unless="${interested == null or interested.isEmpty()}"><dt th:text="#{interest.who}">Want to play it</dt><dd th:text="${#strings.listJoin(interested, ', ')}">Anna, Bram</dd></div>
                 <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
             </dl>
             <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
