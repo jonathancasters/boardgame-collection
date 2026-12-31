@@ -58,3 +58,7 @@ What the app does is described in [openspec](openspec), how it is built in [docs
 - Server-rendered pages with Thymeleaf and HTMX
 - Docker Compose
 - [OpenSpec](https://github.com/Fission-AI/OpenSpec) for writing and reviewing the specs before the code
+
+## License
+
+[MIT](LICENSE): use it, change it and share it. Two things are not part of that: the portraits in `src/main/resources/static/img/owner` are of the owner, so replace them with your own, and the fonts have [their own license](src/main/resources/static/fonts/LICENSE.txt).

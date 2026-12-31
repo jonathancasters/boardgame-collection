@@ -115,7 +115,7 @@ The system SHALL let the owner delete a game only while it has no ratings, plays
 - **THEN** it is kept and the owner is offered to mark it as sold
 
 ### Requirement: Search and filter the collection
-The system SHALL let the owner and friends search by name and filter by main mechanic, complexity level, player count and tags. The list shows base games.
+The system SHALL let the owner and friends search by name and filter by mechanic, complexity level, player count and tags. The list shows base games. A game is found by its main mechanic and by its extra ones.
 
 #### Scenario: Combine filters
 - **WHEN** a friend filters on 4 players and normal complexity
@@ -137,6 +137,10 @@ The system SHALL let the owner and friends search by name and filter by main mec
 - **WHEN** no game matches the filters
 - **THEN** a message says so and offers to clear the filters
 
+#### Scenario: Drafting too
+- **WHEN** Everdell has worker placement as its main mechanic and drafting as an extra one, and a friend filters on drafting
+- **THEN** Everdell is listed
+
 ### Requirement: Arrange the shelf
 The system SHALL divide the shelf by complexity level, from easy to hard, with games of unknown complexity last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
 
@@ -154,3 +158,72 @@ The system SHALL show with each game on the shelf, as far as known, the owner's 
 #### Scenario: At a glance
 - **WHEN** a friend looks at a game that is rated, played and fully described
 - **THEN** they see all five facts without opening the game
+
+### Requirement: Give a playtime as a range
+The system SHALL let the owner give a game a shortest and a longest playtime in minutes, and show both to everyone. When the owner gives only one of them, the game always takes that long.
+
+#### Scenario: From and up to
+- **WHEN** the owner gives Everdell a playtime of 40 to 80 minutes
+- **THEN** its page shows 40 to 80 minutes
+
+#### Scenario: One number
+- **WHEN** the owner fills in only 45 minutes, as shortest or as longest playtime
+- **THEN** the page shows 45 minutes
+
+#### Scenario: Playtime the wrong way round
+- **WHEN** the owner enters 80 to 40 minutes
+- **THEN** the game is not saved, the form explains why, and what was typed is kept
+
+#### Scenario: Known before
+- **WHEN** a game got a playtime of 45 minutes before ranges existed
+- **THEN** it still takes 45 minutes
+
+### Requirement: Describe a game
+The system SHALL let the owner give a game or an expansion a short description of at most 500 characters, and show it to everyone who can see that game. It is optional, and shown as the owner wrote it in either language.
+
+#### Scenario: What was this about?
+- **WHEN** the owner described Everdell as "Build a city of critters", and a friend opens Everdell
+- **THEN** the friend reads that description
+
+#### Scenario: Describe an expansion
+- **WHEN** the owner described an expansion, and a friend opens its base game
+- **THEN** the description stands with that expansion
+
+#### Scenario: Without a description
+- **WHEN** a game has no description
+- **THEN** its page shows no empty place for it
+
+#### Scenario: Too long
+- **WHEN** the owner enters more than 500 characters
+- **THEN** the game is not saved, the form explains why, and the text is kept
+
+#### Scenario: Remind the owner
+- **WHEN** a game with a description is suggested to the owner
+- **THEN** the suggestion shows it
+
+### Requirement: Add extra mechanics
+The system SHALL let the owner give a game or expansion up to three extra mechanics next to its main one, and show them to everyone on the page of the game. The main mechanic stays the only one that counts in statistics. A mechanic that is an extra one of a game is in use, so it cannot be deleted.
+
+#### Scenario: More than one thing
+- **WHEN** the owner gives Everdell, a worker placement game, drafting as an extra mechanic
+- **THEN** its page shows worker placement as the main mechanic, and drafting as an extra one
+
+#### Scenario: Too many
+- **WHEN** the owner chooses four extra mechanics
+- **THEN** the game is not saved, the form explains why, and what was chosen is kept
+
+#### Scenario: The same twice
+- **WHEN** the owner chooses drafting as the main and as an extra mechanic
+- **THEN** the game has drafting as its main mechanic only
+
+#### Scenario: Delete an extra mechanic
+- **WHEN** the owner deletes a mechanic that is only used as an extra one
+- **THEN** it is kept and the owner sees how many games use it
+
+#### Scenario: Change something else
+- **WHEN** the owner corrects the name of a game with three extra mechanics
+- **THEN** the game still has all three
+
+#### Scenario: Count the main mechanic
+- **WHEN** the only game is a worker placement game with drafting as an extra mechanic
+- **THEN** the statistics count worker placement once, and do not count drafting

@@ -22,7 +22,7 @@ The system SHALL let the owner choose who is at the table: people in the app, an
 - **THEN** they are refused
 
 ### Requirement: Suggest only what can be played
-The system SHALL suggest only base games on the shelf that suit the number of players, and the longest playing time and highest complexity if the owner gives those. An expansion on the shelf can make a game suit more or fewer players, and is then named. A game that lacks one of the facts that were asked for is not suggested, but listed so that the owner can complete it. Sold games and games of others are never suggested.
+The system SHALL suggest only base games on the shelf that suit the number of players, and the time and highest complexity if the owner gives those. A game fits the time when even its longest playtime does. An expansion on the shelf can make a game suit more or fewer players, and is then named. A game that lacks one of the facts that were asked for is not suggested, but listed so that the owner can complete it. Sold games and games of others are never suggested.
 
 #### Scenario: Five players
 - **WHEN** five people play, Azul is for 2 to 4 players and Codenames for 2 to 8
@@ -36,12 +36,16 @@ The system SHALL suggest only base games on the shelf that suit the number of pl
 - **WHEN** the owner asks for at most 60 minutes and nothing harder than normal
 - **THEN** no longer or more complex game is suggested
 
+#### Scenario: Might take too long
+- **WHEN** the owner asks for at most 60 minutes, and a game takes 45 to 90
+- **THEN** it is not suggested
+
 #### Scenario: Unknown number of players
 - **WHEN** nobody filled in for how many players Root is
 - **THEN** Root is not suggested, and the page says that this is missing
 
 ### Requirement: Expect who will like it
-The system SHALL expect of each person at the table what score they would give a game. Their own score counts when they gave one. Otherwise it is a guess, shown as a guess, from three things: how high they usually score, their scores for games that look like it, and the scores of others, where someone with the same taste counts more. Games look alike when they share the main mechanic, tags and complexity.
+The system SHALL expect of each person at the table what score they would give a game. Their own score counts when they gave one. Otherwise it is a guess, shown as a guess, from three things: how high they usually score, their scores for games that look like it, and the scores of others, where someone with the same taste counts more. Games look alike when they share the main mechanic, tags and complexity. Sharing another mechanic counts too, but less.
 
 #### Scenario: Looks like a favourite
 - **WHEN** Anna gave two worker placement games a 9 and two party games a 4, and she knows neither of two other games
@@ -50,6 +54,14 @@ The system SHALL expect of each person at the table what score they would give a
 #### Scenario: Same taste
 - **WHEN** Anna agrees with Bram and disagrees with Cato about many games, Bram gave Root a 9 and Cato gave Azul a 9
 - **THEN** Anna is expected to like Root more than Azul
+
+#### Scenario: Shares an extra mechanic
+- **WHEN** a game has drafting as its main mechanic, a second one has it as an extra mechanic, and a third one does not have it
+- **THEN** the first looks more like the second than like the third
+
+#### Scenario: Only an extra in common
+- **WHEN** Anna loves Everdell, a worker placement game with some drafting, and Blood Rage is an area control game with some drafting
+- **THEN** Blood Rage is not said to look like Everdell
 
 ### Requirement: Please the whole table
 The system SHALL prefer a game that everyone likes to a game that some love and others do not. A game that someone at the table gave 3 or lower is not suggested, but listed as such.
