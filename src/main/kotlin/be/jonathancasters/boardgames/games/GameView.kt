@@ -46,6 +46,7 @@ class GameView(
 ) {
     val id = game.id
     val name = game.name
+    val description = game.details.description
     val isExpansion = game.isExpansion
     val mechanic = mechanics[game.details.mechanicId]?.name(locale)
     val explanation = mechanics[game.details.mechanicId]?.explanation?.of(locale)

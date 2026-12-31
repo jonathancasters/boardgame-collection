@@ -195,6 +195,7 @@ class GamesController(
         complexity = details.complexity?.let { numberText(it, locale) }.orEmpty(),
         bgg = details.bggId?.toString().orEmpty(),
         tags = details.tagIds,
+        description = details.description.orEmpty(),
     )
 
     private fun addLabels(model: Model, locale: Locale) {

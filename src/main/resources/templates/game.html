@@ -15,6 +15,7 @@
             </dl>
         </div>
     </div>
+    <p class="description" th:if="${game.description}" th:text="${game.description}">Build a city of critters.</p>
     <section class="tile" id="rating">
         <h2 th:text="#{rating.title}">What did you think?</h2>
         <p class="done" role="status" th:if="${#strings.equals(param.saved, game.id)}" th:text="#{rating.saved}">Saved!</p>
@@ -86,6 +87,7 @@
                     <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                     <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
                     <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.playtime != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.playtime}" th:text="#{game.minutes(${expansion.playtime})}">40–80 min</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
+                    <p class="description" th:if="${expansion.description}" th:text="${expansion.description}">Frogs join the city.</p>
                     <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
                     <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
                     <details th:open="${ratedGame == expansion.id}">

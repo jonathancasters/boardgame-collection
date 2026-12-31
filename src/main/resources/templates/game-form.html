@@ -20,6 +20,11 @@
             <option th:each="mechanic : ${mechanics}" th:selected="${form.mechanic == '' + mechanic.id}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
         </select>
 
+        <label for="description" th:text="#{form.description}">What is it about? (you can skip this)</label>
+        <p class="problem" id="description-problem" role="alert" th:if="${problems['description']}" th:text="#{game.problem.__${problems['description']}__}">Too long.</p>
+        <textarea aria-describedby="description-problem description-help" th:aria-invalid="${problems['description'] != null}" id="description" maxlength="500" name="description" rows="3" th:text="${form.description}"></textarea>
+        <p class="quiet" id="description-help" th:text="#{form.description.help}">Your friends read this with the game.</p>
+
         <fieldset class="pair">
             <legend th:text="#{form.players}">Players, from and up to</legend>
             <p class="problem" id="players-problem" role="alert" th:if="${problems['players']}" th:text="#{game.problem.__${problems['players']}__}">Check the player counts.</p>

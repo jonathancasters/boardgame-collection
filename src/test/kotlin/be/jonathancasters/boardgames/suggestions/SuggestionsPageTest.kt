@@ -32,16 +32,16 @@ class SuggestionsPageTest : AppTest() {
         .map { Regex("value=\"(\\d+)\"").find(it.value)!!.groupValues[1].toLong() }.toSet()
 
     @Test
-    @Covers("game-suggestions / Reasons", "game-suggestions / We play this one")
+    @Covers("game-suggestions / Reasons", "game-suggestions / We play this one", "game-collection / Remind the owner")
     fun `explains a suggestion and leads to its play`() {
         val (anna, bram) = friend("Anna") to friend("Bram")
         val everdell = game(GameDetails("Everdell", players = 1..1))
-        val root = game(GameDetails("Root", players = 2..4))
+        val root = game(GameDetails("Root", players = 2..4, description = "Cats against birds"))
         ratings.rate(everdell, anna, Opinion(9, null))
         ratings.rate(root, bram, Opinion(7, null))
         assertContains(me.get("/").contentAsString, "href=\"/suggestions\"")
         val page = me.get("/suggestions?players=${anna.id}&players=${bram.id}&guests=0&minutes=&complexity=").contentAsString
-        listOf("My first choice", "New for Anna", "Looks like Everdell, which Anna loves", "± is a guess").forEach { assertContains(page, it) }
+        listOf("My first choice", "Cats against birds", "New for Anna", "Looks like Everdell, which Anna loves", "± is a guess").forEach { assertContains(page, it) }
         assertEquals(setOf(anna.id, bram.id), chosenIn(page))
 
         val address = Regex("href=\"(/games/$root/plays/new[^\"]*)\"").find(page)!!.groupValues[1].replace("&amp;", "&")

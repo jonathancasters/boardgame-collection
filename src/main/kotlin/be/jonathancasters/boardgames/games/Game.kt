@@ -30,6 +30,8 @@ data class GameDetails(
     val complexity: BigDecimal? = null,
     val bggId: Int? = null,
     val tagIds: Set<Long> = emptySet(),
+    /** What the game is about, in the words of the owner. */
+    val description: String? = null,
 )
 
 /** The code is printed on the box and never changes. */
