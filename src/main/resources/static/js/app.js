@@ -182,7 +182,3 @@ if (next) {
     cards.addEventListener("scroll", update);
     update();
 }
-
-// On a phone the code would open half behind the menu
-const scan = document.querySelector(".scan");
-scan?.addEventListener("toggle", () => scan.open && scan.querySelector("svg").scrollIntoView({ block: "center" }));

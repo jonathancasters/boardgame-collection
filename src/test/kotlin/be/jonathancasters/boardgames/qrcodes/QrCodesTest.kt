@@ -78,7 +78,7 @@ class QrCodesTest : AppTest() {
         assertContains(browser().get(code()).contentAsString, "Continue as Anna")
 
         owner.post("/people/${anna.id}/invite/remove")
-        assertFalse("class=\"scan\"" in owner.get("/people/${anna.id}").contentAsString)
+        assertFalse("code-dialog" in owner.get("/people/${anna.id}").contentAsString)
     }
 
     @Test
