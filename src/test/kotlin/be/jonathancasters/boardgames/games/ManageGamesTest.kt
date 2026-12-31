@@ -117,6 +117,26 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / Change something else")
+    fun `extra mechanics survive a change of something else`() {
+        val (workers, dice) = mechanic("Worker placement") to mechanic("Dice")
+        val extra = setOf(mechanic("Drafting"), dice, mechanic("Deck building"))
+        val everdell = game(GameDetails("Everdel", workers, extraMechanicIds = extra))
+        val form = browser.get("/games/$everdell/edit").contentAsString
+        val checked = Regex("<input[^>]*name=\"extraMechanics\"[^>]*>").findAll(form).map { it.value }.filter { "checked" in it }.map { it.substringAfter("value=\"").substringBefore('"') }.toList()
+        assertContains(form, "<details class=\"extra\" open")
+        browser.post("/games/$everdell/edit", "name" to "Everdell", "mechanic" to "$workers", *checked.map { "extraMechanics" to it }.toTypedArray())
+        assertEquals("Everdell" to extra, games.find(everdell)!!.details.let { it.name to it.extraMechanicIds })
+
+        browser.post("/games/$everdell/expansions", "name" to "Pearlbrook", "mechanic" to "$dice", "extraMechanics" to "${mechanic("Area control")}")
+        val expansion = browser.get("/games/$everdell").contentAsString.substringAfter("Pearlbrook</strong>")
+        assertContains(expansion, "Dice</span> <span>Also has Area control")
+        val explained = browser.get("/mechanics").contentAsString
+        assertContains(explained, "/?mechanic=$dice\"")
+        assertFalse("/?mechanic=${mechanic("Area control")}\"" in explained, "expansions are not on the shelf")
+    }
+
+    @Test
     fun `a game can be changed without retyping it`() {
         val azul = game(GameDetails("Azul", players = 2..4, playtime = 30..45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString

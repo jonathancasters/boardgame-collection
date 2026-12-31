@@ -232,6 +232,17 @@ class StatisticsTest {
     }
 
     @Test
+    @Covers("game-collection / Count the main mechanic")
+    fun `only the main mechanic counts`() {
+        val everdell = game(1, mechanic = 7).let { it.copy(details = it.details.copy(extraMechanicIds = setOf(8))) }
+        val ratings = mapOf(1L to scores(anna to 9))
+        assertEquals(listOf(Count(7L, 1)), statistics(listOf(everdell), ratings = ratings).mechanics)
+        val hollow = game(2, mechanic = 9).let { it.copy(details = it.details.copy(extraMechanicIds = setOf(8))) }
+        val mine = MyStatistics(anna, listOf(everdell, hollow), emptyList(), ratings + (2L to scores(anna to 9)), emptyList())
+        assertNull(mine.mechanic, "two different ones say nothing yet")
+    }
+
+    @Test
     @Covers("statistics / Favourite game", "statistics / Favourite mechanic")
     fun `knows what someone likes best`() {
         val (dice, cooperative) = 7L to 8L
