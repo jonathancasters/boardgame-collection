@@ -79,6 +79,12 @@
     </details>
 </th:block>
 
+<!-- A game night in one line, with what this person still has to do -->
+<th:block th:fragment="night(night)" th:with="answer=${night.answerOf(me)}">
+    <strong th:text="#{night.on(${#temporals.format(night.date, 'EEEE d MMMM', #locale)})}">Game night on Friday 8 January</strong>
+    <span class="quiet" th:text="${me.isOwner} ? (${night.answers == 1} ? #{night.answers.one(${night.guests.size()})} : #{night.answers(${night.answers}, ${night.guests.size()})}) : (${answer} ? #{night.you.__${answer}__} : #{night.coming})">Are you coming?</span>
+</th:block>
+
 <th:block th:fragment="loan-fields(form, borrowers, today)">
     <fieldset th:unless="${borrowers.isEmpty()}">
         <legend th:text="#{loan.person}">Who gets it?</legend>

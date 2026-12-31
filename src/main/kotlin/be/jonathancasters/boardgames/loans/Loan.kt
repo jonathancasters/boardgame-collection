@@ -32,6 +32,8 @@ data class Loan(val gameId: Long, val borrower: Borrower, val since: LocalDate) 
 enum class LoanProblem { BORROWER_MISSING, BORROWER_TOO_LONG, DATE_INVALID, IN_FUTURE }
 
 data class LoanForm(val person: Long? = null, val name: String = "", val date: String = "") {
+    constructor(loan: Loan) :
+        this((loan.borrower as? KnownBorrower)?.friend?.id, (loan.borrower as? OtherBorrower)?.name.orEmpty(), loan.since.toString())
 
     /** A typed name wins, because a chosen person cannot be unchosen. */
     fun toLoan(gameId: Long, friends: List<Friend>, today: LocalDate): Either<LoanProblem, Loan> = either {

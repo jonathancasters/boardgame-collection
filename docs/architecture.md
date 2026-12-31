@@ -19,7 +19,7 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 ## Rules
 
 - Every scenario in the specs has a test that names it with `@Covers`. The build fails when one is missing.
-- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `suggestions`, `wishes`, `tour`, `qrcodes`, `language`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
+- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `suggestions`, `loans`, `interest`, `nights`, `wishes`, `tour`, `qrcodes`, `language`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
 - Domain types carry the rules: `PersonName` cannot be empty, and only a `Friend` can have an invite.
 - Exceptions are for bugs and a database that is down.
 - One command starts the app and its database. Data is kept when containers are rebuilt.

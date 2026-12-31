@@ -40,6 +40,10 @@ data class Idea(
     val isNew = expected.map { it.person }.let { people -> people.filterNot { it is Owner }.ifEmpty { people } }.all { it in newFor }
 }
 
+/** The one that is needed to play with this many people. */
+fun expansionFor(players: Int, game: Game, expansions: List<Game>): Game? =
+    if (game.details.players?.contains(players) != false) null else expansions.find { it.details.players?.contains(players) == true }
+
 /** Played too recently to bring again before that day. */
 data class Resting(val game: Game, val until: LocalDate)
 
@@ -63,13 +67,15 @@ class Suggestions(
     loans: List<Loan> = emptyList(),
     /** Per game, who would like to play it. */
     private val interests: Map<Long, List<Person>> = emptyMap(),
+    /** Games that were chosen already, and need no suggestion. */
+    chosen: Set<Long> = emptySet(),
 ) {
     private enum class Suits { YES, NO, UNKNOWN }
 
     private val expectations = Expectations(games, ratings)
     private val expansions = games.filter { it.isExpansion && it.isInCollection }.groupBy { it.baseGameId }
     private val playsPerGame = plays.groupBy { it.gameId }
-    private val shelf = games.filter { !it.isExpansion && it.isInCollection }.groupBy(::suits)
+    private val shelf = games.filter { !it.isExpansion && it.isInCollection && it.id !in chosen }.groupBy(::suits)
     private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { !wants(it, game) && (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
     private val loanPerGame = loans.associateBy { it.gameId }
     val away: List<Away> = byTaste.first.mapNotNull { game -> loanPerGame[game.id]?.takeIf { broughtBy(game) == null }?.let { Away(game, it) } }.sortedBy { it.game.name }
@@ -112,7 +118,7 @@ class Suggestions(
         val wantedBy = table.people.filter { wants(it, game) }
         return Idea(
             game = game,
-            expansion = if (game.details.players?.contains(table.size) == true) null else expansions[game.id].orEmpty().first { it.details.players?.contains(table.size) == true },
+            expansion = expansionFor(table.size, game, expansions[game.id].orEmpty()),
             expected = expected,
             newFor = table.people.filter { isNewFor(it, game) },
             favourites = expected.filter { it.isGuess }.mapNotNull { (person) -> expectations.favouriteLike(game, person)?.let { it to person } }.groupBy({ it.first }, { it.second }),

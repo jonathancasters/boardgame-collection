@@ -3,9 +3,11 @@ package be.jonathancasters.boardgames.games
 import arrow.core.flatMap
 import arrow.core.toEitherNel
 import be.jonathancasters.boardgames.loans.Loans
+import be.jonathancasters.boardgames.nights.GameNights
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.plays.OtherGames
+import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.isCalled
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.tour.Tour
@@ -36,6 +38,8 @@ class GamesController(
     private val wishes: Wishes,
     private val otherGames: OtherGames,
     private val loans: Loans,
+    private val nights: GameNights,
+    private val calendar: PlayCalendar,
 ) {
     data class Borrowed(val game: Game, val since: LocalDate)
 
@@ -68,6 +72,7 @@ class GamesController(
         model.addAttribute("sort", sort ?: SortOrder.COMPLEXITY)
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
         model.addAttribute("ownerName", people.owner().firstName)
+        model.addAttribute("nights", nights.upcomingFor(me, calendar.today()).take(2))
         model.addAttribute("borrowed", loans.all().filter { it.isTo(me) }.mapNotNull { loan -> baseGames.find { it.id == loan.gameId }?.let { Borrowed(it, loan.since) } })
         return "games"
     }

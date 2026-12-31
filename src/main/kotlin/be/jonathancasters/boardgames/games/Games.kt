@@ -110,7 +110,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         ).param("status", status.name).param("id", id).param("withExpansions", withExpansions).update()
     }
 
-    /** Everything that refers to a game blocks this, except its own tags and status. */
+    /** Plays, scores and expansions block this. What says something about now goes along: who has it, who wants to play it, and its place on a game night. */
     fun delete(id: Long): Either<GameProblem, Unit> =
         Either.catchOrThrow<DataIntegrityViolationException, Unit> {
             db.sql("delete from games where id = :id").param("id", id).update()

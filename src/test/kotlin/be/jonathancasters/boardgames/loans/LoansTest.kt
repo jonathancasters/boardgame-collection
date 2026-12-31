@@ -28,6 +28,9 @@ class LoansTest : AppTest() {
         assertEquals("/games/$azul", me.post("/games/$azul/loan", "person" to "${bram.id}", "name" to "", "date" to today).redirectedUrl)
         assertContains(me.get("/games/$azul").contentAsString, "Bram has it, since 10 January 2027")
         assertContains(me.get("/").contentAsString, "Lent out</em>")
+        val form = me.get("/games/$azul/loan").contentAsString
+        assertContains(form, "value=\"$today\"")
+        assertContains(form, Regex("<input[^>]*name=\"person\"[^>]*checked|<input[^>]*checked[^>]*name=\"person\""))
 
         assertEquals("/games/$azul", me.post("/games/$azul/loan/end").redirectedUrl)
         assertFalse("Bram has it" in me.get("/games/$azul").contentAsString)

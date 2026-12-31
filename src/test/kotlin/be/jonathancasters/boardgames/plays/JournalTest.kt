@@ -291,7 +291,7 @@ class ShortcutsTest : AppTest() {
         val (me, anna) = ownerBrowser() to browserOf(friend("Anna"))
         fun choices(page: String) = Regex("<a[^>]* href=\"([^\"]+)\"").findAll(page.substringAfter("id=\"add\"", "").substringBefore("</nav>")).map { it.groupValues[1] }.toList()
         listOf("/", "/games/$azul", "/statistics", "/tour").forEach {
-            assertEquals(listOf("/plays/new", "/wishes/new", "/games/new"), choices(me.get(it).contentAsString), it)
+            assertEquals(listOf("/plays/new", "/wishes/new", "/nights/new", "/games/new"), choices(me.get(it).contentAsString), it)
             assertContains(me.get(it).contentAsString, "popovertarget=\"add\"")
             val page = anna.get(it).contentAsString
             assertEquals(emptyList(), choices(page), it)

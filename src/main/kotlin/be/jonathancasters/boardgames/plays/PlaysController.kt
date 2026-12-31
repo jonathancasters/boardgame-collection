@@ -11,6 +11,8 @@ import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import java.util.Optional
+import java.time.LocalDate
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -44,8 +46,14 @@ class PlaysController(
         save(form, photo, null, null, model, response) { playedGames.log(form.game, it, me).bind() }
 
     @GetMapping("/games/{id}/plays/new")
-    fun newPlay(@PathVariable id: Long, @RequestParam players: Set<Long>?, @RequestParam expansions: Set<Long>?, model: Model): String =
-        showForm(PlayForm(PlayDetails(calendar.today(), 1, expansions.orEmpty(), players.orEmpty())), baseGame(id), null, null, model)
+    fun newPlay(
+        @PathVariable id: Long,
+        @RequestParam players: Set<Long>?,
+        @RequestParam expansions: Set<Long>?,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate?,
+        model: Model,
+    ): String =
+        showForm(PlayForm(PlayDetails(date ?: calendar.today(), 1, expansions.orEmpty(), players.orEmpty())), baseGame(id), null, null, model)
 
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {

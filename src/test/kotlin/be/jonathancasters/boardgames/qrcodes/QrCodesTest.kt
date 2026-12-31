@@ -82,6 +82,14 @@ class QrCodesTest : AppTest() {
     }
 
     @Test
+    fun `asks to choose something only when nothing was chosen`() {
+        game("Azul")
+        val me = ownerBrowser()
+        assertFalse("role=\"alert\"" in me.get("/qr-codes").contentAsString)
+        assertContains(me.get(me.get("/qr-codes/print").redirectedUrl!!).contentAsString, "role=\"alert\"")
+    }
+
+    @Test
     fun `expansions and sold games have no code to print`() {
         expansion(game("Everdell"), "Pearlbrook")
         games.setStatus(game("Root"), Status.SOLD, withExpansions = false)

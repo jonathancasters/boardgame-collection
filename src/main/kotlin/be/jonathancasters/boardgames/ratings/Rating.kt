@@ -40,5 +40,8 @@ data class GameRatings(val all: List<Rating> = emptyList()) {
         if (friends.isEmpty()) null
         else friends.sumOf { it.opinion.score }.toBigDecimal().divide(friends.size.toBigDecimal(), 10, RoundingMode.HALF_UP)
 
+    /** Of everyone together, to compare games with each other. */
+    val average: Double? = if (all.isEmpty()) null else all.map { it.opinion.score }.average()
+
     fun of(person: Person): Opinion? = all.find { it.person.id == person.id }?.opinion
 }

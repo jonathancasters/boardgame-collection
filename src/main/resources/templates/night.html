@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{night.title}, ~{::main})}">
+<body>
+<main>
+    <p><a href="/nights" th:text="#{nights.title}">Game nights</a></p>
+    <h1 th:text="${#strings.capitalize(#temporals.format(night.date, 'EEEE d MMMM', #locale))}">Friday 8 January</h1>
+    <div id="when"><p class="when-where" th:if="${night.time != null or night.place != null or (hasChosen and length != null)}">
+        <span th:if="${night.time}" th:title="#{night.at.time}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#clock}"/></svg> <span class="hidden" th:text="#{night.at.time}">From</span> <th:block th:text="${#temporals.format(night.time, 'HH:mm')}">20:00</th:block></span>
+        <span th:if="${hasChosen and length != null}" th:title="#{night.at.length}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#hourglass}"/></svg> <span class="hidden" th:text="#{night.at.length}">Takes about</span> <span aria-hidden="true">±</span> <th:block th:insert="~{::length}"></th:block></span>
+        <span th:if="${night.place}" th:title="#{night.at.place}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#pin}"/></svg> <span class="hidden" th:text="#{night.at.place}">Where</span> <th:block th:text="${night.place}">Jonathan’s</th:block></span>
+    </p></div>
+    <p class="description" th:if="${night.note}" th:text="${night.note}">Bring something to drink.</p>
+    <p class="notice" th:if="${isOver}" th:text="#{night.over}">This game night is over.</p>
+    <p class="done" role="status" th:if="${param.answered != null}" th:text="${myAnswer?.name() == 'NO'} ? #{night.answered.no} : #{night.answered}">Saved.</p>
+
+    <form class="tile" method="post" th:action="@{/nights/{id}/answer(id=${night.id})}" th:unless="${isOver or me.isOwner}">
+        <h2 th:text="#{night.coming}">Are you coming?</h2>
+        <button class="toggle" name="answer" th:aria-pressed="${answer == myAnswer}" th:each="answer : ${T(be.jonathancasters.boardgames.nights.Answer).values()}" th:text="#{night.answer.__${answer}__}" th:value="${answer}">Yes</button>
+    </form>
+    <section class="tile" id="voting" th:unless="${choices.isEmpty()}">
+        <h2 th:text="${isOver} ? #{night.proposed} : #{night.vote}">What do you want to play?</h2>
+        <p class="quiet" th:if="${canVote}" th:text="#{night.vote.text}">Tap the arrow of what you want to play most.</p>
+        <!-- With HTMX, the page stays where it is while the list changes -->
+        <form id="list" method="post" th:action="@{/nights/{id}/games(id=${night.id})}"></form>
+        <p class="problem" data-offline hidden role="alert" th:text="#{night.offline}">That did not work.</p>
+        <ul class="choices" data-hx-include="#list" data-hx-select="#voting > *" data-hx-select-oob="#when" data-hx-swap="innerHTML" data-hx-target="#voting" th:insert="~{::choices(${!isOver})}"></ul>
+        <p class="quiet lasts" th:unless="${length == null and unknownLength.isEmpty()}" th:insert="~{::lasts}"></p>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{night.who}">Who is coming?</h2>
+        <ul class="guests">
+            <li><th:block th:replace="~{fragments :: picture(null)}"></th:block> <span th:text="${ownerName}">Jonathan</span> <b class="label" th:text="#{night.host}">Invites you</b></li>
+            <li th:each="guest : ${guests}">
+                <th:block th:replace="~{fragments :: picture(${guest.initials})}"></th:block>
+                <span th:text="${guest.name}">Anna</span>
+                <b class="label" th:classappend="${guest.answer} ? 'answer-' + ${guest.answer}" th:text="${guest.answer} ? #{night.answer.__${guest.answer}__} : #{night.answer.none}">Yes</b>
+                <a class="quiet" th:href="@{/people/{id}(id=${guest.id})}" th:if="${me.isOwner and !guest.canSignIn}" th:text="#{night.no-link}">Has no invite link yet</a>
+            </li>
+        </ul>
+    </section>
+
+    <th:block th:if="${link}">
+        <section class="tile" id="games">
+            <h2 th:text="#{night.propose}">Propose games</h2>
+            <p class="quiet" th:unless="${hasRoom}" th:text="#{night.propose.full}">Eight is enough to choose from.</p>
+            <th:block th:if="${hasRoom}">
+                <p class="quiet" th:text="${ideas.isEmpty()} ? (${choices.isEmpty()} ? #{night.propose.none} : #{night.propose.no-more}) : #{night.propose.text}">These suit who is coming.</p>
+                <form class="ideas-short" method="post" th:action="@{/nights/{id}/games(id=${night.id})}" th:unless="${ideas.isEmpty()}">
+                    <button class="second" name="game" th:each="idea : ${ideas}" th:value="${idea.id}"><span aria-hidden="true">+</span> <span th:text="${idea.name}">Azul</span><small th:if="${idea.expansion}" th:text="#{plays.with(${idea.expansion})}">With Pearlbrook</small></button>
+                </form>
+                <form class="pair" method="post" th:action="@{/nights/{id}/games(id=${night.id})}" th:unless="${others.isEmpty()}">
+                    <label class="hidden" for="game" th:text="#{night.propose.other}">Another game</label>
+                    <select id="game" name="game" required>
+                        <option th:text="#{night.propose.other}" value="">Another game</option>
+                        <option th:each="other : ${others}" th:text="${other.name}" th:value="${other.id}">Root</option>
+                    </select>
+                    <button class="second" th:text="#{night.propose.add}">Propose</button>
+                </form>
+                <a th:href="${suggestionsAddress}" th:text="#{night.propose.why}">Why these?</a>
+            </th:block>
+        </section>
+        <section class="tile">
+            <h2 th:text="#{night.share}">Tell them</h2>
+            <p th:text="#{night.share.text}">Put this link in your group chat. Only who you invited can open it.</p>
+            <label class="hidden" for="link" th:text="#{night.share}">Link</label>
+            <input id="link" readonly th:value="${link}" type="text">
+            <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+        </section>
+    </th:block>
+    <a class="button second" th:href="@{/nights/{id}/edit(id=${night.id})}" th:if="${me.isOwner}" th:text="#{night.edit}">Change this game night</a>
+</main>
+<th:block th:fragment="choices(open)">
+    <li th:class="${choice.game.colour}" th:each="choice : ${choices}">
+        <button class="toggle vote" form="list" name="up" th:aria-pressed="${choice.isMine}" th:data-hx-post="${vote}" th:formaction="${vote}" th:id="'vote-' + ${choice.game.id}" th:if="${canVote}" th:value="${!choice.isMine}" th:with="vote=@{/nights/{id}/games/{game}/vote(id=${night.id},game=${choice.game.id})}">
+            <svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#up}"/></svg>
+            <span class="hidden" th:text="#{night.vote.for(${choice.game.name})}">Vote for Azul</span>
+            <span aria-hidden="true" th:text="${choice.votes}">3</span>
+        </button>
+        <strong th:text="${choice.game.name}">Azul</strong>
+        <span class="label chosen" th:if="${choice.isChosen}" th:text="#{night.chosen}">We play this</span>
+        <span th:classappend="${canVote} ? 'hidden' : 'label'" th:if="${choice.votes > 0}" th:text="${choice.votes == 1} ? #{night.votes.one} : #{night.votes(${choice.votes})}">3 votes</span>
+        <span class="label" th:if="${choice.game.loan}" th:text="${me.isOwner} ? #{suggestions.away(${choice.game.loan.borrower})} : (${choice.game.loan.isToMe} ? #{loan.with-me} : #{loan.away})">Lent out</span>
+        <span class="label" th:if="${choice.expansion}" th:text="#{plays.with(${choice.expansion})}">With Pearlbrook</span>
+        <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game})}"></th:block> <span th:if="${choice.game.playtime}" th:text="#{suggestions.time(${choice.game.playtime})}">60 min</span></p>
+        <p class="quiet" th:unless="${choice.voters.isEmpty()}" th:text="${#strings.listJoin(choice.voters, ', ')}">Anna, Bram</p>
+        <p class="links">
+            <a th:attr="aria-label=#{night.look.of(${choice.game.name})}" th:href="@{/games/{id}(id=${choice.game.id})}" th:text="#{night.look}">Look at it</a>
+            <a th:attr="aria-label=#{suggestions.play.of(${choice.game.name})}" th:href="${choice.playAddress}" th:if="${me.isOwner and canLog}" th:text="#{suggestions.play}">We play this one</a>
+            <button class="link" form="list" name="chosen" th:data-hx-post="${choose}" th:id="'choose-' + ${choice.game.id}" th:attr="aria-label=${choice.isChosen} ? #{night.unchoose.of(${choice.game.name})} : #{night.choose.of(${choice.game.name})}" th:formaction="${choose}" th:with="choose=@{/nights/{id}/games/{game}/choose(id=${night.id},game=${choice.game.id})}" th:if="${me.isOwner and open}" th:text="${choice.isChosen} ? #{night.unchoose} : #{night.choose}" th:value="${!choice.isChosen}">Choose it</button>
+            <button class="link" form="list" th:attr="aria-label=#{night.withdraw.of(${choice.game.name})}" th:formaction="@{/nights/{id}/games/{game}/remove(id=${night.id},game=${choice.game.id})}" th:if="${me.isOwner and open}" th:text="#{night.withdraw}">Take it off</button>
+        </p>
+    </li>
+</th:block>
+
+<!-- 2h15–3h30 -->
+<th:block th:fragment="length"><th:block th:insert="~{::minutes(${length.shortest})}"></th:block><th:block th:if="${length.longest != length.shortest}">–<th:block th:insert="~{::minutes(${length.longest})}"></th:block></th:block></th:block>
+<th:block th:fragment="minutes(number)" th:text="${number < 60} ? #{game.minutes(${number})} : ${number / 60} + #{night.hour} + (${number % 60 == 0} ? '' : ${number % 60})">2h15</th:block>
+
+<th:block th:fragment="lasts">
+    <svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#hourglass}"/></svg>
+    <th:block th:if="${length}">
+        <th:block th:text="${hasChosen} ? #{night.lasts.chosen} : #{night.lasts.all}">All together</th:block> <b><th:block th:insert="~{::length}"></th:block></b><th:block th:if="${ends}" th:text="${ends.first == ends.second} ? #{night.lasts.until.one(${#temporals.format(ends.first, 'HH:mm')})} : #{night.lasts.until(${#temporals.format(ends.first, 'HH:mm')}, ${#temporals.format(ends.second, 'HH:mm')})}">, until 23:00</th:block>.
+        <th:block th:text="#{night.lasts.how}">With fifteen minutes for each game to start.</th:block>
+    </th:block>
+    <th:block th:unless="${unknownLength.isEmpty()}" th:text="#{night.lasts.unknown(${#strings.listJoin(unknownLength, ', ')})}">Without Root.</th:block>
+</th:block>
+</body>
+</html>

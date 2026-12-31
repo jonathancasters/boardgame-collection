@@ -68,6 +68,15 @@ class SuggestionsPageTest : AppTest() {
     }
 
     @Test
+    fun `looks ahead to a later day`() {
+        val azul = game(GameDetails("Azul", players = 1..4))
+        plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 9)))
+        assertContains(me.get("/suggestions?players=${owner.id}&guests=0&date=2027-01-09").contentAsString, "No game suits this table")
+        val page = me.get("/suggestions?players=${owner.id}&guests=0&date=2027-06-04").contentAsString
+        listOf("My first choice", "for Friday 4 June", "name=\"date\" value=\"2027-06-04\"").forEach { assertContains(page, it) }
+    }
+
+    @Test
     fun `says who has a lent game`() {
         val bram = friend("Bram")
         val azul = game(GameDetails("Azul", players = 1..4))

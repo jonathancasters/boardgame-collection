@@ -11,10 +11,12 @@ import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.clearNames
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Ratings
 import org.springframework.context.MessageSource
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -40,7 +42,7 @@ class SuggestionsController(
 ) {
     data class Opinion(val name: String, val initials: Initials?, val score: String, val isGuess: Boolean)
 
-    data class Wanted(val game: Game, val people: List<Person>)
+    data class Wanted(val game: Game, val people: List<String>)
 
     data class IdeaView(val game: GameView, val opinions: List<Opinion>, val reasons: List<String>, val playAddress: String)
 
@@ -51,6 +53,7 @@ class SuggestionsController(
         @RequestParam guests: String?,
         @RequestParam minutes: Int?,
         @RequestParam complexity: ComplexityLevel?,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate?,
         @ModelAttribute("me") me: Owner,
         model: Model,
         locale: Locale,
@@ -63,13 +66,16 @@ class SuggestionsController(
         model.addAttribute("table", table)
         model.addAttribute("ownerName", me.firstName)
         model.addAttribute("isAsked", isAsked)
+        val laterDay = date?.takeIf { it.isAfter(calendar.today()) }
+        model.addAttribute("laterDay", laterDay)
         val wanted = interests.perGame()
         if (!isAsked) {
-            model.addAttribute("wanted", games.all().filter { it.isInCollection && it.id in wanted }.map { Wanted(it, wanted.getValue(it.id)) }.sortedByDescending { it.people.size })
+            val names = clearNames(everyone)
+            model.addAttribute("wanted", games.all().filter { it.isInCollection && it.id in wanted }.map { game -> Wanted(game, wanted.getValue(game.id).map { names.getValue(it.id) }) }.sortedByDescending { it.people.size })
             return "suggestions"
         }
 
-        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), calendar.today(), loans.all(), wanted)
+        val suggestions = if (table.people.isEmpty()) null else Suggestions(table, games.all(), ratings.perGame(), plays.all(), laterDay ?: calendar.today(), loans.all(), wanted)
         val words = Words(gameViews.seenBy(me, locale), table, locale)
         model.addAttribute("suggestions", suggestions)
         model.addAttribute("best", suggestions?.best?.let(words::of))
@@ -80,16 +86,14 @@ class SuggestionsController(
 
     /** Puts the reasons for an idea in the language of the owner. */
     private inner class Words(private val views: GameViews.SeenBy, private val table: Table, private val locale: Locale) {
-        private val clearNames = table.people.associateWith { person ->
-            if (table.people.count { it.firstName.equals(person.firstName, ignoreCase = true) } == 1) person.firstName else person.name
-        }
+        private val names = clearNames(table.people)
 
         fun of(idea: Idea) = IdeaView(
             game = views.of(idea.game),
-            opinions = idea.expected.map { Opinion(clearNames.getValue(it.person), it.person.initials, if (it.isGuess) averageText(it.score.toBigDecimal(), locale) else "${it.score.toInt()}", it.isGuess) },
+            opinions = idea.expected.map { Opinion(names.getValue(it.person.id), it.person.initials, if (it.isGuess) averageText(it.score.toBigDecimal(), locale) else "${it.score.toInt()}", it.isGuess) },
             reasons = listOfNotNull(
                 idea.wantedBy.ifEmpty { null }?.let { say(if (it.size == 1) "wanted.one" else "wanted", listed(it)) },
-                idea.broughtBy?.let { say("brought", clearNames.getValue(it)) },
+                idea.broughtBy?.let { say("brought", names.getValue(it.id)) },
                 idea.expansion?.let { say("with-expansion", it.name) },
                 if (idea.isNew) say("new.all") else idea.newFor.ifEmpty { null }?.let { say("new.for", listed(it)) },
             ) + idea.favourites.map { (favourite, people) -> say(if (people.size == 1) "like.one" else "like", favourite.name, listed(people)) } +
@@ -99,8 +103,8 @@ class SuggestionsController(
         )
 
         private fun listed(people: List<Person>): String {
-            val names = people.map(clearNames::getValue)
-            return if (names.size < 2) names.single() else say("and", names.dropLast(1).joinToString(", "), names.last())
+            val listed = people.map { names.getValue(it.id) }
+            return if (listed.size < 2) listed.single() else say("and", listed.dropLast(1).joinToString(", "), listed.last())
         }
 
         private fun dayText(day: LocalDate) = day.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale))

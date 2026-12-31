@@ -33,6 +33,12 @@ data class Friend(override val id: Long, override val name: String, override val
     override val initials = Initials.of(name, id)
 }
 
+/** First names, and the whole name where two people share one. By id. */
+fun clearNames(people: List<Person>): Map<Long, String> {
+    val sharing = people.groupingBy { it.firstName.lowercase() }.eachCount()
+    return people.associate { it.id to if (sharing.getValue(it.firstName.lowercase()) == 1) it.firstName else it.name }
+}
+
 /** The number decides the colour. */
 data class Initials(val text: String, val number: Long) {
     companion object {

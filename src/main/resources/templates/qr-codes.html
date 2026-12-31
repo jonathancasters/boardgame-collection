@@ -8,7 +8,7 @@
         <p th:text="#{qr.blocked.text}">Codes printed now would stop working.</p>
     </section>
     <form action="/qr-codes/print" class="tile" method="get" th:if="${canPrint}">
-        <p class="problem" role="alert" th:if="${param.containsKey('nothing')}" th:text="#{qr.nothing}">Choose something first.</p>
+        <p class="problem" role="alert" th:if="${param.nothing != null}" th:text="#{qr.nothing}">Choose something first.</p>
         <p th:text="#{qr.text}">Choose the codes to print.</p>
         <label class="check"><input name="collection" type="checkbox" value="true"> <span th:text="#{qr.collection}">The whole collection, for on the closet</span></label>
         <fieldset>

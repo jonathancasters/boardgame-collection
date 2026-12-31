@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${night == null} ? #{nights.plan} : #{night.edit}, ~{::main})}">
+<body>
+<main>
+    <p><a th:href="${night} ? @{/nights/{id}(id=${night.id})} : '/nights'" th:text="#{nights.title}">Game nights</a></p>
+    <h1 th:text="${night == null} ? #{nights.plan} : #{night.edit}">Plan a game night</h1>
+    <form class="tile" method="post" novalidate th:action="${night} ? @{/nights/{id}/edit(id=${night.id})} : '/nights'">
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{night.problem.__${problem}__}">Choose a day.</p>
+        <div class="fields">
+            <div>
+                <label for="date" th:text="#{night.date}">Day</label>
+                <input id="date" name="date" required th:min="${today}" th:value="${form.date}" type="date">
+            </div>
+            <div>
+                <label for="time" th:text="#{night.time}">From (you can skip this)</label>
+                <input id="time" name="time" th:value="${form.time}" type="time">
+            </div>
+        </div>
+        <label for="place" th:text="#{play-form.place}">Where?</label>
+        <input autocomplete="off" id="place" maxlength="50" name="place" th:placeholder="#{play-form.place.example}" th:value="${form.place}" type="text">
+        <fieldset>
+            <legend th:text="#{night.guests}">Who do you invite?</legend>
+            <p class="quiet" th:if="${friends.isEmpty()}"><th:block th:text="#{night.guests.none}">First add your friends.</th:block> <a href="/people" th:text="#{people.title}">People</a></p>
+            <label class="chip" th:each="friend : ${friends}"><input name="guests" th:checked="${#sets.contains(form.guests, friend.id)}" th:value="${friend.id}" type="checkbox"><span><th:block th:replace="~{fragments :: picture(${friend.initials})}"></th:block> <th:block th:text="${friend.name}">Anna</th:block></span></label>
+        </fieldset>
+        <label for="note" th:text="#{night.note}">Anything else they should know?</label>
+        <textarea id="note" maxlength="300" name="note" rows="2" th:placeholder="#{night.note.example}" th:text="${form.note}"></textarea>
+        <p class="quiet" th:if="${night}" th:text="#{night.edit.text}">On another day, everybody answers again.</p>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+    <form method="post" th:action="@{/nights/{id}/delete(id=${night.id})}" th:if="${night}">
+        <details>
+            <summary th:text="#{night.cancel}">Cancel this game night</summary>
+            <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+        </details>
+    </form>
+</main>
+</body>
+</html>

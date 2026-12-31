@@ -55,11 +55,29 @@ document.addEventListener("submit", (event) => {
 });
 window.addEventListener("pageshow", () => sending.forEach(release));
 
+// Votes change the order, so a double tap would hit the game that moved to the same place.
+let lastTap = { time: -Infinity };
+document.addEventListener("click", (event) => {
+    if (!event.detail || !event.target.closest("[data-hx-post]")) return;
+    const { timeStamp: time, clientX: x, clientY: y } = event;
+    if (time - lastTap.time < 500 && Math.hypot(x - lastTap.x, y - lastTap.y) < 24) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    lastTap = { time, x, y };
+}, true);
+
+// The page can be older than what it shows, for example when the game night was cancelled.
+document.addEventListener("htmx:responseError", () => location.reload());
+document.addEventListener("htmx:sendError", () => {
+    document.querySelectorAll("[data-offline]").forEach((message) => { message.hidden = false; });
+});
+
 // "Saved" and "Logged" are news once, not when the page is opened again.
 const address = new URL(location);
-if (address.searchParams.has("saved") || address.searchParams.has("logged")) {
-    address.searchParams.delete("saved");
-    address.searchParams.delete("logged");
+const news = ["saved", "logged", "answered"].filter((name) => address.searchParams.has(name));
+if (news.length) {
+    news.forEach((name) => address.searchParams.delete(name));
     history.replaceState(null, "", address);
     rememberAddress(address.pathname + address.search);
 }

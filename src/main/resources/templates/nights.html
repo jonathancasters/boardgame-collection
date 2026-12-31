@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{nights.title}, ~{::main})}">
+<body>
+<main>
+    <div class="heading">
+        <h1 th:text="#{nights.title}">Game nights</h1>
+        <a class="button" href="/nights/new" th:if="${me.isOwner}" th:text="#{nights.plan}">Plan a game night</a>
+    </div>
+    <section class="tile" th:if="${coming.isEmpty()}">
+        <img alt="" class="scene" height="250" th:src="@{/img/game-night.svg}" width="480">
+        <h2 th:text="#{nights.none.title}">Nothing planned yet</h2>
+        <p th:text="${me.isOwner} ? #{nights.none.owner} : #{nights.none.friend(${ownerName})}">Choose a day and who comes.</p>
+    </section>
+    <ul class="list" th:unless="${coming.isEmpty()}">
+        <li th:each="night : ${coming}"><a th:href="@{/nights/{id}(id=${night.id})}" th:insert="~{fragments :: night(${night})}"></a></li>
+    </ul>
+    <th:block th:unless="${past.isEmpty()}">
+        <h2 class="shelf-name" th:text="#{nights.past}">Earlier</h2>
+        <ul class="list">
+            <li th:each="night : ${past}"><a th:href="@{/nights/{id}(id=${night.id})}"><strong th:text="${#temporals.format(night.date, 'd MMMM yyyy', #locale)}">8 January 2027</strong></a></li>
+        </ul>
+    </th:block>
+</main>
+</body>
+</html>

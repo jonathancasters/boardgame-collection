@@ -11,6 +11,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] `play-journal`: games of others in an own journal, and the plus button
 - [x] `game-suggestions`: what to play next with these people
 - [x] Version 1.1.0: `playtime-range`, `game-description`, `extra-mechanics`, `safer-sign-in`, `invite-qr-code`, and updates by tag
+- [ ] Version 1.2.0: `lent-out`, `want-to-play` and `game-nights`
 
 ## To go online
 

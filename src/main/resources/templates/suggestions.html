@@ -27,6 +27,7 @@
                     </select>
                 </div>
             </div>
+            <input name="date" th:if="${laterDay}" th:value="${laterDay}" type="hidden">
             <button th:text="#{suggestions.ask}">Suggest a game</button>
         </form>
 
@@ -35,8 +36,9 @@
             <p class="quiet" th:unless="${isAsked}" th:text="#{suggestions.intro}">Choose who comes, and I look for a game that suits everyone.</p>
             <section class="tile" th:unless="${isAsked or wanted.isEmpty()}">
                 <h2 th:text="#{suggestions.wanted.title}">Asked for</h2>
-                <ul class="facts-list"><li th:each="one : ${wanted}"><a th:href="${one.game.address}" th:text="${one.game.name}">Azul</a> <span class="quiet" th:text="${#strings.listJoin(one.people.![firstName], ', ')}">Anna, Bram</span></li></ul>
+                <ul class="facts-list"><li th:each="one : ${wanted}"><a th:href="${one.game.address}" th:text="${one.game.name}">Azul</a> <span class="quiet" th:text="${#strings.listJoin(one.people, ', ')}">Anna, Bram</span></li></ul>
             </section>
+            <p class="notice" th:if="${laterDay}" th:text="#{suggestions.day(${#temporals.format(laterDay, 'EEEE d MMMM', #locale)})}">For Friday 8 January.</p>
             <th:block th:if="${suggestions}">
                 <section th:if="${best}">
                     <h2 class="shelf-name" th:text="#{suggestions.best}">My favourite for this table</h2>

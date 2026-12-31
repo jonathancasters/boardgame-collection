@@ -23,6 +23,11 @@
         </form>
     </section>
 
+    <a class="tile night-soon" th:each="night : ${nights}" th:href="@{/nights/{id}(id=${night.id})}">
+        <svg aria-hidden="true"><use th:href="@{/img/icons.svg#calendar}"/></svg>
+        <span th:insert="~{fragments :: night(${night})}"></span>
+    </a>
+
     <section class="tile borrowed" th:unless="${borrowed.isEmpty()}">
         <h2><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#shelf}"/></svg> <span th:text="#{loan.borrowed(${ownerName})}">Still to give back to Jonathan</span></h2>
         <ul>

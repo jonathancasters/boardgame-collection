@@ -2,6 +2,18 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.2.0 (not released yet)
+
+**New**
+
+- Lent out: note who has a game and since when. Friends see that it is away, but not who has it. Who has it, sees on the shelf what they still have to give back
+- “I want to play this”: ask for a game, and it comes up sooner when you are at the table
+- Game nights: plan an evening, friends say if they come and vote in advance for what they want to play most, and you see until when it takes
+
+**Better**
+
+- The page with QR codes no longer asks to choose something before you had the chance
+
 ## 1.1.0 (31 December 2026)
 
 Everybody signs in again once after this version. The invite links stay the same.

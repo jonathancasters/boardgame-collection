@@ -30,7 +30,7 @@ class LoansController(private val loans: Loans, private val games: Games, privat
 
     @GetMapping("/games/{id}/loan")
     fun ask(@PathVariable id: Long, model: Model): String =
-        showForm(gameToLend(id), LoanForm(date = calendar.today().toString()), null, model)
+        showForm(gameToLend(id), loans.all().find { it.gameId == id }?.let(::LoanForm) ?: LoanForm(date = calendar.today().toString()), null, model)
 
     @PostMapping("/games/{id}/loan")
     fun lend(@PathVariable id: Long, form: LoanForm, model: Model, response: HttpServletResponse): Any {
