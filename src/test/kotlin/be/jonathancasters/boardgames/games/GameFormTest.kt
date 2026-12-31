@@ -10,6 +10,7 @@ import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INCOMPLETE
 import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_INVALID
 import be.jonathancasters.boardgames.games.GameProblem.PLAYERS_REVERSED
 import be.jonathancasters.boardgames.games.GameProblem.PLAYTIME_INVALID
+import be.jonathancasters.boardgames.games.GameProblem.PLAYTIME_REVERSED
 import be.jonathancasters.boardgames.games.GameProblem.COMPLEXITY_INVALID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,8 +25,8 @@ class GameFormTest {
 
     @Test
     fun `reads everything that was filled in`() {
-        val form = GameForm(" Azul ", "4", "2", "4", "45", "1,76", "230802", setOf(1, 2))
-        assertEquals(GameDetails("Azul", 4, 2..4, 45, "1.76".toBigDecimal(), 230802, setOf(1, 2)), details(form))
+        val form = GameForm(" Azul ", "4", "2", "4", "30", "45", "1,76", "230802", setOf(1, 2))
+        assertEquals(GameDetails("Azul", 4, 2..4, 30..45, "1.76".toBigDecimal(), 230802, setOf(1, 2)), details(form))
     }
 
     @Test
@@ -47,9 +48,16 @@ class GameFormTest {
 
     @Test
     fun `checks the playtime and the complexity`() {
-        listOf("0", "6001", "1.5").forEach { assertEquals(listOf(PLAYTIME_INVALID), problems(azul.copy(playtime = it)), it) }
+        fun playtime(from: String, to: String) = details(azul.copy(minPlaytime = from, maxPlaytime = to)).playtime
+        assertEquals(listOf(40..80, 45..45, 45..45, 60..60, null), listOf(playtime("40", "80"), playtime("45", ""), playtime(" ", "45"), playtime("60", "60"), playtime("", "")))
+        assertEquals(1..6000, playtime("1", "6000"))
+        assertEquals(listOf(PLAYTIME_REVERSED), problems(azul.copy(minPlaytime = "80", maxPlaytime = "40")))
+        listOf("0", "6001", "1.5").forEach {
+            assertEquals(listOf(PLAYTIME_INVALID), problems(azul.copy(minPlaytime = it, maxPlaytime = "45")), it)
+            assertEquals(listOf(PLAYTIME_INVALID), problems(azul.copy(minPlaytime = "45", maxPlaytime = it)), it)
+        }
         listOf("0.99", "5.01", "2.345", "heavy").forEach { assertEquals(listOf(COMPLEXITY_INVALID), problems(azul.copy(complexity = it)), it) }
-        listOf("1", "5.0").forEach { assertEquals(emptyList(), problems(azul.copy(complexity = it, playtime = "6000")), it) }
+        listOf("1", "5.0").forEach { assertEquals(emptyList(), problems(azul.copy(complexity = it)), it) }
     }
 
     @Test

@@ -93,18 +93,18 @@ class SuggestionsPageTest : AppTest() {
     @Test
     fun `keeps what was asked, and shows each game in its section`() {
         val anna = friend("Anna")
-        fun add(name: String, minutes: Int, complexity: String, score: Int? = null) =
-            game(GameDetails(name, players = 1..4, playtimeMinutes = minutes, complexity = complexity.toBigDecimal())).also { id -> score?.let { ratings.rate(id, anna, Opinion(it, null)) } }
-        add("Azul", 45, "1.8", 10)
-        add("Splendor", 30, "1.8", 9)
-        add("Cascadia", 45, "1.8")
-        add("Root", 90, "3.8", 10)
-        add("Hive", 20, "3.5", 10)
-        add("Risk", 60, "2", 2)
+        fun add(name: String, minutes: IntRange, complexity: String, score: Int? = null) =
+            game(GameDetails(name, players = 1..4, playtime = minutes, complexity = complexity.toBigDecimal())).also { id -> score?.let { ratings.rate(id, anna, Opinion(it, null)) } }
+        add("Azul", 30..45, "1.8", 10)
+        add("Splendor", 30..30, "1.8", 9)
+        add("Cascadia", 30..45, "1.8")
+        add("Root", 60..90, "3.8", 10)
+        add("Hive", 20..20, "3.5", 10)
+        add("Risk", 60..60, "2", 2)
         val page = me.get("/suggestions?players=${anna.id}&guests=&minutes=60&complexity=NORMAL").contentAsString
         fun section(from: String, to: String) = page.substringAfter(">$from<").substringBefore(">$to<")
         assertContains(section("My first choice", "Also good"), "Azul")
-        assertContains(section("My first choice", "Also good"), "45 min")
+        assertContains(section("My first choice", "Also good"), "30–45 min")
         assertContains(section("Also good", "Something new"), "Splendor")
         assertContains(section("Something new", "Not for everyone"), "Cascadia")
         assertContains(page.substringAfter(">Not for everyone<"), "Risk")

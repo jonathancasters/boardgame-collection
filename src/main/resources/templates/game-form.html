@@ -28,9 +28,14 @@
             <input aria-describedby="players-problem" th:aria-invalid="${problems['players'] != null}" inputmode="numeric" name="maxPlayers" th:attr="aria-label=#{form.players.most}" th:value="${form.maxPlayers}" type="text">
         </fieldset>
 
-        <label for="playtime" th:text="#{form.playtime}">Playtime in minutes</label>
-        <p class="problem" id="playtime-problem" role="alert" th:if="${problems['playtime']}" th:text="#{game.problem.__${problems['playtime']}__}">Check the playtime.</p>
-        <input aria-describedby="playtime-problem" th:aria-invalid="${problems['playtime'] != null}" id="playtime" inputmode="numeric" name="playtime" th:value="${form.playtime}" type="text">
+        <fieldset class="pair">
+            <legend th:text="#{form.playtime}">Playtime in minutes, from and up to</legend>
+            <p class="problem" id="playtime-problem" role="alert" th:if="${problems['playtime']}" th:text="#{game.problem.__${problems['playtime']}__}">Check the playtime.</p>
+            <input aria-describedby="playtime-problem playtime-help" th:aria-invalid="${problems['playtime'] != null}" inputmode="numeric" name="minPlaytime" th:attr="aria-label=#{form.playtime.shortest}" th:value="${form.minPlaytime}" type="text">
+            <span aria-hidden="true">–</span>
+            <input aria-describedby="playtime-problem playtime-help" th:aria-invalid="${problems['playtime'] != null}" inputmode="numeric" name="maxPlaytime" th:attr="aria-label=#{form.playtime.longest}" th:value="${form.maxPlaytime}" type="text">
+            <p class="quiet" id="playtime-help" th:text="#{form.playtime.help}">Always as long? Then one number is enough.</p>
+        </fieldset>
 
         <label for="complexity" th:text="#{form.complexity}">Complexity, from 1 to 5</label>
         <p class="problem" id="complexity-problem" role="alert" th:if="${problems['complexity']}" th:text="#{game.problem.__${problems['complexity']}__}">Check the complexity.</p>
