@@ -49,6 +49,7 @@ class GameView(
     val description = game.details.description
     val isExpansion = game.isExpansion
     val mechanic = mechanics[game.details.mechanicId]?.name(locale)
+    val extraMechanics = mechanics.values.filter { it.id in game.details.extraMechanicIds }.map { it.name(locale) }
     val explanation = mechanics[game.details.mechanicId]?.explanation?.of(locale)
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first

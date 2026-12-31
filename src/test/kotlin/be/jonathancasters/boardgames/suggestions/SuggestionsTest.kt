@@ -136,6 +136,23 @@ class SuggestionsTest {
     }
 
     @Test
+    @Covers("game-suggestions / Only an extra in common")
+    fun `only a main mechanic in common makes a game look like a favourite`() {
+        fun game(name: String, main: Long, extra: Long) = game(name, mechanic = main, complexity = "2.8", tags = setOf(1)).let { it.copy(details = it.details.copy(extraMechanicIds = setOf(extra))) }
+        val (everdell, bloodRage, agricola) = Triple(game("Everdell", 1, 3), game("Blood Rage", 2, 3), game("Agricola", 4, 1))
+        val expected = Expectations(listOf(everdell, bloodRage, agricola), mapOf(everdell.scored(anna to 9)))
+        assertNull(expected.favouriteLike(bloodRage, anna))
+        assertEquals(everdell, expected.favouriteLike(agricola, anna))
+    }
+
+    @Test
+    @Covers("game-suggestions / Shares an extra mechanic")
+    fun `an extra mechanic counts less than the main one`() {
+        fun game(main: Long?, vararg extra: Long) = game("$main ${extra.toList()}").let { it.copy(details = it.details.copy(mechanicId = main, extraMechanicIds = extra.toSet())) }
+        assertEquals(listOf(0.5, 0.25, 0.25, 0.1, 0.1, 0.0, 0.0), listOf(game(1), game(3, 1), game(2), game(3, 2), game(3, 2, 4), game(3), game(null)).map { likeness(game(1, 2, 4), it) })
+    }
+
+    @Test
     fun `games are alike in what they share`() {
         val one = game("One", complexity = "2", tags = setOf(1, 2))
         assertEquals(1.0, likeness(one, one), 0.001)

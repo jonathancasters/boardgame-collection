@@ -110,7 +110,7 @@ class GamesController(
     @GetMapping("/mechanics")
     fun mechanics(model: Model, locale: Locale): String {
         data class MechanicView(val id: Long, val name: String, val explanation: String?, val games: Int)
-        val games = games.all().filter { it.isInCollection && !it.isExpansion }.groupingBy { it.details.mechanicId }.eachCount()
+        val games = games.all().filter { it.isInCollection && !it.isExpansion }.flatMap { it.details.allMechanicIds }.groupingBy { it }.eachCount()
         val mechanics = labels.all(LabelKind.MECHANICS).map { MechanicView(it.id, it.name(locale), it.explanation?.of(locale), games[it.id] ?: 0) }
         model.addAttribute("mechanics", mechanics.filter { it.games > 0 || it.explanation != null }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name }))
         return "mechanics"
@@ -158,6 +158,7 @@ class GamesController(
 
     private fun withoutDeletedLabels(form: GameForm) = form.copy(
         mechanic = form.mechanic.takeIf { chosen -> labels.all(LabelKind.MECHANICS).any { "${it.id}" == chosen } }.orEmpty(),
+        extraMechanics = form.extraMechanics intersect labels.all(LabelKind.MECHANICS).map { it.id }.toSet(),
         tags = form.tags intersect labels.all(LabelKind.TAGS).map { it.id }.toSet(),
     )
 
@@ -188,6 +189,7 @@ class GamesController(
     private fun formOf(details: GameDetails, locale: Locale) = GameForm(
         name = details.name,
         mechanic = details.mechanicId?.toString().orEmpty(),
+        extraMechanics = details.extraMechanicIds,
         minPlayers = details.players?.first?.toString().orEmpty(),
         maxPlayers = details.players?.last?.toString().orEmpty(),
         minPlaytime = details.playtime?.first?.toString().orEmpty(),

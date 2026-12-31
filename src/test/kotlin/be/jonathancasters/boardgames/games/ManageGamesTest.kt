@@ -90,6 +90,53 @@ class ManageGamesTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / More than one thing", "game-collection / Too many", "game-collection / Delete an extra mechanic", "game-collection / Drafting too")
+    fun `a game can have extra mechanics next to its main one`() {
+        val (workers, drafting) = mechanic("Worker placement") to mechanic("Drafting")
+        browser.post("/games", "name" to "Everdell", "mechanic" to "$workers", "extraMechanics" to "$drafting")
+        val everdell = games.all().single()
+        assertEquals(setOf(drafting), everdell.details.extraMechanicIds)
+        val anna = browserOf(friend("Anna"))
+        val page = anna.get(everdell.address).contentAsString
+        assertContains(page, "<dt>Main mechanic</dt><dd>Worker placement</dd>")
+        assertContains(page, "<dt>Also has</dt><dd>Drafting</dd>")
+        assertContains(anna.get("/?mechanic=$drafting").contentAsString, "Everdell")
+        assertContains(anna.get("/?mechanic=$workers").contentAsString, "Everdell")
+        assertFalse("Everdell" in anna.get("/?mechanic=${mechanic("Dice")}").contentAsString)
+        assertContains(anna.get("/mechanics").contentAsString, "href=\"/?mechanic=$drafting\"")
+        assertContains(browser.post("/labels/MECHANICS/$drafting/delete").contentAsString, "Games that use it: 1.")
+
+        val four = labels.all(LabelKind.MECHANICS).filter { it.id != workers }.take(4).map { it.id }
+        val refused = browser.post("/games/${everdell.id}/edit", "name" to "Everdell", "mechanic" to "$workers", *four.map { "extraMechanics" to "$it" }.toTypedArray()).contentAsString
+        assertContains(refused, "Choose at most three extra mechanics.")
+        assertEquals(4, Regex("<input[^>]*name=\"extraMechanics\"[^>]*>").findAll(refused).count { "checked" in it.value })
+        assertEquals(setOf(drafting), games.find(everdell.id)!!.details.extraMechanicIds)
+
+        browser.post("/games/${everdell.id}/edit", "name" to "Everdell", "mechanic" to "$workers")
+        assertEquals(emptySet(), games.find(everdell.id)!!.details.extraMechanicIds)
+    }
+
+    @Test
+    @Covers("game-collection / Change something else")
+    fun `extra mechanics survive a change of something else`() {
+        val (workers, dice) = mechanic("Worker placement") to mechanic("Dice")
+        val extra = setOf(mechanic("Drafting"), dice, mechanic("Deck building"))
+        val everdell = game(GameDetails("Everdel", workers, extraMechanicIds = extra))
+        val form = browser.get("/games/$everdell/edit").contentAsString
+        val checked = Regex("<input[^>]*name=\"extraMechanics\"[^>]*>").findAll(form).map { it.value }.filter { "checked" in it }.map { it.substringAfter("value=\"").substringBefore('"') }.toList()
+        assertContains(form, "<details class=\"extra\" open")
+        browser.post("/games/$everdell/edit", "name" to "Everdell", "mechanic" to "$workers", *checked.map { "extraMechanics" to it }.toTypedArray())
+        assertEquals("Everdell" to extra, games.find(everdell)!!.details.let { it.name to it.extraMechanicIds })
+
+        browser.post("/games/$everdell/expansions", "name" to "Pearlbrook", "mechanic" to "$dice", "extraMechanics" to "${mechanic("Area control")}")
+        val expansion = browser.get("/games/$everdell").contentAsString.substringAfter("Pearlbrook</strong>")
+        assertContains(expansion, "Dice</span> <span>Also has Area control")
+        val explained = browser.get("/mechanics").contentAsString
+        assertContains(explained, "/?mechanic=$dice\"")
+        assertFalse("/?mechanic=${mechanic("Area control")}\"" in explained, "expansions are not on the shelf")
+    }
+
+    @Test
     fun `a game can be changed without retyping it`() {
         val azul = game(GameDetails("Azul", players = 2..4, playtime = 30..45, complexity = "1.76".toBigDecimal(), bggId = 230802, tagIds = setOf(tag("Family"))))
         val form = browser.get("/games/$azul/edit").contentAsString

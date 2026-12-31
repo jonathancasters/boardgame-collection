@@ -19,6 +19,14 @@
             <option th:text="#{form.choose}" value="">Choose…</option>
             <option th:each="mechanic : ${mechanics}" th:selected="${form.mechanic == '' + mechanic.id}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
         </select>
+        <details class="extra" th:open="${problems['extraMechanics'] != null or !form.extraMechanics.isEmpty()}">
+            <summary th:text="#{form.mechanics.extra}">Something else in it too?</summary>
+            <fieldset aria-describedby="extra-mechanics-problem">
+                <legend th:text="#{form.mechanics.extra.text}">Choose at most three extra mechanics</legend>
+                <p class="problem" id="extra-mechanics-problem" role="alert" th:if="${problems['extraMechanics']}" th:text="#{game.problem.__${problems['extraMechanics']}__}">At most three.</p>
+                <label class="chip" th:each="mechanic : ${mechanics}"><input name="extraMechanics" th:checked="${#sets.contains(form.extraMechanics, mechanic.id)}" th:value="${mechanic.id}" type="checkbox"><span th:text="${mechanic.name}">Dice</span></label>
+            </fieldset>
+        </details>
 
         <label for="description" th:text="#{form.description}">What is it about? (you can skip this)</label>
         <p class="problem" id="description-problem" role="alert" th:if="${problems['description']}" th:text="#{game.problem.__${problems['description']}__}">Too long.</p>

@@ -38,7 +38,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
             val id = insert(details, baseGameId)
             db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
                 .param("id", id).param("now", clock.instant().toDb()).update()
-            saveTags(id, details.tagIds)
+            saveLabels(id, details)
             id
         }
     }
@@ -49,7 +49,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         ensure(findByBggId(details.bggId).let { it == null || it.id == id }) { GameProblem.BGG_TAKEN }
         bringingHome(details, null) {
             save(id, details)
-            saveTags(id, details.tagIds)
+            saveLabels(id, details)
             id
         }
     }
@@ -116,10 +116,10 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
             db.sql("delete from games where id = :id").param("id", id).update()
         }.mapLeft { GameProblem.IN_USE }
 
-    private fun saveTags(id: Long, tagIds: Set<Long>) {
-        db.sql("delete from game_tags where game_id = :id").param("id", id).update()
-        tagIds.forEach { tag ->
-            db.sql("insert into game_tags (game_id, tag_id) values (:id, :tag)").param("id", id).param("tag", tag).update()
+    private fun saveLabels(id: Long, details: GameDetails) {
+        listOf(Triple("game_tags", "tag_id", details.tagIds), Triple("game_extra_mechanics", "mechanic_id", details.extraMechanicIds)).forEach { (table, column, labels) ->
+            db.sql("delete from $table where game_id = :id").param("id", id).update()
+            labels.forEach { db.sql("insert into $table (game_id, $column) values (:id, :label)").param("id", id).param("label", it).update() }
         }
     }
 
@@ -137,6 +137,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     private fun gameFrom(row: ResultSet): Game {
         fun long(column: String) = row.getLong(column).takeUnless { row.wasNull() }
         fun int(column: String) = row.getInt(column).takeUnless { row.wasNull() }
+        fun ids(column: String) = (row.getArray(column).array as Array<*>).map { it as Long }.toSet()
         val fewest = int("min_players")
         val most = int("max_players")
         val shortest = int("min_playtime")
@@ -153,15 +154,18 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
                 playtime = shortest?.let { it..longest!! },
                 complexity = row.getBigDecimal("complexity"),
                 bggId = int("bgg_id"),
-                tagIds = (row.getArray("tag_ids").array as Array<*>).map { it as Long }.toSet(),
+                tagIds = ids("tag_ids"),
                 description = row.getString("description"),
+                extraMechanicIds = ids("extra_mechanic_ids"),
             ),
         )
     }
 
     private companion object {
         const val SELECT_GAMES = """
-            select g.*, c.status, array(select tag_id from game_tags t where t.game_id = g.id) as tag_ids
+            select g.*, c.status,
+                array(select tag_id from game_tags t where t.game_id = g.id) as tag_ids,
+                array(select mechanic_id from game_extra_mechanics e where e.game_id = g.id) as extra_mechanic_ids
             from games g join collection_items c on c.game_id = g.id
         """
     }
