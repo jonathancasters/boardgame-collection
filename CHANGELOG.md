@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.7.0 (not out yet)
+
+**New**
+
+- Keep a quick note about a game to look into: choose "Note" when you add something to the want list
+- Friends can give you a tip for a game that you do not have. You find their tips above your want list
+
 ## 1.6.0 (1 January 2027)
 
 **New**

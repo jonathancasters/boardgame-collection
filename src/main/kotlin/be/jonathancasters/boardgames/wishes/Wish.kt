@@ -18,7 +18,7 @@ import java.time.LocalDate
 enum class Stage { TO_LOOK_INTO, TO_BUY, ON_ITS_WAY }
 
 /** A game or expansion that is not here yet. It becomes a [be.jonathancasters.boardgames.games.Game] when it arrives. */
-data class Wish(val id: Long, val details: WishDetails)
+data class Wish(val id: Long, val details: WishDetails, /** When a friend came up with it. */ val tipId: Long? = null)
 
 data class WishDetails(
     val name: String,
@@ -66,12 +66,13 @@ data class WishForm(
     val expected: String = "",
     val shops: String = "",
     val note: String = "",
-    /** Only from the popup, that asks either for a name or for a campaign. */
+    /** Only from the popup, that asks for what one kind of wish needs. */
     val kind: String = "",
 ) {
     fun onlyWhatWasAsked() = when (kind) {
-        "shop" -> copy(campaign = "")
-        "campaign" -> copy(name = "")
+        "shop" -> copy(campaign = "", note = "")
+        "campaign" -> copy(name = "", note = "")
+        "note" -> copy(campaign = "", stage = Stage.TO_LOOK_INTO)
         else -> this
     }
 }

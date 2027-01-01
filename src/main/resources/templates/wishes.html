@@ -8,13 +8,29 @@
     </div>
     <p class="quiet" th:text="#{wishes.private}">Only you see this.</p>
 
-    <section class="tile" th:if="${lists.isEmpty()}">
+    <section class="wishes" id="tips" th:unless="${tips.isEmpty()}">
+        <h2 class="shelf-name" th:text="#{tips.from-friends}">Tips from friends</h2>
+        <div><article class="tile wish" th:each="view : ${tips}" th:with="tip=${view.tip}">
+            <h3 th:text="${tip.details.name}">Heat</h3>
+            <p class="quiet"><th:block th:replace="~{fragments :: picture(${tip.from.initials})}"></th:block> <th:block th:text="${tip.from.name}">Anna</th:block></p>
+            <p class="note" th:if="${tip.details.reason}" th:text="${tip.details.reason}">You love racing.</p>
+            <p th:if="${view.isKnown}"><span class="label" th:text="#{tips.known}">Already on your list</span></p>
+            <p class="links"><a rel="noopener" target="_blank" th:href="${view.bgg}" th:text="${tip.details.bggId} ? 'BoardGameGeek' : #{wishes.bgg.search}">BoardGameGeek</a></p>
+            <form class="buttons" method="post" th:action="@{/tips/{id}/dismiss(id=${tip.id})}">
+                <button class="second" th:formaction="@{/tips/{id}/take(id=${tip.id})}" th:text="#{tips.take}" th:unless="${view.isKnown}">Look into it</button>
+                <button class="link" th:text="${view.isKnown} ? #{tips.seen} : #{wishes.not-for-me}">Not for me</button>
+            </form>
+        </article></div>
+    </section>
+
+    <section class="tile" th:if="${lists.isEmpty() and tips.isEmpty()}">
         <h2 th:text="#{wishes.empty.title}">Nothing to wish for?</h2>
         <p th:text="#{wishes.empty.text}">Add a game, or paste the address of a Gamefound campaign.</p>
     </section>
 
     <section class="wishes" th:each="list : ${lists}">
         <h2 class="shelf-name" th:text="#{wishes.__${list.key}__}">To buy</h2>
+        <p class="quiet" th:if="${list.key.name() == 'TO_LOOK_INTO'}" th:text="#{wishes.TO_LOOK_INTO.text}">Not a wish yet.</p>
         <div><th:block th:each="wish : ${list.value}" th:insert="~{fragments :: wish(${wish})}"></th:block></div>
     </section>
 </main>

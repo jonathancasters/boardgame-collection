@@ -3,6 +3,9 @@ package be.jonathancasters.boardgames.wishes
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.bggAddress
+import be.jonathancasters.boardgames.games.isSame
+import be.jonathancasters.boardgames.tips.Tip
+import be.jonathancasters.boardgames.tips.Tips
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -25,7 +28,7 @@ private val home = ZoneId.of("Europe/Brussels")
 
 @Controller
 @RequestMapping("/wishes")
-class WishesController(private val wishes: Wishes, private val campaigns: Campaigns, private val games: Games, private val clock: Clock) {
+class WishesController(private val wishes: Wishes, private val campaigns: Campaigns, private val games: Games, private val tips: Tips, private val clock: Clock) {
     data class Shop(val name: String, val address: String)
 
     /** The last two are only there while the campaign runs. */
@@ -52,15 +55,24 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         val comparison: String,
         val shops: List<Shop>,
         val campaign: CampaignView?,
+        val tip: Tip?,
     )
+
+    data class TipView(val tip: Tip, val bgg: String, val isKnown: Boolean)
 
     @GetMapping
     fun list(model: Model): String {
         val known = campaigns.known()
         val baseGames = games.all().associateBy { it.id }
-        val lists = wishes.all().map { view(it, baseGames[it.details.baseGameId], known) }
+        val allTips = tips.all().associateBy { it.id }
+        val allWishes = wishes.all()
+        val lists = allWishes.map { view(it, baseGames[it.details.baseGameId], known, allTips[it.tipId]) }
             .sortedBy { it.campaign?.runsUntil ?: Instant.MAX }.groupBy { it.stage }
         model.addAttribute("lists", listOf(Stage.ON_ITS_WAY, Stage.TO_BUY, Stage.TO_LOOK_INTO).filter { it in lists }.associateWith(lists::getValue))
+        model.addAttribute("tips", allTips.values.filterNot { it.isHandled }.map { tip ->
+            val isKnown = allWishes.any { isSame(tip.details.name, tip.details.bggId, it.details.name, it.details.bggId) }
+            TipView(tip, tip.details.bggId?.let { bggAddress(it, isExpansion = false) } ?: bggSearchFor(tip.details.name), isKnown)
+        })
         return "wishes"
     }
 
@@ -124,7 +136,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         note = details.note.orEmpty(),
     )
 
-    private fun view(wish: Wish, base: Game?, known: Map<CampaignAddress, Campaign>) = with(wish.details) {
+    private fun view(wish: Wish, base: Game?, known: Map<CampaignAddress, Campaign>, tip: Tip?) = with(wish.details) {
         WishView(
             id = wish.id,
             stage = stage,
@@ -133,10 +145,11 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             expected = expected,
             note = note,
             isOnBgg = bggId != null,
-            bgg = bggId?.let { bggAddress(it, base != null) } ?: searchAddress("https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame", "q", name),
+            bgg = bggId?.let { bggAddress(it, base != null) } ?: bggSearchFor(name),
             comparison = searchAddress("https://bordspelprijzen.nl/item/search", "search", name),
             shops = shops.map { Shop(shopName(it), it) },
             campaign = campaign?.let { view(it, known[it], campaignEnds) },
+            tip = tip,
         )
     }
 
@@ -155,6 +168,8 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             daysLeft = runsUntil?.let { ChronoUnit.DAYS.between(LocalDate.now(clock.withZone(home)), ends) },
         )
     }
+
+    private fun bggSearchFor(name: String) = searchAddress("https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame", "q", name)
 
     private fun searchAddress(page: String, field: String, name: String): String =
         UriComponentsBuilder.fromUriString(page).queryParam(field, "{name}").encode().buildAndExpand(name).toUriString()

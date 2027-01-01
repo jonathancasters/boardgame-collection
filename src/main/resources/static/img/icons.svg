@@ -22,4 +22,5 @@
     <symbol id="up" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5l8 9h-4.5v7.5h-7v-7.5H4z"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="speech" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.5 3h13A3.5 3.5 0 0 1 22 6.5v7a3.5 3.5 0 0 1-3.5 3.5h-6l-4.6 4.3a1 1 0 0 1-1.7-.7V17h-.7A3.5 3.5 0 0 1 2 13.5v-7A3.5 3.5 0 0 1 5.5 3zM7 7.2v1.9h10V7.2zm0 3.9V13h6.5v-1.9z"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6 2.5h12A2.5 2.5 0 0 1 20.5 5v9.5l-7 7H6A2.5 2.5 0 0 1 3.5 19V5A2.5 2.5 0 0 1 6 2.5zM7.5 7v1.900h9V7zm0 4v1.900h9V11zm0 4v1.900H12V15z"/></symbol>
 </svg>
