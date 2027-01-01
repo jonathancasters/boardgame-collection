@@ -12,7 +12,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] `game-suggestions`: what to play next with these people
 - [x] Version 1.1.0: `playtime-range`, `game-description`, `extra-mechanics`, `safer-sign-in`, `invite-qr-code`, and updates by tag
 - [x] Version 1.2.0: `lent-out`, `want-to-play` and `game-nights`
-- [ ] Version 1.3.0: `bgg-lookup`, with the cover of each game on its box
+- [x] Version 1.3.0: `bgg-lookup`, with the cover of each game on its box
 
 ## To go online
 
