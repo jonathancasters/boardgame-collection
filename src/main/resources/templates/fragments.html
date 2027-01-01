@@ -36,11 +36,18 @@
         <div th:if="${rated.ownerRating != null}"><dt><img alt="" class="picture" th:src="@{/img/owner/portrait.webp}"> <th:block th:text="${ownerName}">Jonathan</th:block></dt><dd th:text="${rated.ownerRating.score}">9</dd></div>
         <div th:if="${rated.friendsAverage != null}"><dt th:text="${rated.friendRatings.size() == 1} ? #{rating.friends.one} : #{rating.friends(${rated.friendRatings.size()})}">2 friends</dt><dd th:text="${rated.friendsAverage}">6.5</dd></div>
     </dl>
-    <blockquote th:if="${rated.ownerRating?.comment}"><p th:text="${rated.ownerRating.comment}">Lovely.</p><cite th:text="${ownerName}">Jonathan</cite></blockquote>
+    <blockquote th:if="${rated.ownerComment}"><p th:text="${rated.ownerComment.text}">Lovely.</p><cite th:text="${ownerName}">Jonathan</cite><details th:replace="~{fragments :: original(${rated.ownerComment})}"></details></blockquote>
     <ul>
-        <li th:each="rating : ${rated.friendRatings}"><th:block th:replace="~{fragments :: picture(${rating.initials})}"></th:block> <span><cite th:text="${rating.name}">Anna</cite><q th:if="${rating.comment}" th:text="${rating.comment}">Nice!</q></span> <b th:text="${rating.score}">7</b></li>
+        <li th:each="rating : ${rated.friendRatings}"><th:block th:replace="~{fragments :: picture(${rating.initials})}"></th:block> <div><cite th:text="${rating.name}">Anna</cite><q th:if="${rating.comment}" th:text="${rating.comment.text}">Nice!</q><details th:replace="~{fragments :: original(${rating.comment})}"></details></div> <b th:text="${rating.score}">7</b></li>
     </ul>
 </div>
+
+<!-- Says that a text is a translation, and shows how it was written -->
+<details class="original" th:fragment="original(wording)" th:if="${wording?.translation != null}">
+    <summary th:text="#{translation.from(${wording.translation.from(#locale)})}">Translated from Dutch</summary>
+    <p th:lang="${wording.translation.language}" th:text="${wording.translation.original}">Mooi!</p>
+    <a th:href="@{/translations/{id}(id=${wording.translation.id},to=${here})}" th:if="${me.isOwner}" th:text="#{translation.title}">Improve the translation</a>
+</details>
 
 <!-- Keep this true: whoever stores something new about a friend adds it here -->
 <th:block th:fragment="privacy">
@@ -49,6 +56,7 @@
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{privacy.owner}">When you played along.</span></li>
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><span th:text="#{privacy.visits}">Your name, and a cookie.</span></li>
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{privacy.sums}">We compare scores.</span></li>
+        <li th:if="${usesDeepL}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#speech}"/></svg><span th:text="#{privacy.translations}">DeepL translates comments.</span></li>
     </ul>
     <p th:text="#{privacy.who(${ownerFirstName})}">Who sees what.</p>
     <p th:text="#{privacy.promise(${ownerFirstName})}">No ads, no trackers.</p>

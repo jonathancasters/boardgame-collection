@@ -7,6 +7,7 @@ What changed for the people who use the app. Everything else is in the commits.
 **New**
 
 - "Privacy" at the bottom of every page tells your friends in one look what the app keeps about them, and who sees it
+- Friends who use the app in English read descriptions and comments in English, with the original one tap away. You can improve a translation. This needs a free key of DeepL, see `docs/setup.md`
 
 ## 1.3.1 (1 January 2027)
 

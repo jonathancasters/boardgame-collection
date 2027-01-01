@@ -55,6 +55,11 @@ app:
   bgg-pause: 2s
   bgg-timeout: 10s
   covers-refresh: 30 * * * * *
+  deepl:
+    key: ${DEEPL_KEY:}
+    urls: [https://api-free.deepl.com, https://api.deepl.com]
+    timeout: 30s
+  translations-refresh: 10 * * * * *
   campaigns-refresh: 0 17 1,7,13,19 * * *
   owner:
     username: ${OWNER_USERNAME:}
