@@ -154,6 +154,14 @@
             <ul class="amounts"><li th:each="mechanic : ${statistics.mechanics}"><th:block th:replace="~{fragments :: amount(${mechanicNames.get(mechanic.of)}, ${mechanic.number}, ${statistics.mechanics[0].number}, ${mechanic.number})}"></th:block></li></ul>
         </th:block>
     </section>
+
+    <section class="tile" th:if="${usage.since}">
+        <h2 th:text="#{statistics.usage.title}">Who drops by?</h2>
+        <p class="quiet" th:text="#{statistics.usage.text(${#temporals.format(usage.since.atDay(1), 'MMMM yyyy', #locale)})}">Days on which somebody opened the app, since January 2027.</p>
+        <p th:text="${usage.friendsThisMonth == 1} ? #{statistics.usage.month.one} : #{statistics.usage.month(${usage.friendsThisMonth})}">3 friends this month.</p>
+        <ul class="amounts" th:unless="${usage.friends.isEmpty()}"><li th:each="friend : ${usage.friends}"><th:block th:replace="~{fragments :: amount(${names.get(friend.of.id)}, ${friend.number}, ${usage.friends[0].number}, ${friend.number})}"></th:block></li></ul>
+        <p class="quiet"><th:block th:text="#{statistics.usage.you(${usage.ownDays})}">You: 20.</th:block> <th:block th:unless="${usage.absent.isEmpty()}" th:text="#{statistics.usage.absent(${#strings.listJoin(usage.absent.![name], ', ')})}">Not yet: Bram.</th:block></p>
+    </section>
     </div>
 </main>
 </body>

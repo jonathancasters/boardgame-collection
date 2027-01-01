@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.statistics
 
+import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
@@ -11,10 +12,12 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Ratings
+import be.jonathancasters.boardgames.visits.VisitCounter
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
+import java.time.YearMonth
 import java.util.Locale
 
 private const val LONGEST_NAME = 14
@@ -28,6 +31,8 @@ class StatisticsController(
     private val labels: Labels,
     private val calendar: PlayCalendar,
     private val interests: Interests,
+    private val visits: VisitCounter,
+    private val invites: Invites,
 ) {
     @GetMapping("/statistics")
     fun show(@ModelAttribute("me") me: Person, model: Model, locale: Locale): String {
@@ -40,6 +45,7 @@ class StatisticsController(
         val names = shortNames(if (me is Owner) everyone else everyone.filter { it.id in raters || it.id == me.id })
         if (me is Owner) {
             model.addAttribute("statistics", statistics)
+            model.addAttribute("usage", Usage(visits.all(), everyone, invites.all().keys, YearMonth.from(calendar.today())))
             model.addAttribute("missing", statistics.tasteMap?.missing?.map { names.getValue(it.id) })
             model.addAttribute("tastes", statistics.tasteMap?.places?.map { it.person }?.associateWith(statistics::comparedWith))
         }
