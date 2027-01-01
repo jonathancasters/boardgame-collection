@@ -12,7 +12,10 @@ import be.jonathancasters.boardgames.optional
 import be.jonathancasters.boardgames.people.Friend
 
 /** A game that a friend thinks the owner should look at. */
-data class Tip(val id: Long, val from: Friend, val details: TipDetails, val isHandled: Boolean)
+data class Tip(val id: Long, val from: Friend, val details: TipDetails, val isHandled: Boolean) {
+    /** Somebody tapped twice. */
+    fun isRepeatedBy(other: TipDetails) = !isHandled && details == other
+}
 
 data class TipDetails(val name: String, val bggId: Int?, val reason: String?)
 
@@ -29,9 +32,11 @@ data class TipForm(val name: String = "", val reason: String = "") {
         ensure(title.length <= 150) { TipProblem.NAME_TOO_LONG }
         val why = optional(reason.cleanText(), TipProblem.REASON_TOO_LONG) { text -> text.takeIf { it.length <= 300 } }
         ensure(onShelf.none { isSame(title, page?.bggId, it.name, it.details.bggId) }) { TipProblem.ON_SHELF }
-        ensure(mine.none { isSame(title, page?.bggId, it.details.name, it.details.bggId) }) { TipProblem.ALREADY_TOLD }
-        ensure(mine.count { !it.isHandled } < MOST_OPEN) { TipProblem.ENOUGH }
-        TipDetails(title, page?.bggId, why)
+        val details = TipDetails(title, page?.bggId, why)
+        val others = mine.filterNot { it.isRepeatedBy(details) }
+        ensure(others.none { isSame(title, page?.bggId, it.details.name, it.details.bggId) }) { TipProblem.ALREADY_TOLD }
+        ensure(others.count { !it.isHandled } < MOST_OPEN) { TipProblem.ENOUGH }
+        details
     }
 
     private companion object { const val MOST_OPEN = 10 }

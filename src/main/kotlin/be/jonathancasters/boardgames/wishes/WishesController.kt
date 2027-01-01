@@ -58,7 +58,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         val tip: Tip?,
     )
 
-    data class TipView(val tip: Tip, val bgg: String, val isKnown: Boolean)
+    data class TipView(val tip: Tip, val bgg: String, /** Where the game is already. */ val known: String?)
 
     @GetMapping
     fun list(model: Model): String {
@@ -70,8 +70,12 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             .sortedBy { it.campaign?.runsUntil ?: Instant.MAX }.groupBy { it.stage }
         model.addAttribute("lists", listOf(Stage.ON_ITS_WAY, Stage.TO_BUY, Stage.TO_LOOK_INTO).filter { it in lists }.associateWith(lists::getValue))
         model.addAttribute("tips", allTips.values.filterNot { it.isHandled }.map { tip ->
-            val isKnown = allWishes.any { isSame(tip.details.name, tip.details.bggId, it.details.name, it.details.bggId) }
-            TipView(tip, tip.details.bggId?.let { bggAddress(it, isExpansion = false) } ?: bggSearchFor(tip.details.name), isKnown)
+            val known = when {
+                baseGames.values.any { it.isInCollection && isSame(tip.details.name, tip.details.bggId, it.name, it.details.bggId) } -> "shelf"
+                allWishes.any { isSame(tip.details.name, tip.details.bggId, it.details.name, it.details.bggId) } -> "list"
+                else -> null
+            }
+            TipView(tip, tip.details.bggId?.let { bggAddress(it, isExpansion = false) } ?: bggSearchFor(tip.details.name), known)
         })
         return "wishes"
     }

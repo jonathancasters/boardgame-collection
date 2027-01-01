@@ -28,15 +28,12 @@ class TipsController(private val tips: Tips, private val games: Games, private v
     @PostMapping
     fun tell(form: TipForm, @ModelAttribute("me") me: Person, model: Model, response: HttpServletResponse): Any {
         val friend = me as? Friend ?: notFound()
-        return form.toDetails(games.all().filter { it.isInCollection }, tips.of(friend)).fold(
+        return tips.tell(friend, form, games.all().filter { it.isInCollection }).fold(
             { problem ->
                 response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
                 showForm(friend, form, problem, model)
             },
-            { details ->
-                tips.add(friend, details)
-                goTo("/tips?saved")
-            },
+            { goTo("/tips?saved") },
         )
     }
 

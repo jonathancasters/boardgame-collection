@@ -14,11 +14,15 @@
             <h3 th:text="${tip.details.name}">Heat</h3>
             <p class="quiet"><th:block th:replace="~{fragments :: picture(${tip.from.initials})}"></th:block> <th:block th:text="${tip.from.name}">Anna</th:block></p>
             <p class="note" th:if="${tip.details.reason}" th:text="${tip.details.reason}">You love racing.</p>
-            <p th:if="${view.isKnown}"><span class="label" th:text="#{tips.known}">Already on your list</span></p>
+            <p th:if="${view.known}"><span class="label" th:text="#{tips.known.__${view.known}__}">Already on your list</span></p>
             <p class="links"><a rel="noopener" target="_blank" th:href="${view.bgg}" th:text="${tip.details.bggId} ? 'BoardGameGeek' : #{wishes.bgg.search}">BoardGameGeek</a></p>
             <form class="buttons" method="post" th:action="@{/tips/{id}/dismiss(id=${tip.id})}">
-                <button class="second" th:formaction="@{/tips/{id}/take(id=${tip.id})}" th:text="#{tips.take}" th:unless="${view.isKnown}">Look into it</button>
-                <button class="link" th:text="${view.isKnown} ? #{tips.seen} : #{wishes.not-for-me}">Not for me</button>
+                <button class="second" th:formaction="@{/tips/{id}/take(id=${tip.id})}" th:text="#{tips.take}" th:unless="${view.known}">Look into it</button>
+                <button class="link" th:if="${view.known}" th:text="#{tips.seen}">OK, seen</button>
+                <details th:unless="${view.known}">
+                    <summary th:text="#{wishes.not-for-me}">Not for me</summary>
+                    <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+                </details>
             </form>
         </article></div>
     </section>

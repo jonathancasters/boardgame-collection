@@ -70,8 +70,8 @@ data class WishForm(
     val kind: String = "",
 ) {
     fun onlyWhatWasAsked() = when (kind) {
-        "shop" -> copy(campaign = "", note = "")
-        "campaign" -> copy(name = "", note = "")
+        "shop" -> copy(campaign = "")
+        "campaign" -> copy(name = "")
         "note" -> copy(campaign = "", stage = Stage.TO_LOOK_INTO)
         else -> this
     }

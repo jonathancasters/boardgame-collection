@@ -8,10 +8,10 @@
         <p th:text="#{tips.text(${ownerName})}">Do you know a game that Jonathan should look at?</p>
         <p class="problem" id="problem" role="alert" th:if="${problem}" th:text="#{tips.problem.__${problem}__(${ownerName})}">Which game?</p>
         <label for="name" th:text="#{wish.quick.name}">Which game?</label>
-        <input autocomplete="off" id="name" maxlength="400" name="name" th:aria-describedby="${problem} ? 'problem name-help' : 'name-help'" th:aria-invalid="${problem != null and problem.name() != 'REASON_TOO_LONG'}" th:value="${form.name}" type="text">
+        <input autocomplete="off" id="name" maxlength="400" name="name" th:with="isWrong=${problem != null and problem.name() != 'REASON_TOO_LONG' and problem.name() != 'ENOUGH'}" th:aria-describedby="${isWrong} ? 'problem name-help' : 'name-help'" th:aria-invalid="${isWrong}" th:value="${form.name}" type="text">
         <p class="quiet" id="name-help" th:text="#{wish.quick.name.help}">A name, or its address on BoardGameGeek.</p>
         <label for="reason" th:text="#{tips.reason}">Why this one?</label>
-        <textarea id="reason" maxlength="300" name="reason" rows="3" th:aria-invalid="${problem?.name() == 'REASON_TOO_LONG'}" th:placeholder="#{tips.reason.example}" th:text="${form.reason}"></textarea>
+        <textarea id="reason" maxlength="300" name="reason" rows="3" th:aria-describedby="${problem?.name() == 'REASON_TOO_LONG'} ? 'problem' : null" th:aria-invalid="${problem?.name() == 'REASON_TOO_LONG'}" th:placeholder="#{tips.reason.example}" th:text="${form.reason}"></textarea>
         <button th:text="#{tips.tell}">Send the tip</button>
         <p class="quiet" th:text="#{tips.private(${ownerName})}">Only Jonathan sees this.</p>
     </form>

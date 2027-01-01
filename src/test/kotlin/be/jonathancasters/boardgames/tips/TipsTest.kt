@@ -92,6 +92,36 @@ class TipsTest : AppTest() {
     }
 
     @Test
+    @Covers("tips / Bought in the meantime")
+    fun `a tip for a game that came on the shelf since then can only be put away`() {
+        anna.tip("Heat")
+        game("Heat")
+        val list = me.see("/wishes")
+        assertContains(list, "Already on your shelf")
+        assertContains(list, "OK, seen")
+        assertFalse("Look into it" in list)
+    }
+
+    @Test
+    fun `tapping twice gives one tip`() {
+        repeat(2) { assertEquals("/tips?saved", anna.tip("Heat", "You love racing").redirectedUrl) }
+        assertEquals(1, tips.all().size)
+        assertContains(anna.tip("Heat", "Another reason").contentAsString, "name=\"to\" value=\"/tips\"")
+    }
+
+    @Test
+    fun `a wish keeps the name of who gave the tip while it changes, and outlives that friend`() {
+        anna.tip("Heat", "You love racing")
+        me.answer(tips.open().single(), "take")
+        val id = wishes.all().single().id
+        me.post("/wishes/$id", "name" to "Heat", "note" to "Nice")
+        me.post("/wishes/$id/stage", "stage" to "TO_BUY")
+        assertContains(me.see("/wishes"), "Tip from Anna")
+        people.forget(friend)
+        assertNull(wishes.all().single().tipId)
+    }
+
+    @Test
     fun `explains what to correct`() {
         mapOf(" " to "Fill in the name", "a".repeat(151) to "150 characters").forEach { (name, text) -> assertContains(anna.tip(name).contentAsString, text) }
         assertContains(anna.tip("Heat", "a".repeat(301)).contentAsString, "300 characters")

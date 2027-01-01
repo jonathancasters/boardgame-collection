@@ -36,6 +36,10 @@ The system SHALL let the owner put a tip with the games to look into, or say no.
 - **WHEN** the owner says no to a tip
 - **THEN** it is gone from his page, and nothing changes for Anna
 
+#### Scenario: Bought in the meantime
+- **WHEN** the game of an open tip has come on the shelf since then
+- **THEN** the owner sees that, and can only put the tip away
+
 ### Requirement: Take a tip back
 The system SHALL let a friend take back their own tip.
 

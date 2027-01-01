@@ -1,5 +1,8 @@
 package be.jonathancasters.boardgames.tips
 
+import arrow.core.Either
+import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.personMapper
 import be.jonathancasters.boardgames.toDb
@@ -25,7 +28,14 @@ class Tips(private val db: JdbcClient, private val clock: Clock) {
 
     fun of(friend: Friend): List<Tip> = all().filter { it.from.id == friend.id }
 
-    fun add(friend: Friend, details: TipDetails) {
+    @Transactional
+    fun tell(friend: Friend, form: TipForm, onShelf: List<Game>): Either<TipProblem, Unit> {
+        db.oneAtATime()
+        val mine = of(friend)
+        return form.toDetails(onShelf, mine).map { details -> if (mine.none { it.isRepeatedBy(details) }) add(friend, details) }
+    }
+
+    private fun add(friend: Friend, details: TipDetails) {
         db.sql("insert into tips (person_id, name, bgg_id, reason, created_at) values (:person, :name, :bgg, :reason, :now)")
             .param("person", friend.id).param("name", details.name).param("bgg", details.bggId).param("reason", details.reason)
             .param("now", clock.instant().toDb()).update()
