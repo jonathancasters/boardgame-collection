@@ -489,8 +489,10 @@ dialog .bottom { position: sticky; bottom: -.75rem; margin: 0 -1.125rem -.75rem;
 .photo-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .photo-picker:focus-within { outline: 3px solid var(--main); outline-offset: 3px; }
 .photo-picker + .quiet { margin: .25rem 0 .75rem; font-size: .875rem; }
-.privacy { display: grid; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.privacy { display: grid; gap: .5rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
 .privacy li { display: flex; align-items: start; gap: .75rem; }
+.privacy span { line-height: 1.4; }
+.privacy ~ p { margin-bottom: .75rem; line-height: 1.4; }
 .privacy .icon { flex: none; margin-top: .125rem; color: var(--main); }
 dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 /* Always dark on white, also in the evening, because many cameras cannot read it the other way around */
@@ -682,6 +684,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .amounts svg { width: 100%; height: 14px; }
 .amounts rect, .months rect { fill: var(--chart-first); }
 .amounts b { text-align: right; }
+.amounts + p { margin-top: .75rem; }
 .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-bottom: .5rem !important; text-align: center; }
 .months li { display: flex; flex-direction: column; min-width: 0; font-size: .8125rem; }
 .months svg { width: 100%; max-width: 24px; height: 7rem; margin: 0 auto; border-bottom: 2px solid var(--edge); }
@@ -691,7 +694,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .waiting a { min-width: 0; padding-block: .625rem; font-weight: 600; overflow-wrap: anywhere; }
 .waiting span { flex: none; }
 .offer { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
-.offer th:first-child { width: 5rem; padding-right: .25rem; text-align: left; font-size: .875rem; overflow-wrap: anywhere; }
+.offer th:first-child { width: 5.5rem; padding-right: .25rem; text-align: left; font-size: .8125rem; overflow-wrap: anywhere; }
 .offer thead th { color: var(--quiet); font-size: .875rem; }
 .offer td { height: 2.375rem; border-radius: 6px; text-align: center; font-weight: 700; }
 .shade-0 { background: var(--field); color: var(--quiet); }

@@ -2,7 +2,9 @@ package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
+import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.toDb
+import be.jonathancasters.boardgames.visits.VisitCounter
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -13,7 +15,7 @@ data class NewSession(val token: String, val person: Person, val duration: Durat
 val Person.sessionDuration: Duration get() = Duration.ofDays(if (isOwner) 90 else 365)
 
 @Service
-class Sessions(private val db: JdbcClient, private val clock: Clock) {
+class Sessions(private val db: JdbcClient, private val clock: Clock, private val visits: VisitCounter, private val calendar: PlayCalendar) {
 
     fun start(person: Person): NewSession {
         val now = clock.instant()
@@ -25,6 +27,7 @@ class Sessions(private val db: JdbcClient, private val clock: Clock) {
             .param("now", now.toDb())
             .param("expires", (now + session.duration).toDb())
             .update()
+        visits.count(person)
         return session
     }
 
@@ -33,15 +36,18 @@ class Sessions(private val db: JdbcClient, private val clock: Clock) {
             .param("hash", sha256(token)).param("now", clock.instant().toDb())
             .query(personMapper).optional().orElse(null)
 
-    /** Does nothing within an hour of the last visit, to save writes. */
+    /** Does nothing within an hour of the last visit, to save writes. A new day counts anyway. */
     fun renew(token: String, person: Person): Boolean {
         val now = clock.instant()
-        return db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and last_seen_at <= :hourAgo")
+        val isRenewed = db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and (last_seen_at <= :hourAgo or last_seen_at < :today)")
             .param("now", now.toDb())
             .param("expires", (now + person.sessionDuration).toDb())
             .param("hash", sha256(token))
+            .param("today", calendar.startOfToday().toDb())
             .param("hourAgo", (now - Duration.ofHours(1)).toDb())
             .update() > 0
+        if (isRenewed) visits.count(person)
+        return isRenewed
     }
 
     fun end(token: String) {

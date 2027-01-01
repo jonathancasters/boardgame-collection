@@ -55,6 +55,7 @@ app:
   bgg-pause: 2s
   bgg-timeout: 10s
   covers-refresh: 30 * * * * *
+  visits-cleanup: 0 30 4 * * *
   deepl:
     key: ${DEEPL_KEY:}
     urls: [https://api-free.deepl.com, https://api.deepl.com]

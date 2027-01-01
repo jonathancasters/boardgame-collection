@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.10.0 (not out yet)
+
+**New**
+
+- See on how many days your friends open the app, apart from your own days. Only you see this, it is kept for 12 months, and the privacy note says so
+
 ## 1.9.0 (2 January 2027)
 
 **New**

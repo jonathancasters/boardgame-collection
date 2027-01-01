@@ -43,13 +43,17 @@ data class PlaySummary(val count: Int, val last: LocalDate)
 
 enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, MINUTES_INVALID, PHOTO_UNREADABLE }
 
+private val home = ZoneId.of("Europe/Brussels")
+
 @Component
 class PlayCalendar(private val clock: Clock, private val settings: AppSettings) {
     val start: LocalDate get() = settings.playsCountFrom
 
     fun today(): LocalDate = dayOf(clock.instant())
 
-    fun dayOf(moment: Instant): LocalDate = LocalDate.ofInstant(moment, ZoneId.of("Europe/Brussels"))
+    fun startOfToday(): Instant = today().atStartOfDay(home).toInstant()
+
+    fun dayOf(moment: Instant): LocalDate = LocalDate.ofInstant(moment, home)
 
     fun hasStarted() = !today().isBefore(start)
 
