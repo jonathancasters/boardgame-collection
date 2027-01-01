@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.gifts
 
+import be.jonathancasters.boardgames.longOrNull
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.toDb
 import be.jonathancasters.boardgames.wishes.Wish
@@ -14,7 +15,7 @@ data class Gift(val id: Long, val wishId: Long?, val name: String)
 class Gifts(private val db: JdbcClient, private val clock: Clock) {
 
     fun of(friend: Friend): List<Gift> = db.sql("select id, wish_id, name from gifts where person_id = :person order by created_at, id").param("person", friend.id)
-        .query { row, _ -> Gift(row.getLong("id"), row.getLong("wish_id").takeUnless { row.wasNull() }, row.getString("name")) }.list()
+        .query { row, _ -> Gift(row.getLong("id"), row.longOrNull("wish_id"), row.getString("name")) }.list()
 
     /** By anybody, the number of the wish. */
     fun taken(): Set<Long> = db.sql("select wish_id from gifts where wish_id is not null").query(Long::class.java).list().filterNotNull().toSet()

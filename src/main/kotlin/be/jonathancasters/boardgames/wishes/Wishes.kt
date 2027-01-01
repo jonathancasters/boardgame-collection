@@ -1,5 +1,8 @@
 package be.jonathancasters.boardgames.wishes
 
+import be.jonathancasters.boardgames.intOrNull
+import be.jonathancasters.boardgames.longOrNull
+import be.jonathancasters.boardgames.texts
 import be.jonathancasters.boardgames.toDb
 import java.sql.ResultSet
 import java.time.Clock
@@ -63,25 +66,25 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
     /** Nothing as long as they are about the game that stood here before. */
     private fun factsFrom(row: ResultSet): Wish.Facts {
         if (row.getObject("facts_for") == null || row.getObject("facts_for") != row.getObject("bgg_id")) return Wish.Facts()
-        val fewest = row.getInt("min_players").takeUnless { row.wasNull() }
-        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), (row.getArray("mechanics").array as Array<*>).map { it as String })
+        val fewest = row.intOrNull("min_players")
+        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), row.texts("mechanics"))
     }
 
     private fun wishFrom(row: ResultSet) = Wish(
         id = row.getLong("id"),
         details = WishDetails(
             name = row.getString("name"),
-            bggId = row.getInt("bgg_id").takeUnless { row.wasNull() },
-            baseGameId = row.getLong("base_game_id").takeUnless { row.wasNull() },
+            bggId = row.intOrNull("bgg_id"),
+            baseGameId = row.longOrNull("base_game_id"),
             stage = Stage.valueOf(row.getString("stage")),
             expected = row.getString("expected"),
             note = row.getString("note"),
-            shops = (row.getArray("shops").array as Array<*>).map { it as String },
+            shops = row.texts("shops"),
             campaign = row.getString("campaign")?.let { CampaignAddress(it) },
             campaignEnds = row.getObject("campaign_ends", LocalDate::class.java),
-            price = row.getInt("price").takeUnless { row.wasNull() },
+            price = row.intOrNull("price"),
         ),
-        tipId = row.getLong("tip_id").takeUnless { row.wasNull() },
+        tipId = row.longOrNull("tip_id"),
         isFavourite = row.getBoolean("is_favourite"),
         facts = factsFrom(row),
     )

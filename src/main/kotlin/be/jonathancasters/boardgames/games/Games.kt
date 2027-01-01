@@ -3,6 +3,9 @@ package be.jonathancasters.boardgames.games
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.ids
+import be.jonathancasters.boardgames.intOrNull
+import be.jonathancasters.boardgames.longOrNull
 import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.toDb
 import org.springframework.dao.DataIntegrityViolationException
@@ -19,6 +22,8 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
 
     fun find(id: Long): Game? =
         db.sql("$SELECT_GAMES where g.id = :id").param("id", id).query { row, _ -> gameFrom(row) }.optional().orElse(null)
+
+    fun findOnShelf(id: Long): Game? = find(id)?.takeIf { it.isOnShelf }
 
     fun findByBggId(bggId: Int?): Game? =
         db.sql("$SELECT_GAMES where g.bgg_id = :id").param("id", bggId).query { row, _ -> gameFrom(row) }.optional().orElse(null)
@@ -65,7 +70,7 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     private fun playedElsewhere(details: GameDetails, chosen: Long?): List<Long> {
         data class Elsewhere(val id: Long, val name: String, val bggId: Int?)
         val games = db.sql("select id, name, bgg_id from games g where not exists (select from collection_items c where c.game_id = g.id) order by id")
-            .query { row, _ -> Elsewhere(row.getLong("id"), row.getString("name"), row.getInt("bgg_id").takeUnless { row.wasNull() }) }.list()
+            .query { row, _ -> Elsewhere(row.getLong("id"), row.getString("name"), row.intOrNull("bgg_id")) }.list()
         return games.filter { it.id == chosen || (it.bggId != null && it.bggId == details.bggId) }
             .ifEmpty { listOfNotNull(games.find { isSame(it.name, it.bggId, details.name, details.bggId) }) }.map { it.id }
     }
@@ -134,28 +139,25 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
         .param("description", details.description)
 
     private fun gameFrom(row: ResultSet): Game {
-        fun long(column: String) = row.getLong(column).takeUnless { row.wasNull() }
-        fun int(column: String) = row.getInt(column).takeUnless { row.wasNull() }
-        fun ids(column: String) = (row.getArray(column).array as Array<*>).map { it as Long }.toSet()
-        val fewest = int("min_players")
-        val most = int("max_players")
-        val shortest = int("min_playtime")
-        val longest = int("max_playtime")
+        val fewest = row.intOrNull("min_players")
+        val most = row.intOrNull("max_players")
+        val shortest = row.intOrNull("min_playtime")
+        val longest = row.intOrNull("max_playtime")
         return Game(
             id = row.getLong("id"),
             code = row.getString("code"),
-            baseGameId = long("base_game_id"),
+            baseGameId = row.longOrNull("base_game_id"),
             status = Status.valueOf(row.getString("status")),
             details = GameDetails(
                 name = row.getString("name"),
-                mechanicId = long("mechanic_id"),
+                mechanicId = row.longOrNull("mechanic_id"),
                 players = if (fewest != null && most != null) fewest..most else null,
                 playtime = shortest?.let { it..longest!! },
                 complexity = row.getBigDecimal("complexity"),
-                bggId = int("bgg_id"),
-                tagIds = ids("tag_ids"),
+                bggId = row.intOrNull("bgg_id"),
+                tagIds = row.ids("tag_ids"),
                 description = row.getString("description"),
-                extraMechanicIds = ids("extra_mechanic_ids"),
+                extraMechanicIds = row.ids("extra_mechanic_ids"),
             ),
         )
     }

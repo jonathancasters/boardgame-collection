@@ -25,5 +25,5 @@ class InterestController(private val interests: Interests, private val games: Ga
         return goTo("/games/$id")
     }
 
-    private fun gameOnShelf(id: Long): Game = games.find(id)?.takeIf { it.isInCollection && !it.isExpansion } ?: notFound()
+    private fun gameOnShelf(id: Long): Game = games.findOnShelf(id) ?: notFound()
 }

@@ -38,7 +38,7 @@ class Statistics(
 ) {
     /** Not those of games that others own. */
     private val allPlays = playsAnywhere.filter { play -> allGames.any { it.id == play.gameId } }
-    private val games = allGames.filter { it.isInCollection && !it.isExpansion }
+    private val games = allGames.filter { it.isOnShelf }
     private val gamesById = games.associateBy { it.id }
     private val plays = allPlays.filter { it.gameId in gamesById }
     private val ratings = allRatings.filterKeys { it in gamesById }

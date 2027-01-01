@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.tips
 
 import arrow.core.Either
 import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.personMapper
@@ -63,7 +64,7 @@ class Tips(private val db: JdbcClient, private val clock: Clock) {
             Tip(
                 id = row.getLong("tip_id"),
                 from = personMapper.mapRow(row, number) as Friend,
-                details = TipDetails(row.getString("game"), row.getInt("bgg_id").takeUnless { row.wasNull() }, row.getString("reason")),
+                details = TipDetails(row.getString("game"), row.intOrNull("bgg_id"), row.getString("reason")),
                 isHandled = row.getBoolean("is_handled"),
             )
         }

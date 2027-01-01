@@ -183,7 +183,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
 
     /** A game that was sold in the meantime stays the base of its wish. */
     private fun baseGamesFor(wish: Wish?): List<Game> =
-        games.all().filter { (it.isInCollection && !it.isExpansion) || it.id == wish?.details?.baseGameId }.sortedBy { it.name.lowercase() }
+        games.all().filter { it.isOnShelf || it.id == wish?.details?.baseGameId }.sortedBy { it.name.lowercase() }
 
     private fun existing(id: Long): Wish = wishes.find(id) ?: notFound()
 }

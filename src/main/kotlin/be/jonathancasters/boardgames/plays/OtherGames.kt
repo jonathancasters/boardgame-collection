@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.plays
 
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.isSame
+import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -31,7 +32,7 @@ class OtherGames(private val db: JdbcClient, private val clock: Clock) {
 
     private companion object {
         const val SELECT = "select g.id, g.name, g.bgg_id from games g where not exists (select from collection_items c where c.game_id = g.id)"
-        val mapper = RowMapper { row, _ -> OtherGame(row.getLong("id"), row.getString("name"), row.getInt("bgg_id").takeUnless { row.wasNull() }) }
+        val mapper = RowMapper { row, _ -> OtherGame(row.getLong("id"), row.getString("name"), row.intOrNull("bgg_id")) }
     }
 }
 

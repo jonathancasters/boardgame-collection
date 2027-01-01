@@ -2,7 +2,6 @@ package be.jonathancasters.boardgames.tips
 
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
@@ -19,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 /** Friends write tips here. The owner finds them on the want list. */
 @Controller
 @RequestMapping("/tips")
-class TipsController(private val tips: Tips, private val games: Games, private val people: People) {
+class TipsController(private val tips: Tips, private val games: Games) {
 
     @GetMapping
     fun show(@ModelAttribute("me") me: Person, model: Model): Any =
@@ -59,7 +58,6 @@ class TipsController(private val tips: Tips, private val games: Games, private v
         model.addAttribute("form", form)
         model.addAttribute("problem", problem)
         model.addAttribute("tips", tips.of(friend))
-        model.addAttribute("ownerName", people.owner().firstName)
         return "tips"
     }
 }

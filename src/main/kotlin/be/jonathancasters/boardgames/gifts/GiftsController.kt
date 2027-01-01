@@ -5,7 +5,6 @@ import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
 import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
@@ -34,7 +33,6 @@ class GiftsController(
     private val games: Games,
     private val ratings: Ratings,
     private val labels: Labels,
-    private val people: People,
 ) {
     /** Never holds the note of the owner. */
     data class IdeaView(val id: Long, val name: String, val price: Int?, val isFavourite: Boolean, val players: IntRange?, val base: String?, val because: Game?, val bgg: String, val comparison: String, val shops: List<Shop>)
@@ -46,7 +44,6 @@ class GiftsController(
         val friend = me as? Friend ?: return goTo("/wishes")
         val most = budget?.trim()?.toIntOrNull()?.takeIf { it > 0 }
         val all = wishes.all()
-        model.addAttribute("ownerName", people.owner().firstName)
         model.addAttribute("budget", most)
         model.addAttribute("isAsked", budget != null)
         model.addAttribute("mine", gifts.of(friend).map { gift -> GiftView(gift.id, gift.name, all.any { it.id == gift.wishId && it.canBeGiven }) })

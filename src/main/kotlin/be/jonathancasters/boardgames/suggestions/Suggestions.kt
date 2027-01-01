@@ -78,7 +78,7 @@ class Suggestions(
     private val expansions = games.filter { it.isExpansion && it.isInCollection }.groupBy { it.baseGameId }
     private val playtimes = Playtimes(plays)
     private val playsPerGame = plays.groupBy { it.gameId }
-    private val shelf = games.filter { !it.isExpansion && it.isInCollection && it.id !in chosen }.groupBy(::suits)
+    private val shelf = games.filter { it.isOnShelf && it.id !in chosen }.groupBy(::suits)
     private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { !wants(it, game) && (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
     private val loanPerGame = loans.associateBy { it.gameId }
     val away: List<Away> = byTaste.first.mapNotNull { game -> loanPerGame[game.id]?.takeIf { broughtBy(game) == null }?.let { Away(game, it) } }.sortedBy { it.game.name }

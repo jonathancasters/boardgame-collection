@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames.plays
 
+import be.jonathancasters.boardgames.ids
+import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
 import be.jonathancasters.boardgames.toDb
@@ -107,11 +109,10 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
     }
 
     private fun playFrom(row: ResultSet): Play {
-        fun ids(column: String) = (row.getArray(column).array as Array<*>).map { it as Long }.toSet()
         return Play(
             id = row.getLong("id"),
             gameId = row.getLong("game_id"),
-            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players"), row.getString("place"), row.getInt("minutes").takeUnless { row.wasNull() }),
+            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), row.ids("expansions"), row.ids("players"), row.getString("place"), row.intOrNull("minutes")),
             photoAddedAt = row.getTimestamp("photo_added_at")?.toInstant(),
             wasWithoutOwner = row.getBoolean("was_without_owner"),
         )

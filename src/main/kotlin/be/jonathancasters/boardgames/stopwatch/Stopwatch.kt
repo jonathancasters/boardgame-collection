@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.stopwatch
 
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.PlayDetails
 import be.jonathancasters.boardgames.toDb
@@ -57,7 +58,6 @@ class Stopwatch(private val db: JdbcClient, private val clock: Clock, private va
     fun playOf(timing: Timing) = PlayDetails(calendar.dayOf(timing.startedAt), 1, timing.expansionIds, timing.playerIds, minutes = timing.minutes(clock.instant()))
 
     private fun timingFrom(row: ResultSet): Timing {
-        fun ids(column: String) = (row.getArray(column).array as Array<*>).map { it as Long }.toSet()
-        return Timing(row.getLong("game_id"), ids("player_ids"), ids("expansion_ids"), row.getTimestamp("started_at").toInstant(), row.getTimestamp("ended_at")?.toInstant())
+        return Timing(row.getLong("game_id"), row.ids("player_ids"), row.ids("expansion_ids"), row.getTimestamp("started_at").toInstant(), row.getTimestamp("ended_at")?.toInstant())
     }
 }

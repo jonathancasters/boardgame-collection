@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames
 
 import org.springframework.jdbc.core.simple.JdbcClient
+import java.sql.ResultSet
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -12,3 +13,12 @@ fun Instant.toDb(): OffsetDateTime = atOffset(ZoneOffset.UTC)
 fun JdbcClient.oneAtATime() {
     sql("select id from people where is_owner for no key update").query(Long::class.java).optional()
 }
+
+/** The driver says 0 for what is not there. */
+fun ResultSet.intOrNull(column: String): Int? = getInt(column).takeUnless { wasNull() }
+
+fun ResultSet.longOrNull(column: String): Long? = getLong(column).takeUnless { wasNull() }
+
+fun ResultSet.ids(column: String): Set<Long> = (getArray(column).array as Array<*>).map { it as Long }.toSet()
+
+fun ResultSet.texts(column: String): List<String> = (getArray(column).array as Array<*>).map { it as String }

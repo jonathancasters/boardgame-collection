@@ -67,7 +67,6 @@ class GameNightsController(
         val (past, coming) = nights.all().filter { it.isFor(me) }.partition { it.date.isBefore(calendar.today()) }
         model.addAttribute("coming", coming)
         model.addAttribute("past", if (me is Owner) past.reversed().take(MOST_PAST_NIGHTS) else emptyList())
-        model.addAttribute("ownerName", people.owner().firstName)
         return "nights"
     }
 
@@ -114,7 +113,7 @@ class GameNightsController(
 
     @PostMapping("/nights/{id}/games")
     fun propose(@PathVariable id: Long, @RequestParam game: Long): Any {
-        val chosen = games.find(game)?.takeIf { it.isInCollection && !it.isExpansion } ?: notFound()
+        val chosen = games.findOnShelf(game) ?: notFound()
         nights.propose(nights.find(id) ?: notFound(), chosen.id)
         return goTo("/nights/$id#games")
     }
@@ -169,7 +168,6 @@ class GameNightsController(
             model.addAttribute("canTime", night.date in maxOf(calendar.today().minusDays(1), calendar.start)..calendar.today() && stopwatch.now() == null)
         }
         model.addAttribute("myAnswer", night.answerOf(me))
-        model.addAttribute("ownerName", people.owner().firstName)
         model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
         model.addAttribute("choices", listed.map { game ->
             val voters = night.votesFor(game.id)

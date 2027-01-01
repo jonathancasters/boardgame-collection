@@ -43,6 +43,9 @@ data class Game(val id: Long, val code: String, val baseGameId: Long?, val statu
     val isExpansion get() = baseGameId != null
     val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD
+
+    /** A base game, as it stands on the shelf. */
+    val isOnShelf get() = isInCollection && !isExpansion
     val name get() = details.name
     val level get() = details.complexity?.let(ComplexityLevel::of)
 

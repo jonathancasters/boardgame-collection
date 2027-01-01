@@ -65,7 +65,6 @@ class SuggestionsController(
         val table = Table(everyone.filter { it.id in chosen }, (guests?.trim()?.toIntOrNull() ?: 0).coerceIn(0, MOST_GUESTS), minutes?.takeIf { it > 0 }, complexity)
         model.addAttribute("everyone", everyone)
         model.addAttribute("table", table)
-        model.addAttribute("ownerName", me.firstName)
         model.addAttribute("isAsked", isAsked)
         val laterDay = date?.takeIf { it.isAfter(calendar.today()) }
         model.addAttribute("laterDay", laterDay)

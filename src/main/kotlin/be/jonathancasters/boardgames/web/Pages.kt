@@ -40,8 +40,8 @@ class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, 
     fun me(request: HttpServletRequest): Person? = request.person
 
     /** Visitors do not learn whose collection this is. */
-    @ModelAttribute("ownerFirstName")
-    fun ownerFirstName(request: HttpServletRequest): String? = request.person?.let { people.owner().firstName }
+    @ModelAttribute("ownerName")
+    fun ownerName(request: HttpServletRequest): String? = request.person?.let { people.owner().firstName }
 
     @ModelAttribute("look")
     fun look(request: HttpServletRequest): Look? = request.look()

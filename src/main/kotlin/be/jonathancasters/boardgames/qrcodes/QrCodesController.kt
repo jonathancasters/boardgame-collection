@@ -43,5 +43,5 @@ class QrCodesController(private val games: Games, private val settings: AppSetti
     }
 
     private fun printableGames(locale: Locale) =
-        games.all().filter { it.isInCollection && !it.isExpansion }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name })
+        games.all().filter { it.isOnShelf }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name })
 }

@@ -4,7 +4,6 @@ import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.LoanForm
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
-import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.plays.PlayCalendar
@@ -23,7 +22,6 @@ import java.util.Locale
 class GamePage(
     private val games: Games,
     private val gameViews: GameViews,
-    private val people: People,
     private val plays: Plays,
     private val calendar: PlayCalendar,
     private val interests: Interests,
@@ -41,7 +39,6 @@ class GamePage(
         model.addAttribute("sort", order)
         model.addAttribute("sortOrders", EXPANSION_ORDERS)
         model.addAttribute("expansions", arrange(expansions.filter { it.isVisibleTo(me) }.map(views::of), order, locale).flatMap { it.games })
-        model.addAttribute("ownerName", people.owner().firstName)
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
         model.addAttribute("joined", played.filter { it.includes(me) }.sumOf { it.details.times })

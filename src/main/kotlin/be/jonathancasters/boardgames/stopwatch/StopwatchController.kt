@@ -25,7 +25,7 @@ class StopwatchController(private val stopwatch: Stopwatch, private val games: G
 
     @PostMapping
     fun start(@RequestParam game: Long, @RequestParam players: Set<Long>?, @RequestParam expansions: Set<Long>?): Any {
-        val played = games.find(game)?.takeIf { it.isInCollection && !it.isExpansion } ?: notFound()
+        val played = games.findOnShelf(game) ?: notFound()
         stopwatch.start(played.id, players.orEmpty(), expansions.orEmpty())
         return goTo("/stopwatch")
     }

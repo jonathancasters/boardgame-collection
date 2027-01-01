@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.nights
 
+import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
@@ -26,7 +27,7 @@ class GameNights(private val db: JdbcClient, private val clock: Clock) {
             select g.night_id, g.game_id, array(select person_id from night_votes v where v.night_id = g.night_id and v.game_id = g.game_id) as people
             from night_games g order by g.added_at, g.game_id
             """,
-        ).query { row, _ -> row.getLong("night_id") to (row.getLong("game_id") to (row.getArray("people").array as Array<*>).map { it as Long }.toSet()) }
+        ).query { row, _ -> row.getLong("night_id") to (row.getLong("game_id") to row.ids("people")) }
             .list().groupBy({ it.first }, { it.second })
         val chosen = db.sql("select night_id, game_id from night_games where chosen").query { row, _ -> row.getLong("night_id") to row.getLong("game_id") }.list().groupBy({ it.first }, { it.second })
         return db.sql("select * from game_nights order by held_on, starts_at nulls last, id").query { row, _ ->

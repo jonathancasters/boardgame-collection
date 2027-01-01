@@ -61,7 +61,6 @@ class StatisticsController(
         model.addAttribute("names", names)
         model.addAttribute("numbers", Rounded(locale))
         model.addAttribute("mechanicNames", labels.all(LabelKind.MECHANICS).associate { it.id to it.name(locale) })
-        model.addAttribute("ownerName", people.owner().firstName)
         return "statistics"
     }
 

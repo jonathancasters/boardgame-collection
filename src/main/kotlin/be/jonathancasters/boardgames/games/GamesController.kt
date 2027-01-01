@@ -7,7 +7,6 @@ import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.nights.GameNights
 import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.plays.OtherGames
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.isCalled
@@ -36,7 +35,6 @@ class GamesController(
     private val games: Games,
     private val labels: Labels,
     private val gameViews: GameViews,
-    private val people: People,
     private val gamePage: GamePage,
     private val tour: Tour,
     private val wishes: Wishes,
@@ -78,7 +76,6 @@ class GamesController(
         model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.COMPLEXITY, locale))
         model.addAttribute("sort", sort ?: SortOrder.COMPLEXITY)
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
-        model.addAttribute("ownerName", people.owner().firstName)
         model.addAttribute("nights", nights.upcomingFor(me, calendar.today()).take(2))
         if (me.isOwner) {
             model.addAttribute("tips", tips.open())
@@ -172,7 +169,7 @@ class GamesController(
     @GetMapping("/mechanics")
     fun mechanics(model: Model, locale: Locale): String {
         data class MechanicView(val id: Long, val name: String, val explanation: String?, val games: Int)
-        val games = games.all().filter { it.isInCollection && !it.isExpansion }.flatMap { it.details.allMechanicIds }.groupingBy { it }.eachCount()
+        val games = games.all().filter { it.isOnShelf }.flatMap { it.details.allMechanicIds }.groupingBy { it }.eachCount()
         val mechanics = labels.all(LabelKind.MECHANICS).map { MechanicView(it.id, it.name(locale), it.explanation?.of(locale), games[it.id] ?: 0) }
         model.addAttribute("mechanics", mechanics.filter { it.games > 0 || it.explanation != null }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name }))
         return "mechanics"

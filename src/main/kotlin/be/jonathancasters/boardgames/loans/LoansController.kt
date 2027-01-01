@@ -61,5 +61,5 @@ class LoansController(private val loans: Loans, private val games: Games, privat
 
     private fun friends() = plays.peopleByLastPlay().filterIsInstance<Friend>()
 
-    private fun gameToLend(id: Long): Game = games.find(id)?.takeIf { it.isInCollection && !it.isExpansion } ?: notFound()
+    private fun gameToLend(id: Long): Game = games.findOnShelf(id) ?: notFound()
 }
