@@ -229,6 +229,9 @@ class PlaysTest : AppTest() {
         assertContains(page, "5 times, last on 6 Jan 2027")
         assertContains(page, "<dt>You joined</dt><dd>2 times</dd>")
         assertFalse("You joined" in browserOf(friend("Cato")).get("/games/$azul").contentAsString)
+
+        log(azul, "2027-01-07")
+        assertContains(ownerBrowser().get("/games/$azul").contentAsString, "<dt>You joined</dt><dd>once</dd>")
     }
 
     @Test

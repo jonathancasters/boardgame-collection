@@ -57,18 +57,17 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
     /** When the owner played this game elsewhere before, its plays and score move to the game on the shelf. */
     private fun bringingHome(details: GameDetails, chosen: Long?, saveGame: () -> Long): Long {
         val elsewhere = playedElsewhere(details, chosen)
-        elsewhere?.let { db.sql("update games set bgg_id = null where id = :id").param("id", it).update() }
-        return saveGame().also { id -> elsewhere?.let { moveTo(id, it) } }
+        elsewhere.forEach { db.sql("update games set bgg_id = null where id = :id").param("id", it).update() }
+        return saveGame().also { id -> elsewhere.forEach { moveTo(id, it) } }
     }
 
-    private fun playedElsewhere(details: GameDetails, chosen: Long?): Long? {
+    /** More than one when it was logged twice, once by name and once by its page on BoardGameGeek. */
+    private fun playedElsewhere(details: GameDetails, chosen: Long?): List<Long> {
         data class Elsewhere(val id: Long, val name: String, val bggId: Int?)
         val games = db.sql("select id, name, bgg_id from games g where not exists (select from collection_items c where c.game_id = g.id) order by id")
             .query { row, _ -> Elsewhere(row.getLong("id"), row.getString("name"), row.getInt("bgg_id").takeUnless { row.wasNull() }) }.list()
-        val game = games.find { it.id == chosen }
-            ?: games.find { it.bggId != null && it.bggId == details.bggId }
-            ?: games.find { isSame(it.name, it.bggId, details.name, details.bggId) }
-        return game?.id
+        return games.filter { it.id == chosen || (it.bggId != null && it.bggId == details.bggId) }
+            .ifEmpty { listOfNotNull(games.find { isSame(it.name, it.bggId, details.name, details.bggId) }) }.map { it.id }
     }
 
     /** A play of an expansion is a play of its base game, with that expansion. */

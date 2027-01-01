@@ -10,5 +10,5 @@ fun Instant.toDb(): OffsetDateTime = atOffset(ZoneOffset.UTC)
 
 /** Whoever adds or removes games waits for the previous one, so nothing is added twice or removed halfway. For use in a transaction. */
 fun JdbcClient.oneAtATime() {
-    sql("select id from people where is_owner for update").query(Long::class.java).optional()
+    sql("select id from people where is_owner for no key update").query(Long::class.java).optional()
 }

@@ -137,6 +137,16 @@ class JournalTest : AppTest() {
     }
 
     @Test
+    fun `a game that was logged twice under other names comes home as one`() {
+        val bgg = 366013
+        listOf("Heat", "https://boardgamegeek.com/boardgame/$bgg/heat-pedal-metal").forEach { me.post("/plays/new", "game" to it, "date" to "2027-01-05") }
+        val heat = others.all().single { it.bggId == null }.id
+        assertEquals(303, me.post("/games", "name" to "Heat", "bgg" to "$bgg", "mechanic" to "${mechanic()}", "playedElsewhere" to "$heat").status)
+        assertEquals(2, plays.of(games.all().single().id).size)
+        assertEquals(emptyList(), others.all())
+    }
+
+    @Test
     @Covers("play-journal / Worth buying", "play-journal / Bought it")
     fun `a game that is bought brings its plays and score to the shelf`() {
         val bram = browserOf(friend("Bram"))

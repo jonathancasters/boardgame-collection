@@ -44,7 +44,7 @@ class GamePage(
         model.addAttribute("ownerName", people.owner().firstName)
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
-        model.addAttribute("joined", played.filter { me.id in it.details.playerIds }.sumOf { it.details.times })
+        model.addAttribute("joined", played.filter { it.includes(me) }.sumOf { it.details.times })
         model.addAttribute("averages", Playtimes(played).averages(game.id))
         val interested = interests.perGame()[game.id].orEmpty()
         model.addAttribute("wantsToPlay", interested.any { it.id == me.id })

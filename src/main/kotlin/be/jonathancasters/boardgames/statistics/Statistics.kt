@@ -49,7 +49,7 @@ class Statistics(
 
     val mostPlayed: List<Count<Game>> = countPlays { listOf(gamesById.getValue(it.gameId)) }
 
-    val players: List<Count<Person>> = countPlays { play -> people.filter { it.id in play.details.playerIds } }
+    val players: List<Count<Person>> = countPlays { play -> people.filter(play::includes) }
 
     /** The largest number of games that were each played at least that many times. */
     val gamesPlayedThatOften: Int =
