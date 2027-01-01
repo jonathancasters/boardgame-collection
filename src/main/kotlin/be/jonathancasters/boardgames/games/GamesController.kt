@@ -81,14 +81,14 @@ class GamesController(
     }
 
     @GetMapping("/games/{id:\\d+}")
-    fun game(@PathVariable id: Long, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
+    fun game(@PathVariable id: Long, @RequestParam sort: SortOrder?, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
         val game = games.find(id) ?: notFound()
         if (!game.isVisibleTo(me)) {
             response.status = HttpStatus.GONE.value()
             return "game-sold"
         }
         if (game.isExpansion) return goTo(game.address)
-        return gamePage.show(game, me, model, locale)
+        return gamePage.show(game, me, sort, model, locale)
     }
 
     @GetMapping("/games/new")

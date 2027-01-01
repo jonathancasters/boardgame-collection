@@ -96,9 +96,12 @@
     </aside>
 
     <div>
-        <section class="tile" th:if="${!expansions.isEmpty() or me.isOwner}">
+        <section class="tile" id="expansions" th:if="${!expansions.isEmpty() or me.isOwner}">
             <h2 th:text="#{game.expansions}">Expansions</h2>
             <p class="quiet" th:if="${expansions.isEmpty()}" th:text="#{game.expansions.none}">None yet.</p>
+            <nav class="orders" data-hx-replace-url="true" data-hx-select="#expansions" data-hx-swap="outerHTML" data-hx-sync="this:replace" data-hx-target="#expansions" th:aria-label="#{sort}" th:if="${expansions.size() > 1}">
+                <a th:each="order : ${sortOrders}" th:aria-current="${order == sort} ? 'true'" th:data-hx-get="@{/games/{id}(id=${game.id},sort=${order})}" th:href="@{/games/{id}(id=${game.id},sort=${order})} + '#expansions'" th:id="'by-' + ${order}"><th:block th:if="${order.name() == 'OWNER'}"><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><span class="hidden" th:text="#{sort.OWNER(${ownerName})}">Rating by Jonathan</span><span aria-hidden="true" th:text="${ownerName}">Jonathan</span></th:block><th:block th:unless="${order.name() == 'OWNER'}" th:text="#{game.expansions.by.__${order}__}">Name</th:block></a>
+            </nav>
             <ul class="expansions">
                 <li th:each="expansion : ${expansions}" th:id="'expansion-' + ${expansion.id}">
                     <strong th:text="${expansion.name}">Crystal Mosaic</strong>

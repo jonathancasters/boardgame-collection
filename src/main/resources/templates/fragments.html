@@ -4,6 +4,7 @@
 <form class="rating" method="post" novalidate th:action="@{/games/{id}/rating(id=${rated.id})}" th:fragment="rating(rated)"
       th:with="typed=${ratedGame == rated.id ? typedRating : null}, score=${typed != null ? typed.score : '' + rated.myRating?.score}">
     <p class="problem" role="alert" th:if="${typed != null}" th:text="#{rating.problem.__${ratingProblem}__}">Choose a score.</p>
+    <input name="sort" th:if="${rated.isExpansion and sort.name() != 'NAME'}" th:value="${sort}" type="hidden">
     <fieldset class="scores">
         <legend class="hidden" th:text="#{rating.score.of(${rated.name})}">Your score for Azul</legend>
         <th:block th:replace="~{fragments :: scale('score', 'score-' + ${rated.id}, ${score}, null)}"></th:block>
