@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change gift-finder. Update Purpose after archive.
+Helps friends to choose a gift that the owner wants and that they can play together, without spoiling the surprise.
 
 ## Requirements
 
