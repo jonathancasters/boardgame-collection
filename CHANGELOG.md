@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.5.0 (1 January 2027)
+
+**New**
+
+- Choose the order of the expansions on the page of a game: by name, most played, or your rating
+
 ## 1.4.0 (1 January 2027)
 
 **New**

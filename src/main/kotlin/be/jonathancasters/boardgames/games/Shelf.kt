@@ -6,6 +6,9 @@ import java.util.Locale
 /** By complexity, the shelf is divided. Every other order gives one list, with games without that fact last. */
 enum class SortOrder { COMPLEXITY, NAME, OWNER, FRIENDS, PLAYS }
 
+/** How the expansions of one game can stand. The first one counts when nobody chose. */
+val EXPANSION_ORDERS = listOf(SortOrder.NAME, SortOrder.PLAYS, SortOrder.OWNER)
+
 /** Without a name when the shelf is not divided. */
 data class ShelfPart(val name: Name?, val games: List<GameView>) {
     data class Name(val level: ComplexityLevel?)

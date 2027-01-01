@@ -30,11 +30,14 @@ class GamePage(
 
     data class PhotoView(val address: String, val date: LocalDate)
 
-    fun show(game: Game, me: Person, model: Model, locale: Locale): String {
+    fun show(game: Game, me: Person, sort: SortOrder?, model: Model, locale: Locale): String {
         val views = gameViews.seenBy(me, locale)
         val expansions = games.expansionsOf(game.id)
         model.addAttribute("game", views.of(game))
-        model.addAttribute("expansions", expansions.filter { it.isVisibleTo(me) }.map(views::of))
+        val order = sort?.takeIf { it in EXPANSION_ORDERS } ?: EXPANSION_ORDERS.first()
+        model.addAttribute("sort", order)
+        model.addAttribute("sortOrders", EXPANSION_ORDERS)
+        model.addAttribute("expansions", arrange(expansions.filter { it.isVisibleTo(me) }.map(views::of), order, locale).flatMap { it.games })
         model.addAttribute("ownerName", people.owner().firstName)
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
