@@ -347,6 +347,7 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .loans a { font-weight: 700; overflow-wrap: anywhere; }
 .tips b { overflow-wrap: anywhere; }
 .tips p { white-space: pre-line; overflow-wrap: anywhere; }
+.tips form, .tips button { flex: none; white-space: nowrap; }
 .ask-friends { margin-top: 1.5rem; }
 .loans p, .loans button { margin: 0; overflow-wrap: anywhere; }
 
@@ -576,7 +577,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .kinds span { display: grid; justify-items: center; align-content: start; gap: .125rem; height: 100%; padding: 1rem .25rem; border: 2px solid transparent; border-radius: 14px; overflow-wrap: anywhere; background: var(--field); box-shadow: 0 3px 0 var(--edge); text-align: center; line-height: 1.25; }
 .kinds svg { width: 2rem; height: 2rem; margin-bottom: .25rem; color: var(--main); }
 .kinds b { font-size: .9375rem; }
-@media (max-width: 359px) { .kinds b { font-size: .8125rem; } }
+@media (max-width: 359px) { .kinds b { font-size: .75rem; } .kinds small { display: none; } }
 .kinds small { color: var(--quiet); font-size: .8125rem; font-weight: 500; }
 .kinds input:checked + span { border-color: var(--main); }
 .kinds input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
