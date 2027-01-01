@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{translation.title}, ~{::main})}">
+<body>
+<main>
+    <p><a th:href="${to}" th:text="#{translation.back}">Back</a></p>
+    <h1 th:text="#{translation.title}">Improve the translation</h1>
+    <form class="tile" method="post" novalidate th:action="@{/translations/{id}(id=${translation.id})}">
+        <input name="to" th:value="${to}" type="hidden">
+        <h2 th:text="#{translation.original(${from})}">In Dutch</h2>
+        <p class="description" th:lang="${translation.language}" th:text="${translation.original}">Mooi en snel uitgelegd.</p>
+        <label for="english" th:text="#{translation.english}">In English</label>
+        <p class="problem" id="english-problem" role="alert" th:if="${hasProblem}" th:text="#{translation.problem}">Write something.</p>
+        <textarea aria-describedby="english-problem english-help" id="english" lang="en" maxlength="3000" name="english" rows="6" th:aria-invalid="${hasProblem == true}" th:text="${english}"></textarea>
+        <p class="quiet" id="english-help" th:text="#{translation.help}">It stays like this until the original changes.</p>
+        <button th:text="#{form.save}">Save</button>
+    </form>
+</main>
+</body>
+</html>

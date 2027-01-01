@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.bgg.GameCovers
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.translation.DeepL
 import jakarta.servlet.RequestDispatcher
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpStatus
@@ -24,13 +25,16 @@ fun goTo(address: String) = RedirectView(address).apply {
 fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
 /** A form with a problem is shown at the address it was sent to, which cannot be opened by itself. */
-private val pageBehindForm = Regex("^/(?:(?:games|people|plays|wishes|nights)/\\d+|plays/new|people|labels|wishes|nights|login|invite|i/[^/]+)")
+private val pageBehindForm = Regex("^/(?:(?:games|people|plays|wishes|nights|translations)/\\d+|plays/new|people|labels|wishes|nights|login|invite|i/[^/]+)")
 
 @ControllerAdvice
-class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People) {
+class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People, private val deepL: DeepL) {
     /** BoardGameGeek asks for its logo on everything that uses its data. */
     @ModelAttribute("usesBgg")
     fun usesBgg() = bgg.isOn || covers.hasAny()
+
+    @ModelAttribute("usesDeepL")
+    fun usesDeepL() = deepL.isOn
 
     @ModelAttribute("me")
     fun me(request: HttpServletRequest): Person? = request.person

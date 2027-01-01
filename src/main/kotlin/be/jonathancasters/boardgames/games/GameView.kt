@@ -10,6 +10,8 @@ import be.jonathancasters.boardgames.plays.PlaySummary
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.GameRatings
 import be.jonathancasters.boardgames.ratings.Ratings
+import be.jonathancasters.boardgames.translation.Translations
+import be.jonathancasters.boardgames.translation.Wording
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -30,11 +32,11 @@ data class LoanView(val since: LocalDate?, val borrower: String?, val isToMe: Bo
     }
 }
 
-data class RatingView(val name: String, val initials: Initials?, val score: Int, val comment: String?)
+data class RatingView(val name: String, val initials: Initials?, val score: Int, val comment: Wording?)
 
 /** Turns games into what one person may see, in their language. */
 @Component
-class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans, private val covers: GameCovers) {
+class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans, private val covers: GameCovers, private val translations: Translations) {
 
     fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
@@ -45,8 +47,9 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val playsPerGame = plays.summaries()
         private val loanPerGame = loans.all().associateBy { it.gameId }
         private val numbersWithCover = covers.known()
+        private val reading = translations.readIn(locale)
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, mechanics, tags, me, locale)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, mechanics, tags, me, locale, reading)
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }
@@ -62,10 +65,11 @@ class GameView(
     tags: Map<Long, Label>,
     me: Person,
     locale: Locale,
+    reading: (String) -> Wording,
 ) {
     val id = game.id
     val name = game.name
-    val description = game.details.description
+    val description = game.details.description?.let(reading)
     val isExpansion = game.isExpansion
     val mechanic = mechanics[game.details.mechanicId]?.name(locale)
     val extraMechanics = mechanics.values.filter { it.id in game.details.extraMechanicIds }.map { it.name(locale) }
@@ -88,9 +92,10 @@ class GameView(
     val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 
     val ownerRating = ratings.owner
+    val ownerComment = ratings.owner?.comment?.let(reading)
     val exactFriendsAverage = ratings.friendsAverage
     val friendsAverage = ratings.friendsAverage?.let { averageText(it, locale) }
-    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.initials, it.opinion.score, it.opinion.comment) }
+    val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.initials, it.opinion.score, it.opinion.comment?.let(reading)) }
     val myRating = ratings.of(me)
 }
 

@@ -51,6 +51,6 @@ class ProfileTest : AppTest() {
         val azul = game()
         browserOf(friend("Anna Peeters")).post("/games/$azul/rating", "score" to "8")
         val opinions = browserOf(friend("Bram")).get("/games/$azul").contentAsString.substringAfter("class=\"opinions\"")
-        assertContains(opinions, Regex(">AP</span>\\s*<span><cite>Anna Peeters<"))
+        assertContains(opinions, Regex(">AP</span>\\s*<div><cite>Anna Peeters<"))
     }
 }

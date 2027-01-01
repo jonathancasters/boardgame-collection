@@ -74,6 +74,21 @@ With a token of BoardGameGeek, the app fills in games for you and shows their co
 
 The token is a file in the folder `secrets` that only the app can read, and the app sends it only to boardgamegeek.com. Did it leak? Replace it on the page with your tokens, and do step 3 again.
 
+## English translations
+
+With a key of DeepL, friends who use the app in English read your descriptions and everybody's comments in English. Without one, they read what was written.
+
+1. [Make an account](https://www.deepl.com/en/pro#developer) for the DeepL API, with the free plan. It translates a limited number of characters in total, which is plenty for short texts. See the page for what it is now.
+2. Copy the key from [your account](https://www.deepl.com/your-account/keys).
+3. On the server, in the folder of the app:
+
+   ```bash
+   server/secrets.sh deepl                            # asks for the key, without showing it
+   docker compose up -d --force-recreate app
+   ```
+
+The app sends DeepL the text and the name of the game, and not who wrote it. Only its paid plans [promise](https://developers.deepl.com/docs/getting-started/about) not to store texts. In the app, the note under **Privacy** tells your friends about it.
+
 ## Keep it safe
 
 - Choose a long password that you use nowhere else, and keep it in a password manager.

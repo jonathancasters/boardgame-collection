@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts each password in a file of its own in secrets/, which only the container that needs it gets to see.
 # Passwords that are still in .env move along. Run it again to add what is missing, nothing is overwritten.
-# With "bgg" behind it, it asks for the token of BoardGameGeek, also to replace an old one.
+# With "bgg" or "deepl" behind it, it asks for the token of BoardGameGeek or the key of DeepL, also to replace an old one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,21 +32,26 @@ token_in() {
     ! base64 -d <<< "$found" 2> /dev/null | grep -qE '^\{[^{}]*"t":"[^{}]*\}$' || printf '%s' "$found"
 }
 
-if [ "${1:-}" = bgg ]; then
+# For what the app can do without. Writes in .env where it is, so the app can find it.
+store_extra() {
+    local typed=""
     [ -f .env ] || { echo "First make .env, see docs/setup.md"; exit 1; }
-    token=""
-    while ! grep -qE '^[A-Za-z0-9._~+/=-]{20,200}$' <<< "$token"; do
-        token=$(ask "Paste the token from https://boardgamegeek.com/applications, you will not see it")
+    while ! grep -qE "^$3\$" <<< "$typed"; do
+        typed=$(ask "Paste the $2, you will not see it")
         # Also when the whole header was pasted
-        token=$(sed -E 's/^.*Bearer +//; s/[[:space:]]//g' <<< "$token")
+        typed=$(sed -E 's/^.*(Bearer|DeepL-Auth-Key) +//; s/[[:space:]]//g' <<< "$typed")
     done
-    store BGG_TOKEN "$token"
-    sed -i '/^BGG_TOKEN_FILE=/d' .env
+    store "$1" "$typed"
+    sed -i "/^$1_FILE=/d" .env
     [ -z "$(tail -c 1 .env)" ] || echo >> .env
-    echo "BGG_TOKEN_FILE=./secrets/BGG_TOKEN" >> .env
+    echo "$1_FILE=./secrets/$1" >> .env
     echo "Now run: docker compose up -d --force-recreate app"
-    exit 0
-fi
+}
+
+case "${1:-}" in
+    bgg) store_extra BGG_TOKEN "token from https://boardgamegeek.com/applications" "[A-Za-z0-9._~+/=-]{20,200}"; exit 0 ;;
+    deepl) store_extra DEEPL_KEY "key from https://www.deepl.com/your-account/keys" "[A-Za-z0-9-]{20,100}(:[a-z]+)?"; exit 0 ;;
+esac
 
 if [ ! -s secrets/DB_PASSWORD ]; then
     old=$(in_env DB_PASSWORD)

@@ -19,7 +19,10 @@
         <p th:text="${me.isOwner} ? #{loan.to(${game.loan.borrower}, ${day})} : (${game.loan.isToMe} ? #{loan.to-me(${day})} : #{loan.away.text})">Bram has it, since 3 January 2027</p>
         <form method="post" th:action="@{/games/{id}/loan/end(id=${game.id})}" th:if="${me.isOwner}"><button class="second" th:text="#{loan.back}">It’s back</button> <a th:attr="aria-label=#{loan.change}" th:href="@{/games/{id}/loan(id=${game.id})}" th:text="#{game.edit}">Change</a></form>
     </div>
-    <p class="description" th:if="${game.description}" th:text="${game.description}">Build a city of critters.</p>
+    <div class="about" th:if="${game.description}">
+        <p class="description" th:text="${game.description.text}">Build a city of critters.</p>
+        <details th:replace="~{fragments :: original(${game.description})}"></details>
+    </div>
     <form class="wants" method="post" th:action="@{/games/{id}/interest(id=${game.id})}" th:if="${game.isInCollection}">
         <button class="second" th:text="#{interest.show}" th:unless="${wantsToPlay}">I want to play this</button>
         <th:block th:if="${wantsToPlay}">
@@ -105,7 +108,8 @@
                     <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
                     <p class="quiet" th:if="${expansion.mechanic != null or !expansion.extraMechanics.isEmpty()}"><span th:if="${expansion.mechanic}" th:text="${expansion.mechanic}">Dice</span> <span th:unless="${expansion.extraMechanics.isEmpty()}" th:text="#{game.mechanics.extra} + ' ' + ${#strings.listJoin(expansion.extraMechanics, ', ')}">Also has drafting</span></p>
                     <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.playtime != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.playtime}" th:text="#{game.minutes(${expansion.playtime})}">40–80 min</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
-                    <p class="description" th:if="${expansion.description}" th:text="${expansion.description}">Frogs join the city.</p>
+                    <p class="description" th:if="${expansion.description}" th:text="${expansion.description.text}">Frogs join the city.</p>
+                    <details th:replace="~{fragments :: original(${expansion.description})}"></details>
                     <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
                     <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
                     <details th:open="${ratedGame == expansion.id}">

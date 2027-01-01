@@ -47,7 +47,7 @@ class SuggestionsPageTest : AppTest() {
         ratings.rate(root, bram, Opinion(7, null))
         assertContains(me.get("/").contentAsString, "href=\"/suggestions\"")
         val page = me.get("/suggestions?players=${anna.id}&players=${bram.id}&guests=0&minutes=&complexity=").contentAsString
-        listOf("My first choice", "Cats against birds", "New for Anna", "Looks like Everdell, which Anna loves", "± is a guess").forEach { assertContains(page, it) }
+        listOf("My first choice", ">Cats against birds</p>", "New for Anna", "Looks like Everdell, which Anna loves", "± is a guess").forEach { assertContains(page, it) }
         assertEquals(setOf(anna.id, bram.id), chosenIn(page))
 
         val address = Regex("href=\"(/games/$root/plays/new[^\"]*)\"").find(page)!!.groupValues[1].replace("&amp;", "&")

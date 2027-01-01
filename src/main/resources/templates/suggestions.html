@@ -86,7 +86,8 @@
     <a class="box" th:classappend="${idea.game.cover != null} ? 'printed' : ${idea.game.colour}" th:href="@{/games/{id}(id=${idea.game.id})}"><th:block th:replace="~{fragments :: lid(${idea.game}, ${idea.game.name})}"></th:block><em th:if="${idea.game.status}" th:text="#{status.__${idea.game.status}__}">For sale</em></a>
     <div>
         <div class="at-a-glance"><span class="facts" th:replace="~{fragments :: facts(${idea.game}, true)}"></span><span class="quiet" th:if="${idea.game.playtime}" th:text="#{suggestions.time(${idea.game.playtime})}">60 min</span></div>
-        <p class="description" th:if="${idea.game.description}" th:text="${idea.game.description}">Build a city of critters.</p>
+        <p class="description" th:if="${idea.game.description}" th:text="${idea.game.description.text}">Build a city of critters.</p>
+        <details th:replace="~{fragments :: original(${idea.game.description})}"></details>
         <ul class="opinions-short"><li th:each="opinion : ${idea.opinions}"><th:block th:replace="~{fragments :: picture(${opinion.initials})}"></th:block> <span th:text="${opinion.name}">Anna</span> <b th:classappend="${opinion.isGuess} ? 'guess'"><th:block th:if="${opinion.isGuess}"><span aria-hidden="true">±</span><span class="hidden" th:text="#{suggestions.guess.word}">probably</span></th:block><th:block th:text="${opinion.score}">8</th:block></b></li></ul>
         <ul class="reasons"><li th:each="reason : ${idea.reasons}" th:text="${reason}">New for Anna</li></ul>
         <a class="button second" th:attr="aria-label=#{suggestions.play.of(${idea.game.name})}" th:href="${idea.playAddress}" th:text="#{suggestions.play}">We play this one</a>

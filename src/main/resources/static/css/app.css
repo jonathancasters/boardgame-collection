@@ -406,6 +406,7 @@ dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .expansions strong { flex: 1 1 10rem; overflow-wrap: anywhere; }
 .expansions li:target { background: var(--field); }
 .expansions li > p { flex-basis: 100%; margin: 0; }
+.expansions li > .original { flex-basis: 100%; margin: 0; }
 .expansions .label { align-self: center; }
 .expansions a { padding-block: .5rem; }
 
@@ -439,13 +440,18 @@ textarea { display: block; resize: vertical; }
 .opinions dl div:first-child:not(:last-child) dd { font-size: 1.75rem; }
 .opinions ul { margin: 0; padding: 0; list-style: none; }
 .opinions li { display: flex; flex-wrap: nowrap; align-items: start; gap: .75rem; padding-block: .5rem; border: 0; border-top: 2px solid var(--edge); }
-.opinions li > span:not(.picture) { flex: 1; min-width: 0; }
+.opinions li > div { flex: 1; min-width: 0; }
 .opinions li b { min-width: 1.5rem; font: 600 1.25rem Fraunces, Georgia, serif; text-align: right; }
 .opinions cite { display: block; font-style: normal; font-weight: 700; overflow-wrap: anywhere; }
 .opinions q { quotes: none; }
 .opinions q, blockquote p { white-space: pre-line; overflow-wrap: anywhere; }
 blockquote { margin: 0 0 .75rem; padding-left: 1rem; border-left: 4px solid var(--wood); }
 blockquote p { margin: 0; }
+.description:has(+ .original) { margin-bottom: 0; }
+.original { margin: 0 0 .5rem; font-size: .875rem; }
+.original summary { min-height: 0; padding-block: .375rem; color: var(--quiet); font-weight: 400; }
+.original p { margin: 0 0 .25rem; white-space: pre-line; overflow-wrap: anywhere; }
+.original a { display: inline-block; padding-block: .5rem; }
 
 /* Plays */
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
@@ -688,10 +694,11 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .shelf .box { min-height: 9.5rem; }
 
     main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 0 1.5rem; align-items: start; }
-    main.game > p, main.game > .cover { grid-column: 1 / -1; }
+    main.game > p, main.game > .cover, main.game > .about { grid-column: 1 / -1; }
     main.game > aside { grid-column: 2; grid-row: 3 / span 2; }
-    main.game > .description { max-width: 48rem; font-size: 1.125rem; }
-    main.game:has(> .description) > aside { grid-row: 4 / span 2; }
+    .about { max-width: 48rem; }
+    .about .description { font-size: 1.125rem; }
+    main.game:has(> .about) > aside { grid-row: 4 / span 2; }
     main.game > div:last-child { grid-column: 1; }
     .known { margin-bottom: 1.25rem; padding: 1.125rem; border-radius: var(--radius); background: var(--tile); box-shadow: 0 var(--press) 0 var(--edge); }
     .known > :last-child { margin-bottom: 0; }

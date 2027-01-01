@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.bgg
 import arrow.core.left
 import arrow.core.right
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.DeepLSettings
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.OwnerSettings
 import be.jonathancasters.boardgames.TestClock
@@ -20,7 +21,7 @@ class BoardGameGeekTest {
     private val bgg = with(token = " secret\n\n")
 
     private fun with(token: String) =
-        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), OwnerSettings("", "", "")), clock)
+        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), DeepLSettings("", emptyList(), Duration.ZERO), OwnerSettings("", "", "")), clock)
 
     @BeforeEach
     fun reset() = FakeBgg.reset()

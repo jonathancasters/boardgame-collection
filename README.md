@@ -8,6 +8,7 @@ A small, non-commercial web app for one board game collection: mine. It helps me
 
 - Keeps track of the games and expansions I own, and how often I play them
 - Fills in what BoardGameGeek knows about a game, and shows its cover
+- Lets you write in your own language, and friends read it in English
 - Lets invited friends scan a QR code on a game box and rate that game
 - Shows which kinds of games the collection has many or few of
 - Finds similar games within the collection

@@ -14,7 +14,7 @@ class PrivacyTest : AppTest() {
         listOf("/", "/games/${game()}", "/privacy").forEach { page ->
             val text = friend.get(page).contentAsString
             assertContains(text, "href=\"/privacy\"")
-            listOf("What you think of games", "When you played along", "last visit, and cookies", "We compare scores", "Only Jonathan sees the rest", "Just tell Jonathan.").forEach { assertContains(text, it) }
+            listOf("What you think of games", "When you played along", "last visit, and cookies", "We compare scores", "DeepL", "Only Jonathan sees the rest", "Just tell Jonathan.").forEach { assertContains(text, it) }
         }
         val stranger = browser().get("/invite").contentAsString
         assertFalse("/privacy" in stranger || "Jonathan" in stranger)

@@ -21,6 +21,7 @@ data class AppSettings(
     /** Before asking a busy BoardGameGeek again. */
     val bggPause: Duration,
     val bggTimeout: Duration,
+    val deepl: DeepLSettings,
     val owner: OwnerSettings,
 ) {
     val usesHttps get() = publicUrl.startsWith("https://")
@@ -35,6 +36,8 @@ data class AppSettings(
 }
 
 private val endingsAtHome = setOf("local", "localhost", "lan", "home", "internal", "arpa", "box")
+
+data class DeepLSettings(val key: String, val urls: List<String>, val timeout: Duration)
 
 data class OwnerSettings(val username: String, val password: String, val name: String)
 
