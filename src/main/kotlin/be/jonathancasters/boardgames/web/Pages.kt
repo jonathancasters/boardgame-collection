@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.web
 import be.jonathancasters.boardgames.access.person
 import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.bgg.GameCovers
+import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import jakarta.servlet.RequestDispatcher
 import jakarta.servlet.http.HttpServletRequest
@@ -26,13 +27,17 @@ fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 private val pageBehindForm = Regex("^/(?:(?:games|people|plays|wishes|nights)/\\d+|plays/new|people|labels|wishes|nights|login|invite|i/[^/]+)")
 
 @ControllerAdvice
-class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers) {
+class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People) {
     /** BoardGameGeek asks for its logo on everything that uses its data. */
     @ModelAttribute("usesBgg")
     fun usesBgg() = bgg.isOn || covers.hasAny()
 
     @ModelAttribute("me")
     fun me(request: HttpServletRequest): Person? = request.person
+
+    /** Visitors do not learn whose collection this is. */
+    @ModelAttribute("ownerFirstName")
+    fun ownerFirstName(request: HttpServletRequest): String? = request.person?.let { people.owner().firstName }
 
     @ModelAttribute("look")
     fun look(request: HttpServletRequest): Look? = request.look()

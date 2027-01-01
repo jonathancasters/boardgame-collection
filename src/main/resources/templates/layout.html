@@ -68,6 +68,7 @@
     <nav th:if="${me != null}">
         <a href="/tour" th:text="#{nav.tour}">How it works</a>
         <a href="/mechanics" th:text="#{nav.mechanics}">Mechanics</a>
+        <a data-dialog="privacy-dialog" href="/privacy" th:text="#{nav.privacy}">What do we keep?</a>
     </nav>
     <form method="post" th:action="@{/language}">
         <input data-here name="to" th:value="${here}" type="hidden">
@@ -76,5 +77,10 @@
     </form>
     <a class="bgg" href="https://boardgamegeek.com" rel="noopener" target="_blank" th:if="${usesBgg}"><img alt="Powered by BGG" height="28" th:src="@{/img/powered-by-bgg.png}" width="110"></a>
 </footer>
+<dialog aria-labelledby="privacy-title" id="privacy-dialog" th:if="${me != null}">
+    <h2 id="privacy-title" th:text="#{privacy.title}">What do we keep?</h2>
+    <th:block th:replace="~{fragments :: privacy}"></th:block>
+    <div class="buttons bottom"><button data-close type="button" th:text="#{privacy.close}">Got it</button></div>
+</dialog>
 </body>
 </html>

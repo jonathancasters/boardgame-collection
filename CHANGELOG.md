@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.4.0 (not out yet)
+
+**New**
+
+- "Privacy" at the bottom of every page tells your friends in one look what the app keeps about them, and who sees it
+
 ## 1.3.1 (1 January 2027)
 
 **Changed**

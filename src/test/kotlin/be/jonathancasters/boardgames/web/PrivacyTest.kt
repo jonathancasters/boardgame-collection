@@ -1,0 +1,22 @@
+package be.jonathancasters.boardgames.web
+
+import be.jonathancasters.boardgames.AppTest
+import be.jonathancasters.boardgames.Covers
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertFalse
+
+class PrivacyTest : AppTest() {
+    @Test
+    @Covers("privacy / Friend is curious", "privacy / Stranger")
+    fun `friends read on every page what is kept about them`() {
+        val friend = browserOf(friend())
+        listOf("/", "/games/${game()}", "/privacy").forEach { page ->
+            val text = friend.get(page).contentAsString
+            assertContains(text, "href=\"/privacy\"")
+            assertContains(text, "Just tell Jonathan.")
+        }
+        val stranger = browser().get("/invite").contentAsString
+        assertFalse("/privacy" in stranger || "Jonathan" in stranger)
+    }
+}
