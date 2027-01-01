@@ -87,7 +87,7 @@ With a key of DeepL, friends who use the app in English read your descriptions a
    docker compose up -d --force-recreate app
    ```
 
-The app sends DeepL the text and the name of the game, and not who wrote it. Check on their website what the free plan does with texts. In the app, the note under **Privacy** tells your friends about it.
+The app sends DeepL the text and the name of the game, and not who wrote it. Only its paid plans [promise](https://developers.deepl.com/docs/getting-started/about) not to store texts. In the app, the note under **Privacy** tells your friends about it.
 
 ## Keep it safe
 

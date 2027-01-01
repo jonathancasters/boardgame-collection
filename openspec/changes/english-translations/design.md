@@ -10,5 +10,6 @@
 - **Plain translation as a way out.** When an account may not give instructions, the same text is sent without them.
 - **DeepL finds the language.** A text that is in English already is remembered as such, and not sent again.
 - **Two addresses.** Free and paid accounts have another one. The app tries the free one first, and the other when the key is refused.
-- **Pauses.** An hour when DeepL does not answer or refuses the key, a day when the allowance is used up. One text that is refused waits a day, and the others go on.
+- **Pauses.** An hour when DeepL does not answer or refuses the key, five minutes when it is busy, a day when the allowance is used up. A text that failed goes behind the new ones, so it cannot hold them up. An answer that cannot be used counts for the allowance, so that text waits a month.
+- **Very short texts can be mistaken for English.** They then stay as they were written.
 - **The key is a Docker secret that may be missing**, like the token of BoardGameGeek.

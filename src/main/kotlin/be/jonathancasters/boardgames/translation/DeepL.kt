@@ -17,7 +17,7 @@ import org.springframework.web.client.RestClientException
 import java.net.http.HttpClient
 import java.time.Duration
 
-enum class DeepLProblem { NO_ANSWER, KEY_REFUSED, USED_UP, TEXT_REFUSED }
+enum class DeepLProblem { NO_ANSWER, BUSY, KEY_REFUSED, USED_UP, TEXT_REFUSED }
 
 data class InEnglish(val text: String, /** Of the original, like "nl". */ val language: String)
 
@@ -53,7 +53,7 @@ class DeepL(private val settings: AppSettings) {
     fun toEnglish(text: String, context: String): Either<DeepLProblem, InEnglish> = either {
         val question = mapOf("text" to listOf(text), "target_lang" to "EN-GB", "context" to context)
         ask(question + ("custom_instructions" to style)).getOrElse { problem ->
-            if (problem != DeepLProblem.TEXT_REFUSED) raise(problem)
+            if (problem != DeepLProblem.TEXT_REFUSED && problem != DeepLProblem.KEY_REFUSED) raise(problem)
             // Better a plain translation than none, when an account may not give instructions
             ask(question).bind().also { log.warn("DeepL refused our instructions, so this translation is a plain one") }
         }
@@ -70,6 +70,7 @@ class DeepL(private val settings: AppSettings) {
                 200 -> response.bodyTo(Answer::class.java)?.translations?.firstOrNull()?.toEnglish()?.right() ?: DeepLProblem.NO_ANSWER.left()
                 400, 413 -> DeepLProblem.TEXT_REFUSED.left()
                 403 -> DeepLProblem.KEY_REFUSED.left()
+                429, 529 -> DeepLProblem.BUSY.left()
                 456 -> DeepLProblem.USED_UP.left()
                 else -> DeepLProblem.NO_ANSWER.left()
             }

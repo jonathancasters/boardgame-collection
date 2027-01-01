@@ -406,6 +406,7 @@ dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .expansions strong { flex: 1 1 10rem; overflow-wrap: anywhere; }
 .expansions li:target { background: var(--field); }
 .expansions li > p { flex-basis: 100%; margin: 0; }
+.expansions li > .original { flex-basis: 100%; margin: 0; }
 .expansions .label { align-self: center; }
 .expansions a { padding-block: .5rem; }
 
@@ -693,7 +694,7 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .shelf .box { min-height: 9.5rem; }
 
     main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 0 1.5rem; align-items: start; }
-    main.game > p, main.game > .cover { grid-column: 1 / -1; }
+    main.game > p, main.game > .cover, main.game > .about { grid-column: 1 / -1; }
     main.game > aside { grid-column: 2; grid-row: 3 / span 2; }
     .about { max-width: 48rem; }
     .about .description { font-size: 1.125rem; }

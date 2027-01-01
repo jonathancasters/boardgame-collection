@@ -40,17 +40,17 @@ class Translations(private val db: JdbcClient, private val deepL: DeepL, private
         db.sql("update translations set english = :english where id = :id").param("english", english).param("id", id).update()
     }
 
-    /** Every text is sent once. One that DeepL refuses gets another chance the next day. */
+    /** Every text is sent once. New ones go first, so a text that keeps failing does not hold them up. */
     @Scheduled(cron = "\${app.translations-refresh}")
     fun translateNew() {
         db.sql("$TEXTS delete from translations t where not exists (select from texts where texts.text = t.original)").update()
         if (!deepL.isOn || clock.instant() < restUntil) return
         val waiting = db.sql(
             """
-            $TEXTS select distinct on (text) text, about from texts left join translations t on t.original = text
-            where t.id is null or (t.language is null and t.asked_at < :again) order by text, about limit :most
+            $TEXTS select text, min(about) as about from texts left join translations t on t.original = text
+            where t.id is null or t.retry_at <= :now group by text, t.retry_at order by t.retry_at nulls first, text limit :most
             """,
-        ).param("again", (clock.instant() - Duration.ofDays(1)).toDb()).param("most", MOST_AT_ONCE)
+        ).param("now", clock.instant().toDb()).param("most", MOST_AT_ONCE)
             .query { row, _ -> row.getString("text") to row.getString("about") }.list()
         waiting.takeWhile { (text, about) -> translate(text, about) }
     }
@@ -58,12 +58,15 @@ class Translations(private val db: JdbcClient, private val deepL: DeepL, private
     /** False when the others have to wait. */
     private fun translate(text: String, about: String): Boolean = deepL.toEnglish(text, about).fold(
         { problem ->
-            when (problem) {
-                DeepLProblem.TEXT_REFUSED -> keep(text, null, null)
-                DeepLProblem.USED_UP -> restUntil = clock.instant() + Duration.ofDays(1)
-                DeepLProblem.NO_ANSWER, DeepLProblem.KEY_REFUSED -> restUntil = clock.instant() + Duration.ofHours(1)
-            }
             log.info("A text is not translated: {}", problem)
+            when (problem) {
+                DeepLProblem.TEXT_REFUSED -> askAgain(text, after = Duration.ofDays(1))
+                // Perhaps it is this text, so the others go first the next time
+                DeepLProblem.NO_ANSWER -> askAgain(text, after = Duration.ofHours(1)).also { rest(Duration.ofHours(1)) }
+                DeepLProblem.KEY_REFUSED -> rest(Duration.ofHours(1))
+                DeepLProblem.BUSY -> rest(Duration.ofMinutes(5))
+                DeepLProblem.USED_UP -> rest(Duration.ofDays(1))
+            }
             problem == DeepLProblem.TEXT_REFUSED
         },
         { answer ->
@@ -71,19 +74,24 @@ class Translations(private val db: JdbcClient, private val deepL: DeepL, private
             when {
                 answer.language == Locale.ENGLISH.language || english == text -> keep(text, Locale.ENGLISH.language, null)
                 english.length in 1..MAX_TRANSLATION_LENGTH -> keep(text, answer.language, english)
-                else -> keep(text, null, null)
+                // Each try counts for the allowance
+                else -> askAgain(text, after = Duration.ofDays(30))
             }
             true
         },
     )
 
-    private fun keep(original: String, language: String?, english: String?) {
+    private fun rest(pause: Duration) { restUntil = clock.instant() + pause }
+
+    private fun askAgain(original: String, after: Duration) = keep(original, null, null, clock.instant() + after)
+
+    private fun keep(original: String, language: String?, english: String?, retryAt: Instant? = null) {
         db.sql(
             """
-            insert into translations (original, language, english, asked_at) values (:original, :language, :english, :now)
-            on conflict (md5(original)) do update set language = excluded.language, english = excluded.english, asked_at = excluded.asked_at
+            insert into translations (original, language, english, retry_at) values (:original, :language, :english, :retry)
+            on conflict (md5(original)) do update set language = excluded.language, english = excluded.english, retry_at = excluded.retry_at
             """,
-        ).param("original", original).param("language", language).param("english", english).param("now", clock.instant().toDb()).update()
+        ).param("original", original).param("language", language).param("english", english).param("retry", retryAt?.toDb()).update()
     }
 
     private companion object {
@@ -92,10 +100,10 @@ class Translations(private val db: JdbcClient, private val deepL: DeepL, private
 
         /** What people write for each other, and what DeepL has to know to understand it. */
         const val TEXTS = """
-            with texts as (
-                select description as text, 'What the board game "' || name || '" is about, for friends who choose a game.' as about from games where description is not null
+            with shelf as (select g.* from games g join collection_items i on i.game_id = g.id where i.status <> 'SOLD'), texts as (
+                select description as text, 'What the board game "' || name || '" is about, for friends who choose a game.' as about from shelf where description is not null
                 union all
-                select r.comment, 'What a player thinks of the board game "' || g.name || '", written for friends.' from ratings r join games g on g.id = r.game_id where r.comment is not null
+                select r.comment, 'What a player thinks of the board game "' || g.name || '", written for friends.' from ratings r join shelf g on g.id = r.game_id where r.comment is not null
             )"""
     }
 }

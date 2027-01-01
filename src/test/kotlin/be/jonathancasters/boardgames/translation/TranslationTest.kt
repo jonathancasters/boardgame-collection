@@ -1,10 +1,12 @@
 package be.jonathancasters.boardgames.translation
 
+import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeDeepL
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Status
 import be.jonathancasters.boardgames.language.Language
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,6 +21,9 @@ class TranslationTest : AppTest() {
     @Autowired
     lateinit var translations: Translations
 
+    @Autowired
+    lateinit var settings: AppSettings
+
     private val me by lazy { ownerBrowser() }
     private val anna by lazy { browserOf(friend("Anna")) }
 
@@ -29,7 +34,7 @@ class TranslationTest : AppTest() {
         FakeDeepL.reset()
         // Forgets a pause after a problem in the previous test
         clock.forward(Duration.ofDays(day))
-        day += 20
+        day += 60
     }
 
     private fun Browser.rate(game: Long, comment: String) = post("/games/$game/rating", "score" to "8", "comment" to comment)
@@ -107,6 +112,7 @@ class TranslationTest : AppTest() {
         assertContains(page, ">English: Te droog</textarea>")
         val address = link.substringBefore("?")
 
+        assertEquals(303, me.post(address, "english" to "a".repeat(3000)).status)
         listOf(" ", "a".repeat(3001)).forEach { assertEquals(422, me.post(address, "english" to it, "to" to "/games/$azul").status) }
         assertEquals("/games/$azul", me.post(address, "english" to "A bit dry", "to" to "/games/$azul").redirectedUrl)
         translations.translateNew()
@@ -119,8 +125,9 @@ class TranslationTest : AppTest() {
     @Covers("translation / DeepL is away", "translation / Allowance is used up")
     fun `without DeepL everybody reads the original, and it is asked again later`() {
         val azul = game()
+        me.rate(azul, "Te nat")
         anna.rate(azul, "Te droog")
-        mapOf(503 to Duration.ofHours(1), 456 to Duration.ofDays(1)).forEach { (trouble, pause) ->
+        mapOf(503 to Duration.ofHours(1), 429 to Duration.ofMinutes(5), 456 to Duration.ofDays(1)).forEach { (trouble, pause) ->
             FakeDeepL.reset()
             FakeDeepL.troubles += trouble
             translations.translateNew()
@@ -132,6 +139,39 @@ class TranslationTest : AppTest() {
         }
         translations.translateNew()
         assertContains(anna.read(azul, Language.ENGLISH), ">English: Te droog</q>")
+    }
+
+    @Test
+    fun `a text that never gets an answer does not hold up the others`() {
+        val azul = game()
+        me.rate(azul, "Aaa")
+        anna.rate(azul, "Bbb")
+        FakeDeepL.troubles += 504
+        translations.translateNew()
+        clock.forward(Duration.ofHours(1))
+        translations.translateNew()
+        assertEquals(listOf("Aaa", "Bbb", "Aaa"), FakeDeepL.texts)
+    }
+
+    @Test
+    @Covers("translation / No key")
+    fun `without a key, nothing is sent`() {
+        val azul = game()
+        anna.rate(azul, "Te droog")
+        val off = DeepL(settings.copy(deepl = settings.deepl.copy(key = " ")))
+        Translations(db, off, clock).translateNew()
+        assertFalse(off.isOn)
+        assertEquals(0, FakeDeepL.asked.size)
+        assertContains(anna.read(azul, Language.ENGLISH), ">Te droog</q>")
+    }
+
+    @Test
+    fun `what was sold stays here`() {
+        val azul = game(GameDetails("Azul", description = "Leg tegels"))
+        anna.rate(azul, "Te droog")
+        games.setStatus(azul, Status.SOLD, withExpansions = true)
+        translations.translateNew()
+        assertEquals(0, FakeDeepL.asked.size)
     }
 
     @Test
@@ -157,6 +197,9 @@ class TranslationTest : AppTest() {
         me.rate(azul, "Te nat")
         anna.rate(azul, "Te droog")
         translations.translateNew()
+        clock.forward(Duration.ofDays(29))
+        translations.translateNew()
+        assertEquals(2, FakeDeepL.asked.size)
         val page = anna.read(azul, Language.ENGLISH)
         assertContains(page, ">Te droog</q>")
         assertContains(page, ">Te nat</p>")

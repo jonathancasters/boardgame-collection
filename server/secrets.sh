@@ -36,7 +36,7 @@ token_in() {
 store_extra() {
     local typed=""
     [ -f .env ] || { echo "First make .env, see docs/setup.md"; exit 1; }
-    while ! grep -qE '^[A-Za-z0-9._~+/=:-]{20,200}$' <<< "$typed"; do
+    while ! grep -qE "^$3\$" <<< "$typed"; do
         typed=$(ask "Paste the $2, you will not see it")
         # Also when the whole header was pasted
         typed=$(sed -E 's/^.*(Bearer|DeepL-Auth-Key) +//; s/[[:space:]]//g' <<< "$typed")
@@ -49,8 +49,8 @@ store_extra() {
 }
 
 case "${1:-}" in
-    bgg) store_extra BGG_TOKEN "token from https://boardgamegeek.com/applications"; exit 0 ;;
-    deepl) store_extra DEEPL_KEY "key from https://www.deepl.com/your-account/keys"; exit 0 ;;
+    bgg) store_extra BGG_TOKEN "token from https://boardgamegeek.com/applications" "[A-Za-z0-9._~+/=-]{20,200}"; exit 0 ;;
+    deepl) store_extra DEEPL_KEY "key from https://www.deepl.com/your-account/keys" "[A-Za-z0-9-]{20,100}(:[a-z]+)?"; exit 0 ;;
 esac
 
 if [ ! -s secrets/DB_PASSWORD ]; then

@@ -65,6 +65,10 @@ The system SHALL show the original as long as there is no translation, and keep 
 - **WHEN** the translator does not answer
 - **THEN** everybody reads the original, and the translation comes later
 
+#### Scenario: No key
+- **WHEN** the owner never set up a translator
+- **THEN** no text leaves the app, and everybody reads the original
+
 #### Scenario: Allowance is used up
 - **WHEN** the free allowance is used up
 - **THEN** what was translated stays, and new texts are shown as they were written

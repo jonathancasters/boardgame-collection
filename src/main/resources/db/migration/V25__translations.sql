@@ -6,7 +6,9 @@ create table translations (
     language text,
     -- Empty for a text that is in English already
     english  text check (length(english) between 1 and 3000),
-    asked_at timestamptz not null,
-    check (english is null or language is not null)
+    -- When DeepL is asked again. Empty when that is not needed.
+    retry_at timestamptz,
+    check (english is null or language is not null),
+    check ((language is null) = (retry_at is not null))
 );
 create unique index translations_original on translations (md5(original));
