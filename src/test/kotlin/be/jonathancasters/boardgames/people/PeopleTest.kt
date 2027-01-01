@@ -170,14 +170,32 @@ class PeopleTest : AppTest() {
     }
 
     @Test
+    @Covers("access-control / Played without the owner")
+    fun `a play without the owner does not become one of his when its players are removed`() {
+        val (anna, bram) = friend("Anna") to friend("Bram")
+        val root = game("Root")
+        val withoutMe = plays.add(root, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(anna.id, bram.id)))
+        val withMe = plays.add(root, PlayDetails(LocalDate.of(2027, 1, 3), playerIds = setOf(anna.id, owner.id)))
+        listOf(anna, bram).forEach { browser.post("/people/${it.id}/forget") }
+        assertEquals(listOf(false, true), listOf(withoutMe, withMe).map { plays.find(it)!!.includes(owner) })
+
+        // Until the owner says who played after all
+        plays.change(plays.find(withoutMe)!!, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(owner.id)))
+        plays.change(plays.find(withoutMe)!!, PlayDetails(LocalDate.of(2027, 1, 2)))
+        assertEquals(true, plays.find(withoutMe)!!.includes(owner))
+    }
+
+    @Test
     @Covers("access-control / Still has a game")
     fun `somebody who still has a game stays until it is back`() {
         val anna = friend("Anna")
         val azul = game()
         loans.start(Loan(azul, KnownBorrower(anna), LocalDate.of(2027, 1, 2)))
+        val play = plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(anna.id)))
         val refused = browser.post("/people/${anna.id}/forget")
         assertEquals(422, refused.status)
         assertContains(refused.contentAsString, "Anna still has a game of yours")
+        assertEquals(false, plays.find(play)!!.wasWithoutOwner)
         loans.end(azul)
         assertEquals(303, browser.post("/people/${anna.id}/forget").status)
         assertEquals(404, browser.post("/people/${owner.id}/forget").status)

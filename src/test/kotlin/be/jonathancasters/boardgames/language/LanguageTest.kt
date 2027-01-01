@@ -57,10 +57,10 @@ class LanguageTest : AppTest() {
         val anna = friend()
         val link = "/i/${tokenOf(anna)}"
         val firstPhone = phone("nl").apply { choose(Language.ENGLISH); post(link) }
-        assertContains(firstPhone.get("/").contentAsString, "Jonathan’s game shelf")
+        assertContains(firstPhone.get("/").contentAsString, "Jonathan’s board games")
 
         val secondPhone = phone("nl").apply { post(link) }
-        assertContains(secondPhone.get("/").contentAsString, "Jonathan’s game shelf")
+        assertContains(secondPhone.get("/").contentAsString, "Jonathan’s board games")
         secondPhone.choose(Language.DUTCH)
         assertContains(firstPhone.get("/").contentAsString, "De spellenkast van Jonathan")
     }

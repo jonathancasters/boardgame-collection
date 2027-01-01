@@ -10,6 +10,8 @@ import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.time.Clock
 
 sealed interface Person {
@@ -105,8 +107,21 @@ class People(private val db: JdbcClient, private val clock: Clock) {
     }
 
     /** With everything they said. False when they still have a game at home, because that would be forgotten too. */
-    fun forget(friend: Friend): Boolean =
-        db.sql("delete from people where id = :id and not exists (select from loans where person_id = :id)").param("id", friend.id).update() == 1
+    @Transactional
+    fun forget(friend: Friend): Boolean {
+        // First the invite, like somebody who signs in does. In another order, the two could wait for each other.
+        db.sql("select person_id from invites where person_id = :id for update").param("id", friend.id).query(Long::class.java).list()
+        db.sql(
+            """
+            update plays p set was_without_owner = true
+            where exists (select from play_players pp where pp.play_id = p.id and pp.person_id = :id)
+              and not exists (select from play_players pp where pp.play_id = p.id and pp.person_id <> :id)
+            """,
+        ).param("id", friend.id).update()
+        val isGone = db.sql("delete from people where id = :id and not exists (select from loans where person_id = :id)").param("id", friend.id).update() == 1
+        if (!isGone) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return isGone
+    }
 
     fun rememberLanguage(person: Person, language: Language) {
         db.sql("update people set language = :language where id = :id")

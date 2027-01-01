@@ -73,7 +73,10 @@ class GameNightsTest : AppTest() {
     @Covers("game-nights / Tell the group")
     fun `the message to share says when it is, and friends do not get the button`() {
         val page = plan()
-        assertContains(me.see(page), "data-share=\"Game night on Friday 15 January, from 20:00! Are you coming?")
+        assertContains(me.see(page), "data-share=\"Game night on Friday 15 January, from 20:00! Are you coming? Let me know here:\"")
+        assertContains(me.see(page), Regex("<input id=\"link\"[^>]*value=\"https://games.example.com$page\""))
+        nights.propose(night, game())
+        assertContains(me.see(page), "Let me know here, and vote for a game:\"")
         assertFalse("data-share" in browserOf(anna).see(page))
     }
 

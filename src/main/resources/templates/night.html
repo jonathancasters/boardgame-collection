@@ -66,7 +66,7 @@
             <label class="hidden" for="link" th:text="#{night.share}">Link</label>
             <input id="link" readonly th:value="${link}" type="text">
             <div class="buttons">
-                <button data-link="link" hidden th:data-share="${night.time} ? #{night.share.message.from(${#temporals.format(night.date, 'EEEE d MMMM', #locale)}, ${#temporals.format(night.time, 'HH:mm')})} : #{night.share.message(${#temporals.format(night.date, 'EEEE d MMMM', #locale)})}" th:text="#{night.share.button}" type="button">Share</button>
+                <button data-link="link" hidden th:data-share="(${night.time} ? #{night.share.message.from(${#temporals.format(night.date, 'EEEE d MMMM', #locale)}, ${#temporals.format(night.time, 'HH:mm')})} : #{night.share.message(${#temporals.format(night.date, 'EEEE d MMMM', #locale)})}) + ' ' + (${choices.isEmpty()} ? #{night.share.answer} : #{night.share.vote})" th:text="#{night.share.button}" type="button">Share</button>
                 <button class="second" data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
             </div>
         </section>
