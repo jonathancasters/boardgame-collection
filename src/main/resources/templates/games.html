@@ -23,6 +23,8 @@
         </form>
     </section>
 
+    <th:block th:replace="~{fragments :: timed(${timed})}"></th:block>
+
     <a class="tile night-soon" th:each="night : ${nights}" th:href="@{/nights/{id}(id=${night.id})}">
         <svg aria-hidden="true"><use th:href="@{/img/icons.svg#calendar}"/></svg>
         <span th:insert="~{fragments :: night(${night})}"></span>

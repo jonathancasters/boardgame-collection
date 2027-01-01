@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
+import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.Loans
@@ -16,6 +17,8 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.clearNames
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
+import be.jonathancasters.boardgames.plays.Playtimes
+import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.suggestions.Suggestions
 import be.jonathancasters.boardgames.suggestions.Table
@@ -44,6 +47,7 @@ class GameNightsController(
     private val people: People,
     private val invites: Invites,
     private val plays: Plays,
+    private val stopwatch: Stopwatch,
     private val ratings: Ratings,
     private val loans: Loans,
     private val interests: Interests,
@@ -53,7 +57,7 @@ class GameNightsController(
     data class GuestView(val id: Long, val name: String, val initials: Initials, val answer: Answer?, val canSignIn: Boolean)
 
     /** Friends see how many votes a game has, and the owner also whose. */
-    data class Choice(val game: GameView, val votes: Int, val voters: List<String>, val isMine: Boolean, val isChosen: Boolean, val expansion: String?, val playAddress: String)
+    data class Choice(val game: GameView, val votes: Int, val voters: List<String>, val isMine: Boolean, val isChosen: Boolean, val expansion: String?, val playAddress: String, val timeAddress: String)
 
     data class Offer(val id: Long, val name: String, val expansion: String?)
 
@@ -156,6 +160,11 @@ class GameNightsController(
         model.addAttribute("isOver", isOver(night))
         model.addAttribute("canVote", !isOver(night) && night.answerOf(me) != Answer.NO)
         model.addAttribute("canLog", !night.date.isAfter(calendar.today()) && !night.date.isBefore(calendar.start))
+        if (me is Owner) {
+            model.addAttribute("timed", stopwatch.view(games))
+            // A long evening ends after midnight
+            model.addAttribute("canTime", night.date in calendar.today().minusDays(1)..calendar.today() && !stopwatch.isRunning())
+        }
         model.addAttribute("myAnswer", night.answerOf(me))
         model.addAttribute("ownerName", people.owner().firstName)
         model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
@@ -169,16 +178,18 @@ class GameNightsController(
                 isMine = me.id in night.votes.getValue(game.id),
                 isChosen = game.id in night.chosen,
                 expansion = needed?.name,
-                playAddress = UriComponentsBuilder.fromPath("/games/${game.id}/plays/new").queryParam("players", players).queryParam("date", night.date)
-                    .apply { needed?.let { queryParam("expansions", it.id) } }.toUriString(),
+                playAddress = UriComponentsBuilder.fromPath("/games/${game.id}/plays/new").queryParam("date", night.date).with(players, needed),
+                timeAddress = UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed),
             )
         })
         val chosen = listed.filter { it.id in night.chosen }
         val counted = chosen.ifEmpty { listed }
-        val length = EveningLength.of(counted)
+        val playtimes = Playtimes(plays.all())
+        val lasting = counted.associateWith { playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
+        val length = EveningLength.of(lasting.values.toList())
         model.addAttribute("hasChosen", chosen.isNotEmpty())
         model.addAttribute("length", length)
-        model.addAttribute("unknownLength", counted.filter { it.details.playtime == null }.map { it.name })
+        model.addAttribute("unknownLength", lasting.filterValues { it == null }.keys.map { it.name })
         model.addAttribute("ends", night.time?.let { length?.endsBetween(it) })
         if (me is Owner && !isOver(night)) {
             model.addAttribute("link", settings.linkTo("/nights/${night.id}"))
@@ -189,6 +200,9 @@ class GameNightsController(
         }
         return "night"
     }
+
+    private fun UriComponentsBuilder.with(players: List<Long>, expansion: Game?): String =
+        queryParam("players", players).apply { expansion?.let { queryParam("expansions", it.id) } }.toUriString()
 
     /** What suits who probably comes, on that day. */
     private fun ideasFor(night: GameNight, me: Owner): List<Offer> {

@@ -1,6 +1,5 @@
 package be.jonathancasters.boardgames.nights
 
-import be.jonathancasters.boardgames.games.Game
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -16,8 +15,8 @@ data class EveningLength(val shortest: Int, val longest: Int) {
 
     companion object {
         /** Null when nothing is known. */
-        fun of(games: List<Game>): EveningLength? {
-            val playtimes = games.mapNotNull { it.details.playtime }
+        fun of(known: List<IntRange?>): EveningLength? {
+            val playtimes = known.filterNotNull()
             if (playtimes.isEmpty()) return null
             fun sum(minutesOf: (IntRange) -> Int) = playtimes.sumOf { minutesOf(it) + MINUTES_TO_START }.inQuarters()
             return EveningLength(sum { it.first }, sum { it.last })

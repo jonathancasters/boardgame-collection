@@ -103,9 +103,18 @@
             <input id="date" name="date" required th:max="${today}" th:min="${start}" th:value="${form.date}" type="date">
             <label for="times" th:text="#{play-form.times}">How many times?</label>
             <input id="times" inputmode="numeric" max="20" min="1" name="times" th:value="${form.times}" type="number">
+            <label for="minutes" th:text="#{play-form.minutes}">How long did it take? (minutes)</label>
+            <input id="minutes" inputmode="numeric" max="1440" min="1" name="minutes" th:value="${form.minutes}" type="number">
         </div>
     </details>
 </th:block>
+
+<!-- The game on the table, on the pages where the owner comes along that evening -->
+<a class="tile night-soon" href="/stopwatch" th:fragment="timed(timed)" th:if="${timed}">
+    <svg aria-hidden="true"><use th:href="@{/img/icons.svg#hourglass}"/></svg>
+    <span><strong th:text="${timed.game.name}">Heat</strong> <span class="quiet" th:if="${timed.running}" th:text="#{stopwatch.running}">Being played for</span><span class="quiet" th:unless="${timed.running}" th:text="#{stopwatch.stopped}">Took</span> <th:block th:insert="~{::elapsed(${timed})}"></th:block></span>
+</a>
+<b th:attrappend="data-elapsed=${timed.running} ? ${timed.seconds}" th:fragment="elapsed(timed)" th:text="|${timed.seconds / 3600}:${#numbers.formatInteger(timed.seconds % 3600 / 60, 2)}|">0:42</b>
 
 <!-- A game night in one line, with what this person still has to do -->
 <th:block th:fragment="night(night)" th:with="answer=${night.answerOf(me)}">

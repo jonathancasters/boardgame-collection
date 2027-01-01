@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.9.0 (not out yet)
+
+**New**
+
+- A stopwatch for the game on the table: start it on a game night or on the page of a game, and it fills in how long the play took
+- Game nights and suggestions use how long a game takes with your group, for that number of players. The first play of a game does not count
+
 ## 1.8.0 (1 January 2027)
 
 **New**

@@ -215,3 +215,11 @@ if (next) {
     cards.addEventListener("scroll", update);
     update();
 }
+
+// Lets the stopwatch run on. It starts from what the server says, because the clock of a phone can be wrong.
+const opened = Date.now();
+const running = document.querySelectorAll("[data-elapsed]");
+if (running.length) setInterval(() => running.forEach((time) => {
+    const minutes = Math.floor((Number(time.dataset.elapsed) + (Date.now() - opened) / 1000) / 60);
+    time.textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}), 5000);

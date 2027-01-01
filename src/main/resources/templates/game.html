@@ -11,6 +11,7 @@
             <dl class="facts">
                 <div th:if="${game.fewestPlayers}"><dt th:text="#{game.players}">Players</dt><dd th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</dd></div>
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
+                <div th:unless="${averages.isEmpty()}"><dt th:text="#{game.with-us}">With us</dt><dd><th:block th:each="average, number : ${averages}"><th:block th:unless="${number.first}">, </th:block><span class="whole" th:text="#{game.with-us.minutes(${average.value}, ${average.key})}">72 min with 4</span></th:block></dd></div>
                 <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-level(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 · Easy</dd></div>
             </dl>
         </div>
@@ -70,7 +71,10 @@
                 </form>
             </th:block>
             <p th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
-            <p class="buttons" th:unless="${countingStarts}"><a class="button" data-dialog="play-dialog" th:href="@{/games/{id}/plays/new(id=${game.id})}" th:text="#{plays.today}">Played today</a></p>
+            <form class="buttons" method="post" th:action="@{/stopwatch(game=${game.id})}" th:unless="${countingStarts}">
+                <a class="button" data-dialog="play-dialog" th:href="@{/games/{id}/plays/new(id=${game.id})}" th:text="#{plays.today}">Played today</a>
+                <button class="second" th:if="${canTime}" th:text="#{stopwatch.start}">Start the stopwatch</button>
+            </form>
             <dialog aria-labelledby="play-dialog-title" id="play-dialog" th:unless="${countingStarts}">
                 <form enctype="multipart/form-data" method="post" novalidate th:action="@{/games/{id}/plays(id=${game.id})}">
                     <h2 id="play-dialog-title" th:text="#{plays.today.of(${game.name})}">Everdell, played today</h2>
@@ -86,6 +90,7 @@
                     <div>
                         <strong th:text="${#temporals.format(play.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.times > 1}" th:text="${play.times} + '×'">2×</span>
                         <p class="quiet" th:unless="${play.players.isEmpty()}" th:text="${#strings.listJoin(play.players, ', ')}">Anna, Bram</p>
+                        <p class="quiet" th:if="${play.minutes}" th:text="#{game.minutes(${play.minutes})}">72 min</p>
                         <p class="quiet" th:if="${play.place}" th:text="#{plays.at(${play.place})}">At Bram’s</p>
                         <p class="quiet" th:unless="${play.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(play.expansions, ', ')})}">With Pearlbrook</p>
                     </div>

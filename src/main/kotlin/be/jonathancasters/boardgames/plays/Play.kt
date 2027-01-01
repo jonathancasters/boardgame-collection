@@ -20,11 +20,14 @@ data class PlayDetails(
     val playerIds: Set<Long> = emptySet(),
     /** Only the owner sees this. */
     val place: String? = null,
+    /** All times together. */
+    val minutes: Int? = null,
 ) {
     init { require(times in TIMES) }
 
     companion object {
         val TIMES = 1..20
+        val MINUTES = 1..24 * 60
     }
 }
 
@@ -38,13 +41,15 @@ data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val ph
 
 data class PlaySummary(val count: Int, val last: LocalDate)
 
-enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, PHOTO_UNREADABLE }
+enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, MINUTES_INVALID, PHOTO_UNREADABLE }
 
 @Component
 class PlayCalendar(private val clock: Clock, private val settings: AppSettings) {
     val start: LocalDate get() = settings.playsCountFrom
 
-    fun today(): LocalDate = LocalDate.ofInstant(clock.instant(), ZoneId.of("Europe/Brussels"))
+    fun today(): LocalDate = dayOf(clock.instant())
+
+    fun dayOf(moment: Instant): LocalDate = LocalDate.ofInstant(moment, ZoneId.of("Europe/Brussels"))
 
     fun hasStarted() = !today().isBefore(start)
 

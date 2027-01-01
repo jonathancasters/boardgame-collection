@@ -6,6 +6,7 @@ import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
+import be.jonathancasters.boardgames.plays.Playtimes
 import be.jonathancasters.boardgames.ratings.GameRatings
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -74,6 +75,7 @@ class Suggestions(
 
     private val expectations = Expectations(games, ratings)
     private val expansions = games.filter { it.isExpansion && it.isInCollection }.groupBy { it.baseGameId }
+    private val playtimes = Playtimes(plays)
     private val playsPerGame = plays.groupBy { it.gameId }
     private val shelf = games.filter { !it.isExpansion && it.isInCollection && it.id !in chosen }.groupBy(::suits)
     private val byTaste = shelf[Suits.YES].orEmpty().partition { game -> table.people.none { !wants(it, game) && (ratings[game.id]?.of(it)?.score ?: 10) <= DISLIKED } }
@@ -100,7 +102,7 @@ class Suggestions(
         val players = (listOf(game) + expansions[game.id].orEmpty()).mapNotNull { it.details.players }
         val answers = listOfNotNull(
             if (players.any { table.size in it }) true else if (game.details.players == null) null else false,
-            table.minutes.let { most -> if (most == null) true else game.details.playtime?.let { it.last <= most } },
+            table.minutes.let { most -> if (most == null) true else (playtimes.of(game.id, table.size) ?: game.details.playtime)?.let { it.last <= most } },
             table.hardest.let { hardest -> if (hardest == null) true else game.level?.let { it <= hardest } },
         )
         return if (false in answers) Suits.NO else if (answers.size < 3) Suits.UNKNOWN else Suits.YES

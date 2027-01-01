@@ -273,4 +273,13 @@ class SuggestionsTest {
         val plays = listOf(azul.played(today.minusMonths(8), anna), azul.played(today.minusMonths(6), bram), azul.played(today, cato))
         assertEquals(today.minusMonths(6), suggest(both, listOf(azul), plays = plays).best?.lastPlayed)
     }
+
+    @Test
+    @Covers("playtimes / Suggestion")
+    fun `how long a game really took wins from the box`() {
+        val brass = game("Brass", minutes = 45..90)
+        val plays = listOf(200, 50, 55).mapIndexed { day, minutes -> Play(day + 1L, brass.id, PlayDetails(today.minusYears(1).plusDays(day.toLong()), playerIds = setOf(anna.id, bram.id), minutes = minutes)) }
+        assertEquals(listOf("Brass"), suggest(Table(listOf(anna, bram), minutes = 60), listOf(brass), plays = plays).names)
+        assertEquals(emptyList(), suggest(Table(listOf(anna), minutes = 60), listOf(brass), plays = plays).names)
+    }
 }
