@@ -345,6 +345,8 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .loans li + li { border-top: 2px solid var(--edge); }
 .loans li > div { flex: 1 1 12rem; min-width: 0; }
 .loans a { font-weight: 700; overflow-wrap: anywhere; }
+.tips li { flex-wrap: wrap; }
+.tips li > div { flex: 1 1 10rem; }
 .tips b { overflow-wrap: anywhere; }
 .tips p { white-space: pre-line; overflow-wrap: anywhere; }
 .tips form, .tips button { flex: none; white-space: nowrap; }
@@ -582,6 +584,9 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .kinds input:checked + span { border-color: var(--main); }
 .kinds input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 3px; }
 .quick:not(:has([value=shop]:checked, [value=note]:checked)) .for-shop, .quick:not(:has([value=note]:checked)) .only-note, .quick:has([value=note]:checked) .not-for-note, .quick:not(:has([value=campaign]:checked)) .for-campaign, .quick:not(:has([name=kind]:checked)) .next { display: none; }
+
+.wanted { margin-top: .5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.wanted .toggle { display: inline-flex; align-items: center; gap: .375rem; margin-right: 0; }
 
 /* What to play next */
 .ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.5rem; }

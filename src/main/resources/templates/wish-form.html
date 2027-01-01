@@ -32,6 +32,10 @@
         <label for="expected" th:text="#{wish.expected}">expected</label>
         <p class="problem" id="expected-problem" role="alert" th:if="${problems['expected']}" th:text="#{wish.problem.__${problems['expected']}__}">Check this.</p>
         <input th:attr="aria-describedby=${problems['expected']} ? 'expected-problem'" autocomplete="off" id="expected" maxlength="50" name="expected" th:aria-invalid="${problems['expected'] != null}" th:value="${form.expected}" type="text" th:placeholder="#{wish.expected.example}">
+        <label for="price" th:text="#{wish.price}">price</label>
+        <p class="problem" id="price-problem" role="alert" th:if="${problems['price']}" th:text="#{wish.problem.__${problems['price']}__}">Check this.</p>
+        <input th:attr="aria-describedby=${problems['price']} ? 'price-problem price-help' : 'price-help'" autocomplete="off" id="price" inputmode="decimal" maxlength="12" name="price" th:aria-invalid="${problems['price'] != null}" th:value="${form.price}" type="text">
+        <p class="quiet" id="price-help" th:text="#{wish.price.help}">For who looks for a gift.</p>
         <label for="shops" th:text="#{wish.shops}">shops</label>
         <p class="problem" id="shops-problem" role="alert" th:if="${problems['shops']}" th:text="#{wish.problem.__${problems['shops']}__}">Check this.</p>
         <textarea th:attr="aria-describedby=${problems['shops']} ? 'shops-problem shops-help' : 'shops-help'" id="shops" maxlength="10000" name="shops" rows="2" th:aria-invalid="${problems['shops'] != null}" th:text="${form.shops}" autocapitalize="none" placeholder="https://…"></textarea>

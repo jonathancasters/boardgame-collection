@@ -28,7 +28,7 @@ class WishFormTest {
     @Test
     fun `reports everything that needs a correction at once`() {
         val everythingWrong = WishForm(
-            name = "a".repeat(151), campaign = "kickstarter.com/x", campaignEnds = "soon", bgg = "azul", expected = "a".repeat(51), shops = "nowhere", note = "a".repeat(1001),
+            name = "a".repeat(151), campaign = "kickstarter.com/x", campaignEnds = "soon", bgg = "azul", expected = "a".repeat(51), shops = "nowhere", note = "a".repeat(1001), price = "free",
         )
         assertEquals(WishProblem.entries - WishProblem.NAME_MISSING, problems(everythingWrong))
         assertEquals(listOf(WishProblem.NAME_MISSING), problems(WishForm()))

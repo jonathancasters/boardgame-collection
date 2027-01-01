@@ -52,6 +52,10 @@
         <p><b th:text="${me.name}">Anna Peeters</b></p>
         <nav th:aria-label="#{nav.profile(${me.firstName})}">
             <a href="/nights" th:text="#{nights.title}">Game nights</a>
+            <th:block th:unless="${me.isOwner}">
+            <a href="/tips" th:text="#{tips.title(${ownerFirstName})}">A tip for Jonathan</a>
+            <a href="/gifts" th:text="#{gifts.title(${ownerFirstName})}">A gift for Jonathan</a>
+            </th:block>
             <th:block th:if="${me.isOwner}">
             <a href="/people" th:text="#{people.title}">People</a>
             <a href="/loans" th:text="#{loans.title}">Lent out</a>

@@ -149,12 +149,14 @@ class PeopleTest : AppTest() {
         val night = nights.plan(NightDetails(LocalDate.of(2027, 1, 15), null, null, null, setOf(anna.id, bram.id)))
         nights.propose(nights.find(night)!!, azul)
         val phones = listOf(anna, bram).map(::browserOf)
-        phones.forEach {
+        val gifts = listOf("Heat", "Root").map { name -> browser.post("/wishes", "name" to name); db.sql("select max(id) from wishes").query(Long::class.java).single() }
+        phones.forEachIndexed { number, it ->
             it.post("/games/$azul/rating", "score" to "3", "comment" to "Too dry")
             it.post("/games/$azul/interest")
             it.post("/nights/$night/answer", "answer" to "YES")
             it.post("/nights/$night/games/$azul/vote", "up" to "true")
             it.post("/tips", "name" to "Heat")
+            it.post("/gifts/wishes/${gifts[number]}")
         }
 
         assertEquals("/people?done=FORGOTTEN", browser.post("/people/${anna.id}/forget").redirectedUrl)
@@ -164,7 +166,7 @@ class PeopleTest : AppTest() {
         assertEquals(setOf(bram.id), plays.find(play)!!.details.playerIds)
         // Also finds the tables that somebody adds later
         val tables = db.sql("select conrelid::regclass::text from pg_constraint where confrelid = 'people'::regclass").query(String::class.java).list()
-        assertEquals(9, tables.size, "Does a friend leave all of $tables?")
+        assertEquals(10, tables.size, "Does a friend leave all of $tables?")
         (tables - "loans").forEach { table ->
             assertEquals(1, db.sql("select count(*) from $table where person_id = :id").param("id", bram.id).query(Int::class.java).single(), table)
         }

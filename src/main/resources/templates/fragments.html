@@ -133,6 +133,12 @@
 <article class="tile wish" th:fragment="wish(wish)" th:id="|wish-${wish.id}|">
     <img alt="" loading="lazy" th:if="${wish.campaign?.picture}" th:src="${wish.campaign.picture}">
     <h3 th:text="${wish.name}">Dragon Eclipse</h3>
+    <p th:if="${wish.stage.name() == 'TO_BUY' and wish.campaign == null}" class="wanted">
+        <button class="toggle" name="favourite" th:attr="aria-label=#{wishes.favourite.of(${wish.name})}" th:aria-pressed="${wish.isFavourite}" th:form="|favour-${wish.id}|" th:value="${!wish.isFavourite}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#star}"/></svg> <span th:text="#{wishes.favourite}">Most wanted</span></button>
+        <span class="quiet" th:if="${wish.price}" th:text="#{wishes.price(${'' + wish.price})}">About € 45</span>
+        <a th:href="@{/wishes/{id}(id=${wish.id})} + '#price'" th:unless="${wish.price}" th:text="#{wishes.price.ask}">What does it cost?</a>
+    </p>
+    <form method="post" th:action="@{/wishes/{id}/favourite(id=${wish.id})}" th:id="|favour-${wish.id}|" th:if="${wish.stage.name() == 'TO_BUY' and wish.campaign == null}"></form>
     <p class="quiet" th:if="${wish.base}" th:text="#{wishes.expansion-of(${wish.base.name})}">Expansion of Azul</p>
     <p th:if="${wish.expected}"><span class="label" th:text="#{wishes.expected(${wish.expected})}">Expected in spring 2027</span></p>
     <p th:if="${wish.campaign}" th:with="campaign=${wish.campaign}">
