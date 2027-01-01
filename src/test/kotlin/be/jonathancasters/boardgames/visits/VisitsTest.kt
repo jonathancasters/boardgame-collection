@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.Covers
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Duration
 import java.time.YearMonth
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -43,9 +44,21 @@ class VisitsTest : AppTest() {
             clock.forward(Duration.ofDays(30))
         }
         visits.count(anna)
+        visits.cleanUp()
         val months = visits.all().map { it.month }.distinct()
         assertEquals(12, months.size)
         assertFalse(start in months)
-        assertEquals(months.size, db.sql("select count(*) from visits").query(Int::class.java).single())
+        assertEquals(months.size to 1, db.sql("select count(*), count(last_on) from visits").query { row, _ -> row.getInt(1) to row.getInt(2) }.single())
+    }
+
+    @Test
+    fun `just after midnight is another day`() {
+        val brussels = ZoneId.of("Europe/Brussels")
+        val midnight = clock.instant().atZone(brussels).toLocalDate().plusDays(1).atStartOfDay(brussels).toInstant()
+        clock.forward(Duration.between(clock.instant(), midnight) - Duration.ofMinutes(10))
+        val anna = browserOf(friend("Anna"))
+        clock.forward(Duration.ofMinutes(20))
+        anna.get("/")
+        assertEquals(2, visits.all().sumOf { it.days })
     }
 }

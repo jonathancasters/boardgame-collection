@@ -66,6 +66,7 @@ class TestClockConfig {
         "app.plays-count-from=2027-01-01",
         "app.campaigns-refresh=-",
         "app.covers-refresh=-",
+        "app.visits-cleanup=-",
         "app.translations-refresh=-",
         "app.deepl.key=test-key:fx",
         "app.bgg-token=test-token",
