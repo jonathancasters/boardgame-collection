@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.3.1 (1 January 2027)
+
+**Fixed**
+
+- The automatic update looks at the version that runs, not only at the files on the server. After a `git pull` by hand, it skipped the new version without saying so
+
 ## 1.3.0 (1 January 2027)
 
 **New**

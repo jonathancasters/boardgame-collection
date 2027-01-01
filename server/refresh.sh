@@ -17,7 +17,7 @@ for service in $(docker compose config --services); do
     docker tag "$image" "boardgames-before:$service"
 done
 docker compose pull -q --ignore-buildable
-docker compose build -q --pull app
+BUILT_FROM=$(git rev-parse HEAD) docker compose build -q --pull app
 if ! docker compose up -d --no-build --wait --wait-timeout 300; then
     for service in $(docker compose config --services); do
         docker tag "boardgames-before:$service" "$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -aq "$service")")"

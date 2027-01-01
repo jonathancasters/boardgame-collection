@@ -112,6 +112,8 @@ git switch main && git pull && git tag -a 1.1.0 -m "Version 1.1.0" && git push o
 
 Within ten minutes after the build on GitHub succeeds, `server/update.sh` builds that version while the website keeps running. Then it stops the app, makes a backup and starts the new version. The website is away for a minute or so. When the new version does not become healthy, the old version and that backup come back, and the server leaves that tag alone. After a power cut in the middle, the next run goes on where it stopped.
 
+Were the files pulled by hand, without building them? Then it notices that the website still runs an older version, and builds the new one.
+
 To see what happened: `tail ~/update.log`. To update right now: `server/update.sh`. To give a version that did not work a second chance: `rm .git/broken-version`.
 
 Whoever can push a tag decides what runs on the server, so protect the GitHub account with two-factor authentication. Better still, let the server only accept tags that you signed. Then somebody who steals your GitHub account still cannot install anything. On your own computer, in the repository, with a passphrase when it asks for one:

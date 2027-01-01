@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Brings the website to the newest version tag on GitHub, like 1.1.0. Does nothing when it is already there.
+# Brings the website to the newest version tag on GitHub, like 1.1.0. Does nothing when that version already runs.
 # Meant for the crontab. When the new version does not work, the old one comes back, with its data.
 set -euo pipefail
 
@@ -25,6 +25,18 @@ sys.exit(not runs or any(result != "success" for result in runs))'
 is_signed() {
     local signers="${RELEASE_SIGNERS:-$HOME/.config/boardgames-release-signers}"
     [ ! -e "$signers" ] || git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signers" verify-tag "$1" > /dev/null 2>&1
+}
+
+# The commit that container $1 was built from. The files here can be newer, for example after a "git pull" without a build.
+# Without a label it was built by hand, and then it is what the files were at that moment.
+built_from() {
+    local label image built_at
+    label=$(docker inspect -f '{{index .Config.Labels "boardgames.commit"}}' "$1") || return 1
+    [ -z "$label" ] || { echo "$label"; return; }
+    image=$(docker inspect -f '{{.Image}}' "$1") || return 1
+    # Every build gives the image its name again, also when nothing changed. A restart does not.
+    built_at=$(docker image inspect -f '{{.Metadata.LastTagTime.Unix}}' "$image") || return 1
+    git rev-parse -q --verify "HEAD@{$(date -d "@$built_at" '+%F %T %z')}^{commit}" 2> /dev/null
 }
 
 remember() { printf '%s=%q\n' "$1" "${!1}" >> "$progress"; }
@@ -88,30 +100,35 @@ main() {
     [ ! -e "$progress" ] || finish_interrupted
 
     timeout 120 git fetch -q --force --prune --prune-tags origin || { say "Cannot reach GitHub."; exit 1; }
-    local version commit previous repository container old_image old_name backup step
+    local version commit running="" previous repository container old_image old_name backup step
     version=$(git tag -l --sort=-version:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sed -n 1p)
     [ -n "$version" ] || exit 0
     commit=$(git rev-parse "$version^{commit}")
-    ! git merge-base --is-ancestor "$commit" HEAD || exit 0
     [ "$(cat "$broken" 2> /dev/null || true)" != "$commit" ] || exit 0
+    container=$(docker compose ps -aq app)
+    if git merge-base --is-ancestor "$commit" HEAD; then
+        running=$(built_from "$container") || exit 0
+        [ "$running" != "$commit" ] && git merge-base --is-ancestor "$running" "$commit" 2> /dev/null || exit 0
+        say "The files of version $version are here already, but the website still runs an older one."
+    elif ! git merge-base --is-ancestor HEAD "$commit"; then
+        say "Version $version misses something that is here, so it is not installed."
+        exit 1
+    fi
 
     is_signed "$version" || { say "Version $version is not signed with the release key, so it is not installed."; exit 1; }
     git diff --quiet HEAD || { say "Somebody changed files on the server, so version $version has to wait. See: git status"; exit 1; }
-    if ! git merge-base --is-ancestor "$commit" origin/main || ! git merge-base --is-ancestor HEAD "$commit"; then
-        say "Version $version is not on main, or misses something that runs here, so it is not installed."
-        exit 1
-    fi
+    git merge-base --is-ancestor "$commit" origin/main || { say "Version $version is not on main, so it is not installed."; exit 1; }
     repository=$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')
     is_built "$repository" "$commit" || { say "Version $version waits for a successful build on GitHub."; exit 0; }
     [ "$(df --output=avail -k . | tail -1)" -gt 3000000 ] || { say "Less than 3 GB of free disk, so version $version has to wait."; exit 1; }
 
     say "Updating to version $version"
     # The files here stay as they are until the new version is built
-    git archive "$commit" | timeout 1800 docker build -q --pull -t "$image:next" - > /dev/null \
+    git archive "$commit" | timeout 1800 docker build -q --pull --label "boardgames.commit=$commit" -t "$image:next" - > /dev/null \
         || { say "Version $version could not be built. The website keeps running, and the next run tries again."; exit 1; }
 
-    previous=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
-    container=$(docker compose ps -aq app)
+    # Going back means the files that belong to the old website
+    previous=${running:-$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)}
     old_image=$(docker inspect -f '{{.Image}}' "$container")
     old_name=$(docker inspect -f '{{.Config.Image}}' "$container")
     docker tag "$old_image" "$image:previous" \
