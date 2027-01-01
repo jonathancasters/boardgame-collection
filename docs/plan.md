@@ -19,6 +19,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.7.0: `tips-and-notes`
 - [x] Version 1.8.0: `gift-finder`
 - [x] Version 1.9.0: `stopwatch`
+- [x] Version 1.10.0: `visits`
 
 ## To go online
 
