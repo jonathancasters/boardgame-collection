@@ -38,7 +38,7 @@ The system SHALL put first what the owner wants most of all and what the friend 
 - **THEN** she reads that she loves Wingspan
 
 ### Requirement: Keep the surprise
-The system SHALL let a friend say what they are going to give. Other friends do not get that idea any more, and the owner MUST NOT learn about it. The friend can change their mind, and is warned when the owner got it in another way.
+The system SHALL let a friend say what they are going to give. Other friends do not get that idea any more, and the owner MUST NOT learn about it. The friend can change their mind, and can see when the owner has it by now. Who cannot sign in any more gives nothing either.
 
 #### Scenario: Chosen
 - **WHEN** Anna chooses Heat

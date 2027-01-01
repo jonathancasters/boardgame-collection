@@ -45,6 +45,8 @@ class Invites(private val db: JdbcClient, private val sessions: Sessions, privat
     @Transactional
     fun removeAccess(friend: Friend) {
         db.sql("delete from invites where person_id = :friend").param("friend", friend.id).update()
+        // Or nobody else would ever get that idea, and the owner cannot know why
+        db.sql("delete from gifts where person_id = :friend").param("friend", friend.id).update()
         sessions.endAllOf(friend)
     }
 

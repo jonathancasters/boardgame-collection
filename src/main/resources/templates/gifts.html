@@ -12,9 +12,9 @@
             <li th:each="gift : ${mine}">
                 <div>
                     <b th:text="${gift.name}">Heat</b>
-                    <p class="problem" th:text="#{gifts.not-needed(${ownerName})}" th:unless="${gift.isStillWanted}">Careful: Jonathan has it by now.</p>
+                    <p class="quiet" th:text="#{gifts.not-needed(${ownerName})}" th:unless="${gift.isStillWanted}">Careful: Jonathan has it by now.</p>
                 </div>
-                <form method="post" th:action="@{/gifts/{id}/leave(id=${gift.id})}"><button class="link" th:attr="aria-label=#{gifts.leave.of(${gift.name})}" th:text="#{gifts.leave}">Not after all</button></form>
+                <form method="post" th:action="@{/gifts/{id}/leave(id=${gift.id})}"><button class="link" th:attr="aria-label=${gift.isStillWanted} ? #{gifts.leave.of(${gift.name})} : #{gifts.tidy.of(${gift.name})}" th:text="${gift.isStillWanted} ? #{gifts.leave} : #{gifts.tidy}">Not after all</button></form>
             </li>
         </ul>
     </section>

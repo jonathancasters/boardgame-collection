@@ -19,10 +19,10 @@ class Gifts(private val db: JdbcClient, private val clock: Clock) {
     /** By anybody, the number of the wish. */
     fun taken(): Set<Long> = db.sql("select wish_id from gifts where wish_id is not null").query(Long::class.java).list().filterNotNull().toSet()
 
-    /** False when somebody else was first. */
+    /** False when somebody else was first, or the wish has gone. */
     fun choose(friend: Friend, wish: Wish): Boolean {
-        db.sql("insert into gifts (person_id, wish_id, name, created_at) values (:person, :wish, :name, :now) on conflict (wish_id) do nothing")
-            .param("person", friend.id).param("wish", wish.id).param("name", wish.details.name).param("now", clock.instant().toDb()).update()
+        db.sql("insert into gifts (person_id, wish_id, name, created_at) select :person, id, name, :now from wishes where id = :wish for key share on conflict (wish_id) do nothing")
+            .param("person", friend.id).param("wish", wish.id).param("now", clock.instant().toDb()).update()
         return of(friend).any { it.wishId == wish.id }
     }
 

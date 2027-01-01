@@ -345,6 +345,8 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .loans li + li { border-top: 2px solid var(--edge); }
 .loans li > div { flex: 1 1 12rem; min-width: 0; }
 .loans a { font-weight: 700; overflow-wrap: anywhere; }
+.tips li { flex-wrap: wrap; }
+.tips li > div { flex: 1 1 10rem; }
 .tips b { overflow-wrap: anywhere; }
 .tips p { white-space: pre-line; overflow-wrap: anywhere; }
 .tips form, .tips button { flex: none; white-space: nowrap; }

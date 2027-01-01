@@ -120,9 +120,13 @@ private fun Raise<WishProblem>.nameFrom(name: String): String {
     return name
 }
 
-/** "€ 44,95" is 45. */
+private val thousands = Regex("[.,](?=\\d{3}(?!\\d))")
+private val amount = Regex("\\d{1,6}(\\.\\d{1,2})?")
+
+/** "€ 44,95" is 45, and "1.234,50" is 1235. */
 private fun eurosFrom(typed: String): Int? =
-    typed.replace("€", "").trim().replace(',', '.').toBigDecimalOrNull()?.setScale(0, RoundingMode.HALF_UP)?.takeIf { it in BigDecimal(1)..BigDecimal(5000) }?.toInt()
+    typed.replace("€", "").trim().replace(thousands, "").replace(',', '.').takeIf(amount::matches)
+        ?.toBigDecimal()?.setScale(0, RoundingMode.HALF_UP)?.toInt()?.takeIf { it in 1..5000 }
 
 private fun webAddressFrom(typed: String): String? {
     val text = typed.trim().replace(" ", "%20").replace("|", "%7C")

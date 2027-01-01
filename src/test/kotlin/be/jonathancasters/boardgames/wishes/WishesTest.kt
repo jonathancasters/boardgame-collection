@@ -291,11 +291,11 @@ class WishesTest : AppTest() {
         fun mark(favourite: Boolean) = owner.post("/wishes/${wish.id}/favourite", "favourite" to "$favourite")
         mark(true)
         assertContains(owner.wantList(), Regex("name=\"favourite\"[^>]*aria-pressed=\"true\"[^>]*value=\"false\""))
-        owner.post("/wishes/${wish.id}", "name" to "Heat", "price" to "50")
-        assertEquals(true to 50, wishes.all().single().let { it.isFavourite to it.details.price })
+        owner.post("/wishes/${wish.id}", "name" to "Heat", "price" to "1.049,50")
+        assertEquals(true to 1050, wishes.all().single().let { it.isFavourite to it.details.price })
         mark(false)
         assertFalse(wishes.all().single().isFavourite)
-        listOf("0,4", "5001", "a lot").forEach { assertContains(owner.post("/wishes", "name" to "Root", "price" to it).contentAsString, "between 1 and 5000 euro") }
+        listOf("0,4", "5001", "1e99", "a lot").forEach { assertContains(owner.post("/wishes", "name" to "Root", "price" to it).contentAsString, "between 1 and 5000 euro") }
     }
 
     @Test

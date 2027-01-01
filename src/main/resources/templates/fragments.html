@@ -134,7 +134,7 @@
     <img alt="" loading="lazy" th:if="${wish.campaign?.picture}" th:src="${wish.campaign.picture}">
     <h3 th:text="${wish.name}">Dragon Eclipse</h3>
     <p th:if="${wish.stage.name() == 'TO_BUY' and wish.campaign == null}" class="wanted">
-        <button class="toggle" name="favourite" th:aria-pressed="${wish.isFavourite}" th:form="|favour-${wish.id}|" th:value="${!wish.isFavourite}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#star}"/></svg> <span th:text="#{wishes.favourite}">Most wanted</span></button>
+        <button class="toggle" name="favourite" th:attr="aria-label=#{wishes.favourite.of(${wish.name})}" th:aria-pressed="${wish.isFavourite}" th:form="|favour-${wish.id}|" th:value="${!wish.isFavourite}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#star}"/></svg> <span th:text="#{wishes.favourite}">Most wanted</span></button>
         <span class="quiet" th:if="${wish.price}" th:text="#{wishes.price(${'' + wish.price})}">About € 45</span>
         <a th:href="@{/wishes/{id}(id=${wish.id})} + '#price'" th:unless="${wish.price}" th:text="#{wishes.price.ask}">What does it cost?</a>
     </p>

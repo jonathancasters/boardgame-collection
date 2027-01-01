@@ -138,11 +138,11 @@ class GiftsTest : AppTest() {
         val heat = wish("Heat")
         val root = wish("Root")
         listOf(heat, root).forEach { anna.post("/gifts/wishes/$it") }
-        assertFalse("Careful" in anna.see("/gifts"))
+        assertFalse("has this one by now" in anna.see("/gifts"))
         wishes.remove(heat)
-        assertEquals(1, Regex("Careful").findAll(anna.see("/gifts")).count())
+        assertEquals(1, Regex("has this one by now").findAll(anna.see("/gifts")).count())
         me.post("/wishes/$root/stage", "stage" to "ON_ITS_WAY")
-        assertEquals(2, Regex("Careful").findAll(anna.see("/gifts")).count())
+        assertEquals(2, Regex("has this one by now").findAll(anna.see("/gifts")).count())
         assertEquals("/gifts?gone", bram.post("/gifts/wishes/$root").redirectedUrl)
     }
 
@@ -154,5 +154,35 @@ class GiftsTest : AppTest() {
         assertEquals(listOf("Tile Placement"), wishes.find(id)!!.facts.mechanics)
         wishes.change(id, wishes.find(id)!!.details.copy(bggId = 904))
         assertEquals(emptyList(), wishes.find(id)!!.facts.mechanics)
+    }
+
+    @Test
+    fun `whoever cannot come in any more gives nothing either`() {
+        val heat = wish("Heat")
+        anna.post("/gifts/wishes/$heat")
+        invites.removeAccess(friend)
+        assertContains(bram.ideas(), "Heat")
+    }
+
+    @Test
+    fun `shows five ideas, and does not fail when one has just gone`() {
+        val ids = (1..6).map { wish("Game $it") }
+        assertEquals(5, Regex("<h2>Game").findAll(anna.ideas()).count())
+        val gone = wishes.find(ids.first())!!
+        wishes.remove(gone.id)
+        assertFalse(gifts.choose(friend, gone))
+    }
+
+    @Test
+    fun `one strange answer does not keep the others from being known`() {
+        listOf("Calico" to 905, "Cascadia" to 906).forEach { (name, id) ->
+            wish(name, bggId = id)
+            FakeBgg.game(id, name, mechanics = listOf("Tile Placement"))
+        }
+        FakeBgg.nonsense = "<items"
+        repeat(2) { facts.learn() }
+        FakeBgg.nonsense = null
+        repeat(2) { facts.learn() }
+        assertEquals(listOf(emptyList(), listOf("Tile Placement")), wishes.all().map { it.facts.mechanics })
     }
 }
