@@ -144,6 +144,7 @@
         <a th:href="@{/wishes/{id}(id=${wish.id})} + '#campaignEnds'" th:if="${campaign.ends == null and campaign.site.name() == 'KICKSTARTER'}" th:text="#{wishes.campaign.ask-end}">When does it end?</a>
     </p>
     <p class="note" th:if="${wish.note}" th:text="${wish.note}">With the metal coins.</p>
+    <p class="note" th:if="${wish.tip}"><b th:text="#{tips.by(${wish.tip.from.firstName})}">Tip from Anna</b><th:block th:if="${wish.tip.details.reason}" th:text="': ' + ${wish.tip.details.reason}">: you love racing</th:block></p>
     <p class="links">
         <a rel="noopener" target="_blank" th:href="${wish.bgg}" th:text="${wish.isOnBgg} ? 'BoardGameGeek' : #{wishes.bgg.search}">BoardGameGeek</a>
         <a rel="noopener" target="_blank" th:each="shop : ${wish.shops}" th:href="${shop.address}" th:text="${shop.name}">example.com</a>
@@ -169,17 +170,22 @@
             <legend class="hidden" th:text="#{wish.kind}">What kind of game is it?</legend>
             <label><input name="kind" type="radio" value="shop"><span><svg aria-hidden="true"><use th:href="@{/img/icons.svg#cart}"/></svg><b th:text="#{wish.kind.shop}">For sale</b><small th:text="#{wish.kind.shop.text}">In a shop or online</small></span></label>
             <label><input name="kind" type="radio" value="campaign"><span><svg aria-hidden="true"><use th:href="@{/img/icons.svg#rocket}"/></svg><b th:text="#{wish.kind.campaign}">Campaign</b><small>Gamefound, Kickstarter</small></span></label>
+            <label><input name="kind" type="radio" value="note"><span><svg aria-hidden="true"><use th:href="@{/img/icons.svg#note}"/></svg><b th:text="#{wish.kind.note}">Note</b><small th:text="#{wish.kind.note.text}">To look into later</small></span></label>
         </fieldset>
-        <div class="for-shop">
+        <div class="for-shop for-note">
             <label for="quick-name" th:text="#{wish.quick.name}">Which game?</label>
             <input autocomplete="off" id="quick-name" maxlength="400" name="name" type="text">
             <p class="quiet" th:text="#{wish.quick.name.help}">A name, or its address on BoardGameGeek.</p>
+        </div>
+        <div class="only-note">
+            <label for="quick-note" th:text="#{wish.quick.note}">What do you know about it?</label>
+            <textarea id="quick-note" maxlength="1000" name="note" rows="3" th:placeholder="#{wish.quick.note.example}"></textarea>
         </div>
         <div class="for-campaign">
             <label for="quick-campaign" th:text="#{wish.campaign}">Address of the campaign</label>
             <input autocapitalize="none" autocomplete="off" id="quick-campaign" inputmode="url" maxlength="400" name="campaign" placeholder="https://…" type="text">
         </div>
-        <fieldset class="next">
+        <fieldset class="next not-for-note">
             <legend th:text="#{wish.stage}">How sure are you?</legend>
             <label class="chip"><input checked name="stage" type="radio" value="TO_BUY"><span th:text="#{wishes.TO_BUY}">To buy</span></label>
             <label class="chip"><input name="stage" type="radio" value="TO_LOOK_INTO"><span th:text="#{wishes.TO_LOOK_INTO}">Look into first</span></label>

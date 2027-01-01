@@ -12,6 +12,7 @@ import be.jonathancasters.boardgames.plays.OtherGames
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.isCalled
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.tips.Tips
 import be.jonathancasters.boardgames.tour.Tour
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
@@ -41,6 +42,7 @@ class GamesController(
     private val otherGames: OtherGames,
     private val loans: Loans,
     private val nights: GameNights,
+    private val tips: Tips,
     private val calendar: PlayCalendar,
     private val bgg: BoardGameGeek,
 ) {
@@ -76,6 +78,7 @@ class GamesController(
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
         model.addAttribute("ownerName", people.owner().firstName)
         model.addAttribute("nights", nights.upcomingFor(me, calendar.today()).take(2))
+        if (me.isOwner) model.addAttribute("tips", tips.open())
         model.addAttribute("borrowed", loans.all().filter { it.isTo(me) }.mapNotNull { loan -> baseGames.find { it.id == loan.gameId }?.let { Borrowed(it, loan.since) } })
         return "games"
     }

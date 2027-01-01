@@ -68,6 +68,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
             campaign = row.getString("campaign")?.let { CampaignAddress(it) },
             campaignEnds = row.getObject("campaign_ends", LocalDate::class.java),
         ),
+        tipId = row.getLong("tip_id").takeUnless { row.wasNull() },
     )
 }
 

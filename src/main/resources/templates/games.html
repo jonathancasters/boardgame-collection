@@ -28,6 +28,11 @@
         <span th:insert="~{fragments :: night(${night})}"></span>
     </a>
 
+    <a class="tile night-soon" href="/wishes#tips" th:unless="${tips == null or tips.isEmpty()}">
+        <svg aria-hidden="true"><use th:href="@{/img/icons.svg#speech}"/></svg>
+        <span><strong th:text="${tips.size() == 1} ? #{tips.new.one(${tips[0].from.firstName})} : #{tips.new(${tips.size()})}">Anna has a tip for you</strong> <span class="quiet" th:if="${tips.size() == 1}" th:text="${tips[0].details.name}">Heat</span></span>
+    </a>
+
     <section class="tile borrowed" th:unless="${borrowed.isEmpty()}">
         <h2><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#shelf}"/></svg> <span th:text="#{loan.borrowed(${ownerName})}">Still to give back to Jonathan</span></h2>
         <ul>
@@ -110,6 +115,11 @@
             </section>
         </div>
     </div>
+    <section class="tile ask-friends" th:unless="${me.isOwner}">
+        <h2 th:text="#{tips.ask.title}">Missing a game?</h2>
+        <p th:text="#{tips.ask.text(${ownerName})}">Tell Jonathan about a game that he should look at.</p>
+        <a class="button second" href="/tips" th:text="#{tips.ask.button}">Give a tip</a>
+    </section>
 </main>
 </body>
 </html>

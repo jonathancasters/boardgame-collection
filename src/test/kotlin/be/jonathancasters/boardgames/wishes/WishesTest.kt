@@ -50,6 +50,15 @@ class WishesTest : AppTest() {
     }
 
     @Test
+    @Covers("want-list / Quick note")
+    fun `a quick note is something to look into, whatever else was typed first`() {
+        val list = ownerBrowser().wish("kind" to "note", "name" to "Trains game", "note" to "Co-op, played at Bram’s", "campaign" to "nonsense", "stage" to "TO_BUY")
+        assertContains(list.substringAfter("To look into"), "Trains game")
+        assertContains(list, "Co-op, played at Bram’s")
+        assertEquals(Stage.TO_LOOK_INTO, wishes.all().single().details.stage)
+    }
+
+    @Test
     @Covers("want-list / Wanted expansion", "want-list / Backed campaign", "want-list / Own shops")
     fun `shows everything that is known about a wish`() {
         val azul = game("Azul")
@@ -69,10 +78,10 @@ class WishesTest : AppTest() {
 
     @Test
     @Covers("want-list / Game that is for sale", "want-list / Campaign")
-    fun `the popup asks for a name or a campaign, and nothing else`() {
+    fun `the popup asks only for what one kind of wish needs`() {
         val owner = ownerBrowser()
         val popup = owner.wantList().substringAfter("<dialog").substringBefore("</dialog>")
-        assertEquals(listOf("kind", "kind", "name", "campaign", "stage", "stage", "stage"), Regex("<input[^>]* name=\"(\\w+)\"").findAll(popup).map { it.groupValues[1] }.toList() - "_csrf")
+        assertEquals(listOf("kind", "kind", "kind", "name", "campaign", "stage", "stage", "stage"), Regex("<input[^>]* name=\"(\\w+)\"").findAll(popup).map { it.groupValues[1] }.toList() - "_csrf")
         assertContains(owner.wish("kind" to "shop", "name" to "Heat", "campaign" to "", "stage" to "TO_BUY"), "href=\"https://bordspelprijzen.nl/item/search?search=Heat\"")
         assertContains(owner.wish("kind" to "campaign", "name" to "", "campaign" to hubworld, "stage" to "TO_BUY"), "href=\"$hubworld\"")
     }
@@ -95,7 +104,7 @@ class WishesTest : AppTest() {
         owner.wish("name" to "Azul")
         owner.wish("name" to "Heat", "stage" to "TO_LOOK_INTO", "note" to "Too much like Azul?")
         owner.wish("name" to "Root", "stage" to "TO_LOOK_INTO")
-        assertEquals(mapOf("To buy" to listOf("Azul"), "Look into first" to listOf("Heat", "Root")), owner.sections())
+        assertEquals(mapOf("To buy" to listOf("Azul"), "To look into" to listOf("Heat", "Root")), owner.sections())
 
         val (heat, root) = listOf("Heat", "Root").map { name -> wishes.all().single { it.details.name == name }.id }
         assertEquals("/wishes#wish-$heat", owner.post("/wishes/$heat/stage", "stage" to "TO_BUY").redirectedUrl)

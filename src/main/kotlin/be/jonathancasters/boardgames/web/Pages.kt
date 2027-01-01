@@ -25,7 +25,7 @@ fun goTo(address: String) = RedirectView(address).apply {
 fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
 /** A form with a problem is shown at the address it was sent to, which cannot be opened by itself. */
-private val pageBehindForm = Regex("^/(?:(?:games|people|plays|wishes|nights|translations)/\\d+|plays/new|people|labels|wishes|nights|login|invite|i/[^/]+)")
+private val pageBehindForm = Regex("^/(?:(?:games|people|plays|wishes|nights|translations)/\\d+|plays/new|people|labels|wishes|nights|login|invite|tips|i/[^/]+)")
 
 @ControllerAdvice
 class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People, private val deepL: DeepL) {

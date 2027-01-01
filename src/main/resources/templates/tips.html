@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{tips.title(${ownerName})}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{tips.title(${ownerName})}">A tip for Jonathan</h1>
+    <p class="done" role="status" th:if="${param.saved != null}" th:text="#{tips.saved(${ownerName})}">Thanks!</p>
+    <form class="tile" method="post" novalidate th:action="@{/tips}">
+        <p th:text="#{tips.text(${ownerName})}">Do you know a game that Jonathan should look at?</p>
+        <p class="problem" id="problem" role="alert" th:if="${problem}" th:text="#{tips.problem.__${problem}__(${ownerName})}">Which game?</p>
+        <label for="name" th:text="#{wish.quick.name}">Which game?</label>
+        <input autocomplete="off" id="name" maxlength="400" name="name" th:with="isWrong=${problem != null and problem.name() != 'REASON_TOO_LONG' and problem.name() != 'ENOUGH'}" th:aria-describedby="${isWrong} ? 'problem name-help' : 'name-help'" th:aria-invalid="${isWrong}" th:value="${form.name}" type="text">
+        <p class="quiet" id="name-help" th:text="#{wish.quick.name.help}">A name, or its address on BoardGameGeek.</p>
+        <label for="reason" th:text="#{tips.reason}">Why this one?</label>
+        <textarea id="reason" maxlength="300" name="reason" rows="3" th:aria-describedby="${problem?.name() == 'REASON_TOO_LONG'} ? 'problem' : null" th:aria-invalid="${problem?.name() == 'REASON_TOO_LONG'}" th:placeholder="#{tips.reason.example}" th:text="${form.reason}"></textarea>
+        <button th:text="#{tips.tell}">Send the tip</button>
+        <p class="quiet" th:text="#{tips.private(${ownerName})}">Only Jonathan sees this.</p>
+    </form>
+    <section class="tile" th:unless="${tips.isEmpty()}">
+        <h2 th:text="#{tips.mine}">Your tips</h2>
+        <ul class="plays tips">
+            <li th:each="tip : ${tips}">
+                <div>
+                    <b th:text="${tip.details.name}">Heat</b>
+                    <p class="quiet" th:if="${tip.details.reason}" th:text="${tip.details.reason}">You love racing.</p>
+                </div>
+                <form method="post" th:action="@{/tips/{id}/withdraw(id=${tip.id})}"><button class="link" th:attr="aria-label=#{tips.withdraw.of(${tip.details.name})}" th:text="#{tips.withdraw}">Take back</button></form>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>
