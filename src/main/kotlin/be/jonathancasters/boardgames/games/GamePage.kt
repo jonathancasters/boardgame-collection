@@ -11,6 +11,8 @@ import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.PlayDetails
 import be.jonathancasters.boardgames.plays.PlayForm
 import be.jonathancasters.boardgames.plays.Plays
+import be.jonathancasters.boardgames.plays.Playtimes
+import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import org.springframework.stereotype.Component
 import org.springframework.ui.Model
 import java.time.LocalDate
@@ -25,8 +27,9 @@ class GamePage(
     private val plays: Plays,
     private val calendar: PlayCalendar,
     private val interests: Interests,
+    private val stopwatch: Stopwatch,
 ) {
-    data class PlayView(val id: Long, val date: LocalDate, val times: Int, val place: String?, val expansions: List<String>, val players: List<String>)
+    data class PlayView(val id: Long, val date: LocalDate, val times: Int, val place: String?, val minutes: Int?, val expansions: List<String>, val players: List<String>)
 
     data class PhotoView(val address: String, val date: LocalDate)
 
@@ -42,6 +45,7 @@ class GamePage(
         val played = plays.of(game.id)
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
         model.addAttribute("joined", played.filter { me.id in it.details.playerIds }.sumOf { it.details.times })
+        model.addAttribute("averages", Playtimes(played).averages(game.id))
         val interested = interests.perGame()[game.id].orEmpty()
         model.addAttribute("wantsToPlay", interested.any { it.id == me.id })
         if (me is Owner) {
@@ -49,6 +53,8 @@ class GamePage(
             val everyone = plays.peopleByLastPlay()
             model.addAttribute("plays", played.map { view(it, expansions, everyone) })
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
+            model.addAttribute("canTime", game.isInCollection && calendar.hasStarted() && stopwatch.now() == null)
+            model.addAttribute("timed", stopwatch.view(games))
             model.addAttribute("playForm", PlayForm(PlayDetails(calendar.today())))
             model.addAttribute("people", everyone)
             model.addAttribute("loanForm", LoanForm(date = calendar.today().toString()))
@@ -64,6 +70,7 @@ class GamePage(
         date = play.details.date,
         times = play.details.times,
         place = play.details.place,
+        minutes = play.details.minutes,
         expansions = expansions.filter { it.id in play.details.expansionIds }.map { it.name },
         players = everyone.filter { it.id in play.details.playerIds }.map { it.name },
     )

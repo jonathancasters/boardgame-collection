@@ -77,7 +77,7 @@ class GameView(
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
-    val playtime = game.details.playtime?.let { if (it.first == it.last) "${it.first}" else "${it.first}–${it.last}" }
+    val playtime = game.details.playtime?.let(::rangeText)
     val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level
     val bggAddress = game.details.bggId?.let { bggAddress(it, isExpansion) }
@@ -107,3 +107,5 @@ fun numberText(number: BigDecimal, locale: Locale): String = NumberFormat.getIns
     minimumFractionDigits = 1
     maximumFractionDigits = 2
 }.format(number)
+
+fun rangeText(numbers: IntRange): String = if (numbers.first == numbers.last) "${numbers.first}" else "${numbers.first}–${numbers.last}"

@@ -145,7 +145,7 @@ class PeopleTest : AppTest() {
     fun `removing a friend completely takes everything they said along, and leaves the others alone`() {
         val (anna, bram) = friend("Anna") to friend("Bram")
         val azul = game()
-        val play = plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(anna.id, bram.id)))
+        val play = plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(anna.id, bram.id), minutes = 60))
         val night = nights.plan(NightDetails(LocalDate.of(2027, 1, 15), null, null, null, setOf(anna.id, bram.id)))
         nights.propose(nights.find(night)!!, azul)
         val phones = listOf(anna, bram).map(::browserOf)
@@ -163,7 +163,7 @@ class PeopleTest : AppTest() {
 
         assertEquals(listOf(302, 200), phones.map { it.get("/").status })
         assertNull(people.find(anna.id))
-        assertEquals(setOf(bram.id), plays.find(play)!!.details.playerIds)
+        assertEquals(setOf(bram.id) to null, plays.find(play)!!.details.let { it.playerIds to it.minutes })
         // Also finds the tables that somebody adds later
         val tables = db.sql("select conrelid::regclass::text from pg_constraint where confrelid = 'people'::regclass").query(String::class.java).list()
         assertEquals(10, tables.size, "Does a friend leave all of $tables?")

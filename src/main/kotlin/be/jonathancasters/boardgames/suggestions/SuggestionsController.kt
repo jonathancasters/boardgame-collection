@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.rangeText
 import be.jonathancasters.boardgames.games.averageText
 import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.Loans
@@ -44,7 +45,7 @@ class SuggestionsController(
 
     data class Wanted(val game: Game, val people: List<String>)
 
-    data class IdeaView(val game: GameView, val opinions: List<Opinion>, val reasons: List<String>, val playAddress: String)
+    data class IdeaView(val game: GameView, val minutes: String?, val opinions: List<Opinion>, val reasons: List<String>, val playAddress: String)
 
     /** The form always sends the number of guests, even when it is empty. */
     @GetMapping("/suggestions")
@@ -90,6 +91,7 @@ class SuggestionsController(
 
         fun of(idea: Idea) = IdeaView(
             game = views.of(idea.game),
+            minutes = idea.minutes?.let(::rangeText),
             opinions = idea.expected.map { Opinion(names.getValue(it.person.id), it.person.initials, if (it.isGuess) averageText(it.score.toBigDecimal(), locale) else "${it.score.toInt()}", it.isGuess) },
             reasons = listOfNotNull(
                 idea.wantedBy.ifEmpty { null }?.let { say(if (it.size == 1) "wanted.one" else "wanted", listed(it)) },

@@ -118,6 +118,8 @@ class People(private val db: JdbcClient, private val clock: Clock) {
               and not exists (select from play_players pp where pp.play_id = p.id and pp.person_id <> :id)
             """,
         ).param("id", friend.id).update()
+        // With one player less, the time would count for the wrong number of players
+        db.sql("update plays set minutes = null where id in (select play_id from play_players where person_id = :id)").param("id", friend.id).update()
         val isGone = db.sql("delete from people where id = :id and not exists (select from loans where person_id = :id)").param("id", friend.id).update() == 1
         if (!isGone) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
         return isGone

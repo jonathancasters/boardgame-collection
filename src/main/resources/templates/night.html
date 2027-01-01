@@ -13,6 +13,8 @@
     <p class="notice" th:if="${isOver}" th:text="#{night.over}">This game night is over.</p>
     <p class="done" role="status" th:if="${param.answered != null}" th:text="${myAnswer?.name() == 'NO'} ? #{night.answered.no} : #{night.answered}">Saved.</p>
 
+    <th:block th:replace="~{fragments :: timed(${timed})}"></th:block>
+
     <form class="tile" method="post" th:action="@{/nights/{id}/answer(id=${night.id})}" th:unless="${isOver or me.isOwner}">
         <h2 th:text="#{night.coming}">Are you coming?</h2>
         <button class="toggle" name="answer" th:aria-pressed="${answer == myAnswer}" th:each="answer : ${T(be.jonathancasters.boardgames.nights.Answer).values()}" th:text="#{night.answer.__${answer}__}" th:value="${answer}">Yes</button>
@@ -85,11 +87,12 @@
         <span th:classappend="${canVote} ? 'hidden' : 'label'" th:if="${choice.votes > 0}" th:text="${choice.votes == 1} ? #{night.votes.one} : #{night.votes(${choice.votes})}">3 votes</span>
         <span class="label" th:if="${choice.game.loan}" th:text="${me.isOwner} ? #{suggestions.away(${choice.game.loan.borrower})} : (${choice.game.loan.isToMe} ? #{loan.with-me} : #{loan.away})">Lent out</span>
         <span class="label" th:if="${choice.expansion}" th:text="#{plays.with(${choice.expansion})}">With Pearlbrook</span>
-        <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game}, false)}"></th:block> <span th:if="${choice.game.playtime}" th:text="#{suggestions.time(${choice.game.playtime})}">60 min</span></p>
+        <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game}, false)}"></th:block> <span th:if="${choice.minutes}" th:text="#{suggestions.time(${choice.minutes})}">60 min</span></p>
         <p class="quiet" th:unless="${choice.voters.isEmpty()}" th:text="${#strings.listJoin(choice.voters, ', ')}">Anna, Bram</p>
         <p class="links">
             <a th:attr="aria-label=#{night.look.of(${choice.game.name})}" th:href="@{/games/{id}(id=${choice.game.id})}" th:text="#{night.look}">Look at it</a>
             <a th:attr="aria-label=#{suggestions.play.of(${choice.game.name})}" th:href="${choice.playAddress}" th:if="${me.isOwner and canLog}" th:text="#{suggestions.play}">We play this one</a>
+            <button class="link" form="list" th:attr="aria-label=#{stopwatch.start.of(${choice.game.name})}" th:formaction="${choice.timeAddress}" th:if="${canTime}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#hourglass}"/></svg> <span th:text="#{stopwatch.start.short}">Start</span></button>
             <button class="link" form="list" name="chosen" th:data-hx-post="${choose}" th:id="'choose-' + ${choice.game.id}" th:attr="aria-label=${choice.isChosen} ? #{night.unchoose.of(${choice.game.name})} : #{night.choose.of(${choice.game.name})}" th:formaction="${choose}" th:with="choose=@{/nights/{id}/games/{game}/choose(id=${night.id},game=${choice.game.id})}" th:if="${me.isOwner and open}" th:text="${choice.isChosen} ? #{night.unchoose} : #{night.choose}" th:value="${!choice.isChosen}">Choose it</button>
             <button class="link" form="list" th:attr="aria-label=#{night.withdraw.of(${choice.game.name})}" th:formaction="@{/nights/{id}/games/{game}/remove(id=${night.id},game=${choice.game.id})}" th:if="${me.isOwner and open}" th:text="#{night.withdraw}">Take it off</button>
         </p>

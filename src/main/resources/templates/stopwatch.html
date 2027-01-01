@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{stopwatch.title}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="${timed.game.name}">Heat</h1>
+    <section class="tile stopwatch">
+        <p class="quiet" th:text="${timed.running} ? #{stopwatch.running} : #{stopwatch.stopped}">Being played for</p>
+        <p class="time"><th:block th:insert="~{fragments :: elapsed(${timed})}"></th:block></p>
+        <form class="buttons" method="post" th:action="@{/stopwatch/stop}">
+            <button th:text="${timed.running} ? #{stopwatch.stop} : #{stopwatch.save}">Stop</button>
+            <button class="second" th:formaction="@{/stopwatch/continue}" th:text="#{stopwatch.continue}" th:unless="${timed.running}">Not done yet</button>
+        </form>
+        <p class="quiet" th:text="#{stopwatch.text}">You can still correct it before you save. The first time you play a game does not count.</p>
+        <form method="post" th:action="@{/stopwatch/clear}">
+            <details>
+                <summary th:text="#{stopwatch.clear}">Throw it away</summary>
+                <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+            </details>
+        </form>
+    </section>
+</main>
+</body>
+</html>

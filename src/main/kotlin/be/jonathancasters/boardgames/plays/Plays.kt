@@ -48,18 +48,18 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
     }
 
     private fun insert(gameId: Long, details: PlayDetails): Long {
-        val id = db.sql("insert into plays (game_id, played_on, times, place, created_at) values (:game, :date, :times, :place, :now) returning id")
+        val id = db.sql("insert into plays (game_id, played_on, times, place, minutes, created_at) values (:game, :date, :times, :place, :minutes, :now) returning id")
             .param("game", gameId).param("date", details.date).param("times", details.times)
-            .param("place", details.place).param("now", clock.instant().toDb()).query(Long::class.java).single()
+            .param("place", details.place).param("minutes", details.minutes).param("now", clock.instant().toDb()).query(Long::class.java).single()
         saveExtras(id, gameId, details)
         return id
     }
 
     @Transactional
     fun change(play: Play, details: PlayDetails) {
-        db.sql("update plays set played_on = :date, times = :times, place = :place, was_without_owner = was_without_owner and :nobody where id = :id")
+        db.sql("update plays set played_on = :date, times = :times, place = :place, minutes = :minutes, was_without_owner = was_without_owner and :nobody where id = :id")
             .param("nobody", details.playerIds.isEmpty())
-            .param("date", details.date).param("times", details.times).param("place", details.place).param("id", play.id).update()
+            .param("date", details.date).param("times", details.times).param("place", details.place).param("minutes", details.minutes).param("id", play.id).update()
         db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
         db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
         saveExtras(play.id, play.gameId, details)
@@ -111,7 +111,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         return Play(
             id = row.getLong("id"),
             gameId = row.getLong("game_id"),
-            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players"), row.getString("place")),
+            details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players"), row.getString("place"), row.getInt("minutes").takeUnless { row.wasNull() }),
             photoAddedAt = row.getTimestamp("photo_added_at")?.toInstant(),
             wasWithoutOwner = row.getBoolean("was_without_owner"),
         )

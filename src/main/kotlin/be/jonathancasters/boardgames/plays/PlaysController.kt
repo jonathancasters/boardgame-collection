@@ -6,6 +6,7 @@ import arrow.core.raise.either
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -34,6 +35,7 @@ class PlaysController(
     private val playedGames: PlayedGames,
     private val otherGames: OtherGames,
     private val calendar: PlayCalendar,
+    private val stopwatch: Stopwatch,
 ) {
 
     /** The quick way: type the name of any game, also one of someone else. */
@@ -43,7 +45,9 @@ class PlaysController(
 
     @PostMapping("/plays/new")
     fun addQuickly(form: PlayForm, @RequestParam photo: MultipartFile?, @ModelAttribute("me") me: Owner, model: Model, response: HttpServletResponse): Any =
-        save(form, photo, null, null, model, response) { playedGames.log(form.game, it, me).bind() }
+        save(form, photo, null, null, model, response) { details ->
+            playedGames.log(form.game, details, me).bind().also { (game) -> stopwatch.clearAfter(game.id, details) }
+        }
 
     @GetMapping("/games/{id}/plays/new")
     fun newPlay(
@@ -51,14 +55,15 @@ class PlaysController(
         @RequestParam players: Set<Long>?,
         @RequestParam expansions: Set<Long>?,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate?,
+        @RequestParam minutes: Int?,
         model: Model,
     ): String =
-        showForm(PlayForm(PlayDetails(date ?: calendar.today(), 1, expansions.orEmpty(), players.orEmpty())), baseGame(id), null, null, model)
+        showForm(PlayForm(PlayDetails(date ?: calendar.today(), 1, expansions.orEmpty(), players.orEmpty(), minutes = minutes)), baseGame(id), null, null, model)
 
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {
         val game = baseGame(id)
-        return save(form, photo, game, null, model, response) { details -> game to plays.add(id, details) }
+        return save(form, photo, game, null, model, response) { details -> game to plays.add(id, details).also { stopwatch.clearAfter(id, details) } }
     }
 
     @GetMapping("/plays/{id}")
