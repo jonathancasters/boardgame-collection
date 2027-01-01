@@ -15,6 +15,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.3.0: `bgg-lookup`, with the cover of each game on its box
 - [x] Version 1.4.0: a privacy note for friends, and English translations by DeepL
 - [x] Version 1.5.0: `sort-expansions`
+- [x] Version 1.6.0: `share-and-remove`
 
 ## To go online
 
