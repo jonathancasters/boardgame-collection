@@ -27,6 +27,8 @@ find "$folder" -name 'boardgames-*.dump' -mtime +30 -delete
 
 if [ -n "${BACKUP_REMOTE:-}" ]; then
     rclone copy "$folder" "$BACKUP_REMOTE"
+    # Also there, because friends are told that backups forget them after 30 days
+    rclone delete --min-age 31d --include "boardgames-*.dump" "$BACKUP_REMOTE"
     echo "Backup of $games games made, checked and copied to $BACKUP_REMOTE: $file"
 else
     echo "Backup of $games games made and checked: $file"

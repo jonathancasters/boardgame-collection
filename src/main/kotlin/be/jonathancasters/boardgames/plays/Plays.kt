@@ -57,7 +57,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
 
     @Transactional
     fun change(play: Play, details: PlayDetails) {
-        db.sql("update plays set played_on = :date, times = :times, place = :place where id = :id")
+        db.sql("update plays set played_on = :date, times = :times, place = :place, was_without_owner = was_without_owner and :nobody where id = :id")
+            .param("nobody", details.playerIds.isEmpty())
             .param("date", details.date).param("times", details.times).param("place", details.place).param("id", play.id).update()
         db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
         db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
@@ -112,6 +113,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
             gameId = row.getLong("game_id"),
             details = PlayDetails(row.getObject("played_on", LocalDate::class.java), row.getInt("times"), ids("expansions"), ids("players"), row.getString("place")),
             photoAddedAt = row.getTimestamp("photo_added_at")?.toInstant(),
+            wasWithoutOwner = row.getBoolean("was_without_owner"),
         )
     }
 

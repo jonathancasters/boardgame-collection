@@ -34,7 +34,7 @@ class PageAccessTest : AppTest() {
         "GET /loans", "GET /games/{id}/loan", "POST /games/{id}/loan", "POST /games/{id}/loan/end",
         "GET /qr-codes", "GET /qr-codes/print",
         "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name", "POST /people/sign-out-everywhere",
-        "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove",
+        "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove", "POST /people/{id}/forget",
     )
 
     @Test

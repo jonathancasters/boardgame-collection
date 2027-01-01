@@ -28,12 +28,12 @@ data class PlayDetails(
     }
 }
 
-data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null) {
+data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null, val wasWithoutOwner: Boolean = false) {
     /** Changes with the photo, because phones keep pictures for a while. */
     val photoAddress get() = photoAddedAt?.let { "/plays/$id/photo?v=${it.toEpochMilli()}" }
 
-    /** A play without players was logged by the owner, without saying who played. */
-    fun includes(person: Person) = person.id in details.playerIds || (details.playerIds.isEmpty() && person is Owner)
+    /** A play without players was logged by the owner, without saying who played. Unless all who played were removed. */
+    fun includes(person: Person) = person.id in details.playerIds || (details.playerIds.isEmpty() && !wasWithoutOwner && person is Owner)
 }
 
 data class PlaySummary(val count: Int, val last: LocalDate)

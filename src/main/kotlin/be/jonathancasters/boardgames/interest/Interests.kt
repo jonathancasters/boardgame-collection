@@ -21,7 +21,7 @@ class Interests(private val db: JdbcClient, private val clock: Clock, private va
                 select from plays p
                 where p.game_id = i.game_id and p.played_on >= i.since and p.created_at > i.created_at and (
                     exists (select from play_players pp where pp.play_id = p.id and pp.person_id = i.person_id)
-                    or (person.is_owner and not exists (select from play_players pp where pp.play_id = p.id))
+                    or (person.is_owner and not p.was_without_owner and not exists (select from play_players pp where pp.play_id = p.id))
                 )
             )
             order by i.created_at, person.id

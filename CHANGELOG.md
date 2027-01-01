@@ -2,6 +2,18 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.6.0 (not out yet)
+
+**New**
+
+- Share a game night with your group through your phone, with a message that is ready to send
+- Remove a friend completely, with everything they said
+
+**Changed**
+
+- The app is called Board Games in English. In Dutch it stays Spellenkast
+- The privacy note says that friends can change or remove their own scores
+
 ## 1.5.0 (1 January 2027)
 
 **New**

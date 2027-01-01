@@ -59,8 +59,8 @@
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{privacy.sums}">We compare scores.</span></li>
         <li th:if="${usesDeepL}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#speech}"/></svg><span th:text="#{privacy.translations}">DeepL translates comments.</span></li>
     </ul>
-    <p th:text="#{privacy.who(${ownerFirstName})}">Who sees what.</p>
-    <p th:text="#{privacy.promise(${ownerFirstName})}">No ads, no trackers.</p>
+    <p th:text="#{privacy.who}">Who sees what.</p>
+    <p><th:block th:text="#{privacy.promise}">No ads, no trackers.</th:block> <span th:text="#{privacy.remove}">Want something removed? Send me a message.</span> <b th:text="'– ' + ${ownerFirstName}">– Jonathan</b></p>
 </th:block>
 
 <!-- What a box shows: the cover, or the name of the game -->

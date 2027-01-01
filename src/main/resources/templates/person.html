@@ -59,6 +59,16 @@
         <input aria-describedby="name-problem" autocomplete="off" id="name" th:attrappend="aria-invalid=${problem != null}" maxlength="50" name="name" required th:value="${typedName ?: person.name}" type="text">
         <button class="second" th:text="#{person.rename.button}">Save</button>
     </form>
+
+    <form class="tile" method="post" th:action="@{/people/{id}/forget(id=${person.id})}" th:unless="${person.isOwner}">
+        <h2 th:text="#{person.forget.title(${person.name})}">Remove Anna completely</h2>
+        <p class="problem" role="alert" th:if="${hasGames}" th:text="#{person.forget.has-games(${person.name})}">Anna still has a game of yours.</p>
+        <p th:text="#{person.forget.text(${person.name})}">All scores, comments, votes and answers are deleted.</p>
+        <details th:open="${hasGames == true}">
+            <summary th:text="#{person.forget.button}">Remove completely</summary>
+            <button class="danger" th:text="#{confirm}">Yes, I’m sure</button>
+        </details>
+    </form>
 </main>
 </body>
 </html>
