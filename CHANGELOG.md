@@ -2,7 +2,7 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
-## 1.4.0 (not out yet)
+## 1.4.0 (1 January 2027)
 
 **New**
 
