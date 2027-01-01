@@ -70,6 +70,14 @@ class GameNightsTest : AppTest() {
     private fun offered(address: String) = Regex("name=\"game\"[^>]*value=\"(\\d+)\"").findAll(me.see(address).substringBefore("<select")).map { it.groupValues[1].toLong() }.toSet()
 
     @Test
+    @Covers("game-nights / Tell the group")
+    fun `the message to share says when it is, and friends do not get the button`() {
+        val page = plan()
+        assertContains(me.see(page), "data-share=\"Game night on Friday 15 January, from 20:00! Are you coming?")
+        assertFalse("data-share" in browserOf(anna).see(page))
+    }
+
+    @Test
     @Covers("game-nights / Friday at my place", "game-nights / Not invited", "game-nights / Cancelled")
     fun `only who is invited sees the evening`() {
         val address = plan()

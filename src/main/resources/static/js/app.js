@@ -18,6 +18,15 @@ document.addEventListener("click", async (event) => {
     setTimeout(() => { button.textContent = label; }, 2000);
 });
 
+// Opens what the phone uses to share, for example with a group chat. Not every browser can do this.
+document.querySelectorAll("[data-share]").forEach((button) => {
+    button.hidden = !navigator.share;
+    button.addEventListener("click", () => {
+        const link = document.getElementById(button.dataset.link).value;
+        navigator.share({ text: button.dataset.share, url: link }).catch(() => {}); // Closed without sharing
+    });
+});
+
 // Beside the shelf on a laptop, there is room for all filters.
 const filters = document.querySelector(".filters details");
 if (filters && matchMedia("(min-width: 64rem)").matches) filters.open = true;

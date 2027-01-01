@@ -65,7 +65,10 @@
             <p th:text="#{night.share.text}">Put this link in your group chat. Only who you invited can open it.</p>
             <label class="hidden" for="link" th:text="#{night.share}">Link</label>
             <input id="link" readonly th:value="${link}" type="text">
-            <button data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+            <div class="buttons">
+                <button data-link="link" hidden th:data-share="${night.time} ? #{night.share.message.from(${#temporals.format(night.date, 'EEEE d MMMM', #locale)}, ${#temporals.format(night.time, 'HH:mm')})} : #{night.share.message(${#temporals.format(night.date, 'EEEE d MMMM', #locale)})}" th:text="#{night.share.button}" type="button">Share</button>
+                <button class="second" data-copy="link" th:attr="data-copied=#{person.link.copied}" th:text="#{person.link.copy}" type="button">Copy link</button>
+            </div>
         </section>
     </th:block>
     <a class="button second" th:href="@{/nights/{id}/edit(id=${night.id})}" th:if="${me.isOwner}" th:text="#{night.edit}">Change this game night</a>

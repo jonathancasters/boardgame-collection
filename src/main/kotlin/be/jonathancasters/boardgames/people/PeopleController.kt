@@ -31,7 +31,7 @@ class PeopleController(
 ) {
     data class PersonView(val id: Long, val name: String, val initials: Initials?, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
 
-    enum class Done { ADDED, INVITED, RENAMED, REPLACED, REMOVED, RATINGS_REMOVED }
+    enum class Done { ADDED, INVITED, RENAMED, REPLACED, REMOVED, RATINGS_REMOVED, FORGOTTEN }
 
     @GetMapping
     fun list(@RequestParam done: Done?, model: Model): String {
@@ -93,6 +93,15 @@ class PeopleController(
         if (invites.of(id) != null) notFound()
         ratings.removeAllOf(friend)
         return goTo("/people/$id?done=${Done.RATINGS_REMOVED}")
+    }
+
+    @PostMapping("/{id}/forget")
+    fun forget(@PathVariable id: Long, model: Model, response: HttpServletResponse): Any {
+        val friend = friend(id)
+        if (people.forget(friend)) return goTo("/people?done=${Done.FORGOTTEN}")
+        response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+        model.addAttribute("hasGames", true)
+        return showPerson(friend, model)
     }
 
     private fun Either<NameProblem, Any>.orAskAgain(typed: String, model: Model, response: HttpServletResponse, page: () -> String): Any =

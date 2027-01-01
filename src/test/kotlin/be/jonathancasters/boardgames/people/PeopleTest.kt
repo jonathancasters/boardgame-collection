@@ -2,6 +2,15 @@ package be.jonathancasters.boardgames.people
 
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.loans.KnownBorrower
+import be.jonathancasters.boardgames.loans.Loan
+import be.jonathancasters.boardgames.loans.Loans
+import be.jonathancasters.boardgames.nights.GameNights
+import be.jonathancasters.boardgames.nights.NightDetails
+import be.jonathancasters.boardgames.plays.PlayDetails
+import be.jonathancasters.boardgames.plays.Plays
+import org.springframework.beans.factory.annotation.Autowired
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -10,6 +19,15 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class PeopleTest : AppTest() {
+    @Autowired
+    lateinit var plays: Plays
+
+    @Autowired
+    lateinit var nights: GameNights
+
+    @Autowired
+    lateinit var loans: Loans
+
     private val browser by lazy { ownerBrowser() }
 
     @Test
@@ -121,4 +139,47 @@ class PeopleTest : AppTest() {
 
     @Test
     fun `an unknown person gives a clear page`() = assertEquals(404, browser.get("/people/999999").status)
+
+    @Test
+    @Covers("access-control / Gone completely")
+    fun `removing a friend completely takes everything they said along, and leaves the others alone`() {
+        val (anna, bram) = friend("Anna") to friend("Bram")
+        val azul = game()
+        val play = plays.add(azul, PlayDetails(LocalDate.of(2027, 1, 2), playerIds = setOf(anna.id, bram.id)))
+        val night = nights.plan(NightDetails(LocalDate.of(2027, 1, 15), null, null, null, setOf(anna.id, bram.id)))
+        nights.propose(nights.find(night)!!, azul)
+        val phones = listOf(anna, bram).map(::browserOf)
+        phones.forEach {
+            it.post("/games/$azul/rating", "score" to "3", "comment" to "Too dry")
+            it.post("/games/$azul/interest")
+            it.post("/nights/$night/answer", "answer" to "YES")
+            it.post("/nights/$night/games/$azul/vote", "up" to "true")
+        }
+
+        assertEquals("/people?done=FORGOTTEN", browser.post("/people/${anna.id}/forget").redirectedUrl)
+
+        assertEquals(listOf(302, 200), phones.map { it.get("/").status })
+        assertNull(people.find(anna.id))
+        assertEquals(setOf(bram.id), plays.find(play)!!.details.playerIds)
+        // Also finds the tables that somebody adds later
+        val tables = db.sql("select conrelid::regclass::text from pg_constraint where confrelid = 'people'::regclass").query(String::class.java).list()
+        assertEquals(8, tables.size, "Does a friend leave all of $tables?")
+        (tables - "loans").forEach { table ->
+            assertEquals(1, db.sql("select count(*) from $table where person_id = :id").param("id", bram.id).query(Int::class.java).single(), table)
+        }
+    }
+
+    @Test
+    @Covers("access-control / Still has a game")
+    fun `somebody who still has a game stays until it is back`() {
+        val anna = friend("Anna")
+        val azul = game()
+        loans.start(Loan(azul, KnownBorrower(anna), LocalDate.of(2027, 1, 2)))
+        val refused = browser.post("/people/${anna.id}/forget")
+        assertEquals(422, refused.status)
+        assertContains(refused.contentAsString, "Anna still has a game of yours")
+        loans.end(azul)
+        assertEquals(303, browser.post("/people/${anna.id}/forget").status)
+        assertEquals(404, browser.post("/people/${owner.id}/forget").status)
+    }
 }

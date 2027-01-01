@@ -89,6 +89,6 @@ class LanguageTest : AppTest() {
         val dutch = phone("nl").get("/app.webmanifest").contentAsString
         assertContains(dutch, "Spellenkast")
         assertContains(dutch, Regex("/icons/icon-round-192-[0-9a-f]{32}\\.png"))
-        assertContains(phone("en").get("/app.webmanifest").contentAsString, "Game Shelf")
+        assertContains(phone("en").get("/app.webmanifest").contentAsString, "Board Games")
     }
 }

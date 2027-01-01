@@ -104,6 +104,10 @@ class People(private val db: JdbcClient, private val clock: Clock) {
         ensure(renamed == 1) { NameProblem.TAKEN }
     }
 
+    /** With everything they said. False when they still have a game at home, because that would be forgotten too. */
+    fun forget(friend: Friend): Boolean =
+        db.sql("delete from people where id = :id and not exists (select from loans where person_id = :id)").param("id", friend.id).update() == 1
+
     fun rememberLanguage(person: Person, language: Language) {
         db.sql("update people set language = :language where id = :id")
             .param("language", language.code).param("id", person.id).update()
