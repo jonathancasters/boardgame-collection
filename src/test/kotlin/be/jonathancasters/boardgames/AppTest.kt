@@ -65,6 +65,9 @@ class TestClockConfig {
         "app.visitor-header=X-Real-IP",
         "app.plays-count-from=2027-01-01",
         "app.campaigns-refresh=-",
+        "app.covers-refresh=-",
+        "app.bgg-token=test-token",
+        "app.bgg-pause=0s",
     ],
 )
 @AutoConfigureMockMvc
@@ -81,7 +84,7 @@ abstract class AppTest {
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("wishes", "campaigns", "loans", "play_interest", "game_nights", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("covers", "wishes", "campaigns", "loans", "play_interest", "game_nights", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 
@@ -121,6 +124,8 @@ abstract class AppTest {
             registry.add("spring.datasource.url") { runningDatabase?.let { "$it?currentSchema=$schema" } ?: container.jdbcUrl }
             if (runningDatabase != null) registry.add("spring.flyway.default-schema") { schema }
             registry.add("app.gamefound-url") { FakeGamefound.address }
+            registry.add("app.bgg-url") { FakeBgg.address }
+            registry.add("app.bgg-pictures-url") { "${FakeBgg.address}/pictures" }
             registry.add("spring.datasource.username") { if (runningDatabase != null) "postgres" else container.username }
             registry.add("spring.datasource.password") { if (runningDatabase != null) "postgres" else container.password }
         }

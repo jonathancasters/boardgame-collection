@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.people.PersonName
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.io.File
 import java.net.URI
+import java.time.Duration
 import java.time.LocalDate
 
 @ConfigurationProperties("app")
@@ -14,6 +15,12 @@ data class AppSettings(
     val visitorHeader: String,
     val playsCountFrom: LocalDate,
     val gamefoundUrl: String,
+    val bggUrl: String,
+    val bggPicturesUrl: String,
+    val bggToken: String,
+    /** Before asking a busy BoardGameGeek again. */
+    val bggPause: Duration,
+    val bggTimeout: Duration,
     val owner: OwnerSettings,
 ) {
     val usesHttps get() = publicUrl.startsWith("https://")

@@ -2,11 +2,12 @@
 
 A small, non-commercial web app for one board game collection: mine. It helps me and a group of invited friends decide what to play from my own shelf.
 
-> **Status:** in development. The first version works, the BoardGameGeek lookup is still to come.
+> **Status:** in use, and still growing. See the [changelog](CHANGELOG.md).
 
 ## What it does
 
 - Keeps track of the games and expansions I own, and how often I play them
+- Fills in what BoardGameGeek knows about a game, and shows its cover
 - Lets invited friends scan a QR code on a game box and rate that game
 - Shows which kinds of games the collection has many or few of
 - Finds similar games within the collection
@@ -63,4 +64,4 @@ What changed in each version is in the [release notes](CHANGELOG.md). What the a
 
 ## License
 
-[MIT](LICENSE): use it, change it and share it. Two things are not part of that: the portraits in `src/main/resources/static/img/owner` are of the owner, so replace them with your own, and the fonts have [their own license](src/main/resources/static/fonts/LICENSE.txt).
+[MIT](LICENSE): use it, change it and share it. Three things are not part of that: the portraits in `src/main/resources/static/img/owner` are of the owner, so replace them with your own, the fonts have [their own license](src/main/resources/static/fonts/LICENSE.txt), and the "Powered by BGG" logo belongs to BoardGameGeek.

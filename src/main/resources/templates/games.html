@@ -90,8 +90,8 @@
                 <ul class="shelf">
                     <li th:each="game : ${part.games}">
                         <a th:href="@{/games/{id}(id=${game.id})}">
-                            <span class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em><em th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em></span>
-                            <span class="facts" th:replace="~{fragments :: facts(${game})}"></span>
+                            <span class="box" th:classappend="${game.cover != null} ? 'printed' : ${game.colour}"><th:block th:replace="~{fragments :: lid(${game}, '')}"></th:block><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em><em th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em></span>
+                            <span class="facts" th:replace="~{fragments :: facts(${game}, true)}"></span>
                         </a>
                     </li>
                 </ul>

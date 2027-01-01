@@ -7,7 +7,31 @@
     <p th:if="${game == null and base != null}" th:text="#{form.expansion.text(${base.name})}">Only a name is needed.</p>
     <p th:if="${game == null and base == null}" th:text="#{form.text}">A name and a main mechanic are enough.</p>
 
-    <form class="tile" method="post" novalidate
+    <section class="tile lookup" id="lookup" th:if="${canLookUp}">
+        <!-- Enter in the form below uses its first button, and that should not be a search result -->
+        <button aria-hidden="true" class="hidden" form="game" tabindex="-1"></button>
+        <h2 th:text="#{lookup.title}">Look it up</h2>
+        <p class="done" role="status" th:if="${filledFrom}" th:text="${base != null or !form.mechanic.isEmpty()} ? #{lookup.filled} : #{lookup.filled.mechanic}">Filled in. Check it, and save.</p>
+        <form method="get" th:action="@{__${lookupPath}__}" th:attr="data-hx-get=${lookupPath}" data-hx-indicator="#lookup" data-hx-select="#found > *" data-hx-swap="innerHTML" data-hx-target="#found">
+            <label class="hidden" for="search" th:text="#{lookup.search}">Name or address on BoardGameGeek</label>
+            <input autocomplete="off" enterkeyhint="search" id="search" maxlength="400" name="search" required th:placeholder="#{lookup.search}" th:value="${param.search != null ? param.search[0] : (filledFrom == null ? form.name : '')}" type="search">
+            <input name="wish" th:if="${form.wish}" th:value="${form.wish}" type="hidden">
+            <input name="playedElsewhere" th:if="${form.playedElsewhere}" th:value="${form.playedElsewhere}" type="hidden">
+            <button class="second" th:text="#{lookup.button}">Search</button>
+        </form>
+        <div aria-live="polite" id="found">
+            <p class="problem" th:if="${bggProblem}" th:text="#{lookup.problem.__${bggProblem}__}">BoardGameGeek does not answer.</p>
+            <p class="quiet" th:if="${found != null and found.isEmpty()}" th:text="#{lookup.nothing}">Nothing found.</p>
+            <ul th:unless="${found == null or found.isEmpty()}">
+                <li th:each="result : ${found}">
+                    <a th:href="${result.onShelf.address}" th:if="${result.onShelf}"><th:block th:insert="~{::result}"></th:block> <span class="label" th:text="#{lookup.on-shelf}">On your shelf</span></a>
+                    <button class="plain" form="game" formnovalidate name="fill" th:unless="${result.onShelf}" th:value="${result.game.id}"><th:block th:insert="~{::result}"></th:block></button>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <form class="tile" id="game" method="post" novalidate
           th:action="${game != null} ? @{/games/{id}/edit(id=${game.id})} : (${base != null} ? @{/games/{id}/expansions(id=${base.id})} : @{/games})">
         <label for="name" th:text="#{form.name}">Name</label>
         <p class="problem" id="name-problem" role="alert" th:if="${problems['name']}" th:text="#{game.problem.__${problems['name']}__}">Fill in a name.</p>
@@ -15,10 +39,11 @@
 
         <label for="mechanic" th:text="${base != null} ? #{form.mechanic.optional} : #{game.mechanic}">Main mechanic</label>
         <p class="problem" id="mechanic-problem" role="alert" th:if="${problems['mechanic']}" th:text="#{game.problem.__${problems['mechanic']}__}">Choose one.</p>
-        <select aria-describedby="mechanic-problem" th:aria-invalid="${problems['mechanic'] != null}" id="mechanic" name="mechanic">
+        <select aria-describedby="mechanic-problem mechanic-help" th:aria-invalid="${problems['mechanic'] != null}" id="mechanic" name="mechanic">
             <option th:text="#{form.choose}" value="">Choose…</option>
             <option th:each="mechanic : ${mechanics}" th:selected="${form.mechanic == '' + mechanic.id}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
         </select>
+        <p class="quiet" id="mechanic-help" th:if="${filledFrom != null and !filledFrom.mechanics.isEmpty()}" th:text="#{lookup.mechanics(${#strings.listJoin(filledFrom.mechanics, ', ')})}">On BoardGameGeek: Pattern Building</p>
         <details class="extra" th:open="${problems['extraMechanics'] != null or !form.extraMechanics.isEmpty()}">
             <summary th:text="#{form.mechanics.extra}">Something else in it too?</summary>
             <fieldset aria-describedby="extra-mechanics-problem">
@@ -64,6 +89,7 @@
         </fieldset>
         <input name="playedElsewhere" th:if="${form.playedElsewhere}" th:value="${form.playedElsewhere}" type="hidden">
         <input name="wish" th:if="${form.wish}" th:value="${form.wish}" type="hidden">
+        <input name="filledFrom" th:if="${form.filledFrom}" th:value="${form.filledFrom}" type="hidden">
         <button th:text="#{form.save}">Save</button>
     </form>
 
@@ -88,5 +114,9 @@
         </details>
     </form>
 </main>
+<th:block th:fragment="result">
+    <strong th:text="${result.game.name}">Azul</strong>
+    <span class="quiet"><th:block th:if="${result.game.year}" th:text="${#numbers.formatInteger(result.game.year, 1)}">2017</th:block><th:block th:if="${result.game.players}" th:with="most=${result.game.players.last}" th:text="' · ' + (${most == 1} ? #{lookup.players.one} : #{lookup.players(${result.game.players.first == most ? '' + most : result.game.players.first + '–' + most})})"> · 2–4 players</th:block></span>
+</th:block>
 </body>
 </html>

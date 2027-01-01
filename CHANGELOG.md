@@ -2,6 +2,15 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.3.0 (not released yet)
+
+**New**
+
+- Look a game up on BoardGameGeek while you add or change it: the name, players, playtime and complexity are filled in. What you typed yourself stays
+- The boxes on the shelf show the cover of the game, for every game with a BoardGameGeek number. They come by themselves within a few minutes
+
+This needs a token of BoardGameGeek, see "BoardGameGeek" in `docs/setup.md`. Without one, nothing changes.
+
 ## 1.2.2 (31 December 2026)
 
 **Better**

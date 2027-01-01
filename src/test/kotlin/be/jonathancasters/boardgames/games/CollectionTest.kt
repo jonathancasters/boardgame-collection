@@ -176,7 +176,7 @@ class CollectionTest : AppTest() {
     fun `links to BoardGameGeek when the number is known`() {
         val azul = game(GameDetails("Azul", bggId = 230802))
         assertContains(friend.get("/games/$azul").contentAsString, "https://boardgamegeek.com/boardgame/230802")
-        assertFalse("boardgamegeek.com" in friend.get("/games/${game("Root")}").contentAsString)
+        assertFalse("boardgamegeek.com/boardgame" in friend.get("/games/${game("Root")}").contentAsString)
     }
 
     @Test

@@ -59,6 +59,21 @@ Choose a way to put it online that you understand. If you open a port on the rou
 
 4. **Start it** with `docker compose up -d --build`, and open your address on a phone that is not on your Wi-Fi.
 
+## BoardGameGeek
+
+With a token of BoardGameGeek, the app fills in games for you and shows their covers. Without one, everything else works.
+
+1. [Register your application](https://boardgamegeek.com/applications) as non-commercial. Approval takes some days.
+2. When it is approved, click **Tokens** next to it on that same page.
+3. On the server, in the folder of the app:
+
+   ```bash
+   server/secrets.sh bgg                              # asks for the token, without showing it
+   docker compose up -d --force-recreate app
+   ```
+
+The token is a file in the folder `secrets` that only the app can read, and the app sends it only to boardgamegeek.com. Did it leak? Replace it on the page with your tokens, and do step 3 again.
+
 ## Keep it safe
 
 - Choose a long password that you use nowhere else, and keep it in a password manager.

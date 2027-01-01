@@ -82,7 +82,7 @@
         <span th:classappend="${canVote} ? 'hidden' : 'label'" th:if="${choice.votes > 0}" th:text="${choice.votes == 1} ? #{night.votes.one} : #{night.votes(${choice.votes})}">3 votes</span>
         <span class="label" th:if="${choice.game.loan}" th:text="${me.isOwner} ? #{suggestions.away(${choice.game.loan.borrower})} : (${choice.game.loan.isToMe} ? #{loan.with-me} : #{loan.away})">Lent out</span>
         <span class="label" th:if="${choice.expansion}" th:text="#{plays.with(${choice.expansion})}">With Pearlbrook</span>
-        <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game})}"></th:block> <span th:if="${choice.game.playtime}" th:text="#{suggestions.time(${choice.game.playtime})}">60 min</span></p>
+        <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game}, false)}"></th:block> <span th:if="${choice.game.playtime}" th:text="#{suggestions.time(${choice.game.playtime})}">60 min</span></p>
         <p class="quiet" th:unless="${choice.voters.isEmpty()}" th:text="${#strings.listJoin(choice.voters, ', ')}">Anna, Bram</p>
         <p class="links">
             <a th:attr="aria-label=#{night.look.of(${choice.game.name})}" th:href="@{/games/{id}(id=${choice.game.id})}" th:text="#{night.look}">Look at it</a>

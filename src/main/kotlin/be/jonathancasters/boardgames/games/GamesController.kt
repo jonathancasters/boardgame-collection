@@ -2,6 +2,8 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.flatMap
 import arrow.core.toEitherNel
+import be.jonathancasters.boardgames.bgg.BggGame
+import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.nights.GameNights
 import be.jonathancasters.boardgames.people.Friend
@@ -40,6 +42,7 @@ class GamesController(
     private val loans: Loans,
     private val nights: GameNights,
     private val calendar: PlayCalendar,
+    private val bgg: BoardGameGeek,
 ) {
     data class Borrowed(val game: Game, val since: LocalDate)
 
@@ -89,25 +92,44 @@ class GamesController(
     }
 
     @GetMapping("/games/new")
-    fun newGame(@RequestParam wish: Long?, @RequestParam playedElsewhere: Long?, model: Model, locale: Locale): String =
-        showForm(formFor(wish, playedElsewhere), null, null, emptyList(), model, locale)
+    fun newGame(@RequestParam wish: Long?, @RequestParam playedElsewhere: Long?, @RequestParam search: String?, model: Model, locale: Locale): String {
+        search(search, null, isExpansion = false, model)
+        return showForm(formFor(wish, playedElsewhere), null, null, emptyList(), model, locale)
+    }
+
+    @PostMapping("/games", params = ["fill"])
+    fun fillNewGame(@RequestParam fill: Int, form: GameForm, model: Model, locale: Locale): String =
+        fill(form, fill, null, null, model, locale)
 
     @PostMapping("/games")
     fun addGame(form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
         save(form, null, null, model, locale, response)
 
     @GetMapping("/games/{id}/expansions/new")
-    fun newExpansion(@PathVariable id: Long, @RequestParam wish: Long?, model: Model, locale: Locale): String =
-        showForm(formFor(wish, null), null, baseGame(id), emptyList(), model, locale)
+    fun newExpansion(@PathVariable id: Long, @RequestParam wish: Long?, @RequestParam search: String?, model: Model, locale: Locale): String {
+        search(search, null, isExpansion = true, model)
+        return showForm(formFor(wish, null), null, baseGame(id), emptyList(), model, locale)
+    }
+
+    @PostMapping("/games/{id}/expansions", params = ["fill"])
+    fun fillNewExpansion(@PathVariable id: Long, @RequestParam fill: Int, form: GameForm, model: Model, locale: Locale): String =
+        fill(form, fill, null, baseGame(id), model, locale)
 
     @PostMapping("/games/{id}/expansions")
     fun addExpansion(@PathVariable id: Long, form: GameForm, model: Model, locale: Locale, response: HttpServletResponse): Any =
         save(form, null, baseGame(id), model, locale, response)
 
     @GetMapping("/games/{id}/edit")
-    fun editGame(@PathVariable id: Long, model: Model, locale: Locale): String {
+    fun editGame(@PathVariable id: Long, @RequestParam search: String?, model: Model, locale: Locale): String {
         val game = games.find(id) ?: notFound()
+        search(search, game, game.isExpansion, model)
         return showForm(formOf(game.details, locale), game, baseOf(game), emptyList(), model, locale)
+    }
+
+    @PostMapping("/games/{id}/edit", params = ["fill"])
+    fun fillGame(@PathVariable id: Long, @RequestParam fill: Int, form: GameForm, model: Model, locale: Locale): String {
+        val game = games.find(id) ?: notFound()
+        return fill(form, fill, game, baseOf(game), model, locale)
     }
 
     @PostMapping("/games/{id}/edit")
@@ -115,6 +137,28 @@ class GamesController(
         val game = games.find(id) ?: notFound()
         return save(form, game, baseOf(game), model, locale, response)
     }
+
+    private fun search(typed: String?, game: Game?, isExpansion: Boolean, model: Model) {
+        if (typed == null || !bgg.isOn) return
+        val onShelf = games.all().filter { it.id != game?.id }.associateBy { it.details.bggId }
+        bgg.search(typed, isExpansion).fold(
+            { model.addAttribute("bggProblem", it) },
+            { found -> model.addAttribute("found", found.map { Found(it, onShelf[it.id]) }) },
+        )
+    }
+
+    /** The form comes along as it was typed, so choosing a game from the results loses nothing. */
+    private fun fill(form: GameForm, number: Int, game: Game?, base: Game?, model: Model, locale: Locale): String {
+        val chosen = if (bgg.isOn) bgg.find(number).onLeft { model.addAttribute("bggProblem", it) }.getOrNull() else null
+        model.addAttribute("filledFrom", chosen)
+        val filled = chosen?.let {
+            val before = form.filledFrom?.let(bgg::find)?.getOrNull()
+            (before?.let { form.without(it, locale) } ?: form).filledWith(chosen, locale)
+        }
+        return showForm(filled ?: form, game, base, emptyList(), model, locale)
+    }
+
+    data class Found(val game: BggGame, val onShelf: Game?)
 
     /** Every mechanic that is explained or used, with how many games on the shelf have it. */
     @GetMapping("/mechanics")
@@ -179,6 +223,8 @@ class GamesController(
         model.addAttribute("game", game)
         model.addAttribute("base", base)
         model.addAttribute("problems", problems.associateBy { it.field })
+        model.addAttribute("canLookUp", bgg.isOn)
+        model.addAttribute("lookupPath", if (game != null) "/games/${game.id}/edit" else if (base != null) "/games/${base.id}/expansions/new" else "/games/new")
         model.addAttribute("ownedExpansions", game?.let { games.expansionsOf(it.id).count(Game::isInCollection) } ?: 0)
         return "game-form"
     }

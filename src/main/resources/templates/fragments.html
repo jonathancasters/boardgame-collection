@@ -42,8 +42,15 @@
     </ul>
 </div>
 
+<!-- What a box shows: the cover, or the name of the game -->
+<th:block th:fragment="lid(game, alt)">
+    <img th:alt="${alt}" loading="lazy" th:if="${game.cover}" th:src="${game.cover}">
+    <strong th:unless="${game.cover}" th:text="${game.name}">Azul</strong>
+</th:block>
+
 <!-- The facts of a game as symbols. The same facts are there in words for a screen reader, and when you point at them. -->
-<span class="facts" th:fragment="facts(game)">
+<span class="facts" th:fragment="facts(game, isNamed)">
+    <strong class="name" th:if="${isNamed and game.cover != null}" th:text="${game.name}">Azul</strong>
     <span class="stars" th:if="${game.ownerRating != null or game.friendsAverage != null}">
         <span th:if="${game.ownerRating != null}" th:title="${ownerName + ' ' + game.ownerRating.score}"><span class="hidden" th:text="${ownerName + ' ' + game.ownerRating.score}">Jonathan 9</span><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b aria-hidden="true" th:text="${game.ownerRating.score}">9</b></span>
         <span th:if="${game.friendsAverage != null}" th:title="#{rating.friends.short(${game.friendsAverage})}"><span class="hidden" th:text="#{rating.friends.short(${game.friendsAverage})}">Friends 6.5</span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg><b aria-hidden="true" th:text="${game.friendsAverage}">6.5</b></span>

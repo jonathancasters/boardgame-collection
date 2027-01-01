@@ -4,7 +4,7 @@
 <main class="game">
     <p><a href="/" th:text="#{game.back}">All games</a></p>
     <div class="cover">
-        <span aria-hidden="true" class="box" th:classappend="${game.colour}"><strong th:text="${game.name}">Azul</strong></span>
+        <span aria-hidden="true" class="box" th:classappend="${game.cover != null} ? 'printed' : ${game.colour}"><th:block th:replace="~{fragments :: lid(${game}, '')}"></th:block></span>
         <div>
             <h1 th:text="${game.name}">Azul</h1>
             <p class="notice" th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</p>

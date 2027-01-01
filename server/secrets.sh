@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Puts each password in a file of its own in secrets/, which only the container that needs it gets to see.
 # Passwords that are still in .env move along. Run it again to add what is missing, nothing is overwritten.
+# With "bgg" behind it, it asks for the token of BoardGameGeek, also to replace an old one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,6 +31,22 @@ token_in() {
     found=$(grep -oE 'eyJ[A-Za-z0-9+/=]+' <<< "$1" | head -1) || return 0
     ! base64 -d <<< "$found" 2> /dev/null | grep -qE '^\{[^{}]*"t":"[^{}]*\}$' || printf '%s' "$found"
 }
+
+if [ "${1:-}" = bgg ]; then
+    [ -f .env ] || { echo "First make .env, see docs/setup.md"; exit 1; }
+    token=""
+    while ! grep -qE '^[A-Za-z0-9._~+/=-]{20,200}$' <<< "$token"; do
+        token=$(ask "Paste the token from https://boardgamegeek.com/applications, you will not see it")
+        # Also when the whole header was pasted
+        token=$(sed -E 's/^.*Bearer +//; s/[[:space:]]//g' <<< "$token")
+    done
+    store BGG_TOKEN "$token"
+    sed -i '/^BGG_TOKEN_FILE=/d' .env
+    [ -z "$(tail -c 1 .env)" ] || echo >> .env
+    echo "BGG_TOKEN_FILE=./secrets/BGG_TOKEN" >> .env
+    echo "Now run: docker compose up -d --force-recreate app"
+    exit 0
+fi
 
 if [ ! -s secrets/DB_PASSWORD ]; then
     old=$(in_env DB_PASSWORD)

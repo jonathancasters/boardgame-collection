@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.bgg.GameCovers
 import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
@@ -33,7 +34,7 @@ data class RatingView(val name: String, val initials: Initials?, val score: Int,
 
 /** Turns games into what one person may see, in their language. */
 @Component
-class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans) {
+class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans, private val covers: GameCovers) {
 
     fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
@@ -43,8 +44,9 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val ratingsPerGame = ratings.perGame()
         private val playsPerGame = plays.summaries()
         private val loanPerGame = loans.all().associateBy { it.gameId }
+        private val numbersWithCover = covers.known()
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], mechanics, tags, me, locale)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, mechanics, tags, me, locale)
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }
@@ -55,6 +57,7 @@ class GameView(
     ratings: GameRatings,
     val plays: PlaySummary?,
     loan: Loan?,
+    hasCover: Boolean,
     mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
     me: Person,
@@ -80,6 +83,8 @@ class GameView(
     val isInCollection = game.isInCollection
     val loan = loan?.let { LoanView.of(it, me) }
 
+    /** Ends with the number, because browsers keep a cover for a month. */
+    val cover = if (hasCover) "/games/$id/cover?v=${game.details.bggId}" else null
     val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 
     val ownerRating = ratings.owner

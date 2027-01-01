@@ -14,7 +14,7 @@ services:
       OWNER_NAME: ${OWNER_NAME:?Set OWNER_NAME in .env}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       PLAYS_COUNT_FROM: ${PLAYS_COUNT_FROM:-2027-01-01}
-    secrets: [DB_PASSWORD, OWNER_PASSWORD]
+    secrets: [DB_PASSWORD, OWNER_PASSWORD, BGG_TOKEN]
     ports:
       # Only reachable from this machine. The public address goes through a proxy, see docs/setup.md.
       - "127.0.0.1:8080:8080"
@@ -71,6 +71,9 @@ secrets:
     file: ./secrets/DB_PASSWORD
   OWNER_PASSWORD:
     file: ./secrets/OWNER_PASSWORD
+  # Not needed. "server/secrets.sh bgg" stores one, and writes in .env where it is.
+  BGG_TOKEN:
+    file: ${BGG_TOKEN_FILE:-./server/no-bgg-token}
 
 networks:
   web:

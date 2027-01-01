@@ -24,7 +24,7 @@ val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/lo
 
 /** Everything that is not listed here or above is only for the owner. */
 val friendPages: Map<HttpMethod, Array<String>> = mapOf(
-    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*", "/tour", "/statistics", "/mechanics", "/plays/{id:\\d+}/photo", "/nights", "/nights/{id:\\d+}"),
+    HttpMethod.GET to arrayOf("/", "/games/{id:\\d+}", "/g/*", "/tour", "/statistics", "/mechanics", "/plays/{id:\\d+}/photo", "/games/{id:\\d+}/cover", "/nights", "/nights/{id:\\d+}"),
     HttpMethod.POST to arrayOf("/logout", "/tour/done", "/games/{id:\\d+}/rating", "/games/{id:\\d+}/rating/remove", "/games/{id:\\d+}/interest", "/games/{id:\\d+}/interest/remove", "/nights/{id:\\d+}/answer", "/nights/{id:\\d+}/games/{game:\\d+}/vote"),
 )
 

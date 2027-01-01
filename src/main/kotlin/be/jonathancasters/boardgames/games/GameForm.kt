@@ -5,11 +5,13 @@ import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.zipOrAccumulate
+import be.jonathancasters.boardgames.bgg.BggGame
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.optional
 import java.math.BigDecimal
+import java.util.Locale
 
 /** The form as it was typed, so nothing is lost when something needs a correction. */
 data class GameForm(
@@ -28,7 +30,41 @@ data class GameForm(
     val wish: Long? = null,
     /** The game as it was played elsewhere before. */
     val playedElsewhere: Long? = null,
+    /** The game on BoardGameGeek that filled in this form before. */
+    val filledFrom: Int? = null,
 )
+
+/** What was filled in before stays. */
+fun GameForm.filledWith(game: BggGame, locale: Locale): GameForm {
+    val hasPlayers = (minPlayers + maxPlayers).isNotBlank()
+    val hasPlaytime = (minPlaytime + maxPlaytime).isNotBlank()
+    fun Int?.typed() = this?.toString().orEmpty()
+    return copy(
+        name = name.ifBlank { game.name },
+        minPlayers = if (hasPlayers) minPlayers else game.players?.first.typed(),
+        maxPlayers = if (hasPlayers) maxPlayers else game.players?.last.typed(),
+        minPlaytime = if (hasPlaytime) minPlaytime else game.playtime?.first.typed(),
+        maxPlaytime = if (hasPlaytime) maxPlaytime else game.playtime?.takeIf { it.first != it.last }?.last.typed(),
+        complexity = complexity.ifBlank { game.complexity?.let { numberText(it, locale) }.orEmpty() },
+        bgg = game.id.toString(),
+        filledFrom = game.id,
+    )
+}
+
+/** For after a wrong choice: what that game filled in goes, unless somebody changed it since. */
+fun GameForm.without(game: BggGame, locale: Locale): GameForm {
+    val filled = GameForm().filledWith(game, locale)
+    val isSamePlayers = minPlayers == filled.minPlayers && maxPlayers == filled.maxPlayers
+    val isSamePlaytime = minPlaytime == filled.minPlaytime && maxPlaytime == filled.maxPlaytime
+    return copy(
+        name = if (name == filled.name) "" else name,
+        minPlayers = if (isSamePlayers) "" else minPlayers,
+        maxPlayers = if (isSamePlayers) "" else maxPlayers,
+        minPlaytime = if (isSamePlaytime) "" else minPlaytime,
+        maxPlaytime = if (isSamePlaytime) "" else maxPlaytime,
+        complexity = if (complexity == filled.complexity) "" else complexity,
+    )
+}
 
 enum class GameProblem(val field: String) {
     NAME_MISSING("name"),

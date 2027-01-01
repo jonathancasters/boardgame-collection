@@ -49,6 +49,12 @@ app:
   visitor-header: ${VISITOR_HEADER:X-Real-IP}
   plays-count-from: ${PLAYS_COUNT_FROM:2027-01-01}
   gamefound-url: https://gamefound.com
+  bgg-url: https://boardgamegeek.com
+  bgg-pictures-url: https://cf.geekdo-images.com
+  bgg-token: ${BGG_TOKEN:}
+  bgg-pause: 2s
+  bgg-timeout: 10s
+  covers-refresh: 30 * * * * *
   campaigns-refresh: 0 17 1,7,13,19 * * *
   owner:
     username: ${OWNER_USERNAME:}
