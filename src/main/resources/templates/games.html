@@ -118,7 +118,10 @@
     <section class="tile ask-friends" th:unless="${me.isOwner}">
         <h2 th:text="#{tips.ask.title}">Missing a game?</h2>
         <p th:text="#{tips.ask.text(${ownerName})}">Tell Jonathan about a game that he should look at.</p>
-        <a class="button second" href="/tips" th:text="#{tips.ask.button}">Give a tip</a>
+        <div class="buttons">
+            <a class="button second" href="/tips" th:text="#{tips.ask.button}">Give a tip</a>
+            <a class="button second" href="/gifts" th:text="#{gifts.ask.button}">Find a gift</a>
+        </div>
     </section>
 </main>
 </body>

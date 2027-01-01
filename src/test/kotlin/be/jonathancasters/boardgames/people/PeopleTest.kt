@@ -164,8 +164,8 @@ class PeopleTest : AppTest() {
         assertEquals(setOf(bram.id), plays.find(play)!!.details.playerIds)
         // Also finds the tables that somebody adds later
         val tables = db.sql("select conrelid::regclass::text from pg_constraint where confrelid = 'people'::regclass").query(String::class.java).list()
-        assertEquals(9, tables.size, "Does a friend leave all of $tables?")
-        (tables - "loans").forEach { table ->
+        assertEquals(10, tables.size, "Does a friend leave all of $tables?")
+        (tables - "loans" - "gifts").forEach { table ->
             assertEquals(1, db.sql("select count(*) from $table where person_id = :id").param("id", bram.id).query(Int::class.java).single(), table)
         }
     }

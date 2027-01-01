@@ -280,6 +280,25 @@ class WishesTest : AppTest() {
     }
 
     @Test
+    @Covers("want-list / Most wanted", "want-list / Price")
+    fun `the owner marks what he wants most and what it costs`() {
+        val owner = ownerBrowser()
+        owner.wish("name" to "Heat", "price" to "€ 44,95")
+        val wish = wishes.all().single()
+        assertContains(owner.wantList(), "About € 45")
+        assertContains(owner.get("/wishes/${wish.id}").contentAsString, Regex("name=\"price\"[^>]*value=\"45\""))
+
+        fun mark(favourite: Boolean) = owner.post("/wishes/${wish.id}/favourite", "favourite" to "$favourite")
+        mark(true)
+        assertContains(owner.wantList(), Regex("name=\"favourite\"[^>]*aria-pressed=\"true\"[^>]*value=\"false\""))
+        owner.post("/wishes/${wish.id}", "name" to "Heat", "price" to "50")
+        assertEquals(true to 50, wishes.all().single().let { it.isFavourite to it.details.price })
+        mark(false)
+        assertFalse(wishes.all().single().isFavourite)
+        listOf("0,4", "5001", "a lot").forEach { assertContains(owner.post("/wishes", "name" to "Root", "price" to it).contentAsString, "between 1 and 5000 euro") }
+    }
+
+    @Test
     fun `a wish keeps its base game when that is sold`() {
         val azul = game("Azul")
         val owner = ownerBrowser()

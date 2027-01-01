@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.8.0 (not out yet)
+
+**New**
+
+- Friends can find a gift for you: something from your want list that fits their budget and their taste. You do not see what they choose, and nobody else gets the same idea
+- Mark what you want most of all, and say what a wish costs
+
 ## 1.7.0 (1 January 2027)
 
 **New**

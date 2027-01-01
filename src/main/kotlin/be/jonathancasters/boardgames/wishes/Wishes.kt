@@ -20,8 +20,8 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
     fun add(details: WishDetails) {
         db.sql(
             """
-            insert into wishes (name, bgg_id, base_game_id, stage, expected, note, shops, campaign, campaign_ends, created_at)
-            values (:name, :bgg, :base, :stage, :expected, :note, :shops, :campaign, :campaignEnds, :now)
+            insert into wishes (name, bgg_id, base_game_id, stage, expected, note, shops, campaign, campaign_ends, price, created_at)
+            values (:name, :bgg, :base, :stage, :expected, :note, :shops, :campaign, :campaignEnds, :price, :now)
             """,
         ).details(details).param("now", clock.instant().toDb()).update()
     }
@@ -30,7 +30,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
         db.sql(
             """
             update wishes set name = :name, bgg_id = :bgg, base_game_id = :base, stage = :stage,
-                expected = :expected, note = :note, shops = :shops, campaign = :campaign, campaign_ends = :campaignEnds
+                expected = :expected, note = :note, shops = :shops, campaign = :campaign, campaign_ends = :campaignEnds, price = :price
             where id = :id
             """,
         ).details(details).param("id", id).update()
@@ -38,6 +38,10 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
 
     fun move(id: Long, stage: Stage) {
         db.sql("update wishes set stage = :stage where id = :id").param("stage", stage.name).param("id", id).update()
+    }
+
+    fun favour(id: Long, isFavourite: Boolean) {
+        db.sql("update wishes set is_favourite = :favourite where id = :id").param("favourite", isFavourite).param("id", id).update()
     }
 
     fun remove(id: Long) {
@@ -54,6 +58,14 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
         .param("shops", details.shops.toTypedArray())
         .param("campaign", details.campaign?.link)
         .param("campaignEnds", details.campaignEnds)
+        .param("price", details.price)
+
+    /** Nothing as long as they are about the game that stood here before. */
+    private fun factsFrom(row: ResultSet): Wish.Facts {
+        if (row.getObject("facts_for") == null || row.getObject("facts_for") != row.getObject("bgg_id")) return Wish.Facts()
+        val fewest = row.getInt("min_players").takeUnless { row.wasNull() }
+        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), (row.getArray("mechanics").array as Array<*>).map { it as String })
+    }
 
     private fun wishFrom(row: ResultSet) = Wish(
         id = row.getLong("id"),
@@ -67,8 +79,11 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
             shops = (row.getArray("shops").array as Array<*>).map { it as String },
             campaign = row.getString("campaign")?.let { CampaignAddress(it) },
             campaignEnds = row.getObject("campaign_ends", LocalDate::class.java),
+            price = row.getInt("price").takeUnless { row.wasNull() },
         ),
         tipId = row.getLong("tip_id").takeUnless { row.wasNull() },
+        isFavourite = row.getBoolean("is_favourite"),
+        facts = factsFrom(row),
     )
 }
 

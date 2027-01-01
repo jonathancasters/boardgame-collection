@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{gifts.title(${ownerName})}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{gifts.title(${ownerName})}">A gift for Jonathan</h1>
+    <p class="done" role="status" th:if="${param.chosen != null}" th:text="#{gifts.chosen(${ownerName})}">Lovely! Jonathan does not know.</p>
+    <p class="notice" role="status" th:if="${param.gone != null}" th:text="#{gifts.gone}">Somebody else was faster.</p>
+
+    <section class="tile" th:unless="${mine.isEmpty()}">
+        <h2 th:text="#{gifts.mine}">You are giving</h2>
+        <ul class="plays tips">
+            <li th:each="gift : ${mine}">
+                <div>
+                    <b th:text="${gift.name}">Heat</b>
+                    <p class="problem" th:text="#{gifts.not-needed(${ownerName})}" th:unless="${gift.isStillWanted}">Careful: Jonathan has it by now.</p>
+                </div>
+                <form method="post" th:action="@{/gifts/{id}/leave(id=${gift.id})}"><button class="link" th:attr="aria-label=#{gifts.leave.of(${gift.name})}" th:text="#{gifts.leave}">Not after all</button></form>
+            </li>
+        </ul>
+    </section>
+
+    <form action="/gifts#ideas" class="tile" method="get">
+        <p th:text="#{gifts.text(${ownerName})}">I look for something that Jonathan wants, and that you like to play too.</p>
+        <label for="budget" th:text="#{gifts.budget}">How much do you want to spend, in euro?</label>
+        <input id="budget" inputmode="numeric" max="5000" min="1" name="budget" th:placeholder="#{gifts.budget.any}" th:value="${budget}" type="number">
+        <button th:text="#{gifts.find}">Find a gift</button>
+        <p class="quiet" th:text="#{gifts.secret(${ownerName})}">Jonathan does not see what you look for or choose.</p>
+    </form>
+
+    <div id="ideas" th:if="${isAsked}">
+        <section class="tile" th:if="${ideas.isEmpty()}">
+            <h2 th:text="#{gifts.none.title}">Nothing found</h2>
+            <p th:text="${budget} ? #{gifts.none.budget} : #{gifts.none(${ownerName})}">Try a higher budget.</p>
+        </section>
+        <article class="tile wish gift" th:each="idea, place : ${ideas}">
+            <p class="quiet" th:if="${place.first}" th:text="#{gifts.best}">My first idea</p>
+            <h2 th:text="${idea.name}">Heat</h2>
+            <p th:if="${idea.price}"><b th:text="#{wishes.price(${'' + idea.price})}">About € 45</b></p>
+            <ul class="reasons">
+                <li th:if="${idea.isFavourite}" th:text="#{gifts.why.favourite(${ownerName})}">Jonathan wants this most of all</li>
+                <li th:if="${idea.base}" th:text="#{wishes.expansion-of(${idea.base})}">Expansion of Azul</li>
+                <li th:if="${idea.because != null}" th:text="${idea.base} ? #{gifts.why.base(${idea.because.name})} : #{gifts.why.like(${idea.because.name})}">Looks like Azul, which you love</li>
+                <li th:if="${idea.players}" th:text="${idea.players.first == idea.players.last} ? #{game.players.short.exact(${idea.players.last})} : #{game.players.short(${idea.players.first}, ${idea.players.last})}">2–4 players</li>
+            </ul>
+            <p class="links">
+                <a rel="noopener" target="_blank" th:href="${idea.comparison}" th:text="#{wishes.compare}">Compare prices</a>
+                <a rel="noopener" target="_blank" th:each="shop : ${idea.shops}" th:href="${shop.address}" th:text="${shop.name}">example.com</a>
+                <a rel="noopener" target="_blank" th:href="${idea.bgg}">BoardGameGeek</a>
+            </p>
+            <form class="buttons" method="post" th:action="@{/gifts/wishes/{id}(id=${idea.id})}"><button class="second" th:attr="aria-label=#{gifts.choose.of(${idea.name})}" th:text="#{gifts.choose}">I’ll give this one</button></form>
+        </article>
+        <p class="quiet" th:if="${withoutPrice > 0}" th:text="#{gifts.without-price(${withoutPrice})}">There are 2 more without a known price.</p>
+    </div>
+</main>
+</body>
+</html>

@@ -11,6 +11,8 @@ import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.bggIdFrom
 import be.jonathancasters.boardgames.games.readable
 import be.jonathancasters.boardgames.optional
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.net.URI
 import java.time.LocalDate
 
@@ -18,7 +20,10 @@ import java.time.LocalDate
 enum class Stage { TO_LOOK_INTO, TO_BUY, ON_ITS_WAY }
 
 /** A game or expansion that is not here yet. It becomes a [be.jonathancasters.boardgames.games.Game] when it arrives. */
-data class Wish(val id: Long, val details: WishDetails, /** When a friend came up with it. */ val tipId: Long? = null)
+data class Wish(val id: Long, val details: WishDetails, /** When a friend came up with it. */ val tipId: Long? = null, /** Wanted most of all. */ val isFavourite: Boolean = false, val facts: Facts = Facts()) {
+    /** What BoardGameGeek says about it. */
+    data class Facts(val players: IntRange? = null, val complexity: BigDecimal? = null, val mechanics: List<String> = emptyList())
+}
 
 data class WishDetails(
     val name: String,
@@ -31,6 +36,8 @@ data class WishDetails(
     val campaign: CampaignAddress? = null,
     /** Only needed when the site of the campaign does not tell. */
     val campaignEnds: LocalDate? = null,
+    /** About, in whole euros. */
+    val price: Int? = null,
 )
 
 enum class CampaignSite(val title: String, val address: String) {
@@ -66,6 +73,7 @@ data class WishForm(
     val expected: String = "",
     val shops: String = "",
     val note: String = "",
+    val price: String = "",
     /** Only from the popup, that asks for what one kind of wish needs. */
     val kind: String = "",
 ) {
@@ -86,6 +94,7 @@ enum class WishProblem(val field: String) {
     EXPECTED_TOO_LONG("expected"),
     SHOP_INVALID("shops"),
     NOTE_TOO_LONG("note"),
+    PRICE_INVALID("price"),
 }
 
 /** Instead of a name, people can paste the address on BoardGameGeek. Without a name, a wish takes that of its campaign. */
@@ -99,8 +108,9 @@ fun WishForm.toDetails(campaignName: String?): EitherNel<WishProblem, WishDetail
         { optional(expected.cleanLine(), WishProblem.EXPECTED_TOO_LONG) { text -> text.takeIf { it.length <= 50 } } },
         { shops.lines().filter { it.isNotBlank() }.mapNotNull { optional(it, WishProblem.SHOP_INVALID, ::webAddressFrom) } },
         { optional(note.cleanText(), WishProblem.NOTE_TOO_LONG) { text -> text.takeIf { it.length <= 1000 } } },
-    ) { name, campaign, campaignEnds, bggId, expected, shops, note ->
-        WishDetails(name, bggId, base, stage, expected, note, shops, campaign, campaignEnds.takeIf { campaign != null })
+        { optional(price, WishProblem.PRICE_INVALID, ::eurosFrom) },
+    ) { name, campaign, campaignEnds, bggId, expected, shops, note, price ->
+        WishDetails(name, bggId, base, stage, expected, note, shops, campaign, campaignEnds.takeIf { campaign != null }, price)
     }
 }
 
@@ -109,6 +119,10 @@ private fun Raise<WishProblem>.nameFrom(name: String): String {
     ensure(name.length <= 150) { WishProblem.NAME_TOO_LONG }
     return name
 }
+
+/** "€ 44,95" is 45. */
+private fun eurosFrom(typed: String): Int? =
+    typed.replace("€", "").trim().replace(',', '.').toBigDecimalOrNull()?.setScale(0, RoundingMode.HALF_UP)?.takeIf { it in BigDecimal(1)..BigDecimal(5000) }?.toInt()
 
 private fun webAddressFrom(typed: String): String? {
     val text = typed.trim().replace(" ", "%20").replace("|", "%7C")

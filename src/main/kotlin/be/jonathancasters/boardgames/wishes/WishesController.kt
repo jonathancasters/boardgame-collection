@@ -22,15 +22,12 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.util.UriComponentsBuilder
 
 private val home = ZoneId.of("Europe/Brussels")
 
 @Controller
 @RequestMapping("/wishes")
 class WishesController(private val wishes: Wishes, private val campaigns: Campaigns, private val games: Games, private val tips: Tips, private val clock: Clock) {
-    data class Shop(val name: String, val address: String)
-
     /** The last two are only there while the campaign runs. */
     data class CampaignView(
         val link: String,
@@ -54,6 +51,8 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         val bgg: String,
         val comparison: String,
         val shops: List<Shop>,
+        val price: Int?,
+        val isFavourite: Boolean,
         val campaign: CampaignView?,
         val tip: Tip?,
     )
@@ -99,6 +98,12 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         return goTo("/wishes#wish-$id")
     }
 
+    @PostMapping("/{id}/favourite")
+    fun favour(@PathVariable id: Long, @RequestParam favourite: Boolean): Any {
+        wishes.favour(existing(id).id, favourite)
+        return goTo("/wishes#wish-$id")
+    }
+
     @PostMapping("/{id}/delete")
     fun delete(@PathVariable id: Long): Any {
         wishes.remove(existing(id).id)
@@ -138,6 +143,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
         expected = details.expected.orEmpty(),
         shops = details.shops.joinToString("\n"),
         note = details.note.orEmpty(),
+        price = details.price?.toString().orEmpty(),
     )
 
     private fun view(wish: Wish, base: Game?, known: Map<CampaignAddress, Campaign>, tip: Tip?) = with(wish.details) {
@@ -149,9 +155,11 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             expected = expected,
             note = note,
             isOnBgg = bggId != null,
-            bgg = bggId?.let { bggAddress(it, base != null) } ?: bggSearchFor(name),
-            comparison = searchAddress("https://bordspelprijzen.nl/item/search", "search", name),
-            shops = shops.map { Shop(shopName(it), it) },
+            bgg = bggLink(this),
+            comparison = priceComparison(name),
+            shops = shopsOf(this),
+            price = price,
+            isFavourite = wish.isFavourite,
             campaign = campaign?.let { view(it, known[it], campaignEnds) },
             tip = tip,
         )
@@ -172,11 +180,6 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             daysLeft = runsUntil?.let { ChronoUnit.DAYS.between(LocalDate.now(clock.withZone(home)), ends) },
         )
     }
-
-    private fun bggSearchFor(name: String) = searchAddress("https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame", "q", name)
-
-    private fun searchAddress(page: String, field: String, name: String): String =
-        UriComponentsBuilder.fromUriString(page).queryParam(field, "{name}").encode().buildAndExpand(name).toUriString()
 
     /** A game that was sold in the meantime stays the base of its wish. */
     private fun baseGamesFor(wish: Wish?): List<Game> =
