@@ -51,7 +51,7 @@ class StopwatchTest : AppTest() {
 
         assertEquals("/stopwatch", me.post(addressIn(see("/nights/$night"))).redirectedUrl)
         pass(72)
-        listOf("/", "/nights/$night", "/stopwatch").forEach { assertContains(see(it), ">1:12</b>") }
+        listOf("/", "/nights/$night", "/stopwatch").forEach { assertContains(see(it), "1h12</b>") }
         assertFalse("Start the stopwatch" in see("/nights/$night"))
         listOf("/", "/nights/$night").forEach { assertFalse("stopwatch" in browserOf(anna).get(it).contentAsString, it) }
 
@@ -62,8 +62,11 @@ class StopwatchTest : AppTest() {
         assertEquals(setOf(owner.id, anna.id), Regex("<input name=\"players\"[^>]*>").findAll(page).filter { "checked" in it.value }.map { Regex("value=\"(\\d+)").find(it.value)!!.groupValues[1].toLong() }.toSet())
         assertContains(page, "value=\"$day\"")
 
+        me.post("/games/$heat/plays", "date" to "$day")
+        assertContains(see("/games/$heat"), "1h12</b>", message = "another play keeps the time")
+        assertEquals(422, me.post("/games/$heat/plays", "date" to "$day", "minutes" to "0").status)
         me.post("/games/$heat/plays", "date" to "$day", "players" to "${anna.id}", "minutes" to "70")
-        assertEquals(70, plays.of(heat).single().details.minutes)
+        assertEquals(70, plays.of(heat).first().details.minutes)
         assertNull(stopwatch.now())
     }
 
@@ -77,15 +80,10 @@ class StopwatchTest : AppTest() {
         pass(30)
         me.post("/stopwatch/stop")
         pass(10)
-        assertContains(see("/stopwatch"), ">0:30</b>")
+        assertContains(see("/stopwatch"), "30 min</b>")
         me.post("/stopwatch/continue")
-        assertContains(see("/stopwatch"), ">0:40</b>")
+        assertContains(see("/stopwatch"), "40 min</b>")
 
-        me.post("/games/$heat/plays", "date" to "$today")
-        assertEquals(heat, stopwatch.now()!!.gameId, "another play does not stop it")
-        me.post("/stopwatch/stop")
-        me.post("/stopwatch?game=$root")
-        assertEquals(root, stopwatch.now()!!.gameId)
         me.post("/stopwatch/clear")
         assertEquals("/", me.get("/stopwatch").redirectedUrl)
         assertEquals("/", me.post("/stopwatch/stop").redirectedUrl)
@@ -114,5 +112,19 @@ class StopwatchTest : AppTest() {
         assertContains(see("/nights/${night(anna.id, bram.id)}"), "21:30")
         assertContains(see("/nights/${night(anna.id)}"), "21:15")
         assertContains(browserOf(anna).get("/games/$heat").contentAsString, "75 min with 3")
+    }
+
+    @Test
+    fun `a game that ends after midnight belongs to the evening before`() {
+        val heat = game("Heat")
+        val night = nights.plan(NightDetails(today, null, null, null, setOf(anna.id))).also { nights.propose(nights.find(it)!!, heat) }
+        val day = today
+        clock.forward(Duration.between(clock.instant(), day.plusDays(1).atStartOfDay(ZoneId.of("Europe/Brussels"))) - Duration.ofMinutes(20))
+        me.post(addressIn(see("/nights/$night")))
+        pass(50)
+        assertContains(me.post("/stopwatch/stop").redirectedUrl!!, "date=$day&minutes=50")
+        me.post("/plays/new", "game" to "heat", "date" to "$day", "minutes" to "50")
+        assertNull(stopwatch.now())
+        assertContains(see("/nights/$night"), "/stopwatch?game=$heat")
     }
 }

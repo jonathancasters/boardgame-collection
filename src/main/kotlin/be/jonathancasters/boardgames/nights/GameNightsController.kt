@@ -7,6 +7,7 @@ import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.rangeText
 import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Friend
@@ -57,7 +58,7 @@ class GameNightsController(
     data class GuestView(val id: Long, val name: String, val initials: Initials, val answer: Answer?, val canSignIn: Boolean)
 
     /** Friends see how many votes a game has, and the owner also whose. */
-    data class Choice(val game: GameView, val votes: Int, val voters: List<String>, val isMine: Boolean, val isChosen: Boolean, val expansion: String?, val playAddress: String, val timeAddress: String)
+    data class Choice(val game: GameView, val votes: Int, val voters: List<String>, val isMine: Boolean, val isChosen: Boolean, val expansion: String?, val playAddress: String, val timeAddress: String, val minutes: String?)
 
     data class Offer(val id: Long, val name: String, val expansion: String?)
 
@@ -156,6 +157,8 @@ class GameNightsController(
         val names = clearNames(night.guests.map { it.friend } + people.owner())
         val players = night.guests.filter { it.answer == Answer.YES }.map { it.friend.id } + people.owner().id
         val links = invites.all()
+        val playtimes = Playtimes(plays.all())
+        fun minutesOf(game: Game) = playtimes.of(game.id, night.expected.size + 1) ?: game.details.playtime
         model.addAttribute("night", night)
         model.addAttribute("isOver", isOver(night))
         model.addAttribute("canVote", !isOver(night) && night.answerOf(me) != Answer.NO)
@@ -163,7 +166,7 @@ class GameNightsController(
         if (me is Owner) {
             model.addAttribute("timed", stopwatch.view(games))
             // A long evening ends after midnight
-            model.addAttribute("canTime", night.date in calendar.today().minusDays(1)..calendar.today() && !stopwatch.isRunning())
+            model.addAttribute("canTime", night.date in maxOf(calendar.today().minusDays(1), calendar.start)..calendar.today() && stopwatch.now() == null)
         }
         model.addAttribute("myAnswer", night.answerOf(me))
         model.addAttribute("ownerName", people.owner().firstName)
@@ -180,12 +183,12 @@ class GameNightsController(
                 expansion = needed?.name,
                 playAddress = UriComponentsBuilder.fromPath("/games/${game.id}/plays/new").queryParam("date", night.date).with(players, needed),
                 timeAddress = UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed),
+                minutes = minutesOf(game)?.let(::rangeText),
             )
         })
         val chosen = listed.filter { it.id in night.chosen }
         val counted = chosen.ifEmpty { listed }
-        val playtimes = Playtimes(plays.all())
-        val lasting = counted.associateWith { playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
+        val lasting = counted.associateWith(::minutesOf)
         val length = EveningLength.of(lasting.values.toList())
         model.addAttribute("hasChosen", chosen.isNotEmpty())
         model.addAttribute("length", length)

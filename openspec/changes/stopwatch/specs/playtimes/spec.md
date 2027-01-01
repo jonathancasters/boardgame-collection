@@ -14,7 +14,7 @@ The system SHALL let the owner start a stopwatch for a game from a game night of
 - **THEN** the form for a play of Heat opens, with 72 minutes, the day it started, the owner and Anna
 
 #### Scenario: Saved
-- **WHEN** the owner saves that play
+- **WHEN** the owner saves that play with its time
 - **THEN** the stopwatch is free for the next game
 
 #### Scenario: Stopped too early
@@ -30,7 +30,7 @@ The system SHALL let the owner start a stopwatch for a game from a game night of
 - **THEN** no play is saved
 
 ### Requirement: Know how long a game takes with this group
-The system SHALL show on the page of a game how long it takes on average for each number of players that was measured. The first play of a game does not count, because the group is learning it then. A time can also be typed with a play.
+The system SHALL show on the page of a game how long it takes on average for each number of players that was measured. The first play of a game does not count, because the group is learning it then. A play without players does not count either, and neither does one from which a friend was removed completely. A time can also be typed with a play.
 
 #### Scenario: First play
 - **WHEN** the first play of Heat with 3 took 120 minutes, and the next two 70 and 80

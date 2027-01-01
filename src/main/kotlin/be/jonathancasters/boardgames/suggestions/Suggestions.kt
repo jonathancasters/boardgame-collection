@@ -35,6 +35,7 @@ data class Idea(
     /** Has the game at home now, and can bring it. */
     val broughtBy: Person?,
     val wantedBy: List<Person>,
+    val minutes: IntRange?,
     val points: Double,
 ) {
     /** The owner knows most of his own games, and can explain this one to the others. */
@@ -102,11 +103,13 @@ class Suggestions(
         val players = (listOf(game) + expansions[game.id].orEmpty()).mapNotNull { it.details.players }
         val answers = listOfNotNull(
             if (players.any { table.size in it }) true else if (game.details.players == null) null else false,
-            table.minutes.let { most -> if (most == null) true else (playtimes.of(game.id, table.size) ?: game.details.playtime)?.let { it.last <= most } },
+            table.minutes.let { most -> if (most == null) true else minutesOf(game)?.let { it.last <= most } },
             table.hardest.let { hardest -> if (hardest == null) true else game.level?.let { it <= hardest } },
         )
         return if (false in answers) Suits.NO else if (answers.size < 3) Suits.UNKNOWN else Suits.YES
     }
+
+    private fun minutesOf(game: Game): IntRange? = playtimes.of(game.id, table.size) ?: game.details.playtime
 
     private fun broughtBy(game: Game): Person? = loanPerGame[game.id]?.let { loan -> table.people.find(loan::isTo) }
 
@@ -127,6 +130,7 @@ class Suggestions(
             lastPlayed = table.people.mapNotNull { lastPlay(it, game) }.maxOrNull(),
             broughtBy = broughtBy(game),
             wantedBy = wantedBy,
+            minutes = minutesOf(game),
             points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown + POINTS_FOR_INTEREST * wantedBy.size / table.people.size.toDouble(),
         )
     }

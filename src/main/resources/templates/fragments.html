@@ -114,7 +114,7 @@
     <svg aria-hidden="true"><use th:href="@{/img/icons.svg#hourglass}"/></svg>
     <span><strong th:text="${timed.game.name}">Heat</strong> <span class="quiet" th:if="${timed.running}" th:text="#{stopwatch.running}">Being played for</span><span class="quiet" th:unless="${timed.running}" th:text="#{stopwatch.stopped}">Took</span> <th:block th:insert="~{::elapsed(${timed})}"></th:block></span>
 </a>
-<b th:attrappend="data-elapsed=${timed.running} ? ${timed.seconds}" th:fragment="elapsed(timed)" th:text="|${timed.seconds / 3600}:${#numbers.formatInteger(timed.seconds % 3600 / 60, 2)}|">0:42</b>
+<b th:data-elapsed="${timed.running} ? ${timed.seconds}" th:data-hour="#{night.hour}" th:data-minutes="#{game.minutes('#')}" th:fragment="elapsed(timed)"><th:block th:replace="~{night :: minutes(${timed.minutes})}"></th:block></b>
 
 <!-- A game night in one line, with what this person still has to do -->
 <th:block th:fragment="night(night)" th:with="answer=${night.answerOf(me)}">

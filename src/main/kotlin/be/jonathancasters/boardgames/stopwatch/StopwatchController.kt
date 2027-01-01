@@ -54,4 +54,6 @@ class StopwatchController(private val stopwatch: Stopwatch, private val games: G
     }
 }
 
-data class TimedGame(val game: Game, val seconds: Long, val isRunning: Boolean)
+data class TimedGame(val game: Game, val seconds: Long, val isRunning: Boolean) {
+    val minutes = (seconds / 60).coerceAtLeast(1)
+}

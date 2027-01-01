@@ -23,17 +23,10 @@ class Stopwatch(private val db: JdbcClient, private val clock: Clock, private va
 
     fun now(): Timing? = db.sql("select * from stopwatch").query { row, _ -> timingFrom(row) }.list().firstOrNull()
 
-    fun isRunning() = now()?.let { it.endedAt == null } == true
-
-    /** Does nothing while another game is running. */
+    /** Does nothing while there is another game on it, or one whose play is not saved yet. */
     fun start(gameId: Long, playerIds: Set<Long>, expansionIds: Set<Long>) {
-        db.sql(
-            """
-            insert into stopwatch (game_id, player_ids, expansion_ids, started_at) values (:game, :players, :expansions, :now)
-            on conflict (is_only) do update set game_id = excluded.game_id, player_ids = excluded.player_ids, expansion_ids = excluded.expansion_ids,
-                started_at = excluded.started_at, ended_at = null where stopwatch.ended_at is not null
-            """,
-        ).param("game", gameId).param("players", playerIds.toTypedArray()).param("expansions", expansionIds.toTypedArray())
+        db.sql("insert into stopwatch (game_id, player_ids, expansion_ids, started_at) values (:game, :players, :expansions, :now) on conflict do nothing")
+            .param("game", gameId).param("players", playerIds.toTypedArray()).param("expansions", expansionIds.toTypedArray())
             .param("now", clock.instant().toDb()).update()
     }
 
@@ -46,9 +39,10 @@ class Stopwatch(private val db: JdbcClient, private val clock: Clock, private va
         db.sql("update stopwatch set ended_at = null").update()
     }
 
-    /** Once the play is saved. */
-    fun clearAfter(gameId: Long) {
-        db.sql("delete from stopwatch where game_id = :game and ended_at is not null").param("game", gameId).update()
+    /** A play without a time is another one, unless the stopwatch had no time to give. */
+    fun clearAfter(gameId: Long, play: PlayDetails) {
+        val timing = now()?.takeIf { it.gameId == gameId && it.endedAt != null } ?: return
+        if (play.minutes != null || timing.minutes(clock.instant()) == null) clear()
     }
 
     fun clear() {

@@ -45,7 +45,9 @@ class PlaysController(
 
     @PostMapping("/plays/new")
     fun addQuickly(form: PlayForm, @RequestParam photo: MultipartFile?, @ModelAttribute("me") me: Owner, model: Model, response: HttpServletResponse): Any =
-        save(form, photo, null, null, model, response) { playedGames.log(form.game, it, me).bind() }
+        save(form, photo, null, null, model, response) { details ->
+            playedGames.log(form.game, details, me).bind().also { (game) -> stopwatch.clearAfter(game.id, details) }
+        }
 
     @GetMapping("/games/{id}/plays/new")
     fun newPlay(
@@ -61,7 +63,7 @@ class PlaysController(
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {
         val game = baseGame(id)
-        return save(form, photo, game, null, model, response) { details -> game to plays.add(id, details).also { stopwatch.clearAfter(id) } }
+        return save(form, photo, game, null, model, response) { details -> game to plays.add(id, details).also { stopwatch.clearAfter(id, details) } }
     }
 
     @GetMapping("/plays/{id}")

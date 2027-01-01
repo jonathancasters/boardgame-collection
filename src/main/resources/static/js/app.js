@@ -221,5 +221,6 @@ const opened = Date.now();
 const running = document.querySelectorAll("[data-elapsed]");
 if (running.length) setInterval(() => running.forEach((time) => {
     const minutes = Math.floor((Number(time.dataset.elapsed) + (Date.now() - opened) / 1000) / 60);
-    time.textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+    const { hour, minutes: words } = time.dataset;
+    time.textContent = minutes < 60 ? words.replace("#", Math.max(1, minutes)) : `${Math.floor(minutes / 60)}${hour}${minutes % 60 || ""}`;
 }), 5000);

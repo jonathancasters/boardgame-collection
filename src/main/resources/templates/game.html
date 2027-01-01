@@ -3,6 +3,7 @@
 <body>
 <main class="game">
     <p><a href="/" th:text="#{game.back}">All games</a></p>
+    <th:block th:replace="~{fragments :: timed(${timed})}"></th:block>
     <div class="cover">
         <span aria-hidden="true" class="box" th:classappend="${game.cover != null} ? 'printed' : ${game.colour}"><th:block th:replace="~{fragments :: lid(${game}, '')}"></th:block></span>
         <div>
@@ -11,7 +12,7 @@
             <dl class="facts">
                 <div th:if="${game.fewestPlayers}"><dt th:text="#{game.players}">Players</dt><dd th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</dd></div>
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
-                <div th:unless="${averages.isEmpty()}"><dt th:text="#{game.with-us}">With us</dt><dd><th:block th:each="average, number : ${averages}"><th:block th:unless="${number.first}">, </th:block><span class="whole" th:text="#{game.with-us.minutes(${average.value}, ${average.key})}">72 min with 4</span></th:block></dd></div>
+                <div th:unless="${averages.isEmpty()}"><dt th:text="#{game.with-us}">With us</dt><dd><th:block th:each="average, number : ${averages}"><th:block th:unless="${number.first}">, </th:block><span th:text="#{game.with-us.minutes(${average.value}, ${average.key})}">72 min with 4</span></th:block></dd></div>
                 <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-level(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 · Easy</dd></div>
             </dl>
         </div>

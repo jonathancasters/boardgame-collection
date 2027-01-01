@@ -357,6 +357,7 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .wants > * { margin: 0; }
 .wants p { font-weight: 600; }
 
+.stopwatch .quiet:first-letter { text-transform: uppercase; }
 .stopwatch .time { margin-bottom: 1rem; font: 600 4rem/1 Fraunces, Georgia, serif; font-variant-numeric: tabular-nums; }
 
 /* Game nights */

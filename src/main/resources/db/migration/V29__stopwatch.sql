@@ -10,4 +10,3 @@ create table stopwatch (
     started_at    timestamptz not null,
     ended_at      timestamptz
 );
-create index stopwatch_game on stopwatch (game_id);
