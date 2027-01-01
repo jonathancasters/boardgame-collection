@@ -25,7 +25,39 @@
                 <li th:each="suggestion : ${mine.suggestions}"><a th:href="@{/games/{id}(id=${suggestion.game.id})}" th:text="${suggestion.game.name}">Root</a> <span class="quiet" th:text="#{mine.suggestions.from(${names.get(suggestion.from.id)}, ${suggestion.score})}">Bram gave it a 9</span></li>
             </ul>
         </th:block>
+        <th:block th:unless="${mine.untried.isEmpty()}">
+            <h3 th:text="#{mine.untried}">Not tried yet</h3>
+            <p class="quiet" th:text="#{mine.untried.text(${mechanicNames.get(mine.mechanic?.of)})}">More of your favourite kind: Dice.</p>
+            <ul class="waiting"><li th:each="game : ${mine.untried}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Root</a></li></ul>
+        </th:block>
     </section>
+
+    <div class="personal">
+    <section class="tile" th:if="${year}">
+        <h2 th:text="#{year.title(${'' + year.year})}">Your 2027</h2>
+        <dl class="numbers">
+            <div><dd th:text="${year.timesPlayed}">14</dd><dt th:text="${year.timesPlayed == 1} ? #{year.played.one} : #{year.played}">times at the table</dt></div>
+            <div><dd th:text="${year.differentGames}">9</dd><dt th:text="${year.differentGames == 1} ? #{year.games.one} : #{year.games}">different games</dt></div>
+            <div th:if="${year.newGames}"><dd th:text="${year.newGames}">5</dd><dt th:text="#{year.new}">new to you</dt></div>
+            <div th:if="${year.minutes > 0}"><dd><th:block th:replace="~{night :: minutes(${year.minutes})}"></th:block></dd><dt th:text="#{year.time}">of playing, as far as we timed it</dt></div>
+        </dl>
+        <p th:unless="${year.favourites.isEmpty()}"><th:block th:text="#{year.most}">Most often:</th:block> <th:block th:each="game, row : ${year.favourites}" th:if="${row.index < 3}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Azul</a><th:block th:unless="${row.last or row.index == 2}">, </th:block></th:block></p>
+    </section>
+
+    <section class="tile" th:unless="${mine.gems.isEmpty() and mine.moreThanBgg == null}">
+        <h2 th:text="#{mine.own.title}">What makes you different</h2>
+        <th:block th:unless="${mine.gems.isEmpty()}">
+            <h3 th:text="#{mine.gems}">Hidden gems</h3>
+            <p class="quiet" th:text="#{mine.gems.text}">You love them, and hardly anybody else gave them a score.</p>
+            <ul class="waiting"><li th:each="game : ${mine.gems}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Root</a></li></ul>
+        </th:block>
+        <th:block th:if="${mine.moreThanBgg != null}" th:with="gap=${numbers.one(T(java.lang.Math).abs(mine.moreThanBgg))}">
+            <h3 th:text="#{mine.bgg}">You and BoardGameGeek</h3>
+            <p th:text="${T(java.lang.Math).abs(mine.moreThanBgg) < 0.05} ? #{mine.bgg.same} : (${mine.moreThanBgg > 0} ? #{mine.bgg.more(${gap})} : #{mine.bgg.less(${gap})})">You give 0.8 points more.</p>
+            <ul class="waiting" th:unless="${mine.farthestFromBgg.isEmpty()}"><li th:each="game : ${mine.farthestFromBgg}"><a th:href="@{/games/{id}(id=${game.game.id})}" th:text="${game.game.name}">Root</a> <span class="quiet" th:text="#{mine.bgg.against(${game.mine}, ${numbers.one(game.theirs)})}">you 4, they 8.1</span></li></ul>
+        </th:block>
+    </section>
+    </div>
 
     <dl class="glance" th:if="${statistics}">
         <div><dd th:text="${statistics.gameCount}">24</dd><dt th:text="#{statistics.glance.games}">games on the shelf</dt></div>

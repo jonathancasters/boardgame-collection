@@ -22,6 +22,8 @@ data class BggGame(
     val cover: String?,
     /** How many people rated it, which tells how well-known it is. */
     val raters: Int,
+    /** The average of those people, out of 10. */
+    val score: BigDecimal?,
 )
 
 /** One line of a search. The name is the one that fits what was typed, which can be a translation. */
@@ -43,6 +45,7 @@ fun gamesIn(answer: ByteArray): List<BggGame> = itemsIn(answer).mapNotNull { ite
         mechanics = item.all("link").filter { it.getAttribute("type") == "boardgamemechanic" }.map { it.getAttribute("value").cleanLine() },
         cover = item.all("image").firstOrNull()?.textContent?.trim(),
         raters = item.numberOf("usersrated") ?: 0,
+        score = item.valueOf("average")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(10) },
     )
 }
 

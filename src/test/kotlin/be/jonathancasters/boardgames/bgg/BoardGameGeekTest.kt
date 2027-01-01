@@ -31,10 +31,10 @@ class BoardGameGeekTest {
     @Test
     fun `reads what is known, and leaves out what is not`() {
         FakeBgg.game(1, "Azul", mechanics = listOf("Open Drafting"), cover = "https://x/azul.jpg", raters = 7)
-        assertEquals(BggGame(1, "Azul", false, 2017, 2..4, 30..45, "1.77".toBigDecimal(), listOf("Open Drafting"), "https://x/azul.jpg", 7), bgg.find(1).getOrNull())
+        assertEquals(BggGame(1, "Azul", false, 2017, 2..4, 30..45, "1.77".toBigDecimal(), listOf("Open Drafting"), "https://x/azul.jpg", 7, "7.70".toBigDecimal()), bgg.find(1).getOrNull())
 
-        FakeBgg.game(2, "Prototype", year = 0, players = 0 to 0, playtime = 0 to 0, weight = "0", raters = 0, mechanics = emptyList())
-        assertEquals(BggGame(2, "Prototype", false, null, null, null, null, emptyList(), null, 0), bgg.find(2).getOrNull())
+        FakeBgg.game(2, "Prototype", year = 0, players = 0 to 0, playtime = 0 to 0, weight = "0", raters = 0, mechanics = emptyList(), score = "0")
+        assertEquals(BggGame(2, "Prototype", false, null, null, null, null, emptyList(), null, 0, null), bgg.find(2).getOrNull())
         assertNull(bgg.find(3).getOrNull())
     }
 
