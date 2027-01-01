@@ -231,6 +231,7 @@ button.link { min-height: 44px; margin: 0; padding: .5rem; background: none; box
 details { margin-top: 1rem; }
 summary { min-height: 44px; padding-block: .625rem; color: var(--main); font-weight: 600; cursor: pointer; }
 details form { display: inline-block; margin-right: .75rem; }
+details .rating { display: block; margin: 0; }
 
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.25rem; padding-block: .25rem 1rem; font-size: .9375rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }

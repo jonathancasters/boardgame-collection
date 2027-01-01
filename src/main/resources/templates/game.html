@@ -30,8 +30,12 @@
     <section class="tile" id="rating">
         <h2 th:text="#{rating.title}">What did you think?</h2>
         <p class="done" role="status" th:if="${#strings.equals(param.saved, game.id)}" th:text="#{rating.saved}">Saved!</p>
-        <form th:replace="~{fragments :: rating(${game})}"></form>
+        <th:block th:if="${game.myRating == null}"><form th:replace="~{fragments :: rating(${game})}"></form></th:block>
         <div th:replace="~{fragments :: scores(${game}, ${ownerName})}"></div>
+        <details th:if="${game.myRating != null}" th:open="${ratedGame == game.id}">
+            <summary th:text="#{rating.change}">Change my rating</summary>
+            <form th:replace="~{fragments :: rating(${game})}"></form>
+        </details>
     </section>
 
     <aside>
@@ -105,7 +109,7 @@
                     <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>
                     <div th:replace="~{fragments :: scores(${expansion}, ${ownerName})}"></div>
                     <details th:open="${ratedGame == expansion.id}">
-                        <summary th:text="${expansion.myRating == null} ? #{rating.expansion.add} : #{rating.expansion.change}">Rate it</summary>
+                        <summary th:text="${expansion.myRating == null} ? #{rating.expansion.add} : #{rating.change}">Rate it</summary>
                         <p class="quiet" th:text="#{rating.expansion.text}">How good is the game with this expansion?</p>
                         <form th:replace="~{fragments :: rating(${expansion})}"></form>
                     </details>

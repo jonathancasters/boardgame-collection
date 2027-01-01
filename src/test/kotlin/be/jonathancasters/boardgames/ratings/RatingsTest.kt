@@ -74,6 +74,27 @@ class RatingsTest : AppTest() {
     }
 
     @Test
+    @Covers("ratings / Not rated yet", "ratings / Rated before", "ratings / Mistake while changing")
+    fun `the form is only open when there is something to fill in`() {
+        val azul = game()
+        fun formIsIn(page: String) = page.substringAfter("id=\"rating\"").substringBefore("class=\"rating\"").let { before ->
+            if ("<details" in before) before.substringAfter("<details").substringBefore(">").trim() else "the page"
+        }
+        fun shown() = formIsIn(phone.get("/games/$azul").contentAsString)
+
+        ownerBrowser().rate(azul, 9)
+        assertEquals("the page", shown())
+        phone.rate(azul, 6)
+        assertEquals("", shown())
+        val mistake = phone.rate(azul, "", "Changed my mind").contentAsString
+        assertEquals("open=\"open\"", formIsIn(mistake))
+        assertContains(mistake, ">Changed my mind</textarea>")
+        assertEquals("", formIsIn(phone.rate(expansion(azul, "Crystal Mosaic"), "").contentAsString))
+        phone.post("/games/$azul/rating/remove")
+        assertEquals("the page", shown())
+    }
+
+    @Test
     @Covers("ratings / Someone else's rating")
     fun `people only change or remove their own rating`() {
         val azul = game()

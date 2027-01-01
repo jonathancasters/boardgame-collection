@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.3.2 (not out yet)
+
+**Changed**
+
+- Once you have rated a game, its page shows the scores. The form opens when you choose "Change my rating"
+
 ## 1.3.1 (1 January 2027)
 
 **Fixed**
