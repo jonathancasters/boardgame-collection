@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{privacy.title}, ~{::main})}">
+<body>
+<main>
+    <h1 th:text="#{privacy.title}">What do we keep?</h1>
+    <div class="tile"><th:block th:replace="~{fragments :: privacy}"></th:block></div>
+</main>
+</body>
+</html>
