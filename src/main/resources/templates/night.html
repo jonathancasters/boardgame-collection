@@ -101,7 +101,7 @@
 
 <!-- 2h15–3h30 -->
 <th:block th:fragment="length"><th:block th:insert="~{::minutes(${length.shortest})}"></th:block><th:block th:if="${length.longest != length.shortest}">–<th:block th:insert="~{::minutes(${length.longest})}"></th:block></th:block></th:block>
-<th:block th:fragment="minutes(number)" th:text="${number < 60} ? #{game.minutes(${number})} : ${number / 60} + #{night.hour} + (${number % 60 == 0} ? '' : ${number % 60})">2h15</th:block>
+<th:block th:fragment="minutes(number)" th:text="${number < 60} ? #{game.minutes(${number})} : ${number / 60} + #{night.hour} + (${number % 60 == 0} ? '' : ${#numbers.formatInteger(number % 60, 2)})">2h15</th:block>
 
 <th:block th:fragment="lasts">
     <svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#hourglass}"/></svg>

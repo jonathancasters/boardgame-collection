@@ -69,11 +69,15 @@ class StatisticsPageTest : AppTest() {
         listOf("Azul", "Root", "Coup").map { game(GameDetails(it, players = 2..4, complexity = "2.0".toBigDecimal())) }.forEach { game ->
             owner.post("/games/$game/rating", "score" to "9")
             phones.forEach { it.post("/games/$game/rating", "score" to "6", "felt" to "CHALLENGING") }
-            owner.post("/games/$game/plays", "date" to "2027-01-05", "players" to "${this.owner.id}")
+            owner.post("/games/$game/plays", "date" to "2027-01-05", "minutes" to "60", "players" to "${this.owner.id}")
         }
+        owner.post("/games/${games.all().first().id}/plays", "date" to "2027-01-05", "minutes" to "5")
+        game("Pandemic")
+        browserOf(friend("Daan")).post("/games/${game("Dixit")}/rating", "score" to "3")
+        phones.first().let { anna -> anna.post("/games/${game("Only Anna")}/rating", "score" to "10"); assertContains(anna.get("/statistics").contentAsString, "Your hidden gems") }
         friend("Cato")
         val page = owner.get("/statistics").contentAsString
-        listOf("Jonathan at the table", "somebody else rated too: Cato", "<svg class=\"map\"", "Team Azul", "Anna and the others", "0.0 points apart", "9 against 6.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust")
+        listOf("Jonathan at the table", "somebody else rated too: Cato", "<svg class=\"map\"", "Team Azul", "Anna and the others", "0.0 points apart", "9 against 6.0", "3.5 against 2.0", "Most played", "Most often at the table", "Gathering dust", "Your 2027", "3h05", "Not tried yet")
             .forEach { assertContains(page, it) }
     }
 }

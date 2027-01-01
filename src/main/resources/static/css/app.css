@@ -679,6 +679,9 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
 .spans line { stroke: var(--field-edge); stroke-width: 3; }
 .spans .axis { stroke: var(--edge); stroke-width: 1; }
 .spans b .quiet { font-weight: 600; }
+.personal .numbers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 0 0 1rem; }
+.personal .numbers dd { margin: 0; font: 600 1.875rem/1.2 Fraunces, Georgia, serif; }
+.personal .numbers dt { color: var(--quiet); font-size: .875rem; line-height: 1.3; }
 .amounts li { display: grid; grid-template-columns: minmax(0, 8.5rem) 1fr 2.25rem; align-items: center; gap: .75rem; padding-block: .3125rem; }
 .amounts li > span { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .amounts svg { width: 100%; height: 14px; }
@@ -737,7 +740,9 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .statistics { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem; align-items: start; }
     .statistics > * { grid-column: 1 / -1; margin: 0; }
     .statistics .mine { grid-column: span 4; }
-    .statistics .taste-map { grid-column: span 8; }
+    .statistics .beside { grid-column: span 8; display: grid; gap: 1.25rem; }
+    .statistics .personal { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; align-items: start; }
+    .statistics .beside .tile { margin: 0; }
     .taste-map:has(.map) { display: grid; grid-template-columns: 3fr 2fr; gap: .25rem 1.5rem; }
     .taste-map h2 { grid-column: 1 / -1; }
     .statistics .glance { order: -1; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }

@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.statistics
 
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.bgg.BggScores
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
@@ -33,6 +34,7 @@ class StatisticsController(
     private val interests: Interests,
     private val visits: VisitCounter,
     private val invites: Invites,
+    private val bggScores: BggScores,
 ) {
     @GetMapping("/statistics")
     fun show(@ModelAttribute("me") me: Person, model: Model, locale: Locale): String {
@@ -50,7 +52,8 @@ class StatisticsController(
             model.addAttribute("tastes", statistics.tasteMap?.places?.map { it.person }?.associateWith(statistics::comparedWith))
         }
         model.addAttribute("isMissing", statistics.tasteMap?.let { me in it.missing })
-        model.addAttribute("mine", statistics.of(me))
+        model.addAttribute("mine", statistics.of(me, bggScores.all()))
+        model.addAttribute("year", statistics.yearOf(me, calendar.start.year))
         val wanted = interests.perGame().filterValues { people -> people.any { it.id == me.id } }.keys
         model.addAttribute("wantsToPlay", allGames.filter { it.id in wanted && it.isInCollection }.sortedBy { it.name })
         model.addAttribute("map", statistics.tasteMap?.let { map -> MapDrawing(map) { names.getValue(it.id) } })

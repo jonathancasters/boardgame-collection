@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.11.0 (not out yet)
+
+**New**
+
+- More statistics for everyone: your year at the table with the hours you played, your hidden gems, how your scores differ from BoardGameGeek, and games of your favourite kind that you have not tried yet
+
 ## 1.10.0 (2 January 2027)
 
 **New**

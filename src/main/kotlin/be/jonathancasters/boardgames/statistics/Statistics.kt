@@ -109,7 +109,9 @@ class Statistics(
 
     fun comparedWith(person: Person): List<Compared> = compared(person, tasteMatches)
 
-    fun of(person: Person) = MyStatistics(person, games, plays, ratings, tasteMatches)
+    fun of(person: Person, bggScores: Map<Int, Double> = emptyMap()) = MyStatistics(person, games, plays, ratings, tasteMatches, bggScores)
+
+    fun yearOf(person: Person, firstYear: Int): MyYear? = MyYear.of(person, games, plays, today, firstYear)
 
     private fun <T> countPlays(who: (Play) -> List<T>): List<Count<T>> =
         plays.flatMap { play -> who(play).map { it to play.details.times } }
