@@ -19,6 +19,17 @@
         <h2 th:text="#{night.coming}">Are you coming?</h2>
         <button class="toggle" name="answer" th:aria-pressed="${answer == myAnswer}" th:each="answer : ${T(be.jonathancasters.boardgames.nights.Answer).values()}" th:text="#{night.answer.__${answer}__}" th:value="${answer}">Yes</button>
     </form>
+    <section class="tile" id="played" th:unless="${played.isEmpty()}">
+        <h2 th:text="#{night.played}">What we played</h2>
+        <ul class="plays">
+            <li th:each="game : ${played}"><div>
+                <strong><a th:href="${game.address}" th:if="${game.address}" th:text="${game.name}">Azul</a><th:block th:unless="${game.address}" th:text="${game.name}">Heat</th:block></strong>
+                <th:block th:if="${game.play.result != null and (game.wasThere or game.play.result.isTogether)}"><th:block th:replace="~{fragments :: result(${game.play})}"></th:block></th:block>
+                <p th:if="${game.play.result != null and !game.wasThere and !game.play.result.isTogether}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Winner:</span> <th:block th:replace="~{fragments :: won-by(${game.play.result.winners}, ${game.play.result.othersWon > 0})}">Anna</th:block></p>
+            </div></li>
+        </ul>
+    </section>
+
     <section class="tile" id="voting" th:unless="${choices.isEmpty()}">
         <h2 th:text="${isOver} ? #{night.proposed} : #{night.vote}">What do you want to play?</h2>
         <p class="quiet" th:if="${canVote}" th:text="#{night.vote.text}">Tap the arrow of what you want to play most.</p>
@@ -104,6 +115,11 @@
         <span class="label" th:if="${choice.game.loan}" th:text="${me.isOwner} ? #{suggestions.away(${choice.game.loan.borrower})} : (${choice.game.loan.isToMe} ? #{loan.with-me} : #{loan.away})">Lent out</span>
         <span class="label" th:if="${choice.expansion}" th:text="#{plays.with(${choice.expansion})}">With Pearlbrook</span>
         <p class="facts"><th:block th:insert="~{fragments :: facts(${choice.game}, false)}"></th:block> <span th:if="${choice.minutes}" th:text="#{suggestions.time(${choice.minutes})}">60 min</span></p>
+        <p class="quiet" th:unless="${choice.winners.isEmpty or isOver}" th:with="last=${choice.winners.last},most=${choice.winners.champions}">
+            <svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg>
+            <th:block th:if="${last}"><th:block th:text="#{night.of-you}">Of you,</th:block> <b><th:block th:replace="~{fragments :: won-by(${last.people}, false)}">Anna</th:block></b> <th:block th:text="#{night.won.last}">won last</th:block><th:block th:if="${most}"><th:block th:if="${most.people == last.people}" th:text="' ' + #{night.won.too}"> and most often</th:block><th:block th:unless="${most.people == last.people}">, <b><th:block th:replace="~{fragments :: won-by(${most.people}, false)}">Bram</th:block></b> <th:block th:text="#{night.won.most}">most often</th:block></th:block> <th:block th:text="'(' + #{winners.times(${most.times}, ${most.of})} + ')'">(2 of 3)</th:block></th:block></th:block>
+            <span th:if="${choice.winners.beaten}" th:text="#{winners.beaten} + ' ' + #{winners.times(${choice.winners.beaten.times}, ${choice.winners.beaten.of})}">Beaten 3 of 5</span>
+        </p>
         <p class="quiet" th:unless="${choice.voters.isEmpty()}" th:text="${#strings.listJoin(choice.voters, ', ')}">Anna, Bram</p>
         <p class="links">
             <a th:attr="aria-label=#{night.look.of(${choice.game.name})}" th:href="@{/games/{id}(id=${choice.game.id})}" th:text="#{night.look}" th:unless="${choice.broughtBy}">Look at it</a>

@@ -2,6 +2,13 @@ package be.jonathancasters.boardgames.plays
 
 import java.time.LocalDate
 
+/** What a group did before, as if nobody else was there. A play counts when at least two of them played. */
+fun List<Play>.among(group: Set<Long>): List<Play> = mapNotNull { play ->
+    val present = play.details.playerIds.intersect(group)
+    val result = play.result.let { if (it is Competed) Competed(it.standings.filterKeys(present::contains)) else it }
+    play.copy(details = play.details.copy(playerIds = present), result = result).takeIf { present.size >= 2 }
+}
+
 /** Who won, out of some plays of one game. Playing alone is no win over other people. */
 class Winners(plays: List<Play>, private val lowestWins: Boolean) {
     data class Won(val people: Set<Long>, val others: Boolean, val date: LocalDate)
@@ -16,7 +23,7 @@ class Winners(plays: List<Play>, private val lowestWins: Boolean) {
     private val newestFirst = plays.filter { it.result != null && it.tableSize > 1 }.sortedWith(compareByDescending<Play> { it.details.date }.thenByDescending { it.id })
     private val competed = newestFirst.mapNotNull { play -> (play.result as? Competed)?.let { play to it } }
 
-    val last: Won? = competed.firstOrNull()?.let { (play, result) -> Won(result.winners, result.othersWon > 0, play.details.date) }
+    val last: Won? = competed.firstOrNull { (_, result) -> result.winners.isNotEmpty() || result.othersWon > 0 }?.let { (play, result) -> Won(result.winners, result.othersWon > 0, play.details.date) }
 
     /** With less to go on, luck decides who this is. */
     val champions: Champions? = competed.takeIf { it.size >= 3 }?.flatMap { it.second.winners }?.groupingBy { it }?.eachCount().orEmpty().let { wins ->
