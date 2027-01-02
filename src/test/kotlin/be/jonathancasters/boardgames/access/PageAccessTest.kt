@@ -28,7 +28,7 @@ class PageAccessTest : AppTest() {
         "GET /translations/{id}", "POST /translations/{id}", "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
         "GET /games/{id}/plays/new", "POST /games/{id}/plays",
         "GET /plays/new", "POST /plays/new", "GET /journal", "GET /suggestions", "POST /journal/{id}/score",
-        "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete",
+        "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete", "GET /plays/{id}/result", "POST /plays/{id}/result",
         "GET /wishes", "GET /wishes/new", "POST /wishes", "GET /wishes/{id}", "POST /wishes/{id}", "POST /wishes/{id}/stage", "POST /wishes/{id}/favourite", "GET /statistics/collection", "GET /stopwatch", "POST /stopwatch", "POST /stopwatch/stop", "POST /stopwatch/continue", "POST /stopwatch/clear", "POST /wishes/{id}/delete",
         "GET /nights/new", "POST /nights", "GET /nights/{id}/edit", "POST /nights/{id}/edit", "POST /nights/{id}/delete", "POST /nights/{id}/games", "POST /nights/{id}/games/{game}/choose", "POST /nights/{id}/games/{game}/remove",
         "POST /tips/{id}/take", "POST /tips/{id}/dismiss",

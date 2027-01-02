@@ -103,7 +103,7 @@ class JournalTest : AppTest() {
         val azul = game("Azul")
         val address = log("azul", "players" to "${owner.id}")
         val play = plays.of(azul).single()
-        assertEquals("/games/$azul?logged=${play.id}#plays", address)
+        assertEquals("/plays/${play.id}/result?logged=true", address)
         assertEquals(setOf(owner.id), play.details.playerIds)
         assertContains(me.get("/games/$azul?logged=${play.id}").contentAsString, "Undo")
         assertContains(me.get("/plays/new").contentAsString, Regex("name=\"players\"[^>]*value=\"${owner.id}\"[^>]*checked|checked[^>]*name=\"players\"[^>]*value=\"${owner.id}\"|value=\"${owner.id}\"[^>]*checked"))

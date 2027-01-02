@@ -37,9 +37,10 @@ class PlaysTest : AppTest() {
         val question = browser.get("/games/$everdell").contentAsString.substringAfter("<dialog").substringBefore("</dialog>")
         listOf("Anna", "Pearlbrook", "value=\"2027-01-10\"").forEach { assertContains(question, it) }
 
-        val page = browser.get(log(everdell, "2027-01-10", "players" to "${anna.id}", "expansions" to "$pearlbrook").redirectedUrl!!).contentAsString
+        assertContains(browser.get(log(everdell, "2027-01-10", "players" to "${anna.id}", "expansions" to "$pearlbrook").redirectedUrl!!).contentAsString, "Undo")
         val play = plays.of(everdell).single()
         assertEquals(PlayDetails(today, 1, setOf(pearlbrook), setOf(anna.id)), play.details)
+        val page = browser.get("/games/$everdell?logged=${play.id}").contentAsString
         assertContains(page, "once, on 10 Jan 2027")
         assertContains(page, "Undo")
 

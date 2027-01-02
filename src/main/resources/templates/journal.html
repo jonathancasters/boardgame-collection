@@ -9,10 +9,7 @@
     <nav class="years" th:aria-label="#{journal.years}" th:if="${journal.years.size() > 1}">
         <a th:aria-current="${year == journal.year} ? 'page'" th:each="year : ${journal.years}" th:href="@{/journal(year=${year})}" th:text="${year}">2027</a>
     </nav>
-    <th:block th:each="entry : ${journal.entries}"><form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}" th:each="play : ${entry.plays}" th:if="${#strings.equals(param.logged, play.id)}">
-        <span th:text="#{plays.logged}">Logged.</span>
-        <button class="link" th:text="#{plays.logged.undo}">Undo</button>
-    </form></th:block>
+    <th:block th:each="entry : ${journal.entries}"><th:block th:each="play : ${entry.plays}"><th:block th:replace="~{fragments :: just-played(${entry.id}, ${entry.name}, ${entry.owned.name() == 'NEVER'}, ${play})}"></th:block></th:block></th:block>
 
     <section class="tile" th:if="${journal.entries.isEmpty()}">
         <h2 th:text="#{journal.empty.title}">Nothing played yet</h2>
@@ -43,10 +40,11 @@
                         <div>
                             <strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.details.times > 1}" th:text="${play.details.times} + '×'">2×</span>
                             <p class="quiet" th:if="${play.details.place}" th:text="#{plays.at(${play.details.place})}">At Bram’s</p>
-                            <p class="quiet" th:unless="${play.details.playerIds.isEmpty()}"><th:block th:each="player, row : ${play.details.playerIds}"><th:block th:text="${names.get(player)}">Anna</th:block><th:block th:unless="${row.last}">, </th:block></th:block></p>
+                            <th:block th:if="${play.result}"><th:block th:replace="~{fragments :: result(${play.result})}"></th:block></th:block>
+                            <p class="quiet" th:unless="${play.details.playerIds.isEmpty() or (play.result != null and !play.result.isTogether)}"><th:block th:each="player, row : ${play.details.playerIds}"><th:block th:text="${names.get(player)}">Anna</th:block><th:block th:unless="${row.last}">, </th:block></th:block></p>
                             <a th:href="${play.photoAddress}" th:if="${play.photoAddress}"><img class="table-photo" loading="lazy" th:alt="#{photos.alt(${entry.name}, ${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:src="${play.photoAddress}"></a>
                         </div>
-                        <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a>
+                        <div class="actions"><a th:href="@{/plays/{id}/result(id=${play.id})}" th:if="${play.details.canHaveResult and play.result == null}" th:text="#{result.add}">Who won?</a> <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a></div>
                     </li>
                 </ul>
             </details>

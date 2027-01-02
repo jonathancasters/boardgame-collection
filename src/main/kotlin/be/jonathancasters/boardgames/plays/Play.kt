@@ -24,13 +24,17 @@ data class PlayDetails(
 ) {
     init { require(times in TIMES) }
 
+    /** Of several plays in one, nobody knows which one was won. Without players, nobody can have won. */
+    val canHaveResult get() = times == 1 && playerIds.isNotEmpty()
+
     companion object {
         val TIMES = 1..20
         val MINUTES = 1..24 * 60
     }
 }
 
-data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null, val wasWithoutOwner: Boolean = false) {
+data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null, val wasWithoutOwner: Boolean = false, /** People who are not in the app. */ val others: Int = 0, val result: PlayResult? = null) {
+
     /** Changes with the photo, because phones keep pictures for a while. */
     val photoAddress get() = photoAddedAt?.let { "/plays/$id/photo?v=${it.toEpochMilli()}" }
 
@@ -40,7 +44,7 @@ data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val ph
 
 data class PlaySummary(val count: Int, val last: LocalDate)
 
-enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, MINUTES_INVALID, PHOTO_UNREADABLE }
+enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, TIMES_WITH_RESULT, MINUTES_INVALID, PHOTO_UNREADABLE }
 
 @Component
 class PlayCalendar(private val home: HomeCalendar, private val settings: AppSettings) {

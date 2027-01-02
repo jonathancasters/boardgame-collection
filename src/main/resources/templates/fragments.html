@@ -111,6 +111,29 @@
     </details>
 </th:block>
 
+<!-- What just happened to a play of the owner -->
+<th:block th:fragment="just-played(id, name, isOther, play)">
+    <form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${#strings.equals(param.logged, play.id)}">
+        <span th:text="#{plays.logged}">Logged.</span>
+        <button class="link" th:text="#{plays.logged.undo}">Undo</button>
+    </form>
+    <p class="done" role="status" th:if="${#strings.equals(param.finished, play.id)}" th:with="again=${isOther} ? @{/plays/new(game=${name},players=${play.details.playerIds},date=${play.details.date})} : @{/games/{id}/plays/new(id=${id},players=${play.details.playerIds},expansions=${play.details.expansionIds},date=${play.details.date})}">
+        <span th:text="#{result.saved}">Saved!</span> <a th:href="${again}" th:text="#{result.again}">Played it again?</a>
+    </p>
+</th:block>
+
+<!-- Who won, for who may see everyone that played -->
+<th:block th:fragment="result(result)">
+    <ol class="standings" th:if="${!result.isTogether}">
+        <li th:if="${result.othersWon > 0}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Won:</span> <span th:text="#{winners.other}">somebody else</span></li>
+        <li th:each="standing : ${result.inOrder}"><th:block th:if="${standing.value.place == 1}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Won:</span></th:block><span th:if="${standing.value.place != null and standing.value.place > 1}" th:text="${standing.value.place} + '.'">2.</span> <span th:text="${names.get(standing.key)}">Anna</span> <b th:if="${standing.value.points != null}" th:text="${standing.value.points}">72</b></li>
+    </ol>
+    <p th:if="${result.isTogether}"><span th:text="#{result.ended.__${result.ending}__}">Won together</span> <b th:if="${result.points != null}" th:text="${result.points}">21</b></p>
+</th:block>
+
+<!-- People who won. "You" is clearer than your own name. -->
+<th:block th:fragment="won-by(people, others)"><th:block th:each="person, number : ${people}"><th:block th:unless="${number.first}">, </th:block><th:block th:text="${person == me.id} ? #{winners.you} : ${names.get(person)}">Anna</th:block></th:block><th:block th:if="${others}"><th:block th:unless="${people.isEmpty()}">, </th:block><th:block th:text="#{winners.other}">somebody else</th:block></th:block></th:block>
+
 <!-- The game on the table, on the pages where the owner comes along that evening -->
 <a class="tile night-soon" href="/stopwatch" th:fragment="timed(timed)" th:if="${timed}">
     <svg aria-hidden="true"><use th:href="@{/img/icons.svg#hourglass}"/></svg>

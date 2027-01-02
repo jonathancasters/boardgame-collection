@@ -78,7 +78,7 @@ The system SHALL let the owner say that everyone won or lost together, with one 
 - **THEN** its page says that it was beaten 3 times out of 5
 
 ### Requirement: Show the winners of a game
-The system SHALL show on the page of a game who won last and when, who won most often, and the best score ever with its day, the number of players and the expansions. Everyone who can see the game sees this. Who won most often shows from three results on, when somebody won twice and at most two people share it. A best score only has a name when that person won that play. Of equal scores, the first one stays. Who did not win, with their places and scores, is only for the owner and for who played along. Nothing is shown when there is no result.
+The system SHALL show on the page of a game who won last and when, and who won most often. Everyone who can see the game sees this. Who won most often shows from three results on, when somebody won twice and at most two people share it. Nothing is shown when there is no result.
 
 #### Scenario: Who is the champion
 - **WHEN** Anna won Azul twice and Bram once, last, and Cato opens Azul
@@ -88,14 +88,20 @@ The system SHALL show on the page of a game who won last and when, who won most 
 - **WHEN** Azul has two results
 - **THEN** the page only says who won last
 
+#### Scenario: Removed friend
+- **WHEN** a friend who won is removed completely
+- **THEN** the play stays with as many people at the table, and somebody who is not in the app won it
+
+### Requirement: Show the best score
+The system SHALL show on the page of a game the best score ever with its day and the expansions. It only has a name when that person won that play. Of equal scores, the first one stays.
+
 #### Scenario: High score
 - **WHEN** the best score in Everdell was 98, by Lore who won, with Pearlbrook
 - **THEN** everyone sees that, with the day and the expansion
 
+### Requirement: Keep private who did not win
+The system SHALL show who did not win, and all places and scores of a play, only to the owner and to who played along.
+
 #### Scenario: Who came last
 - **WHEN** Cato did not play along, and Bram came last
 - **THEN** Cato does not see that Bram played, and Anna who was there sees all places and scores
-
-#### Scenario: Removed friend
-- **WHEN** a friend who won is removed completely
-- **THEN** the play stays with as many people at the table, and somebody who is not in the app won it

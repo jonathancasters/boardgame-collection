@@ -5,12 +5,14 @@ import be.jonathancasters.boardgames.loans.LoanForm
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.clearNames
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.PlayDetails
 import be.jonathancasters.boardgames.plays.PlayForm
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.plays.Playtimes
+import be.jonathancasters.boardgames.plays.Winners
 import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import org.springframework.stereotype.Component
 import org.springframework.ui.Model
@@ -27,7 +29,7 @@ class GamePage(
     private val interests: Interests,
     private val stopwatch: Stopwatch,
 ) {
-    data class PlayView(val id: Long, val date: LocalDate, val times: Int, val place: String?, val minutes: Int?, val expansions: List<String>, val players: List<String>)
+    data class PlayView(val play: Play, val expansions: List<String>, val players: List<String>)
 
     data class PhotoView(val address: String, val date: LocalDate)
 
@@ -43,11 +45,15 @@ class GamePage(
         model.addAttribute("photos", played.mapNotNull { play -> play.photoAddress?.let { PhotoView(it, play.details.date) } })
         model.addAttribute("joined", played.filter { it.includes(me) }.sumOf { it.details.times })
         model.addAttribute("averages", Playtimes(played).averages(game.id))
+        val everyone = plays.peopleByLastPlay()
+        model.addAttribute("names", clearNames(everyone))
+        model.addAttribute("winners", Winners(played, plays.lowestWins(game.id) == true))
+        model.addAttribute("expansionNames", expansions.filter { it.isVisibleTo(me) }.associate { it.id to it.name })
+        model.addAttribute("finishedWithMe", played.filter { me !is Owner && it.result != null && it.includes(me) })
         val interested = interests.perGame()[game.id].orEmpty()
         model.addAttribute("wantsToPlay", interested.any { it.id == me.id })
         if (me is Owner) {
             model.addAttribute("interested", interested.map { it.name })
-            val everyone = plays.peopleByLastPlay()
             model.addAttribute("plays", played.map { view(it, expansions, everyone) })
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
             model.addAttribute("canTime", game.isInCollection && calendar.hasStarted() && stopwatch.now() == null)
@@ -63,11 +69,7 @@ class GamePage(
     }
 
     private fun view(play: Play, expansions: List<Game>, everyone: List<Person>) = PlayView(
-        id = play.id,
-        date = play.details.date,
-        times = play.details.times,
-        place = play.details.place,
-        minutes = play.details.minutes,
+        play = play,
         expansions = expansions.filter { it.id in play.details.expansionIds }.map { it.name },
         players = everyone.filter { it.id in play.details.playerIds }.map { it.name },
     )

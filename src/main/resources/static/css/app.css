@@ -487,6 +487,24 @@ blockquote p { margin: 0; }
 .borrowed ul { margin: 0; padding: 0; list-style: none; }
 .borrowed a { display: inline-block; padding-block: .5rem; font-weight: 700; }
 form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: .5rem 0 1rem; }
+.ranking { margin: 0 0 .5rem; padding: 0; list-style: none; }
+.ranking li { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; padding-block: .5rem; border-top: 2px solid var(--edge); }
+.ranking li > :is(span:not(.picture), label:not(.chip)) { flex: 1; min-width: 0; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ranking .crown { margin: 0; }
+.ranking .crown > span { justify-content: center; width: 3.5rem; padding: 0; }
+.ranking .crown .icon { width: 1.5rem; height: 1.5rem; }
+.ranking input[type="number"] { flex: none; width: 4.5rem; margin: 0; text-align: center; }
+.ranking div.scored { display: flex; flex: 1 0 100%; align-items: center; gap: .5rem; padding-left: 2.625rem; }
+.ranking .scored label { margin: 0; color: var(--quiet); font-size: .9375rem; }
+.ranking .scored label + input:last-child { flex: 1; min-width: 0; max-width: 7rem; }
+form:not(:has(#with-scores:checked)) div.scored { display: none; }
+.winners { margin: 0; }
+.winners div { padding-block: .375rem; }
+.winners dt { color: var(--quiet); font-size: .9375rem; }
+.winners dd { margin: 0; }
+.standings { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
+.plays .standings li { display: block; padding: 0; border: 0; }
+.plays .actions { display: flex; flex-wrap: wrap; flex: none; justify-content: end; gap: 0 1rem; max-width: 45%; }
 .plays { margin: .75rem 0 0; padding: 0; list-style: none; }
 .plays li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .625rem; border-top: 2px solid var(--edge); }
 .plays p { margin: 0; }

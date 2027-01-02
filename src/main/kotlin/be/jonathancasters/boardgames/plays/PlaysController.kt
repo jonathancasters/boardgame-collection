@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.plays
 import arrow.core.getOrElse
 import arrow.core.raise.Raise
 import arrow.core.raise.either
+import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.people.Owner
@@ -14,7 +15,6 @@ import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import java.time.LocalDate
-import java.util.Optional
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.multipart.MultipartFile
-import org.springframework.web.util.UriComponentsBuilder
 
 @Controller
 class PlaysController(
@@ -92,6 +91,7 @@ class PlaysController(
         val play = plays.find(id) ?: notFound()
         val game = playedGames.find(play.gameId) ?: notFound()
         return save(form, photo, game, play, model, response) { details ->
+            ensure(play.result == null || details.times == 1) { PlayProblem.TIMES_WITH_RESULT }
             plays.change(play, game.playedBy(me, details))
             if (removePhoto) plays.removePhoto(id)
             game to id
@@ -111,7 +111,7 @@ class PlaysController(
         val play = plays.find(id) ?: notFound()
         val game = playedGames.find(play.gameId) ?: notFound()
         playedGames.delete(play)
-        return goTo(pageOf(game, play.details))
+        return goTo(game.addressOfPlays(play.details))
     }
 
     private fun save(
@@ -127,16 +127,10 @@ class PlaysController(
         val photo = file?.takeUnless { it.isEmpty }?.let { Photo.of(it.bytes).bind() }
         val (played, id) = save(details)
         if (photo != null) plays.addPhoto(id, photo)
-        goTo(pageOf(played, details, logged = id.takeIf { play == null }))
+        goTo(if (play == null && details.canHaveResult) "/plays/$id/result?logged=true" else played.addressOfPlays(details, logged = id.takeIf { play == null }))
     }.getOrElse { problem ->
         response.askForCorrection()
         showForm(form, game, play, problem, model)
-    }
-
-    private fun pageOf(game: PlayedGame, details: PlayDetails, logged: Long? = null): String {
-        val address = if (game.isOther) UriComponentsBuilder.fromPath("/journal").queryParam("year", details.date.year)
-        else UriComponentsBuilder.fromPath("/games/${game.id}").fragment("plays")
-        return address.queryParamIfPresent("logged", Optional.ofNullable(logged)).toUriString()
     }
 
     private fun showForm(form: PlayForm, game: PlayedGame?, play: Play?, problem: PlayProblem?, model: Model): String {
