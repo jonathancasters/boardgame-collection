@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.16.0 (not out yet)
+
+**New**
+
+- Bring a game of your own to a game night: put it on the list, and everyone can vote for it
+
 ## 1.15.0 (2 January 2027)
 
 **New**

@@ -155,6 +155,7 @@ class PeopleTest : AppTest() {
             it.post("/games/$azul/interest")
             it.post("/nights/$night/answer", "answer" to "YES")
             it.post("/nights/$night/games/$azul/vote", "up" to "true")
+            it.post("/nights/$night/brought", "name" to "Mine $number")
             it.post("/tips", "name" to "Heat")
             it.post("/gifts/wishes/${gifts[number]}")
         }
@@ -163,12 +164,14 @@ class PeopleTest : AppTest() {
 
         assertEquals(listOf(302, 200), phones.map { it.get("/").status })
         assertNull(people.find(anna.id))
+        assertEquals(listOf("Mine 1"), db.sql("select name from games where name like 'Mine%'").query(String::class.java).list())
         assertEquals(setOf(bram.id) to null, plays.find(play)!!.details.let { it.playerIds to it.minutes })
         // Also finds the tables that somebody adds later
-        val tables = db.sql("select conrelid::regclass::text from pg_constraint where confrelid = 'people'::regclass").query(String::class.java).list()
-        assertEquals(11, tables.size, "Does a friend leave all of $tables?")
-        (tables - "loans").forEach { table ->
-            assertEquals(1, db.sql("select count(*) from $table where person_id = :id").param("id", bram.id).query(Int::class.java).single(), table)
+        val tables = db.sql("select conrelid::regclass::text, attname from pg_constraint join pg_attribute on attrelid = conrelid and attnum = conkey[1] where confrelid = 'people'::regclass")
+            .query { row, _ -> row.getString(1) to row.getString(2) }.list().toMap()
+        assertEquals(12, tables.size, "Does a friend leave all of $tables?")
+        (tables - "loans").forEach { (table, column) ->
+            assertEquals(1, db.sql("select count(*) from $table where $column = :id").param("id", bram.id).query(Int::class.java).single(), table)
         }
     }
 

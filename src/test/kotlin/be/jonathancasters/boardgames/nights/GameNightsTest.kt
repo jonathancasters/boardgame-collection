@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.games.Status
 import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.KnownBorrower
@@ -28,6 +29,9 @@ import kotlin.test.assertTrue
 class GameNightsTest : AppTest() {
     @Autowired
     lateinit var nights: GameNights
+
+    @Autowired
+    lateinit var otherGames: OtherGames
 
     @Autowired
     lateinit var plays: Plays
@@ -358,5 +362,120 @@ class GameNightsTest : AppTest() {
         val chosen = Regex("<input[^>]*name=\"players\"[^>]*>").findAll(form).map { it.value }.filter { "checked" in it }.map { it.substringAfter("value=\"").substringBefore('"').toLong() }.toSet()
         assertEquals(setOf(owner.id, anna.id), chosen)
         assertContains(me.see("/nights"), "15 January 2027")
+    }
+
+    private fun Browser.bring(address: String, name: String) = post("$address/brought", "name" to name)
+
+    private fun broughtGame(name: String) = otherGames.all().single { it.name == name }.id
+
+    @Test
+    @Covers("game-nights / Bram brings Heat", "game-nights / Stays at home", "game-nights / Played his game")
+    fun `a guest brings a game of his own`() {
+        val address = plan()
+        val (annasPhone, bramsPhone) = browserOf(anna) to browserOf(bram)
+        nights.propose(night, game("Azul"))
+        repeat(2) { assertEquals("$address#voting", bramsPhone.bring(address, " Heat & Dust ").redirectedUrl) }
+        val heat = broughtGame("Heat & Dust")
+        annasPhone.vote(address, heat)
+        assertEquals(listOf("Heat &amp; Dust", "Azul"), namesOn(annasPhone.see(address)))
+        listOf(annasPhone to "Bram brings it", me to "Bram brings it", bramsPhone to "You bring it").forEach { (browser, text) -> assertContains(browser.see(address), text) }
+        assertFalse("Leave it at home" in annasPhone.see(address))
+        assertEquals(404, annasPhone.get("/games/$heat").status)
+
+        bramsPhone.answer(address, "NO")
+        assertEquals(listOf("Azul"), namesOn(annasPhone.see(address)))
+        assertFalse("Bring a game" in bramsPhone.see(address))
+        assertEquals(404, bramsPhone.bring(address, "Root").status)
+        bramsPhone.answer(address, "YES")
+        assertEquals(setOf(anna.id), night.votesFor(heat))
+
+        clock.forward(Duration.ofDays(5))
+        val link = Regex("href=\"(/plays/new\\?[^\"]*)\"").find(me.see(address))!!.groupValues[1].replace("&amp;", "&")
+        assertEquals("/plays/new?game=Heat%20%26%20Dust&date=2027-01-15&players=${bram.id}&players=${owner.id}", link)
+        assertContains(me.see(link), "value=\"Heat &amp; Dust\"")
+        me.post("/plays/new", "game" to "Heat & Dust", "date" to "2027-01-15")
+        me.post("$address/delete")
+        assertEquals(heat, plays.all().single().gameId, "still in the journal after the evening is gone")
+    }
+
+    @Test
+    @Covers("game-nights / Jonathan has it already", "game-nights / One is enough")
+    fun `says why a game cannot come along`() {
+        val address = plan()
+        val (annasPhone, bramsPhone) = browserOf(anna) to browserOf(bram)
+        game("Azul")
+        bramsPhone.bring(address, "Heat")
+        listOf("azul" to "Jonathan has that one already", "HEAT" to "Somebody else brings that one", "boardgamegeek.com/boardgame/5" to "Type the name", " " to "Fill in the name", "x".repeat(151) to "at most 150").forEach { (name, problem) ->
+            val response = annasPhone.bring(address, name)
+            assertEquals(422, response.status)
+            assertContains(response.contentAsString, problem)
+        }
+        nights.propose(night, games.all().single().id)
+        assertContains(annasPhone.bring(address, "Azul").contentAsString, "on the list already")
+        listOf("One", "Two", "https://boardgamegeek.com/boardgame/3/three").forEach { annasPhone.bring(address, it) }
+        assertContains(annasPhone.bring(address, "Four").contentAsString, "value=\"Four\"")
+        assertContains(annasPhone.see(address), "href=\"https://boardgamegeek.com/boardgame/3\"")
+        assertEquals(listOf(404, 404), listOf(me.bring(address, "Four"), browserOf(friend("Cato")).bring(address, "Four")).map { it.status })
+
+        bramsPhone.answer(address, "NO")
+        annasPhone.post("$address/brought/${broughtGame("One")}/remove")
+        annasPhone.post("$address/brought/${broughtGame("Heat")}/remove")
+        annasPhone.bring(address, "heat")
+        assertEquals(listOf("Two", "Three", "Heat"), otherGames.all().map { it.name }.sortedByDescending { it.first() })
+        assertTrue(night.isBroughtBy(anna, broughtGame("Heat")))
+
+        me.post("$address/edit", "date" to "2027-01-15", "guests" to "${bram.id}")
+        assertEquals(emptyList(), otherGames.all())
+        bramsPhone.answer(address, "YES")
+        bramsPhone.bring(address, "Heat")
+        me.post("$address/delete")
+        assertEquals(emptyList(), otherGames.all())
+    }
+
+    @Test
+    @Covers("game-nights / What Jonathan thinks of it")
+    fun `a game that a guest brings tells nothing about the owner`() {
+        val address = plan()
+        val (annasPhone, bramsPhone) = browserOf(anna) to browserOf(bram)
+        me.post("/plays/new", "game" to "Heat", "date" to "2027-01-10", "minutes" to "120")
+        me.post("/journal/${broughtGame("Heat")}/score", "year" to "2027", "score" to "3")
+        bramsPhone.bring(address, "Heat")
+        listOf(annasPhone, me).forEach { assertFalse(Regex("class=\"stars\"|Played 1|120|2h") in it.see(address)) }
+
+        games.setStatus(game(GameDetails("Azul", bggId = 12)), Status.SOLD, withExpansions = false)
+        assertEquals("$address#voting", bramsPhone.bring(address, "https://boardgamegeek.com/boardgame/12/azul").redirectedUrl)
+
+        game(GameDetails("Ra", bggId = 7))
+        bramsPhone.bring(address, "https://boardgamegeek.com/boardgame/99/ra")
+        clock.forward(Duration.ofDays(5))
+        val page = me.see(address)
+        assertContains(page, "/plays/new?game=https%3A%2F%2Fboardgamegeek.com%2Fboardgame%2F99&amp;")
+        assertFalse("/stopwatch?" in page)
+        clock.forward(Duration.ofDays(1))
+        assertFalse("id=\"bring\"" in bramsPhone.see(address))
+        assertEquals(404, bramsPhone.bring(address, "Late").status)
+    }
+
+    @Test
+    fun `games that guests bring take no place of the eight`() {
+        val address = plan()
+        browserOf(bram).bring(address, "Heat")
+        (1..7).forEach { nights.propose(night, game("Game $it")) }
+        assertFalse("The list is full" in me.see(address))
+    }
+
+    @Test
+    fun `a game that comes to the shelf keeps its place on the list`() {
+        val address = plan()
+        browserOf(bram).bring(address, "Heat")
+        browserOf(anna).vote(address, broughtGame("Heat"))
+        nights.choose(night, broughtGame("Heat"), chosen = true)
+        val heat = game("Heat")
+        assertEquals(mapOf(heat to setOf(anna.id)) to emptyMap(), night.votes to night.brought)
+        assertEquals(setOf(heat), night.chosen)
+
+        browserOf(bram).bring(address, "Heavy Rain")
+        games.add(GameDetails("Heavy Rain"), heat)
+        assertEquals(setOf(heat), night.votes.keys, "an expansion is not on the list")
     }
 }

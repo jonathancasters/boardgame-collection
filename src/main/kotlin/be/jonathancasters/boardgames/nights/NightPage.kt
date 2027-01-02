@@ -3,13 +3,17 @@ package be.jonathancasters.boardgames.nights
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.bgg.BggOpinions
+import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.OtherGames
+import be.jonathancasters.boardgames.games.isCalled
 import be.jonathancasters.boardgames.games.rangeText
 import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.loans.Loans
+import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Initials
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
@@ -32,6 +36,7 @@ import org.springframework.web.util.UriComponentsBuilder
 @Component
 class NightPage(
     private val games: Games,
+    private val otherGames: OtherGames,
     private val gameViews: GameViews,
     private val people: People,
     private val invites: Invites,
@@ -55,8 +60,11 @@ class NightPage(
         val isChosen: Boolean,
         val expansion: String?,
         val playAddress: String,
-        val timeAddress: String,
+        /** Null for a game that somebody brings, because the stopwatch is for games on the shelf. */
+        val timeAddress: String?,
         val minutes: String?,
+        val broughtBy: String?,
+        val isBroughtByMe: Boolean,
     )
 
     data class Offer(val id: Long, val name: String, val expansion: String?)
@@ -65,9 +73,10 @@ class NightPage(
         val views = gameViews.seenBy(me, locale)
         val shelf = games.all().filter { it.isInCollection }
         val onShelf = shelf.filter { it.isOnShelf }.associateBy { it.id }
-        val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull(onShelf::get)
+        val brought = otherGames.all().filter { it.id in night.brought }.associateBy { it.id }
+        val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull { onShelf[it] ?: brought[it]?.asGame() }
         val playtimes = Playtimes(plays.all())
-        val minutes = listed.associateWith { playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
+        val minutes = listed.associateWith { if (it.id in brought) null else playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
         val today = calendar.today()
         val isOver = night.isOver(today)
         val links = invites.all()
@@ -76,17 +85,18 @@ class NightPage(
         model.addAttribute("night", night)
         model.addAttribute("isOver", isOver)
         model.addAttribute("canVote", !isOver && night.answerOf(me) != Answer.NO)
+        model.addAttribute("canBring", !isOver && me is Friend && night.isComing(me))
         model.addAttribute("canLog", night.date in calendar.start..today)
         model.addAttribute("myAnswer", night.answerOf(me))
         model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
-        model.addAttribute("choices", listed.map { choice(night, it, me, owner, views.of(it), minutes[it], expansions = shelf.filter { other -> other.baseGameId == it.id }) })
+        model.addAttribute("choices", listed.map { choice(night, it, me, owner, brought[it.id]?.let(views::ofOther) ?: views.of(it), minutes[it], expansions = shelf.filter { other -> other.baseGameId == it.id }) })
         addLength(night, minutes, model)
         if (me is Owner) {
             model.addAttribute("timed", stopwatch.view(games))
             // A long evening ends after midnight
             model.addAttribute("canTime", night.date in maxOf(today.minusDays(1), calendar.start)..today && stopwatch.now() == null)
         }
-        if (me is Owner && !isOver) addPlanning(night, me, onShelf.values, hasRoom = listed.size < GameNight.MOST_GAMES, model)
+        if (me is Owner && !isOver) addPlanning(night, me, onShelf.values, hasRoom = listed.count { it.id in onShelf } < GameNight.MOST_GAMES, model)
         return "night"
     }
 
@@ -94,6 +104,7 @@ class NightPage(
         val voters = night.votesFor(game.id)
         val names = clearNames(night.guests.map { it.friend } + owner)
         val players = night.guests.filter { it.answer == Answer.YES }.map { it.friend.id } + owner.id
+        val broughtBy = night.brought[game.id]
         val needed = expansionFor(night.expected.size + 1, game, expansions)
         return Choice(
             game = view,
@@ -102,11 +113,18 @@ class NightPage(
             isMine = me.id in night.votes.getValue(game.id),
             isChosen = game.id in night.chosen,
             expansion = needed?.name,
-            playAddress = UriComponentsBuilder.fromPath("/games/${game.id}/plays/new").queryParam("date", night.date).with(players, needed),
-            timeAddress = UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed),
+            playAddress = (if (broughtBy == null) UriComponentsBuilder.fromPath("/games/${game.id}/plays/new") else UriComponentsBuilder.fromPath("/plays/new").queryParam("game", "{name}").encode().uriVariables(mapOf("name" to unmistakable(game))))
+                .queryParam("date", night.date).with(players, needed),
+            timeAddress = if (broughtBy == null) UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed) else null,
             minutes = minutes?.let(::rangeText),
+            broughtBy = broughtBy?.let { names[it.id] },
+            isBroughtByMe = night.isBroughtBy(me, game.id),
         )
     }
+
+    /** The name, unless the owner has another game with that name. */
+    private fun unmistakable(brought: Game): String =
+        brought.details.bggId?.takeIf { games.all().any { own -> own.isCalled(brought.name, null) } }?.let { bggAddress(it, isExpansion = false) } ?: brought.name
 
     /** Of what was chosen, or of the whole list while nothing is. */
     private fun addLength(night: GameNight, minutes: Map<Game, IntRange?>, model: Model) {

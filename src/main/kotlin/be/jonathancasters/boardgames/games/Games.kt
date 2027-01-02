@@ -83,6 +83,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
             "update plays set game_id = (select coalesce(base_game_id, id) from games where id = :id) where game_id = :elsewhere",
             "update ratings set game_id = :id where game_id = :elsewhere and person_id not in (select person_id from ratings where game_id = :id)",
             "delete from ratings where game_id = :elsewhere",
+            "insert into night_games (night_id, game_id, added_at, chosen) select night_id, :id, added_at, chosen from night_games where game_id = :elsewhere and exists (select from games where id = :id and not is_expansion) on conflict do nothing",
+            "insert into night_votes (night_id, game_id, person_id) select v.night_id, :id, v.person_id from night_votes v join night_games n on n.night_id = v.night_id and n.game_id = :id where v.game_id = :elsewhere on conflict do nothing",
             "delete from games where id = :elsewhere",
         ).forEach { db.sql(it).param("id", id).param("elsewhere", elsewhere).update() }
     }

@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.people
 
 import arrow.core.Either
 import arrow.core.raise.either
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.access.Invite
@@ -28,6 +29,7 @@ class PeopleController(
     private val invites: Invites,
     private val ratings: Ratings,
     private val settings: AppSettings,
+    private val otherGames: OtherGames,
 ) {
     data class PersonView(val id: Long, val name: String, val initials: Initials?, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
 
@@ -98,7 +100,10 @@ class PeopleController(
     @PostMapping("/{id}/forget")
     fun forget(@PathVariable id: Long, model: Model, response: HttpServletResponse): Any {
         val friend = friend(id)
-        if (people.forget(friend)) return goTo("/people?done=${Done.FORGOTTEN}")
+        if (people.forget(friend)) {
+            otherGames.forgetUnplayed()
+            return goTo("/people?done=${Done.FORGOTTEN}")
+        }
         response.askForCorrection()
         model.addAttribute("hasGames", true)
         return showPerson(friend, model)
