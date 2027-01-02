@@ -29,6 +29,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.17.0: `rules-and-language`
 - [x] Version 1.18.0: `bring-from-bgg`
 - [x] Version 1.19.0: `play-results`
+- [x] Version 1.20.0: `winners-on-game-nights`, `winner-statistics`, `expansion-pictures`
 
 ## To go online
 
