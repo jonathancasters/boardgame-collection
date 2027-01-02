@@ -113,19 +113,19 @@ class GameNightsTest : AppTest() {
         val address = plan(anna, bram, cato)
         val (azul, root, heat) = listOf(game("Azul"), game("Root"), game("Heat"))
         listOf(azul, root, heat).forEach { nights.propose(night, it) }
-        browserOf(anna).answer(address, "YES")
+        browserOf(bram).answer(address, "YES")
         fun faces(who: Browser) = Regex("title=\"([^\"]*)").findAll(who.see("/nights").substringAfter("class=\"faces\"")).map { it.groupValues[1] }.toList()
         fun overview(who: Browser) = textOf(who.see("/nights").substringAfter("class=\"list nights\"").substringBefore("</main>"))
         listOf("20:00", "Bij mij", "3 games on the list").forEach { assertContains(overview(me), it) }
-        assertEquals(listOf("Jonathan", "Anna Peeters: Yes", "Bram: No answer yet", "Cato: No answer yet"), faces(me))
+        assertEquals(listOf("Jonathan", "Bram: Yes", "Anna Peeters: No answer yet", "Cato: No answer yet"), faces(me))
 
-        browserOf(bram).answer(address, "MAYBE")
+        browserOf(anna).answer(address, "MAYBE")
         browserOf(cato).answer(address, "NO")
         browserOf(bram).bring(address, "Catan")
         listOf(azul, root, broughtGame("Catan")).forEach { nights.choose(night, it, true) }
-        assertEquals(listOf("Jonathan", "Anna Peeters: Yes", "Bram: Maybe"), faces(browserOf(anna)))
+        assertEquals(listOf("Jonathan", "Bram: Yes", "Anna Peeters: Maybe"), faces(browserOf(anna)))
         assertContains(overview(browserOf(anna)), "3 games chosen")
-        assertContains(overview(browserOf(anna)), "You are coming")
+        assertContains(overview(browserOf(anna)), "You may be coming")
 
         games.setStatus(azul, Status.SOLD, withExpansions = false)
         browserOf(bram).answer(address, "NO")
@@ -387,7 +387,7 @@ class GameNightsTest : AppTest() {
         assertContains(form, "value=\"2027-01-15\"")
         val chosen = Regex("<input[^>]*name=\"players\"[^>]*>").findAll(form).map { it.value }.filter { "checked" in it }.map { it.substringAfter("value=\"").substringBefore('"').toLong() }.toSet()
         assertEquals(setOf(owner.id, anna.id), chosen)
-        assertContains(me.see("/nights"), "15 January 2027")
+        assertContains(textOf(me.see("/nights")), Regex("15 January 2027 .*Bij mij .*1 game on the list"))
     }
 
     private fun Browser.bring(address: String, name: String) = post("$address/brought", "name" to name)
