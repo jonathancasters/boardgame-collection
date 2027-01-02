@@ -305,6 +305,7 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .names a > span:not(:first-child) { white-space: nowrap; text-align: right; }
 .names strong { color: var(--ink); overflow-wrap: anywhere; }
 .names a:hover strong { text-decoration: underline; }
+#results { scroll-margin-top: .75rem; }
 .views { display: flex; align-items: center; gap: .25rem; margin: 0 0 .75rem; }
 .views p { flex: 1; margin: 0; }
 .views button { flex: none; margin: 0; }
