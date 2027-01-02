@@ -56,7 +56,7 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, polls[game.details.bggId] ?: PlayersPoll(), mechanics, tags, me, locale, reading)
 
         /** What the owner thinks of a game of someone else, and when he played it, is only for him. */
-        fun ofOther(game: OtherGame) = GameView(game.asGame(), GameRatings(), plays = null, loan = null, hasCover = false, PlayersPoll(), mechanics, tags, me, locale, reading)
+        fun ofOther(game: OtherGame) = GameView(game.asGame(), GameRatings(), plays = null, loan = null, hasCover = game.bggId in numbersWithCover, PlayersPoll(), mechanics, tags, me, locale, reading)
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }

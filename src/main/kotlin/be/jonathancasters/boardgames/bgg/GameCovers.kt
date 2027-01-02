@@ -37,8 +37,8 @@ class GameCovers(private val db: JdbcClient, private val bgg: BoardGameGeek, pri
         db.sql("delete from covers where bgg_id not in (select bgg_id from games where bgg_id is not null)").update()
         return db.sql(
             """
-            select g.bgg_id from games g join collection_items i on i.game_id = g.id left join covers c on c.bgg_id = g.bgg_id
-            where g.bgg_id is not null and i.status <> 'SOLD' and c.picture is null and (c.asked_at is null or c.asked_at < :again)
+            select g.bgg_id from games g left join collection_items i on i.game_id = g.id left join covers c on c.bgg_id = g.bgg_id
+            where g.bgg_id is not null and (i.status <> 'SOLD' or exists (select from night_games n where n.game_id = g.id and n.brought_by is not null)) and c.picture is null and (c.asked_at is null or c.asked_at < :again)
             order by g.id limit :most
             """,
         ).param("again", (clock.instant() - Duration.ofDays(1)).toDb()).param("most", most).query { row, _ -> row.getInt(1) }.list()

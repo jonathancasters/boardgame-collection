@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.nights
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.bgg.BggOpinions
+import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameView
@@ -46,6 +47,7 @@ class NightPage(
     private val loans: Loans,
     private val interests: Interests,
     private val bggOpinions: BggOpinions,
+    private val bgg: BoardGameGeek,
     private val calendar: PlayCalendar,
     private val settings: AppSettings,
 ) {
@@ -76,7 +78,7 @@ class NightPage(
         val brought = otherGames.all().filter { it.id in night.brought }.associateBy { it.id }
         val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull { onShelf[it] ?: brought[it]?.asGame() }
         val playtimes = Playtimes(plays.all())
-        val minutes = listed.associateWith { if (it.id in brought) null else playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
+        val minutes = listed.associateWith { (if (it.id in brought) null else playtimes.of(it.id, night.expected.size + 1)) ?: it.details.playtime }
         val today = calendar.today()
         val isOver = night.isOver(today)
         val links = invites.all()
@@ -85,6 +87,7 @@ class NightPage(
         model.addAttribute("night", night)
         model.addAttribute("isOver", isOver)
         model.addAttribute("canVote", !isOver && night.answerOf(me) != Answer.NO)
+        model.addAttribute("canSuggest", bgg.isOn)
         model.addAttribute("canBring", !isOver && me is Friend && night.isComing(me))
         model.addAttribute("canLog", night.date in calendar.start..today)
         model.addAttribute("myAnswer", night.answerOf(me))

@@ -99,10 +99,26 @@ class GameNightsController(
         return goTo("/nights/$id#games")
     }
 
+    @GetMapping("/nights/{id}/brought/suggestions")
+    fun suggest(@PathVariable id: Long, @RequestParam(defaultValue = "") name: String, @ModelAttribute("me") me: Person, model: Model): String {
+        nightToBringTo(me, id)
+        model.addAttribute("suggestions", broughtGames.suggest(name))
+        return "night :: suggestions"
+    }
+
+    /** Who picks nothing from BoardGameGeek brings the game as typed. */
     @PostMapping("/nights/{id}/brought")
-    fun bring(@PathVariable id: Long, @RequestParam(defaultValue = "") name: String, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
+    fun bring(
+        @PathVariable id: Long,
+        @RequestParam(defaultValue = "") name: String,
+        @RequestParam bgg: Int?,
+        @ModelAttribute("me") me: Person,
+        model: Model,
+        locale: Locale,
+        response: HttpServletResponse,
+    ): Any {
         val (night, friend) = nightToBringTo(me, id)
-        return broughtGames.bring(id, friend, name).fold(
+        return broughtGames.bring(id, friend, name, broughtGames.lookUp(name, bgg)).fold(
             { problem ->
                 response.askForCorrection()
                 model.addAttribute("bringProblem", problem)
