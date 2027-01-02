@@ -2,14 +2,17 @@
 
 ## Data
 
-- `play_players` gets `place` and `points`, both empty when unknown. First place is a win. So a winner is always a player, and leaves with the player
-- `plays.outcome`: nothing, `COMPETED`, `WON_TOGETHER` or `LOST_TOGETHER`, and `plays.shared_points` for a score of everyone together. `COMPETED` without a first place means that somebody outside the app won
-- `games.lowest_wins`: whether the lowest score is the best one
+- `play_players` gets `finish` and `points`, both empty when unknown. Finish 1 is a win. It is not called `place`, because that is where a play was
+- `plays.others` is how many people played who are not in the app, and `plays.others_won` how many of those won. Without this, a ratio of wins would count tables too small, and that can never be repaired later. Who is removed from the app becomes one of the others
+- `plays.outcome` is empty, `COMPETED`, `WON_TOGETHER`, `LOST_TOGETHER` or `SCORED_TOGETHER`, with `plays.shared_points` for a score of everyone together
+- `games.lowest_wins` says whether the lowest score is the best one. When it changes, old places stay and only the best score is another one
 
 ## A page of its own
 
-The form for a play is long already, and only after saving the app knows who played. So saving leads to `/plays/{id}/result`, with a row per player: a crown to tap, and behind "places and scores" two small fields. It works without JavaScript. "Skip" is a link to where the owner went before.
+The form for a play is long already, and only after saving the app knows who played. So saving leads to `/plays/{id}/result`, with a row per player: a crown to tap, and two small fields behind "places and scores". It works without JavaScript. The page also has "undo", because it comes right after logging.
 
-## Statistics count honestly
+Which question comes first follows from the last result of that game. Before that, from its mechanics, main and extra, because a game like The Crew is filed under trick-taking.
 
-Only plays with a result count. A percentage shows from five plays on, because winning the only play says nothing.
+## Left out
+
+Names for teams, roles, rounds, and a button for who lost. A crown for several people covers teams and a traitor. Pointing out a loser is no fun for the loser.

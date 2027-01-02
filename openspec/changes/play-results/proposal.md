@@ -11,7 +11,7 @@ Friends would love to know how often they won. Until now the app did not keep th
 - The page of a game shows who won last, who won most, and the highest score ever
 - Every friend sees who won. So a friend can see that somebody played a game, which only the owner saw before. Who did not win stays hidden for people who were not there
 - The privacy note says so
-- Out of scope: teams with a name, scores per round, and results that friends fill in
+- Out of scope: teams with a name, scores per round, pointing out who lost, and results that friends fill in
 
 ## Capabilities
 

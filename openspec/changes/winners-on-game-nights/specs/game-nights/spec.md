@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Show how the group did before
-The system SHALL show with each game on the list who won it last and who won it most, among the owner and everyone who did not say no. A play counts when at least two of them played it. Nothing is shown when the group has no result for that game.
+The system SHALL show with each game from the shelf on the list who won it last and who won it most often, of the owner and everyone who did not say no. A play counts when at least two of them played it. Who won most often follows the same rules as on the page of the game. A game that is played together shows how often this group beat it. Nothing is shown when the group has no result for that game, or for a game that a guest brings.
 
 #### Scenario: Revenge
 - **WHEN** the owner, Anna and Bram come, Bram won Azul twice against Anna, and Anna won it last
-- **THEN** Azul says that Anna won last, and that Bram won most
+- **THEN** Azul says that, of you, Anna won last and Bram won most often
 
 #### Scenario: Other people
 - **WHEN** Cato won Azul last week against Daan, and neither of them comes

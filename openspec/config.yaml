@@ -9,7 +9,7 @@ context: |
   - Nothing about the collection is visible without an invite or the owner's login.
   - The owner's rating is shown first and on its own. It is never part of the friends' average.
   - An expansion belongs to a base game and never counts as a separate game in totals.
-  - Scores and winners are not recorded.
+  - Friends see who won. They never see who did not win, unless they played along. Nobody is shown as last.
   - Every text the app shows exists in English and Dutch, from the first page on.
   - Friends never see that a game is for sale. A sold game only shows friends that it left the collection.
   - Secrets (database password, owner login, BGG token) never go in the repository.
