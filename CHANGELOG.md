@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.22.0 (not out yet)
+
+**New**
+
+- Notifications, as a trial. The owner can turn them on and hears who answers an invitation. On the page of a friend, he can let that friend try them too
+- Friends hear when they are invited to a game night, when it changes or is cancelled, and which games are new on the shelf. They choose which of these on each device
+
 ## 1.21.2 (2 January 2027)
 
 **Better**

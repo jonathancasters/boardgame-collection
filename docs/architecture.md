@@ -19,7 +19,7 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 ## Rules
 
 - Every scenario in the specs has a test that names it with `@Covers`. The build fails when one is missing.
-- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `suggestions`, `loans`, `interest`, `nights`, `stopwatch`, `wishes`, `tips`, `gifts`, `visits`, `tour`, `qrcodes`, `bgg`, `language`, `translation`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
+- Code is grouped per feature (`people`, `access`, `games`, `ratings`, `plays`, `statistics`, `suggestions`, `loans`, `interest`, `nights`, `stopwatch`, `wishes`, `tips`, `gifts`, `visits`, `notifications`, `tour`, `qrcodes`, `bgg`, `language`, `translation`), not per layer. A feature holds its domain types, its SQL and its pages. There are no separate service, repository-interface or DTO layers, because they would only pass calls on.
 - Domain types carry the rules: `PersonName` cannot be empty, and only a `Friend` can have an invite.
 - Exceptions are for bugs and a database that is down.
 - One command starts the app and its database. Data is kept when containers are rebuilt.
@@ -32,6 +32,7 @@ Technical choices for the app. What the app does is described in `openspec/`, an
 - The want list asks Gamefound about campaigns through its [public API](https://help.gamefound.com/article/425-gamefound-public-api), which needs no key. Tests use a stand-in for it. Campaign pictures are the only thing a page loads from another website, and only the owner sees them.
 - BoardGameGeek is asked through its [XML API](https://boardgamegeek.com/using_the_xml_api), only by the server and as little as possible. Covers are kept in the database, so browsers never load anything from BoardGameGeek. Tests use a stand-in for it.
 - Descriptions and comments are translated by [DeepL](https://developers.deepl.com/api-reference/translate), in the background and once per text. How it should sound is in `DeepL.kt`, in plain words. Tests use a stand-in for it.
+- Notifications use [Web Push](https://www.rfc-editor.org/rfc/rfc8291), encrypted and signed by the app itself. The key for that is made at the first start and kept in the database. A device belongs to a session, so whoever signs out hears nothing more. Messages only go to the known services of browser makers, because the address comes from the browser. Tests use a stand-in phone that decrypts what arrives.
 - Passwords are Docker secrets: files in the folder `secrets`, which Git ignores. Each container only gets its own, and `docker inspect` does not show them. Other settings are in `.env`. The app refuses to start when one is missing, and names it.
 - The health check shows whether the app can reach its database, without details.
 - Ports are bound to localhost. The public address goes through a proxy or tunnel in front of the app.

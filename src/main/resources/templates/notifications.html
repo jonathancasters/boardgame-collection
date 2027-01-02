@@ -24,7 +24,7 @@
             <button data-notify-button hidden th:text="${device != null} ? #{notifications.again} : #{notifications.on}" type="button">Turn on</button>
         </form>
 
-        <th:block th:if="${device != null}">
+        <div data-notify-working th:if="${device != null}">
             <p th:if="${me.isOwner}" th:text="#{notifications.is-on.owner}">You hear on this device who answers.</p>
             <form method="post" th:action="@{/notifications/topics}" th:unless="${me.isOwner}">
                 <fieldset>
@@ -35,7 +35,7 @@
             </form>
             <form method="post" th:action="@{/notifications/test}"><button class="second" th:text="#{notifications.test}">Send a test</button></form>
             <form method="post" th:action="@{/notifications/off}"><button class="link" th:text="#{notifications.off}">Turn off</button></form>
-        </th:block>
+        </div>
         <p class="quiet" th:text="#{notifications.device}">Only for this device.</p>
     </section>
 </main>

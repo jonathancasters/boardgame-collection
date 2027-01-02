@@ -258,6 +258,7 @@ if (notify) {
         const isWorking = Notification.permission === "granted" && await registration?.pushManager.getSubscription();
         const isLost = notify.dataset.notify === "on" && !isWorking;
         say("blocked", isLost);
+        if (isLost) say("working", false);
         button.hidden = notify.dataset.notify === "on" && !isLost;
     };
     check();
