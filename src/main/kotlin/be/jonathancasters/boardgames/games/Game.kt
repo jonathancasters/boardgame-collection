@@ -21,6 +21,9 @@ enum class ComplexityLevel(val middle: Double) {
     }
 }
 
+/** On the box and the cards. */
+enum class BoxLanguage { DUTCH, ENGLISH }
+
 data class GameDetails(
     val name: String,
     val mechanicId: Long? = null,
@@ -34,6 +37,9 @@ data class GameDetails(
     val description: String? = null,
     /** Next to the main one. */
     val extraMechanicIds: Set<Long> = emptySet(),
+    /** An address, for who forgot how it goes. */
+    val rulesVideo: String? = null,
+    val languages: Set<BoxLanguage> = emptySet(),
 ) {
     val allMechanicIds get() = extraMechanicIds + setOfNotNull(mechanicId)
 }
@@ -72,6 +78,7 @@ data class CollectionFilter(
     val status: Status? = null,
     /** The most time there is. */
     val minutes: Int? = null,
+    val language: BoxLanguage? = null,
 ) {
     val isEmpty get() = this == CollectionFilter()
 
@@ -82,6 +89,7 @@ data class CollectionFilter(
             (level == null || game.level == level) &&
             (players == null || game.details.players?.contains(players) == true) &&
             (minutes == null || game.details.playtime?.let { it.last <= minutes } == true) &&
+            (language == null || language in game.details.languages) &&
             game.details.tagIds.containsAll(tagIds) &&
             (isNamed(game) || expansions.any { hasStatus(it) && isNamed(it) })
 

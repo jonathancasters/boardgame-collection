@@ -93,6 +93,8 @@ class GameView(
     val playtime = game.details.playtime?.let(::rangeText)
     val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level
+    val rulesVideo = game.details.rulesVideo
+    val languages = game.details.languages.sorted()
     val bggAddress = game.details.bggId?.let { bggAddress(it, isExpansion) }
 
     /** Friends may not learn that a game is for sale. */

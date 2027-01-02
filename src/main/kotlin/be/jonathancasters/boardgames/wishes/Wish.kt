@@ -11,6 +11,7 @@ import be.jonathancasters.boardgames.bgg.readable
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.optional
+import be.jonathancasters.boardgames.webAddressFrom
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.net.URI
@@ -127,13 +128,6 @@ private val amount = Regex("\\d{1,6}(\\.\\d{1,2})?")
 private fun eurosFrom(typed: String): Int? =
     typed.replace("€", "").trim().replace(thousands, "").replace(',', '.').takeIf(amount::matches)
         ?.toBigDecimal()?.setScale(0, RoundingMode.HALF_UP)?.toInt()?.takeIf { it in 1..5000 }
-
-private fun webAddressFrom(typed: String): String? {
-    val text = typed.trim().replace(" ", "%20").replace("|", "%7C")
-    val address = if ("://" in text) text else "https://$text"
-    val uri = runCatching { URI(address) }.getOrNull() ?: return null
-    return address.takeIf { uri.scheme.lowercase() in setOf("http", "https") && '.' in uri.host.orEmpty() && uri.userInfo == null && address.length <= 1000 }
-}
 
 /** "https://www.example.com/azul" is shown as "example.com". */
 fun shopName(address: String): String = URI(address).host.lowercase().removePrefix("www.")
