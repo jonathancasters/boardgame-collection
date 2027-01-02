@@ -7,6 +7,7 @@ import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.longOrNull
 import be.jonathancasters.boardgames.oneAtATime
+import be.jonathancasters.boardgames.rangeOrNull
 import be.jonathancasters.boardgames.texts
 import be.jonathancasters.boardgames.toDb
 import org.springframework.dao.DataIntegrityViolationException
@@ -146,10 +147,6 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         .param("languages", details.languages.map { it.name }.toTypedArray())
 
     private fun gameFrom(row: ResultSet): Game {
-        val fewest = row.intOrNull("min_players")
-        val most = row.intOrNull("max_players")
-        val shortest = row.intOrNull("min_playtime")
-        val longest = row.intOrNull("max_playtime")
         return Game(
             id = row.getLong("id"),
             code = row.getString("code"),
@@ -158,8 +155,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
             details = GameDetails(
                 name = row.getString("name"),
                 mechanicId = row.longOrNull("mechanic_id"),
-                players = if (fewest != null && most != null) fewest..most else null,
-                playtime = shortest?.let { it..longest!! },
+                players = row.rangeOrNull("min_players", "max_players"),
+                playtime = row.rangeOrNull("min_playtime", "max_playtime"),
                 complexity = row.getBigDecimal("complexity"),
                 bggId = row.intOrNull("bgg_id"),
                 tagIds = row.ids("tag_ids"),

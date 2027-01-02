@@ -1,7 +1,10 @@
 package be.jonathancasters.boardgames.nights
 
 import arrow.core.Either
+import be.jonathancasters.boardgames.bgg.BggForGuests
+import be.jonathancasters.boardgames.bgg.GameCovers
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.coverAnswer
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -12,6 +15,7 @@ import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
 import java.util.Locale
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -27,6 +31,8 @@ class GameNightsController(
     private val nights: GameNights,
     private val nightPage: NightPage,
     private val broughtGames: BroughtGames,
+    private val bgg: BggForGuests,
+    private val covers: GameCovers,
     private val games: Games,
     private val plays: Plays,
     private val calendar: PlayCalendar,
@@ -99,10 +105,26 @@ class GameNightsController(
         return goTo("/nights/$id#games")
     }
 
+    @GetMapping("/nights/{id}/brought/suggestions")
+    fun suggest(@PathVariable id: Long, @RequestParam(defaultValue = "") name: String, @ModelAttribute("me") me: Person, model: Model): String {
+        nightToBringTo(me, id)
+        model.addAttribute("suggestions", bgg.suggest(name))
+        return "night :: suggestions"
+    }
+
+    /** Who picks nothing from BoardGameGeek brings the game as typed. */
     @PostMapping("/nights/{id}/brought")
-    fun bring(@PathVariable id: Long, @RequestParam(defaultValue = "") name: String, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
+    fun bring(
+        @PathVariable id: Long,
+        @RequestParam(defaultValue = "") name: String,
+        @RequestParam("bgg") picked: Int?,
+        @ModelAttribute("me") me: Person,
+        model: Model,
+        locale: Locale,
+        response: HttpServletResponse,
+    ): Any {
         val (night, friend) = nightToBringTo(me, id)
-        return broughtGames.bring(id, friend, name).fold(
+        return broughtGames.bring(id, friend, name, broughtGames.linkFor(name, picked)).fold(
             { problem ->
                 response.askForCorrection()
                 model.addAttribute("bringProblem", problem)
@@ -118,6 +140,13 @@ class GameNightsController(
         val (night, friend) = nightToBringTo(me, id)
         if (night.isBroughtBy(friend, game)) nights.withdraw(night, game)
         return goTo("/nights/$id")
+    }
+
+    /** A game that a guest brings has no page of its own. */
+    @GetMapping("/nights/{id}/games/{game}/cover")
+    fun cover(@PathVariable id: Long, @PathVariable game: Long, @ModelAttribute("me") me: Person): ResponseEntity<ByteArray> {
+        val night = nightFor(me, id)
+        return coverAnswer(night.brought[game]?.takeIf { night.isComing(it.by) }?.link?.bggId?.let(covers::find) ?: notFound())
     }
 
     private fun nightToBringTo(me: Person, id: Long): Pair<GameNight, Friend> {

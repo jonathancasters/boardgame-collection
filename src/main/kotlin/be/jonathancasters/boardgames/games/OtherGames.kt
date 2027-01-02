@@ -10,9 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 /** A game of someone else, that the owner played or that a guest brings to a game night. Friends only see it on the list of that night. */
-data class OtherGame(val id: Long, val name: String, val bggId: Int?) {
-    fun asGame() = Game(id, code = "", baseGameId = null, Status.OWNED, GameDetails(name, bggId = bggId))
-}
+data class OtherGame(val id: Long, val name: String, val bggId: Int?)
 
 @Repository
 class OtherGames(private val db: JdbcClient, private val clock: Clock) {

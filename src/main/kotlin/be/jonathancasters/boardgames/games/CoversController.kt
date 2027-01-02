@@ -19,7 +19,9 @@ class CoversController(private val games: Games, private val covers: GameCovers)
     fun cover(@PathVariable id: Long, @ModelAttribute("me") me: Person): ResponseEntity<ByteArray> {
         val game = games.find(id)?.takeIf { it.isVisibleTo(me) } ?: notFound()
         val picture = game.details.bggId?.let(covers::find) ?: notFound()
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
-            .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePrivate()).body(picture)
+        return coverAnswer(picture)
     }
 }
+
+fun coverAnswer(picture: ByteArray): ResponseEntity<ByteArray> =
+    ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePrivate()).body(picture)

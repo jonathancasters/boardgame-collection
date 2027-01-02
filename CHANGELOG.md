@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.18.0 (not out yet)
+
+**New**
+
+- Bring a game to a game night? Pick it from BoardGameGeek while you type, and it gets its cover, players and playtime
+- Small covers on the list of a game night
+
 ## 1.17.0 (2 January 2027)
 
 **New**

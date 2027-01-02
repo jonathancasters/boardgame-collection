@@ -33,9 +33,14 @@
         <h2 th:text="#{night.bring}">Bring a game of your own?</h2>
         <p class="problem" id="bring-problem" role="alert" th:if="${bringProblem}" th:text="#{night.bring.problem.__${bringProblem}__(${ownerName})}">Which game?</p>
         <label for="name" th:text="#{wish.quick.name}">Which game?</label>
-        <input autocomplete="off" id="name" maxlength="400" name="name" th:aria-describedby="${bringProblem} ? 'bring-problem name-help' : 'name-help'" th:aria-invalid="${bringProblem != null}" th:value="${typed}" type="text">
-        <p class="quiet" id="name-help" th:text="#{night.bring.text}">It joins the list, so everyone can vote for it.</p>
-        <button class="second" th:text="#{night.bring.add}">I’ll bring it</button>
+        <!-- The button stands next to the name, so suggestions that come late do not push it away from under a finger -->
+        <div class="bring">
+            <input autocomplete="off" id="name" maxlength="400" name="name" th:aria-describedby="${bringProblem} ? 'bring-problem name-help' : 'name-help'" th:aria-invalid="${bringProblem != null}" th:value="${typed}" type="text"
+                   data-hx-swap="innerHTML" data-hx-sync="this:replace" data-hx-target="#suggestions" data-hx-trigger="input changed delay:600ms" th:data-hx-get="${canSuggest} ? @{/nights/{id}/brought/suggestions(id=${night.id})}">
+            <button class="second" th:text="#{night.bring.add}">Bring it</button>
+        </div>
+        <div aria-live="polite" class="lookup" id="suggestions"></div>
+        <p class="quiet" id="name-help" th:text="${canSuggest} ? #{night.bring.text} : #{night.bring.text.address}">It joins the list, so everyone can vote for it.</p>
     </form>
 
     <section class="tile">
@@ -92,6 +97,7 @@
             <span aria-hidden="true" th:text="${choice.votes}">3</span>
         </button>
         <strong th:text="${choice.game.name}">Azul</strong>
+        <img alt="" class="preview" loading="lazy" th:if="${choice.game.cover}" th:src="${choice.game.cover}">
         <span class="label chosen" th:if="${choice.isChosen}" th:text="#{night.chosen}">We play this</span>
         <span th:classappend="${canVote} ? 'hidden' : 'label'" th:if="${choice.votes > 0}" th:text="${choice.votes == 1} ? #{night.votes.one} : #{night.votes(${choice.votes})}">3 votes</span>
         <span class="label" th:if="${choice.broughtBy}" th:text="${choice.isBroughtByMe} ? #{night.bring.mine} : #{night.bring.by(${choice.broughtBy})}">Bram brings it</span>
@@ -109,6 +115,13 @@
             <button class="link" form="list" th:attr="aria-label=#{night.bring.back.of(${choice.game.name})}" th:formaction="@{/nights/{id}/brought/{game}/remove(id=${night.id},game=${choice.game.id})}" th:if="${canBring and choice.isBroughtByMe}" th:text="#{night.bring.back}">Leave it at home</button>
         </p>
     </li>
+</th:block>
+
+<th:block th:fragment="suggestions">
+    <th:block th:unless="${suggestions.isEmpty()}">
+        <p class="quiet" th:text="#{night.bring.suggestions}">Is it one of these?</p>
+        <ul><li th:each="game : ${suggestions}"><button class="plain" name="bgg" th:value="${game.id}"><strong th:text="${game.name}">Heat: Pedal to the Metal</strong> <span class="quiet" th:if="${game.year}" th:text="${#numbers.formatInteger(game.year, 1)}">2022</span></button></li></ul>
+    </th:block>
 </th:block>
 
 <!-- 2h15–3h30 -->

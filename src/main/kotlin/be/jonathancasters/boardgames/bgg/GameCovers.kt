@@ -34,12 +34,15 @@ class GameCovers(private val db: JdbcClient, private val bgg: BoardGameGeek, pri
     fun fetchMissing() = rounds.next(::missing) { games -> games.entries.takeWhile { (id, game) -> fetch(id, game?.cover) } }
 
     private fun missing(most: Int): List<Int> {
-        db.sql("delete from covers where bgg_id not in (select bgg_id from games where bgg_id is not null)").update()
+        db.sql("delete from covers where bgg_id not in (select bgg_id from games where bgg_id is not null union select linked_to from night_games where linked_to is not null)").update()
         return db.sql(
             """
-            select g.bgg_id from games g join collection_items i on i.game_id = g.id left join covers c on c.bgg_id = g.bgg_id
-            where g.bgg_id is not null and i.status <> 'SOLD' and c.picture is null and (c.asked_at is null or c.asked_at < :again)
-            order by g.id limit :most
+            select wanted.bgg_id from (
+                select g.bgg_id, min(g.id) as first from games g join collection_items i on i.game_id = g.id where g.bgg_id is not null and i.status <> 'SOLD' group by g.bgg_id
+                union select linked_to, 0 from night_games where linked_to is not null
+            ) as wanted left join covers c on c.bgg_id = wanted.bgg_id
+            where c.picture is null and (c.asked_at is null or c.asked_at < :again)
+            group by wanted.bgg_id order by min(wanted.first) limit :most
             """,
         ).param("again", (clock.instant() - Duration.ofDays(1)).toDb()).param("most", most).query { row, _ -> row.getInt(1) }.list()
     }

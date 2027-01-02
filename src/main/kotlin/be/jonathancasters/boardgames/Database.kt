@@ -17,6 +17,8 @@ fun JdbcClient.oneAtATime() {
 /** The driver says 0 for what is not there. */
 fun ResultSet.intOrNull(column: String): Int? = getInt(column).takeUnless { wasNull() }
 
+fun ResultSet.rangeOrNull(from: String, to: String): IntRange? = intOrNull(from)?.let { first -> intOrNull(to)?.let { first..it } }
+
 fun ResultSet.longOrNull(column: String): Long? = getLong(column).takeUnless { wasNull() }
 
 fun ResultSet.ids(column: String): Set<Long> = (getArray(column).array as Array<*>).map { it as Long }.toSet()
