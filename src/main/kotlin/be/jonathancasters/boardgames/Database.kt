@@ -22,3 +22,5 @@ fun ResultSet.longOrNull(column: String): Long? = getLong(column).takeUnless { w
 fun ResultSet.ids(column: String): Set<Long> = (getArray(column).array as Array<*>).map { it as Long }.toSet()
 
 fun ResultSet.texts(column: String): List<String> = (getArray(column).array as Array<*>).map { it as String }
+
+fun ResultSet.numbers(column: String): Set<Int> = (getArray(column).array as Array<*>).map { it as Int }.toSet()

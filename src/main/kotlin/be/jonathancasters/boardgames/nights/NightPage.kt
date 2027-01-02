@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.nights
 
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.bgg.BggOpinions
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
@@ -39,6 +40,7 @@ class NightPage(
     private val ratings: Ratings,
     private val loans: Loans,
     private val interests: Interests,
+    private val bggOpinions: BggOpinions,
     private val calendar: PlayCalendar,
     private val settings: AppSettings,
 ) {
@@ -135,7 +137,7 @@ class NightPage(
     /** What suits who probably comes, on that day. */
     private fun ideasFor(night: GameNight, me: Owner): List<Offer> {
         val table = Table(listOf(me) + night.expected)
-        val suggestions = Suggestions(table, games.all(), ratings.perGame(), plays.all(), night.date, loans.all(), interests.perGame(), chosen = night.votes.keys)
+        val suggestions = Suggestions(table, games.all(), ratings.perGame(), plays.all(), night.date, loans.all(), interests.perGame(), night.votes.keys, bggOpinions.playersPolls())
         return (listOfNotNull(suggestions.best) + suggestions.familiar + suggestions.new).map { Offer(it.game.id, it.game.name, it.expansion?.name) }
     }
 }

@@ -11,6 +11,7 @@
             <p class="notice" th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</p>
             <dl class="facts">
                 <div th:if="${game.fewestPlayers}"><dt th:text="#{game.players}">Players</dt><dd th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</dd></div>
+                <div th:unless="${game.bestWithText == null and game.worstWithText == null}"><dt th:text="#{game.players.bgg}">Players, says BoardGameGeek</dt><dd><th:block th:if="${game.bestWithText}" th:text="#{game.best-with(${game.bestWithText})}">best with 3–4</th:block><th:block th:if="${game.bestWithText != null and game.worstWithText != null}">, </th:block><th:block th:if="${game.worstWithText}" th:text="#{game.worst-with(${game.worstWithText})}">less fun with 2</th:block></dd></div>
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
                 <div th:unless="${averages.isEmpty()}"><dt th:text="#{game.with-us}">With us</dt><dd><th:block th:each="average, number : ${averages}"><th:block th:unless="${number.first}">, </th:block><span th:text="#{game.with-us.minutes(${average.value}, ${average.key})}">72 min with 4</span></th:block></dd></div>
                 <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-level(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 · Easy</dd></div>

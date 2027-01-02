@@ -106,6 +106,7 @@
                         <a th:href="@{/games/{id}(id=${game.id})}">
                             <span class="box" th:classappend="${game.cover != null} ? 'printed' : ${game.colour}"><th:block th:replace="~{fragments :: lid(${game}, '')}"></th:block><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em><em th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em></span>
                             <span class="facts" th:replace="~{fragments :: facts(${game}, true)}"></span>
+                            <span class="quiet best-here" th:if="${filter.players != null and #sets.contains(game.bestWith, filter.players)}" th:text="#{games.best-with(${filter.players})}">Best with 4</span>
                         </a>
                     </li>
                 </ul>

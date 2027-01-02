@@ -1,6 +1,8 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.bgg.BggOpinions
 import be.jonathancasters.boardgames.bgg.GameCovers
+import be.jonathancasters.boardgames.bgg.PlayersPoll
 import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.loans.Loans
@@ -37,7 +39,7 @@ data class RatingView(val name: String, val initials: Initials?, val score: Int,
 
 /** Turns games into what one person may see, in their language. */
 @Component
-class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans, private val covers: GameCovers, private val translations: Translations) {
+class GameViews(private val labels: Labels, private val ratings: Ratings, private val plays: Plays, private val loans: Loans, private val covers: GameCovers, private val bggOpinions: BggOpinions, private val translations: Translations) {
 
     fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
@@ -48,9 +50,10 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val playsPerGame = plays.summaries()
         private val loanPerGame = loans.all().associateBy { it.gameId }
         private val numbersWithCover = covers.known()
+        private val polls = bggOpinions.playersPolls()
         private val reading = translations.readIn(locale)
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, mechanics, tags, me, locale, reading)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, polls[game.details.bggId] ?: PlayersPoll(), mechanics, tags, me, locale, reading)
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }
@@ -62,6 +65,7 @@ class GameView(
     val plays: PlaySummary?,
     loan: Loan?,
     hasCover: Boolean,
+    poll: PlayersPoll,
     mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
     me: Person,
@@ -78,6 +82,9 @@ class GameView(
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
+    val bestWith = poll.best
+    val bestWithText = numbersText(poll.best)
+    val worstWithText = numbersText(poll.worst)
     val playtime = game.details.playtime?.let(::rangeText)
     val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level
@@ -108,3 +115,8 @@ fun numberText(number: BigDecimal, locale: Locale): String = NumberFormat.getIns
 }.format(number)
 
 fun rangeText(numbers: IntRange): String = if (numbers.first == numbers.last) "${numbers.first}" else "${numbers.first}–${numbers.last}"
+
+/** Such as 2, 4–6. Null for no numbers. */
+fun numbersText(numbers: Set<Int>): String? = numbers.sorted()
+    .fold(emptyList<IntRange>()) { ranges, number -> if (ranges.lastOrNull()?.last == number - 1) ranges.dropLast(1) + listOf(ranges.last().first..number) else ranges + listOf(number..number) }
+    .joinToString(", ", transform = ::rangeText).ifEmpty { null }

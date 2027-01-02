@@ -39,6 +39,12 @@ class BoardGameGeekTest {
     }
 
     @Test
+    fun `reads with how many players people like it`() {
+        FakeBgg.game(1, "Azul", poll = mapOf("1" to listOf(0, 1, 3), "2" to listOf(60, 30, 5), "3" to listOf(30, 30, 0), "4" to listOf(20, 30, 50), "5" to listOf(1, 30, 32), "4+" to listOf(0, 0, 90)))
+        assertEquals(PlayersPoll(best = setOf(2), worst = setOf(5)), bgg.find(1).getOrNull()?.poll)
+    }
+
+    @Test
     fun `makes sense of half a range`() {
         fun ranges(id: Int, players: Pair<Int, Int>, playtime: Pair<Int, Int>): Pair<IntRange?, IntRange?> {
             FakeBgg.game(id, "Game", players = players, playtime = playtime)
