@@ -67,6 +67,8 @@ class TestClockConfig {
         "app.covers-refresh=-",
         "app.visits-cleanup=-",
         "app.translations-refresh=-",
+        "app.new-games-news=-",
+        "app.push.test-delay=0s",
         "app.deepl.key=test-key:fx",
         "app.bgg-token=test-token",
         "app.bgg-pause=0s",
@@ -132,6 +134,7 @@ abstract class AppTest {
             if (runningDatabase != null) registry.add("spring.flyway.default-schema") { schema }
             registry.add("app.gamefound-url") { FakeGamefound.address }
             registry.add("app.deepl.urls") { FakeDeepL.addresses.joinToString(",") }
+            registry.add("app.push.services") { "${FakePushService.address},https://*.push.apple.com" }
             registry.add("app.bgg-url") { FakeBgg.address }
             registry.add("app.bgg-pictures-url") { "${FakeBgg.address}/pictures" }
             registry.add("spring.datasource.username") { if (runningDatabase != null) "postgres" else container.username }

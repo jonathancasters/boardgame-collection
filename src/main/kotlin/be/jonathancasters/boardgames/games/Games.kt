@@ -17,6 +17,8 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.sql.ResultSet
 import java.time.Clock
+import java.time.Instant
+import java.time.OffsetDateTime
 
 @Repository
 class Games(private val db: JdbcClient, private val otherGames: OtherGames, private val clock: Clock) {
@@ -27,6 +29,13 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         db.sql("$SELECT_GAMES where g.id = :id").param("id", id).query { row, _ -> gameFrom(row) }.optional().orElse(null)
 
     fun findOnShelf(id: Long): Game? = find(id)?.takeIf { it.isOnShelf }
+
+    /** Base games on the shelf, with when they came. */
+    fun addedBetween(from: Instant, to: Instant): Map<Game, Instant> {
+        val added = db.sql("select game_id, added_at from collection_items where added_at > :from and added_at <= :to").param("from", from.toDb()).param("to", to.toDb())
+            .query { row, _ -> row.getLong("game_id") to row.getObject("added_at", OffsetDateTime::class.java).toInstant() }.list().toMap()
+        return all().filter { it.isOnShelf && it.baseGameId == null && it.id in added }.associateWith { added.getValue(it.id) }
+    }
 
     fun findByBggId(bggId: Int?): Game? =
         db.sql("$SELECT_GAMES where g.bgg_id = :id").param("id", bggId).query { row, _ -> gameFrom(row) }.optional().orElse(null)

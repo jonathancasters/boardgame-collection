@@ -7,6 +7,7 @@ import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.access.Invite
 import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.notifications.NotifiedDevices
 import be.jonathancasters.boardgames.qrcodes.QrCode
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.askForCorrection
@@ -30,6 +31,7 @@ class PeopleController(
     private val ratings: Ratings,
     private val settings: AppSettings,
     private val otherGames: OtherGames,
+    private val devices: NotifiedDevices,
 ) {
     data class PersonView(val id: Long, val name: String, val initials: Initials?, val isOwner: Boolean, val link: String?, val lastUsedAt: ZonedDateTime?)
 
@@ -130,6 +132,7 @@ class PeopleController(
         val view = view(person, invites.of(person.id))
         model.addAttribute("person", view)
         model.addAttribute("code", view.link?.let(QrCode::of))
+        model.addAttribute("triesNotifications", devices.triesIt(person))
         model.addAttribute("ratings", (person as? Friend)?.let(ratings::countOf) ?: 0)
         return "person"
     }

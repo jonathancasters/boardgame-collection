@@ -22,6 +22,7 @@ data class AppSettings(
     val bggPause: Duration,
     val bggTimeout: Duration,
     val deepl: DeepLSettings,
+    val push: PushSettings,
     val owner: OwnerSettings,
 ) {
     val usesHttps get() = publicUrl.startsWith("https://")
@@ -39,6 +40,8 @@ data class AppSettings(
 const val CAMPAIGN_PICTURES = "https://imgcdn.gamefound.com"
 
 private val endingsAtHome = setOf("local", "localhost", "lan", "home", "internal", "arpa", "box")
+
+data class PushSettings(/** Where messages to browsers may go. */ val services: List<String>, /** Between asking for a test and sending it. */ val testDelay: Duration)
 
 data class DeepLSettings(val key: String, val urls: List<String>, val timeout: Duration)
 

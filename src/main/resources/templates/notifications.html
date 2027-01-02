@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{notifications.title}, ~{::main})}">
+<body>
+<main class="narrow">
+    <h1 th:text="#{notifications.title}">Notifications</h1>
+    <p class="done" role="status" th:if="${param.tested != null and device != null}" th:text="#{notifications.tested}">Lock your phone now.</p>
+    <p class="done" role="status" th:if="${param.saved != null}" th:text="#{notifications.saved}">Saved.</p>
+    <section class="tile">
+        <p class="problem" role="alert" th:if="${isRefused}" th:text="#{notifications.refused}">This browser does not work.</p>
+        <p class="problem" data-notify-blocked hidden role="alert" th:text="#{notifications.blocked}">Your phone blocks them.</p>
+        <p class="problem" data-notify-failed hidden role="alert" th:text="#{notifications.failed}">That did not work.</p>
+        <p class="problem" data-notify-never hidden th:text="#{notifications.never}">This browser cannot show notifications.</p>
+        <div data-notify-home hidden>
+            <p th:text="#{notifications.home}">On an iPhone, this only works from your home screen.</p>
+            <p th:text="#{tour.keep.iphone}">In Safari, tap the share button.</p>
+        </div>
+
+        <th:block th:if="${device == null}">
+            <p th:text="${me.isOwner} ? #{notifications.what.owner} : #{notifications.what}">Hear it when I invite you.</p>
+            <noscript><p class="quiet" th:text="#{notifications.script}">This needs JavaScript.</p></noscript>
+        </th:block>
+        <form method="post" th:action="@{/notifications}" th:attr="data-notify=${device != null} ? 'on' : 'off',data-key=${key}">
+            <input name="address" type="hidden"><input name="key" type="hidden"><input name="secret" type="hidden">
+            <button data-notify-button hidden th:text="${device != null} ? #{notifications.again} : #{notifications.on}" type="button">Turn on</button>
+        </form>
+
+        <th:block th:if="${device != null}">
+            <p th:if="${me.isOwner}" th:text="#{notifications.is-on.owner}">You hear on this device who answers.</p>
+            <form method="post" th:action="@{/notifications/topics}" th:unless="${me.isOwner}">
+                <fieldset>
+                    <legend th:text="#{notifications.topics}">What do you want to hear about?</legend>
+                    <label class="chip" th:each="topic : ${T(be.jonathancasters.boardgames.notifications.Topic).values()}"><input name="topics" th:checked="${#sets.contains(device.topics, topic)}" th:value="${topic}" type="checkbox"><span th:text="#{notifications.topic.__${topic}__}">Game nights</span></label>
+                </fieldset>
+                <button class="second" th:text="#{notifications.save}">Save</button>
+            </form>
+            <form method="post" th:action="@{/notifications/test}"><button class="second" th:text="#{notifications.test}">Send a test</button></form>
+            <form method="post" th:action="@{/notifications/off}"><button class="link" th:text="#{notifications.off}">Turn off</button></form>
+        </th:block>
+        <p class="quiet" th:text="#{notifications.device}">Only for this device.</p>
+    </section>
+</main>
+</body>
+</html>

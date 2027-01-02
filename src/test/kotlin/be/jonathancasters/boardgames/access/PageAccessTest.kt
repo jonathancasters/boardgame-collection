@@ -20,8 +20,8 @@ class PageAccessTest : AppTest() {
     @Qualifier("requestMappingHandlerMapping")
     lateinit var mappings: RequestMappingHandlerMapping
 
-    private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}", "POST /language", "POST /look", "GET /app.webmanifest")
-    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "GET /g/{code}", "GET /tour", "GET /statistics", "GET /mechanics", "GET /privacy", "POST /tour/done", "GET /plays/{id:\\d+}/photo", "GET /games/{id:\\d+}/cover", "POST /logout", "POST /shelf", "POST /games/{id}/rating", "POST /games/{id}/rating/remove", "POST /games/{id}/interest", "POST /games/{id}/interest/remove", "GET /nights", "GET /nights/{id:\\d+}", "GET /nights/{id}/brought/suggestions", "GET /nights/{id}/games/{game}/cover", "POST /nights/{id}/answer", "POST /nights/{id}/games/{game}/vote", "POST /nights/{id}/brought", "POST /nights/{id}/brought/{game}/remove", "GET /tips", "POST /tips", "POST /tips/{id}/withdraw", "GET /gifts", "POST /gifts/wishes/{id}", "POST /gifts/{id}/leave")
+    private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}", "POST /language", "POST /look", "GET /app.webmanifest", "GET /worker.js")
+    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "GET /g/{code}", "GET /tour", "GET /statistics", "GET /mechanics", "GET /privacy", "POST /tour/done", "GET /plays/{id:\\d+}/photo", "GET /games/{id:\\d+}/cover", "POST /logout", "POST /shelf", "POST /games/{id}/rating", "POST /games/{id}/rating/remove", "POST /games/{id}/interest", "POST /games/{id}/interest/remove", "GET /nights", "GET /nights/{id:\\d+}", "GET /nights/{id}/brought/suggestions", "GET /nights/{id}/games/{game}/cover", "POST /nights/{id}/answer", "POST /nights/{id}/games/{game}/vote", "POST /nights/{id}/brought", "POST /nights/{id}/brought/{game}/remove", "GET /tips", "POST /tips", "POST /tips/{id}/withdraw", "GET /gifts", "POST /gifts/wishes/{id}", "POST /gifts/{id}/leave", "GET /notifications", "POST /notifications", "POST /notifications/topics", "POST /notifications/test", "POST /notifications/off")
     private val forOwner = setOf(
         "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
         "GET /games/{id}/expansions/new", "POST /games/{id}/expansions", "POST /games/{id}/status", "POST /games/{id}/delete",
@@ -35,7 +35,7 @@ class PageAccessTest : AppTest() {
         "GET /loans", "GET /games/{id}/loan", "POST /games/{id}/loan", "POST /games/{id}/loan/end",
         "GET /qr-codes", "GET /qr-codes/print",
         "GET /people", "POST /people", "GET /people/{id}", "POST /people/{id}/name", "POST /people/sign-out-everywhere",
-        "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove", "POST /people/{id}/forget",
+        "POST /people/{id}/invite", "POST /people/{id}/invite/remove", "POST /people/{id}/ratings/remove", "POST /people/{id}/forget", "POST /people/{id}/notifications",
     )
 
     @Test

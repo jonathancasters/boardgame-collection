@@ -7,6 +7,8 @@ import be.jonathancasters.boardgames.toDb
 import be.jonathancasters.boardgames.visits.VisitCounter
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
+import java.time.OffsetDateTime
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 
@@ -49,6 +51,9 @@ class Sessions(private val db: JdbcClient, private val clock: Clock, private val
         if (isRenewed) visits.count(person)
         return isRenewed
     }
+
+    fun lastVisits(): Map<Long, Instant> = db.sql("select person_id, max(last_seen_at) as last_seen_at from sessions group by person_id")
+        .query { row, _ -> row.getLong("person_id") to row.getObject("last_seen_at", OffsetDateTime::class.java).toInstant() }.list().toMap()
 
     fun end(token: String) {
         db.sql("delete from sessions where token_hash = :hash").param("hash", sha256(token)).update()

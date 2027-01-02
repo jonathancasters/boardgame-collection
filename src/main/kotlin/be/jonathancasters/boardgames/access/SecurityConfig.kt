@@ -22,7 +22,7 @@ import org.springframework.web.util.UriComponentsBuilder
 
 val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/actuator/health")
 
-val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/look", "/app.webmanifest")
+val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/look", "/app.webmanifest", "/worker.js")
 
 /** Everything that is not listed here or above is only for the owner. */
 val friendPages: Map<HttpMethod, Array<String>> = mapOf(
@@ -42,6 +42,7 @@ val friendPages: Map<HttpMethod, Array<String>> = mapOf(
         "/nights/{id:\\d+}/games/{game:\\d+}/cover",
         "/tips",
         "/gifts",
+        "/notifications",
     ),
     HttpMethod.POST to arrayOf(
         "/logout",
@@ -59,6 +60,10 @@ val friendPages: Map<HttpMethod, Array<String>> = mapOf(
         "/tips/{id:\\d+}/withdraw",
         "/gifts/wishes/{id:\\d+}",
         "/gifts/{id:\\d+}/leave",
+        "/notifications",
+        "/notifications/topics",
+        "/notifications/test",
+        "/notifications/off",
     ),
 )
 
