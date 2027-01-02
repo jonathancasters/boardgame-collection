@@ -69,6 +69,7 @@ class TestClockConfig {
         "app.translations-refresh=-",
         "app.new-games-news=-",
         "app.push.test-delay=0s",
+        "app.push.answer-delay=0s",
         "app.deepl.key=test-key:fx",
         "app.bgg-token=test-token",
         "app.bgg-pause=0s",
@@ -88,7 +89,7 @@ abstract class AppTest {
     @BeforeEach
     fun startClean() {
         clock.reset()
-        listOf("bgg_opinions", "visits", "stopwatch", "gifts", "covers", "translations", "wishes", "campaigns", "loans", "play_interest", "game_nights", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
+        listOf("new_games_news", "bgg_opinions", "visits", "stopwatch", "gifts", "covers", "translations", "wishes", "campaigns", "loans", "play_interest", "game_nights", "plays", "ratings", "games where is_expansion", "games", "sessions", "invites", "people where not is_owner").forEach { db.sql("delete from $it").update() }
         db.sql("update people set name = 'Jonathan'").update()
     }
 

@@ -27,7 +27,7 @@ The system SHALL let a friend choose between game nights, new games, or both, on
 - **THEN** she hears nothing
 
 ### Requirement: Hear about a game night
-The system SHALL tell a friend when they are invited to a game night, and when it is moved to another day. Who did not say no also hears when the time or the place changes, and when it is cancelled. A notification is in the language of the friend, and opens that game night. Nobody hears about an evening that is over.
+The system SHALL tell a friend when they are invited to a game night, and when it is moved to another day. Who did not say no also hears when the time or the place changes, and when it is cancelled. A notification is in the language of the friend, and opens that game night. Nobody hears about an evening that is over, also not when their phone was off until then. Who is taken off the list hears nothing.
 
 #### Scenario: Invited
 - **WHEN** the owner plans Friday at 20:00 and invites Anna
@@ -61,11 +61,15 @@ The system SHALL tell friends at the end of the day which games joined the shelf
 - **THEN** she hears nothing about Azul
 
 ### Requirement: Hear who answers
-The system SHALL tell the owner when a friend answers an invitation with something else than before.
+The system SHALL tell the owner when a friend answers an invitation with something else than before. It waits a moment, so that who changes their mind at once is heard once.
 
 #### Scenario: Anna says yes
 - **WHEN** Anna answers yes, and then taps yes again
 - **THEN** the owner hears once that she comes, and for which day
+
+#### Scenario: Wrong button
+- **WHEN** Anna taps no, and yes right after
+- **THEN** the owner only hears that she comes
 
 ### Requirement: Try it with a few friends
 The system SHALL only offer notifications to the owner, and to the friends who the owner lets try them. When the owner changes his mind, the devices of that friend get no more notifications.

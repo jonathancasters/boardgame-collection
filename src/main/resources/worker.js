@@ -13,5 +13,6 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
-    event.waitUntil(self.clients.openWindow(event.notification.data));
+    const address = new URL(event.notification.data, self.location.origin);
+    if (address.origin === self.location.origin) event.waitUntil(self.clients.openWindow(address));
 });

@@ -87,7 +87,7 @@ document.addEventListener("htmx:sendError", (event) => {
 
 // "Saved" and "Logged" are news once, not when the page is opened again.
 const address = new URL(location);
-const news = ["saved", "logged", "answered"].filter((name) => address.searchParams.has(name));
+const news = ["saved", "logged", "answered", "tested"].filter((name) => address.searchParams.has(name));
 if (news.length) {
     news.forEach((name) => address.searchParams.delete(name));
     history.replaceState(null, "", address);
@@ -233,8 +233,10 @@ const notify = document.querySelector("[data-notify]");
 if (notify) {
     const say = (what, isSo = true) => { document.querySelector(`[data-notify-${what}]`).hidden = !isSo; };
     const isPossible = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const button = notify.querySelector("[data-notify-button]");
     const turnOn = async () => {
-        if (await Notification.requestPermission() !== "granted") return say("blocked");
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") return say("blocked", permission === "denied");
         await navigator.serviceWorker.register("/worker.js");
         const { pushManager } = await navigator.serviceWorker.ready;
         // One that stopped working, or has the key of an earlier database
@@ -243,23 +245,25 @@ if (notify) {
         const { endpoint, keys } = (await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })).toJSON();
         Object.entries({ address: endpoint, key: keys.p256dh, secret: keys.auth }).forEach(([name, value]) => { notify.elements[name].value = value; });
         notify.requestSubmit();
+        return true;
     };
-    const button = notify.querySelector("[data-notify-button]");
     button.addEventListener("click", async () => {
-        ["blocked", "failed"].forEach((what) => say(what, false));
+        ["blocked", "lost", "failed"].forEach((what) => say(what, false));
         button.disabled = true;
-        await turnOn().catch(() => say("failed"));
-        button.disabled = false;
+        // Until the next page is there, because another tap would replace the address that is on its way
+        button.disabled = Boolean(await turnOn().catch(() => say("failed")));
     });
+    window.addEventListener("pageshow", () => { button.disabled = false; });
     const check = async () => {
         // Only Safari on an iPhone or iPad knows whether it was opened from the home screen
         if (!isPossible) return say(navigator.standalone === false ? "home" : "never");
+        const { notify: address } = notify.dataset;
         const registration = await navigator.serviceWorker.getRegistration();
-        const isWorking = Notification.permission === "granted" && await registration?.pushManager.getSubscription();
-        const isLost = notify.dataset.notify === "on" && !isWorking;
-        say("blocked", isLost);
-        if (isLost) say("working", false);
-        button.hidden = notify.dataset.notify === "on" && !isLost;
+        const isWorking = address && Notification.permission === "granted" && (await registration?.pushManager.getSubscription())?.endpoint === address;
+        button.hidden = isWorking;
+        if (!address || isWorking) return;
+        say(Notification.permission === "denied" ? "blocked" : "lost");
+        say("working", false);
     };
     check();
 }

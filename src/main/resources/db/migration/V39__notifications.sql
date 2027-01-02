@@ -18,3 +18,9 @@ create table push_sender (
     private_key bytea not null,
     public_key  bytea not null
 );
+
+-- Until when new games were announced
+create table new_games_news (
+    is_only    boolean primary key default true check (is_only),
+    told_until timestamptz not null
+);

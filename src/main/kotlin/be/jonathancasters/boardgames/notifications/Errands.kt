@@ -19,5 +19,9 @@ class Errands : DisposableBean {
         after.toMillis(), TimeUnit.MILLISECONDS,
     )
 
-    override fun destroy() = messenger.shutdown()
+    /** What was about to go out still goes, when the app restarts for an update. */
+    override fun destroy() {
+        messenger.shutdown()
+        messenger.awaitTermination(5, TimeUnit.SECONDS)
+    }
 }

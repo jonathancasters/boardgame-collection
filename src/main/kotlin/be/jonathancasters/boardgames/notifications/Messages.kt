@@ -20,7 +20,7 @@ class Messages(private val texts: MessageSource) {
     fun invited(night: GameNight, owner: String, locale: Locale) = about(night, say(locale, "night.on", night.day(locale)), say(locale, "notify.invited", owner), night.facts())
 
     fun moved(before: GameNight, night: GameNight, locale: Locale) =
-        about(night, say(locale, "notify.moved", night.day(locale)), say(locale, "notify.moved.text", before.day(locale)), night.facts())
+        about(night, say(locale, "notify.moved"), say(locale, "notify.moved.text", night.day(locale), before.day(locale)), night.facts())
 
     fun changed(night: GameNight, locale: Locale) = about(night, say(locale, "night.on", night.day(locale)), say(locale, "notify.changed"), night.facts())
 

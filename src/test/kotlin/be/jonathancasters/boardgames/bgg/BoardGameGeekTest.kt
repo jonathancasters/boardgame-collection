@@ -22,7 +22,7 @@ class BoardGameGeekTest {
     private val bgg = with(token = " secret\n\n")
 
     private fun with(token: String) =
-        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), DeepLSettings("", emptyList(), Duration.ZERO), PushSettings(emptyList(), Duration.ZERO), OwnerSettings("", "", "")), clock)
+        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), DeepLSettings("", emptyList(), Duration.ZERO), PushSettings(emptyList(), Duration.ZERO, Duration.ZERO), OwnerSettings("", "", "")), clock)
 
     @BeforeEach
     fun reset() = FakeBgg.reset()

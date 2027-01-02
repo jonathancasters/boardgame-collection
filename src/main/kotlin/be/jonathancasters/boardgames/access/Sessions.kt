@@ -38,15 +38,15 @@ class Sessions(private val db: JdbcClient, private val clock: Clock, private val
             .param("hash", sha256(token)).param("now", clock.instant().toDb())
             .query(personMapper).optional().orElse(null)
 
-    /** Does nothing within an hour of the last visit, to save writes. A new day counts anyway. */
+    /** Does nothing within five minutes of the last visit, to save writes. A new day counts anyway. */
     fun renew(token: String, person: Person): Boolean {
         val now = clock.instant()
-        val isRenewed = db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and (last_seen_at <= :hourAgo or last_seen_at < :today)")
+        val isRenewed = db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and (last_seen_at <= :recently or last_seen_at < :today)")
             .param("now", now.toDb())
             .param("expires", (now + person.sessionDuration).toDb())
             .param("hash", sha256(token))
             .param("today", calendar.startOfToday().toDb())
-            .param("hourAgo", (now - Duration.ofHours(1)).toDb())
+            .param("recently", (now - Duration.ofMinutes(5)).toDb())
             .update() > 0
         if (isRenewed) visits.count(person)
         return isRenewed

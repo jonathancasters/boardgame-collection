@@ -12,4 +12,4 @@ data class NightChanged(val before: GameNight, val after: GameNight) : NightNews
 data class NightCancelled(val night: GameNight) : NightNews
 
 /** With something else than before. */
-data class GuestAnswered(val night: GameNight, val friend: Friend, val answer: Answer) : NightNews
+data class GuestAnswered(val nightId: Long, val friend: Friend) : NightNews

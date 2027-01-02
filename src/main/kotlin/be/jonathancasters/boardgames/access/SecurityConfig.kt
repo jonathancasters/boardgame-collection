@@ -20,9 +20,9 @@ import org.springframework.security.web.csrf.CsrfFilter
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.util.UriComponentsBuilder
 
-val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/actuator/health")
+val openFiles = arrayOf("/css/**", "/js/**", "/fonts/**", "/icons/**", "/img/**", "/worker.js", "/actuator/health")
 
-val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/look", "/app.webmanifest", "/worker.js")
+val openPages = arrayOf("/login", "/invite", "/i/*", "/error", "/language", "/look", "/app.webmanifest")
 
 /** Everything that is not listed here or above is only for the owner. */
 val friendPages: Map<HttpMethod, Array<String>> = mapOf(

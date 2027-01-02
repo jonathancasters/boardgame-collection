@@ -154,7 +154,7 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
     fun answer(night: GameNight, friend: Friend, answer: Answer) {
         val isNew = db.sql("update night_guests set answer = :answer where night_id = :night and person_id = :person and answer is distinct from :answer")
             .param("answer", answer.name).param("night", night.id).param("person", friend.id).update() == 1
-        if (isNew) news.publishEvent(GuestAnswered(night, friend, answer))
+        if (isNew) news.publishEvent(GuestAnswered(night.id, friend))
     }
 
     @Transactional

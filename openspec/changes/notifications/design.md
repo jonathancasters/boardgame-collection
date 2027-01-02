@@ -12,6 +12,7 @@ The app is a website that people put on their home screen. Browsers can receive 
 - **Only known services.** A browser tells where its messages go, so a friend could make the server call any address. Only the four services are accepted, over HTTPS, and redirects are not followed.
 - **Game nights announce what happened.** `GameNights` publishes an event, and `notifications` listens after the transaction. Game nights know nothing of notifications.
 - **One at a time, in the background.** Nobody waits for a service of a phone maker, and a change cannot overtake the invitation.
+- **Nobody can keep the others waiting.** A test and an answer wait a moment, and asking again in the meantime adds nothing. A person has at most five devices, and a device that gives trouble does not stop the rest.
 - **No second try.** A message that a service does not accept is lost. The app itself always shows how it is.
 - **The service worker only shows notifications.** It keeps no pages, so nobody sees an old version of the app.
 

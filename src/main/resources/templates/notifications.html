@@ -8,6 +8,7 @@
     <section class="tile">
         <p class="problem" role="alert" th:if="${isRefused}" th:text="#{notifications.refused}">This browser does not work.</p>
         <p class="problem" data-notify-blocked hidden role="alert" th:text="#{notifications.blocked}">Your phone blocks them.</p>
+        <p class="problem" data-notify-lost hidden role="alert" th:text="#{notifications.lost}">They stopped working.</p>
         <p class="problem" data-notify-failed hidden role="alert" th:text="#{notifications.failed}">That did not work.</p>
         <p class="problem" data-notify-never hidden th:text="#{notifications.never}">This browser cannot show notifications.</p>
         <div data-notify-home hidden>
@@ -19,7 +20,7 @@
             <p th:text="${me.isOwner} ? #{notifications.what.owner} : #{notifications.what}">Hear it when I invite you.</p>
             <noscript><p class="quiet" th:text="#{notifications.script}">This needs JavaScript.</p></noscript>
         </th:block>
-        <form method="post" th:action="@{/notifications}" th:attr="data-notify=${device != null} ? 'on' : 'off',data-key=${key}">
+        <form method="post" th:action="@{/notifications}" th:attr="data-notify=${device?.address?.url} ?: '',data-key=${key}">
             <input name="address" type="hidden"><input name="key" type="hidden"><input name="secret" type="hidden">
             <button data-notify-button hidden th:text="${device != null} ? #{notifications.again} : #{notifications.on}" type="button">Turn on</button>
         </form>

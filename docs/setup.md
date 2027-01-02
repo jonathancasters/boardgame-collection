@@ -94,7 +94,7 @@ The app sends DeepL the text and the name of the game, and not who wrote it. Onl
 - Choose a long password that you use nowhere else, and keep it in a password manager.
 - Turn on two-factor authentication for every account that can change where your address leads or what your server runs: your domain, your DNS, your proxy or tunnel service, GitHub, and the mail address behind them.
 - Give the app a machine of its own, and do not let that machine reach the rest of your home network. If somebody ever breaks into the app, that is where it ends.
-- Never publish `.env`, the folder `secrets`, a backup or an invite link. A backup holds the invite links of your friends.
+- Never publish `.env`, the folder `secrets`, a backup or an invite link. A backup holds the invite links of your friends, and what is needed to send them notifications. When one leaks, replace the links, and empty the tables `push_sender` and `notified_devices`.
 - Install updates of the system, Docker and the app. An app that nobody updates is the one that gets broken into.
 - Do not tell the world how your home is set up. Nobody needs to know it to play a game with you.
 

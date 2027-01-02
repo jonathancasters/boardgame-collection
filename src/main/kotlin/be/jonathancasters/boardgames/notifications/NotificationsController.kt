@@ -74,7 +74,7 @@ class NotificationsController(
 
     @PostMapping("/notifications/test")
     fun test(@ModelAttribute("me") me: Person, request: HttpServletRequest): Any {
-        devices.find(tokenOf(me, request))?.let { notifier.test(it, settings.push.testDelay) }
+        devices.find(tokenOf(me, request))?.let { notifier.test(it) }
         return goTo("/notifications?tested")
     }
 
