@@ -257,9 +257,9 @@ if (notify) {
     const check = async () => {
         // Only Safari on an iPhone or iPad knows whether it was opened from the home screen
         if (!isPossible) return say(navigator.standalone === false ? "home" : "never");
-        const { notify: address } = notify.dataset;
+        const { address } = notify.dataset;
         const registration = await navigator.serviceWorker.getRegistration();
-        const isWorking = address && Notification.permission === "granted" && (await registration?.pushManager.getSubscription())?.endpoint === address;
+        const isWorking = Notification.permission === "granted" && address !== undefined && (await registration?.pushManager.getSubscription())?.endpoint === address;
         button.hidden = isWorking;
         if (!address || isWorking) return;
         say(Notification.permission === "denied" ? "blocked" : "lost");

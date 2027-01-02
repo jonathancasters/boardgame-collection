@@ -20,7 +20,7 @@
             <p th:text="${me.isOwner} ? #{notifications.what.owner} : #{notifications.what}">Hear it when I invite you.</p>
             <noscript><p class="quiet" th:text="#{notifications.script}">This needs JavaScript.</p></noscript>
         </th:block>
-        <form method="post" th:action="@{/notifications}" th:attr="data-notify=${device?.address?.url} ?: '',data-key=${key}">
+        <form data-notify method="post" th:action="@{/notifications}" th:attr="data-address=${device?.address?.url},data-key=${key}">
             <input name="address" type="hidden"><input name="key" type="hidden"><input name="secret" type="hidden">
             <button data-notify-button hidden th:text="${device != null} ? #{notifications.again} : #{notifications.on}" type="button">Turn on</button>
         </form>
