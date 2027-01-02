@@ -53,22 +53,22 @@ class BoardGameGeek(private val settings: AppSettings, clock: Clock) {
     }
 
     /** The best known games or expansions with this name, or the one at this address. */
-    fun search(typed: String, expansions: Boolean): Either<BggProblem, List<BggGame>> {
+    fun search(typed: String, expansions: Boolean, tries: Int = MOST_TRIES): Either<BggProblem, List<BggGame>> {
         val name = typed.cleanLine().take(100)
         if (name.isEmpty()) return emptyList<BggGame>().right()
-        BggPage.from(typed)?.let { page -> return games(listOf(page.bggId)) }
+        BggPage.from(typed)?.let { page -> return games(listOf(page.bggId), tries) }
         return either {
-            val ids = searches.get(name.forSearch() to expansions) ?: closest(name, expansions).bind().also { searches.keep(name.forSearch() to expansions, it) }
-            games(ids).bind().filter { it.isExpansion == expansions }.sortedByDescending { it.raters }.take(MOST_RESULTS)
+            val ids = searches.get(name.forSearch() to expansions) ?: closest(name, expansions, tries).bind().also { searches.keep(name.forSearch() to expansions, it) }
+            games(ids, tries).bind().filter { it.isExpansion == expansions }.sortedByDescending { it.raters }.take(MOST_RESULTS)
         }
     }
 
     fun find(id: Int): Either<BggProblem, BggGame?> = games(listOf(id)).map { it.firstOrNull() }
 
-    fun games(ids: List<Int>): Either<BggProblem, List<BggGame>> {
+    fun games(ids: List<Int>, tries: Int = MOST_TRIES): Either<BggProblem, List<BggGame>> {
         val missing = ids.filter { known.get(it) == null }
         val asked = if (missing.isEmpty()) Unit.right() else
-            ask("thing?stats=1&id=${missing.take(MOST_GAMES_AT_ONCE).joinToString(",")}", ::gamesIn).map { found -> found.forEach { known.keep(it.id, it) } }
+            ask("thing?stats=1&id=${missing.take(MOST_GAMES_AT_ONCE).joinToString(",")}", tries, ::gamesIn).map { found -> found.forEach { known.keep(it.id, it) } }
         return asked.map { ids.mapNotNull(known::get) }
     }
 
@@ -80,18 +80,18 @@ class BoardGameGeek(private val settings: AppSettings, clock: Clock) {
     }
 
     /** The name itself first, then what starts with it. Short names come first, because those of sequels and extras are longer. */
-    private fun closest(name: String, expansions: Boolean): Either<BggProblem, List<Int>> {
+    private fun closest(name: String, expansions: Boolean, tries: Int): Either<BggProblem, List<Int>> {
         val type = if (expansions) "boardgameexpansion" else "boardgame"
         val wanted = name.forSearch()
-        return ask("search?type=$type&query=${URLEncoder.encode(name, Charsets.UTF_8)}", ::namesIn).map { names ->
+        return ask("search?type=$type&query=${URLEncoder.encode(name, Charsets.UTF_8)}", tries, ::namesIn).map { names ->
             names.sortedWith(compareBy({ !it.name.forSearch().startsWith(wanted) }, { it.name.length }, { it.id }))
                 .map { it.id }.distinct().take(MOST_GAMES_AT_ONCE)
         }
     }
 
-    private fun <T> ask(question: String, read: (ByteArray) -> T): Either<BggProblem, T> {
+    private fun <T> ask(question: String, tries: Int, read: (ByteArray) -> T): Either<BggProblem, T> {
         val request = HttpRequest.newBuilder(URI("${settings.bggUrl}/xmlapi2/$question")).header("Authorization", "Bearer $token")
-        return answerTo(request, triesLeft = MOST_TRIES).flatMap { body ->
+        return answerTo(request, triesLeft = tries).flatMap { body ->
             Either.catch { read(body) }.mapLeft {
                 log.warn("Cannot read the answer of BoardGameGeek to {}: {}", question, it.toString())
                 BggProblem.UNREADABLE

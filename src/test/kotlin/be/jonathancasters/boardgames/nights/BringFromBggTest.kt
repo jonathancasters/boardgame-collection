@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class BringFromBggTest : AppTest() {
     @Autowired
@@ -32,6 +32,7 @@ class BringFromBggTest : AppTest() {
     private lateinit var anna: Browser
     private lateinit var bram: Browser
     private lateinit var page: String
+    private val date get() = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC).plusDays(5)
 
     @BeforeEach
     fun invite() {
@@ -39,7 +40,7 @@ class BringFromBggTest : AppTest() {
         clock.forward(Duration.ofDays(day))
         day += 40
         val guests = listOf(friend("Anna"), friend("Bram"))
-        page = "/nights/${nights.plan(NightDetails(LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC).plusDays(5), LocalTime.of(20, 0), null, null, guests.map { it.id }.toSet()))}"
+        page = "/nights/${nights.plan(NightDetails(date, LocalTime.of(20, 0), null, null, guests.map { it.id }.toSet()))}"
         anna = browserOf(guests[0])
         bram = browserOf(guests[1])
     }
@@ -62,11 +63,48 @@ class BringFromBggTest : AppTest() {
         val seen = anna.get(page).contentAsString
         listOf("<strong>Heat: Pedal to the Metal", "1–6", "30–60 min", "https://boardgamegeek.com/boardgame/301", "20:45").forEach { assertContains(seen, it) }
 
+        game(GameDetails("Azul", bggId = 309)).let { nights.propose(nights.all().single(), it) }
+        FakeBgg.game(309, "Azul", cover = FakeBgg.picture("azul.png"))
         val heat = others.all().single().id
         covers.fetchMissing()
-        assertContains(anna.get(page).contentAsString, "src=\"/games/$heat/cover?v=301\"")
-        assertEquals(listOf(200, 200, 404), listOf(anna, ownerBrowser(), browserOf(friend("Cato"))).map { it.get("/games/$heat/cover").status })
-        assertEquals(404, browserOf(friend("Daan")).get("$page/brought/suggestions?name=heat").status)
+        val withCovers = anna.get(page).contentAsString
+        assertContains(withCovers, "src=\"$page/games/$heat/cover?v=301\"")
+        assertContains(withCovers, "/cover?v=309\"")
+        val cato = friend("Cato").also { nights.plan(NightDetails(date, null, null, null, setOf(it.id))) }
+        fun seenBy(browser: Browser, address: String = "$page/games/$heat/cover") = browser.get(address).status
+        assertEquals(listOf(200, 200, 404, 404), listOf(anna, ownerBrowser(), browserOf(cato)).map { seenBy(it) } + seenBy(anna, "/games/$heat/cover"))
+        assertEquals(404, seenBy(browserOf(cato), "$page/brought/suggestions?name=heat"))
+        bram.post("$page/answer", "answer" to "NO")
+        assertEquals(404, seenBy(anna))
+    }
+
+    @Test
+    fun `offers suggestions while typing, and a button that stays in its place`() {
+        val form = bram.get(page).contentAsString.substringAfter("id=\"bring\"")
+        assertContains(form, "data-hx-get=\"$page/brought/suggestions\"")
+        assertTrue(form.indexOf("<button") < form.indexOf("id=\"suggestions\""))
+    }
+
+    @Test
+    fun `asks little, and nothing for a while when BoardGameGeek is away`() {
+        FakeBgg.troubles += 429
+        listOf("one", "two", "three").forEach { assertEquals(emptyList(), bram.suggestions(it)) }
+        assertEquals(1, FakeBgg.asked.size)
+        FakeBgg.game(331, "Four")
+        clock.forward(Duration.ofSeconds(61))
+        assertEquals(listOf(331 to "Four"), bram.suggestions("four"))
+    }
+
+    @Test
+    fun `the journal of the owner stays as it is`() {
+        ownerBrowser().post("/plays/new", "game" to "Heat", "date" to date.minusDays(5).toString(), "minutes" to "100")
+        val before = others.all().single()
+        FakeBgg.game(341, "HEAT", playtime = 20 to 20)
+        bram.post("$page/brought", "name" to "heat", "bgg" to "341")
+        assertEquals(before, others.all().single())
+        assertContains(anna.get(page).contentAsString, "20 min")
+        bram.post("$page/brought/${before.id}/remove")
+        assertEquals(before, others.all().single())
     }
 
     @Test
@@ -81,23 +119,30 @@ class BringFromBggTest : AppTest() {
     }
 
     @Test
-    fun `a pasted address gets its real name, and a sold game keeps its number`() {
+    fun `a pasted address gets its real name, and nothing tells that the owner sold it`() {
         FakeBgg.game(321, "Azul", playtime = 30 to 45)
         games.setStatus(game(GameDetails("Azul", bggId = 321)), Status.SOLD, withExpansions = false)
         bram.post("$page/brought", "name" to "https://boardgamegeek.com/boardgame/321")
-        val azul = others.all().single()
-        assertEquals(listOf<Any?>("Azul", null, 30..45), listOf(azul.name, azul.bggId, azul.playtime))
+        assertEquals(LinkedGame(321, "Azul", 2..4, 30..45, "1.77".toBigDecimal()), brought("Azul").link)
+    }
 
-        FakeBgg.game(322, "Hive", playtime = 20 to 20, cover = FakeBgg.picture("hive.png"))
+    @Test
+    fun `links a game after all, and forgets the cover when nobody brings it any more`() {
+        FakeBgg.game(322, "Hive", cover = FakeBgg.picture("hive.png"))
         bram.post("$page/brought", "name" to "hive")
         anna.post("$page/brought", "name" to "hive", "bgg" to "322")
-        assertEquals(null, others.all().last().bggId, "Bram already brings it")
-        nights.withdraw(nights.all().single(), others.all().last().id)
-        anna.post("$page/brought", "name" to "hive", "bgg" to "322")
-        nights.withdraw(nights.all().single(), others.all().last().id)
+        assertEquals(null, brought("hive").link, "Anna does not bring it")
+        bram.post("$page/brought", "name" to "hive", "bgg" to "322")
+        bram.post("$page/brought", "name" to "hive")
+        assertEquals(322, brought("hive").link?.bggId)
         covers.fetchMissing()
-        assertFalse(322 in covers.known(), "nobody brings it any more")
+        assertEquals(setOf(322), covers.known())
+        nights.withdraw(nights.all().single(), others.all().single().id)
+        covers.fetchMissing()
+        assertEquals(emptySet(), covers.known())
     }
+
+    private fun brought(name: String) = nights.all().single().brought.getValue(others.all().single { it.name == name }.id)
 
     private companion object { var day = 400L }
 }

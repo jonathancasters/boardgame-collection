@@ -53,10 +53,13 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val polls = bggOpinions.playersPolls()
         private val reading = translations.readIn(locale)
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], game.details.bggId in numbersWithCover, polls[game.details.bggId] ?: PlayersPoll(), mechanics, tags, me, locale, reading)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], coverOf(game, "/games/${game.id}/cover"), polls[game.details.bggId] ?: PlayersPoll(), mechanics, tags, me, locale, reading)
 
-        /** What the owner thinks of a game of someone else, and when he played it, is only for him. */
-        fun ofOther(game: OtherGame) = GameView(game.asGame(), GameRatings(), plays = null, loan = null, hasCover = game.bggId in numbersWithCover, PlayersPoll(), mechanics, tags, me, locale, reading)
+        /** For a game of someone else. What the owner thinks of it, and when he played it, is only for him. */
+        fun ofOther(game: Game, coverAddress: String) = GameView(game, GameRatings(), plays = null, loan = null, coverOf(game, coverAddress), PlayersPoll(), mechanics, tags, me, locale, reading)
+
+        /** Ends with the number, because browsers keep a cover for a month. */
+        private fun coverOf(game: Game, address: String) = game.details.bggId?.takeIf { it in numbersWithCover }?.let { "$address?v=$it" }
 
         fun ratingsOf(game: Game): GameRatings = ratingsPerGame[game.id] ?: GameRatings()
     }
@@ -67,7 +70,7 @@ class GameView(
     ratings: GameRatings,
     val plays: PlaySummary?,
     loan: Loan?,
-    hasCover: Boolean,
+    val cover: String?,
     poll: PlayersPoll,
     mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
@@ -102,8 +105,6 @@ class GameView(
     val isInCollection = game.isInCollection
     val loan = loan?.let { LoanView.of(it, me) }
 
-    /** Ends with the number, because browsers keep a cover for a month. */
-    val cover = if (hasCover) "/games/$id/cover?v=${game.details.bggId}" else null
     val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
 
     val ownerRating = ratings.owner

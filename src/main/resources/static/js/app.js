@@ -77,8 +77,11 @@ document.addEventListener("click", (event) => {
 }, true);
 
 // The page can be older than what it shows, for example when the game night was cancelled.
-document.addEventListener("htmx:responseError", () => location.reload());
-document.addEventListener("htmx:sendError", () => {
+// Suggestions are an extra, and a reload would empty the field of who is typing.
+const isSuggestion = (event) => event.detail.target?.id === "suggestions";
+document.addEventListener("htmx:responseError", (event) => { if (!isSuggestion(event)) location.reload(); });
+document.addEventListener("htmx:sendError", (event) => {
+    if (isSuggestion(event)) return;
     document.querySelectorAll("[data-offline]").forEach((message) => { message.hidden = false; });
 });
 

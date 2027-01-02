@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.CAMPAIGN_PICTURES
 import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletRequest
+import java.net.URI
 import java.time.Duration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -38,6 +39,7 @@ val friendPages: Map<HttpMethod, Array<String>> = mapOf(
         "/nights",
         "/nights/{id:\\d+}",
         "/nights/{id:\\d+}/brought/suggestions",
+        "/nights/{id:\\d+}/games/{game:\\d+}/cover",
         "/tips",
         "/gifts",
     ),
@@ -111,7 +113,9 @@ class SecurityConfig {
     }
 
     private fun invitePageFor(request: HttpServletRequest): String {
-        val address = request.requestURI + (request.queryString?.let { "?$it" } ?: "")
+        // HTMX asks for a part of a page, and that is no place to come back to
+        val page = request.getHeader("HX-Current-URL")?.let { runCatching { URI(it).rawPath }.getOrNull() }
+        val address = page ?: (request.requestURI + (request.queryString?.let { "?$it" } ?: ""))
         val to = if (request.method == HttpMethod.GET.name()) safeReturnAddress(address) else "/"
         return UriComponentsBuilder.fromPath("/invite").queryParam("to", "{to}").encode().buildAndExpand(to).toUriString()
     }

@@ -3,13 +3,16 @@ package be.jonathancasters.boardgames.nights
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.bgg.BggOpinions
-import be.jonathancasters.boardgames.bgg.BoardGameGeek
+import be.jonathancasters.boardgames.bgg.BggForGuests
 import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.games.GameDetails
 import be.jonathancasters.boardgames.games.GameView
 import be.jonathancasters.boardgames.games.GameViews
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.OtherGame
 import be.jonathancasters.boardgames.games.OtherGames
+import be.jonathancasters.boardgames.games.Status
 import be.jonathancasters.boardgames.games.isCalled
 import be.jonathancasters.boardgames.games.rangeText
 import be.jonathancasters.boardgames.interest.Interests
@@ -47,7 +50,7 @@ class NightPage(
     private val loans: Loans,
     private val interests: Interests,
     private val bggOpinions: BggOpinions,
-    private val bgg: BoardGameGeek,
+    private val bgg: BggForGuests,
     private val calendar: PlayCalendar,
     private val settings: AppSettings,
 ) {
@@ -75,8 +78,8 @@ class NightPage(
         val views = gameViews.seenBy(me, locale)
         val shelf = games.all().filter { it.isInCollection }
         val onShelf = shelf.filter { it.isOnShelf }.associateBy { it.id }
-        val brought = otherGames.all().filter { it.id in night.brought }.associateBy { it.id }
-        val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull { onShelf[it] ?: brought[it]?.asGame() }
+        val brought = otherGames.all().filter { it.id in night.brought }.associate { it.id to asGame(it, night.brought.getValue(it.id).link) }
+        val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull { onShelf[it] ?: brought[it] }
         val playtimes = Playtimes(plays.all())
         val minutes = listed.associateWith { (if (it.id in brought) null else playtimes.of(it.id, night.expected.size + 1)) ?: it.details.playtime }
         val today = calendar.today()
@@ -92,7 +95,7 @@ class NightPage(
         model.addAttribute("canLog", night.date in calendar.start..today)
         model.addAttribute("myAnswer", night.answerOf(me))
         model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
-        model.addAttribute("choices", listed.map { choice(night, it, me, owner, brought[it.id]?.let(views::ofOther) ?: views.of(it), minutes[it], expansions = shelf.filter { other -> other.baseGameId == it.id }) })
+        model.addAttribute("choices", listed.map { choice(night, it, me, owner, if (it.id in brought) views.ofOther(it, "/nights/${night.id}/games/${it.id}/cover") else views.of(it), minutes[it], expansions = shelf.filter { other -> other.baseGameId == it.id }) })
         addLength(night, minutes, model)
         if (me is Owner) {
             model.addAttribute("timed", stopwatch.view(games))
@@ -107,7 +110,7 @@ class NightPage(
         val voters = night.votesFor(game.id)
         val names = clearNames(night.guests.map { it.friend } + owner)
         val players = night.guests.filter { it.answer == Answer.YES }.map { it.friend.id } + owner.id
-        val broughtBy = night.brought[game.id]
+        val broughtBy = night.brought[game.id]?.by
         val needed = expansionFor(night.expected.size + 1, game, expansions)
         return Choice(
             game = view,
@@ -116,7 +119,7 @@ class NightPage(
             isMine = me.id in night.votes.getValue(game.id),
             isChosen = game.id in night.chosen,
             expansion = needed?.name,
-            playAddress = (if (broughtBy == null) UriComponentsBuilder.fromPath("/games/${game.id}/plays/new") else UriComponentsBuilder.fromPath("/plays/new").queryParam("game", "{name}").encode().uriVariables(mapOf("name" to unmistakable(game))))
+            playAddress = (if (broughtBy == null) UriComponentsBuilder.fromPath("/games/${game.id}/plays/new") else UriComponentsBuilder.fromPath("/plays/new").queryParam("game", "{name}").encode().uriVariables(mapOf("name" to unmistakable(game.id))))
                 .queryParam("date", night.date).with(players, needed),
             timeAddress = if (broughtBy == null) UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed) else null,
             minutes = minutes?.let(::rangeText),
@@ -125,9 +128,14 @@ class NightPage(
         )
     }
 
-    /** The name, unless the owner has another game with that name. */
-    private fun unmistakable(brought: Game): String =
-        brought.details.bggId?.takeIf { games.all().any { own -> own.isCalled(brought.name, null) } }?.let { bggAddress(it, isExpansion = false) } ?: brought.name
+    /** Friends see what BoardGameGeek calls it, and not what the owner typed in his journal. */
+    private fun asGame(game: OtherGame, link: LinkedGame?) =
+        Game(game.id, code = "", baseGameId = null, Status.OWNED, GameDetails(link?.name ?: game.name, players = link?.players, playtime = link?.playtime, complexity = link?.complexity, bggId = link?.bggId))
+
+    /** The name in the journal, unless the owner has another game with that name. */
+    private fun unmistakable(id: Long): String = otherGames.find(id)!!.let { game ->
+        game.bggId?.takeIf { games.all().any { own -> own.isCalled(game.name, null) } }?.let { bggAddress(it, isExpansion = false) } ?: game.name
+    }
 
     /** Of what was chosen, or of the whole list while nothing is. */
     private fun addLength(night: GameNight, minutes: Map<Game, IntRange?>, model: Model) {

@@ -7,10 +7,12 @@ import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
+import be.jonathancasters.boardgames.rangeOrNull
 import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.sql.Types
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -32,8 +34,11 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
         ).query { row, _ -> row.getLong("night_id") to (row.getLong("game_id") to row.ids("people")) }
             .list().groupBy({ it.first }, { it.second })
         val chosen = db.sql("select night_id, game_id from night_games where chosen").query { row, _ -> row.getLong("night_id") to row.getLong("game_id") }.list().groupBy({ it.first }, { it.second })
-        val brought = db.sql("select n.night_id, n.game_id, p.* from night_games n join people p on p.id = n.brought_by")
-            .query { row, number -> row.getLong("night_id") to (row.getLong("game_id") to personMapper.mapRow(row, number) as Friend) }
+        val links = db.sql("select * from linked_games").query { row, _ ->
+            LinkedGame(row.getInt("bgg_id"), row.getString("name"), row.rangeOrNull("min_players", "max_players"), row.rangeOrNull("min_playtime", "max_playtime"), row.getBigDecimal("complexity"))
+        }.list().associateBy { it.bggId }
+        val brought = db.sql("select n.night_id, n.game_id, n.linked_to, p.* from night_games n join people p on p.id = n.brought_by")
+            .query { row, number -> row.getLong("night_id") to (row.getLong("game_id") to Brought(personMapper.mapRow(row, number) as Friend, links[row.getInt("linked_to")])) }
             .list().groupBy({ it.first }, { it.second })
         return db.sql("select * from game_nights order by held_on, starts_at nulls last, id").query { row, _ ->
             val id = row.getLong("id")
@@ -106,10 +111,26 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
         db.sql("update night_games set chosen = :chosen where night_id = :night and game_id = :game").param("chosen", chosen).param("night", night.id).param("game", gameId).update()
     }
 
-    /** When somebody else would have brought it but stays at home, this friend does. */
-    fun bring(night: GameNight, game: OtherGame, friend: Friend) {
-        db.sql("insert into night_games (night_id, game_id, added_at, brought_by) values (:night, :game, :now, :friend) on conflict (night_id, game_id) do update set brought_by = excluded.brought_by")
-            .param("night", night.id).param("game", game.id).param("now", clock.instant().toDb()).param("friend", friend.id).update()
+    /** When somebody else would have brought it but stays at home, this friend does. Without a link, an earlier one stays. */
+    fun bring(night: GameNight, game: OtherGame, friend: Friend, link: LinkedGame?) {
+        if (link != null) remember(link)
+        db.sql(
+            """
+            insert into night_games (night_id, game_id, added_at, brought_by, linked_to) values (:night, :game, :now, :friend, :link)
+            on conflict (night_id, game_id) do update set brought_by = excluded.brought_by, linked_to = coalesce(excluded.linked_to, night_games.linked_to)
+            """,
+        ).param("night", night.id).param("game", game.id).param("now", clock.instant().toDb()).param("friend", friend.id).param("link", link?.bggId, Types.INTEGER).update()
+    }
+
+    private fun remember(link: LinkedGame) {
+        db.sql(
+            """
+            insert into linked_games values (:id, :name, :fewest, :most, :shortest, :longest, :complexity)
+            on conflict (bgg_id) do update set name = excluded.name, min_players = excluded.min_players, max_players = excluded.max_players,
+                min_playtime = excluded.min_playtime, max_playtime = excluded.max_playtime, complexity = excluded.complexity
+            """,
+        ).param("id", link.bggId).param("name", link.name).param("fewest", link.players?.first).param("most", link.players?.last)
+            .param("shortest", link.playtime?.first).param("longest", link.playtime?.last).param("complexity", link.complexity).update()
     }
 
     @Transactional

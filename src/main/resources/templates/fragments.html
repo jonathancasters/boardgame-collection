@@ -56,7 +56,7 @@
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#star}"/></svg><span th:text="#{privacy.yours}">Your scores, comments and votes.</span></li>
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{privacy.owner}">When you played along.</span></li>
         <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg><span th:text="#{privacy.visits}">Your name, and a cookie.</span></li>
-        <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{privacy.sums}">We compare scores.</span></li>
+        <li><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg><span><th:block th:text="#{privacy.sums}">We compare scores.</th:block> <th:block th:if="${usesBgg}" th:text="#{privacy.lookup}">We look up games.</th:block></span></li>
         <li th:if="${usesDeepL}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#speech}"/></svg><span th:text="#{privacy.translations}">DeepL translates comments.</span></li>
     </ul>
     <p th:text="#{privacy.who}">Who sees what.</p>
