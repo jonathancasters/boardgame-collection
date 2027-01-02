@@ -83,6 +83,27 @@ class CollectionTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / Short list", "game-collection / Next time")
+    fun `the shelf can be a short list`() {
+        val azul = game(GameDetails("Azul", players = 2..4, complexity = "1.8".toBigDecimal()))
+        game(GameDetails("Coup", players = 2..3))
+        ownerBrowser.post("/games/$azul/rating", "score" to "9")
+        val anna = friend("Anna")
+        val phone = browserOf(anna)
+        fun listOn(browser: Browser, filters: String = "") = browser.get("/$filters").contentAsString.substringAfter("class=\"names\"", "").substringBefore("</ul>")
+        assertEquals("", listOn(phone))
+
+        assertEquals("/?players=4", phone.post("/shelf", "view" to "LIST", "to" to "/?players=4").redirectedUrl)
+        val list = listOn(phone, "?players=4")
+        listOf("Azul</strong>", "2–4", "Easy", "<b>9</b>").forEach { assertContains(list, it) }
+        assertFalse("Coup" in list || "<img" in list || "class=\"box" in phone.get("/").contentAsString)
+        assertContains(phone.get("/").contentAsString, Regex("aria-pressed=\"true\"[^>]*value=\"LIST\"|value=\"LIST\"[^>]*aria-pressed=\"true\""))
+        assertEquals("", listOn(browserOf(anna)), "another device")
+        phone.post("/shelf", "view" to "BOXES")
+        assertEquals("", listOn(phone))
+    }
+
+    @Test
     @Covers("game-collection / Filter on a mechanism", "game-collection / What does it mean")
     fun `filters on what BoardGameGeek calls it`() {
         filed(game("Pandemic"), setOf("Medical"), setOf("Cooperative Game", "Hand Management"))

@@ -300,6 +300,16 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .shelf .stars { flex: 1 0 100%; color: var(--ink); }
 .shelf .stars > span + span { margin-left: .5rem; }
 .shelf .stars b { font: 600 1.125rem Fraunces, Georgia, serif; }
+/* The same shelf without boxes, to browse quickly */
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0 2rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.names a { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem 1.5rem 2.5rem; align-items: center; gap: .5rem; min-height: 44px; padding-block: .25rem; border-bottom: 2px solid var(--edge); color: var(--quiet); font-weight: 700; text-decoration: none; }
+.names a > span:not(:first-child) { white-space: nowrap; text-align: right; }
+.names strong { color: var(--ink); overflow-wrap: anywhere; }
+.names a:hover strong { text-decoration: underline; }
+.views { display: flex; align-items: center; gap: .25rem; margin: 0 0 .75rem; }
+.views p { flex: 1; margin: 0; }
+.views button { flex: none; margin: 0; }
+.views button[aria-pressed="true"] { background: var(--note-tint); }
 .shelf-name { margin: .25rem 0 .5rem; font-size: 1.1875rem; }
 .icon { width: 1.125rem; height: 1.125rem; flex: none; vertical-align: -.1875rem; }
 .icon.star { color: light-dark(#b97a10, #f0bd55); }

@@ -112,11 +112,15 @@
         </form>
 
         <div id="results">
-            <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${found == 1} ? #{games.found.one} : #{games.found(${found})})">12 games</p>
+            <form class="views" data-hx-select="#results" data-hx-swap="outerHTML" data-hx-target="#results" method="post" th:action="@{/shelf}" th:data-hx-post="@{/shelf}">
+                <input name="to" th:value="${here}" type="hidden">
+                <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${found == 1} ? #{games.found.one} : #{games.found(${found})})">12 games</p>
+                <button class="round" name="view" th:aria-label="#{shelf.view.__${choice}__}" th:aria-pressed="${choice == view}" th:each="choice : ${T(be.jonathancasters.boardgames.web.ShelfView).values()}" th:id="'view-' + ${choice}" th:title="#{shelf.view.__${choice}__}" th:unless="${shelf.isEmpty()}" th:value="${choice}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg} + (${choice.name() == 'LIST'} ? '#list' : '#shelf')"/></svg></button>
+            </form>
             <p class="quiet" th:each="term : ${terms}"><a rel="noopener" target="_blank" th:href="${term.address}" th:text="#{filter.term(${term.name})}">What does Deduction mean?</a></p>
             <section th:each="part : ${shelf}">
                 <h2 class="shelf-name" th:if="${part.name}" th:text="${part.name.level} ? #{complexity.__${part.name.level}__} : #{complexity.none}">Easy</h2>
-                <ul class="shelf">
+                <ul class="shelf" th:if="${view.name() == 'BOXES'}">
                     <li th:each="game : ${part.games}">
                         <a th:href="@{/games/{id}(id=${game.id})}">
                             <span class="box" th:classappend="${game.cover != null} ? 'printed' : ${game.colour}"><th:block th:replace="~{fragments :: lid(${game}, '')}"></th:block><em th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em><em th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em><em th:if="${filter.players != null and #sets.contains(game.bestWith, filter.players)}" th:text="#{games.best-with(${filter.players})}" th:title="#{suggestions.crowd.BEST(${filter.players})}">Best with 4</em></span>
@@ -124,8 +128,16 @@
                         </a>
                     </li>
                 </ul>
+                <ul class="names" th:if="${view.name() == 'LIST'}">
+                    <li th:each="game : ${part.games}"><a th:href="@{/games/{id}(id=${game.id})}">
+                        <span><strong th:text="${game.name}">Azul</strong> <em class="label" th:if="${game.status}" th:text="#{status.__${game.status}__}">For sale</em> <em class="label" th:if="${game.loan}" th:text="${game.loan.isToMe} ? #{loan.with-me} : #{loan.away}">Lent out</em> <em class="label" th:if="${filter.players != null and #sets.contains(game.bestWith, filter.players)}" th:text="#{games.best-with(${filter.players})}">Best with 4</em></span>
+                        <span th:title="#{game.players}"><span class="hidden" th:if="${game.fewestPlayers}" th:text="#{game.players}">Players</span><th:block th:if="${game.fewestPlayers}" th:text="${game.fewestPlayers == game.mostPlayers} ? ${game.mostPlayers} : ${game.fewestPlayers} + '–' + ${game.mostPlayers}">2–4</th:block></span>
+                        <span th:title="${game.level} ? #{complexity.__${game.level}__}"><th:block th:if="${game.level}"><span aria-hidden="true" class="bars" th:classappend="'level-' + ${game.level}"><i></i><i></i><i></i><i></i></span><span class="hidden" th:text="#{complexity.__${game.level}__}">Easy</span></th:block></span>
+                        <span><th:block th:if="${game.ownerRating}"><span class="hidden" th:text="${ownerName}">Jonathan</span><svg aria-hidden="true" class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg><b th:text="${game.ownerRating.score}">9</b></th:block></span>
+                    </a></li>
+                </ul>
             </section>
-            <dl class="legend" th:unless="${shelf.isEmpty()}">
+            <dl class="legend" th:unless="${shelf.isEmpty() or view.name() == 'LIST'}">
                 <div><dt><svg class="icon star"><use th:href="@{/img/icons.svg#star}"/></svg></dt><dd th:text="#{legend.owner(${ownerName})}">Rating by Jonathan</dd></div>
                 <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#friends}"/></svg></dt><dd th:text="#{legend.friends}">Friends</dd></div>
                 <div><dt><svg class="icon"><use th:href="@{/img/icons.svg#meeple}"/></svg></dt><dd th:text="#{legend.players}">Players</dd></div>

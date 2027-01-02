@@ -45,6 +45,7 @@ val friendPages: Map<HttpMethod, Array<String>> = mapOf(
     ),
     HttpMethod.POST to arrayOf(
         "/logout",
+        "/shelf",
         "/tour/done",
         "/games/{id:\\d+}/rating",
         "/games/{id:\\d+}/rating/remove",

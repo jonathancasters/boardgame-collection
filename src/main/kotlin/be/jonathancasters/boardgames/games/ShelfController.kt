@@ -10,6 +10,8 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import be.jonathancasters.boardgames.tips.Tips
 import be.jonathancasters.boardgames.tour.Tour
+import be.jonathancasters.boardgames.web.shelfView
+import jakarta.servlet.http.HttpServletRequest
 import java.time.LocalDate
 import java.util.Locale
 import org.springframework.stereotype.Controller
@@ -49,6 +51,7 @@ class ShelfController(
         @ModelAttribute("me") me: Person,
         model: Model,
         locale: Locale,
+        request: HttpServletRequest,
     ): String {
         val filter = CollectionFilter(q, category?.ifEmpty { null }, mechanism?.ifEmpty { null }, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes, box)
         val all = games.all()
@@ -69,6 +72,7 @@ class ShelfController(
         model.addAttribute("found", found.size)
         model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.COMPLEXITY, locale))
         model.addAttribute("sort", sort ?: SortOrder.COMPLEXITY)
+        model.addAttribute("view", request.shelfView())
         model.addAttribute("invitedToTour", me is Friend && tour.isOfferedTo(me))
         model.addAttribute("nights", nights.upcomingFor(me, calendar.today()).take(2))
         if (me.isOwner) {
