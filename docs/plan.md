@@ -27,6 +27,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.15.0: `best-with`
 - [x] Version 1.16.0: `bring-a-game`
 - [x] Version 1.17.0: `rules-and-language`
+- [x] Version 1.18.0: `bring-from-bgg`
 
 ## To go online
 
