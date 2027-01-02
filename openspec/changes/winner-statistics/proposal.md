@@ -7,7 +7,7 @@
 ## What Changes
 
 - Everyone sees in "You" how often they won, in which game they are the best, and who they win against least
-- A ranking shows who won most often, for everyone
+- Two rankings for everyone: who won most often, and who has the best win ratio. Each year starts again, with all time next to it
 
 ## Capabilities
 
