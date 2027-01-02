@@ -1,5 +1,7 @@
 package be.jonathancasters.boardgames.nights
 
+import be.jonathancasters.boardgames.games.OtherGame
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Friend
@@ -15,7 +17,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 @Repository
-class GameNights(private val db: JdbcClient, private val clock: Clock) {
+class GameNights(private val db: JdbcClient, private val otherGames: OtherGames, private val clock: Clock) {
 
     /** The first one first. */
     fun all(): List<GameNight> {
@@ -30,6 +32,9 @@ class GameNights(private val db: JdbcClient, private val clock: Clock) {
         ).query { row, _ -> row.getLong("night_id") to (row.getLong("game_id") to row.ids("people")) }
             .list().groupBy({ it.first }, { it.second })
         val chosen = db.sql("select night_id, game_id from night_games where chosen").query { row, _ -> row.getLong("night_id") to row.getLong("game_id") }.list().groupBy({ it.first }, { it.second })
+        val brought = db.sql("select n.night_id, n.game_id, p.* from night_games n join people p on p.id = n.brought_by")
+            .query { row, number -> row.getLong("night_id") to (row.getLong("game_id") to personMapper.mapRow(row, number) as Friend) }
+            .list().groupBy({ it.first }, { it.second })
         return db.sql("select * from game_nights order by held_on, starts_at nulls last, id").query { row, _ ->
             val id = row.getLong("id")
             GameNight(
@@ -41,6 +46,7 @@ class GameNights(private val db: JdbcClient, private val clock: Clock) {
                 guests = guests[id].orEmpty(),
                 votes = votes[id].orEmpty().toMap(),
                 chosen = chosen[id].orEmpty().toSet(),
+                brought = brought[id].orEmpty().toMap(),
             )
         }.list()
     }
@@ -70,12 +76,16 @@ class GameNights(private val db: JdbcClient, private val clock: Clock) {
         listOf("night_votes" to "person_id not in (select id from people where is_owner) and", "night_guests" to "").forEach { (table, onlyGuests) ->
             db.sql("delete from $table where night_id = :id and $onlyGuests person_id not in (:guests)").param("id", id).param("guests", details.guestIds).update()
         }
+        db.sql("delete from night_games where night_id = :id and brought_by not in (:guests)").param("id", id).param("guests", details.guestIds).update()
+        otherGames.forgetUnplayed()
         details.guestIds.forEach { invite(id, it) }
         if (details.date != night.date) db.sql("update night_guests set answer = null where night_id = :id").param("id", id).update()
     }
 
+    @Transactional
     fun cancel(id: Long) {
         db.sql("delete from game_nights where id = :id").param("id", id).update()
+        otherGames.forgetUnplayed()
     }
 
     /** A game that was sold in the meantime is not shown, so it takes no place. */
@@ -95,8 +105,16 @@ class GameNights(private val db: JdbcClient, private val clock: Clock) {
         db.sql("update night_games set chosen = :chosen where night_id = :night and game_id = :game").param("chosen", chosen).param("night", night.id).param("game", gameId).update()
     }
 
+    /** When somebody else would have brought it but stays at home, this friend does. */
+    fun bring(night: GameNight, game: OtherGame, friend: Friend) {
+        db.sql("insert into night_games (night_id, game_id, added_at, brought_by) values (:night, :game, :now, :friend) on conflict (night_id, game_id) do update set brought_by = excluded.brought_by")
+            .param("night", night.id).param("game", game.id).param("now", clock.instant().toDb()).param("friend", friend.id).update()
+    }
+
+    @Transactional
     fun withdraw(night: GameNight, gameId: Long) {
         db.sql("delete from night_games where night_id = :night and game_id = :game").param("night", night.id).param("game", gameId).update()
+        otherGames.forgetUnplayed()
     }
 
     /** Nothing happens when the owner took this person off the night in the meantime. */

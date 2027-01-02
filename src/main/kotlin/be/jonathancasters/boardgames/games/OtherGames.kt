@@ -7,8 +7,10 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.time.Clock
 
-/** A game that the owner played, and that never stood on the shelf. Friends never see it. */
-data class OtherGame(val id: Long, val name: String, val bggId: Int?)
+/** A game of someone else, that the owner played or that a guest brings to a game night. Friends only see it on the list of that night. */
+data class OtherGame(val id: Long, val name: String, val bggId: Int?) {
+    fun asGame() = Game(id, code = "", baseGameId = null, Status.OWNED, GameDetails(name, bggId = bggId))
+}
 
 @Repository
 class OtherGames(private val db: JdbcClient, private val clock: Clock) {
@@ -21,9 +23,9 @@ class OtherGames(private val db: JdbcClient, private val clock: Clock) {
         db.sql("insert into games (name, bgg_id, created_at) values (:name, :bgg, :now) returning id, name, bgg_id")
             .param("name", name).param("bgg", bggId).param("now", clock.instant().toDb()).query(mapper).single()
 
-    /** Without plays, nothing is left to remember. */
+    /** Without plays or a game night, nothing is left to remember. */
     fun forgetUnplayed() {
-        val unplayed = "select g.id from games g where not exists (select from collection_items c where c.game_id = g.id) and not exists (select from plays p where p.game_id = g.id)"
+        val unplayed = "select g.id from games g where ${listOf("collection_items", "plays", "night_games").joinToString(" and ") { "not exists (select from $it where game_id = g.id)" }}"
         db.sql("delete from ratings where game_id in ($unplayed)").update()
         db.sql("delete from games where id in ($unplayed)").update()
     }

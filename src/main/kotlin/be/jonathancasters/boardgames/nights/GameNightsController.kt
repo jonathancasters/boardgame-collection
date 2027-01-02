@@ -26,6 +26,7 @@ private const val MOST_PAST_NIGHTS = 10
 class GameNightsController(
     private val nights: GameNights,
     private val nightPage: NightPage,
+    private val broughtGames: BroughtGames,
     private val games: Games,
     private val plays: Plays,
     private val calendar: PlayCalendar,
@@ -96,6 +97,32 @@ class GameNightsController(
     fun withdraw(@PathVariable id: Long, @PathVariable game: Long): Any {
         nights.withdraw(nights.find(id) ?: notFound(), game)
         return goTo("/nights/$id#games")
+    }
+
+    @PostMapping("/nights/{id}/brought")
+    fun bring(@PathVariable id: Long, @RequestParam(defaultValue = "") name: String, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
+        val (night, friend) = nightToBringTo(me, id)
+        return broughtGames.bring(id, friend, name).fold(
+            { problem ->
+                response.askForCorrection()
+                model.addAttribute("bringProblem", problem)
+                model.addAttribute("typed", name)
+                nightPage.show(night, me, model, locale)
+            },
+            { goTo("/nights/$id#voting") },
+        )
+    }
+
+    @PostMapping("/nights/{id}/brought/{game}/remove")
+    fun leaveAtHome(@PathVariable id: Long, @PathVariable game: Long, @ModelAttribute("me") me: Person): Any {
+        val (night, friend) = nightToBringTo(me, id)
+        if (night.isBroughtBy(friend, game)) nights.withdraw(night, game)
+        return goTo("/nights/$id")
+    }
+
+    private fun nightToBringTo(me: Person, id: Long): Pair<GameNight, Friend> {
+        val night = openNightFor(me, id)
+        return night to ((me as? Friend)?.takeIf(night::isComing) ?: notFound())
     }
 
     private fun save(form: NightForm, current: GameNight?, model: Model, response: HttpServletResponse, save: (NightDetails) -> Long): Any =

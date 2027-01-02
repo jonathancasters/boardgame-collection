@@ -41,8 +41,14 @@ class PlaysController(
 
     /** The quick way: type the name of any game, also one of someone else. */
     @GetMapping("/plays/new")
-    fun quickPlay(@ModelAttribute("me") me: Owner, model: Model): String =
-        showForm(PlayForm(PlayDetails(calendar.today(), playerIds = setOf(me.id))), null, null, null, model)
+    fun quickPlay(
+        @RequestParam(defaultValue = "") game: String,
+        @RequestParam players: Set<Long>?,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate?,
+        @ModelAttribute("me") me: Owner,
+        model: Model,
+    ): String =
+        showForm(PlayForm(PlayDetails(date ?: calendar.today(), playerIds = players ?: setOf(me.id))).copy(game = game), null, null, null, model)
 
     @PostMapping("/plays/new")
     fun addQuickly(form: PlayForm, @RequestParam photo: MultipartFile?, @ModelAttribute("me") me: Owner, model: Model, response: HttpServletResponse): Any =

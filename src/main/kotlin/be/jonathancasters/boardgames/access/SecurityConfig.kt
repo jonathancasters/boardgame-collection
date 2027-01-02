@@ -49,6 +49,8 @@ val friendPages: Map<HttpMethod, Array<String>> = mapOf(
         "/games/{id:\\d+}/interest/remove",
         "/nights/{id:\\d+}/answer",
         "/nights/{id:\\d+}/games/{game:\\d+}/vote",
+        "/nights/{id:\\d+}/brought",
+        "/nights/{id:\\d+}/brought/{game:\\d+}/remove",
         "/tips",
         "/tips/{id:\\d+}/withdraw",
         "/gifts/wishes/{id:\\d+}",

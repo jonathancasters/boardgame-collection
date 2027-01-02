@@ -33,11 +33,17 @@ data class GameNight(
     val votes: Map<Long, Set<Long>>,
     /** What the owner decided to play. */
     val chosen: Set<Long> = emptySet(),
+    /** Games on the list that are not from the shelf, with who brings them. */
+    val brought: Map<Long, Friend> = emptyMap(),
 ) {
     val details get() = NightDetails(date, time, place, note, guests.map { it.friend.id }.toSet())
 
     /** Everyone who did not say no. */
     val expected: List<Friend> = guests.filter { it.answer != Answer.NO }.map { it.friend }
+
+    fun isComing(friend: Friend) = expected.any { it.id == friend.id }
+
+    fun isBroughtBy(person: Person, gameId: Long) = brought[gameId]?.id == person.id
 
     val answers = guests.count { it.answer != null }
 
@@ -50,8 +56,9 @@ data class GameNight(
     /** Who stays at home does not decide what the others play. */
     fun votesFor(gameId: Long): Set<Long> = votes[gameId].orEmpty() - guests.filter { it.answer == Answer.NO }.map { it.friend.id }.toSet()
 
-    /** Most votes first, and then the best rated. What nobody voted for yet starts with the newest, so that it is seen. */
+    /** Most votes first, and then the best rated. What nobody voted for yet starts with the newest, so that it is seen. Who stays at home brings nothing. */
     fun ranked(ratingOf: (Long) -> Double?): List<Long> = votes.keys.reversed()
+        .filter { game -> brought[game]?.let(::isComing) != false }
         .sortedWith(compareByDescending<Long> { votesFor(it).size }.thenByDescending { game -> if (votesFor(game).isEmpty()) null else ratingOf(game) })
 
     companion object {
