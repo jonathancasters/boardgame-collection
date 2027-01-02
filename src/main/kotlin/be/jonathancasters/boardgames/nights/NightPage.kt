@@ -39,6 +39,8 @@ import org.springframework.stereotype.Component
 import org.springframework.ui.Model
 import org.springframework.web.util.UriComponentsBuilder
 
+private const val SMALL_GROUP = 3
+
 /** Fills the page of one game night. What is on it depends on who looks. */
 @Component
 class NightPage(
@@ -77,7 +79,10 @@ class NightPage(
         val winners: Winners,
     )
 
-    data class Played(val name: String, val address: String?, val play: Play, val wasThere: Boolean)
+    /** One game of the evening, with every time that it was played. */
+    data class Played(val name: String, val address: String?, val rounds: List<Round>)
+
+    data class Round(val play: Play, val wasThere: Boolean)
 
     data class Offer(val id: Long, val name: String, val expansion: String?)
 
@@ -95,7 +100,9 @@ class NightPage(
         val links = invites.all()
         val owner = people.owner()
         val group = night.expected.map { it.id }.toSet() + owner.id
-        val before = allPlays.among(group).groupBy { it.gameId }
+        // With so few people, a play of two others would tell a friend who lost
+        val isSmall = me is Friend && group.size <= SMALL_GROUP
+        val before = allPlays.filter { !isSmall || it.includes(me) }.among(group).groupBy { it.gameId }
 
         model.addAttribute("night", night)
         model.addAttribute("isOver", isOver)
@@ -107,7 +114,10 @@ class NightPage(
         model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
         model.addAttribute("choices", listed.map { choice(night, it, me, owner, if (it.id in brought) views.ofOther(it, "/nights/${night.id}/games/${it.id}/cover") else views.of(it), minutes[it], shelf.filter { other -> other.baseGameId == it.id }, Winners(if (it.id in brought) emptyList() else before[it.id].orEmpty(), lowestWins = false)) })
         model.addAttribute("names", clearNames(people.all()))
-        model.addAttribute("played", if (night.date.isAfter(today)) emptyList() else playedOn(night, allPlays, group, me))
+        val played = if (night.date.isAfter(today)) emptyList() else playedOn(night, allPlays, group, me)
+        model.addAttribute("played", played)
+        model.addAttribute("hasPlayed", me is Friend && played.any { game -> game.rounds.any { it.wasThere } })
+        model.addAttribute("logAddress", if (me !is Owner || night.date !in calendar.start..today) null else UriComponentsBuilder.fromPath("/plays/new").queryParam("date", night.date).with(night.comingFor(owner), null))
         addLength(night, minutes, model)
         if (me is Owner) {
             model.addAttribute("timed", stopwatch.view(games))
@@ -121,7 +131,7 @@ class NightPage(
     private fun choice(night: GameNight, game: Game, me: Person, owner: Owner, view: GameView, minutes: IntRange?, expansions: List<Game>, winners: Winners): Choice {
         val voters = night.votesFor(game.id)
         val names = clearNames(night.guests.map { it.friend } + owner)
-        val players = night.guests.filter { it.answer == Answer.YES }.map { it.friend.id } + owner.id
+        val players = night.comingFor(owner)
         val broughtBy = night.brought[game.id]?.by
         val needed = expansionFor(night.expected.size + 1, game, expansions)
         return Choice(
@@ -141,12 +151,14 @@ class NightPage(
         )
     }
 
+    /** What is not on the shelf or on the list of the evening is from the journal of the owner, so only who was there sees it. */
     private fun playedOn(night: GameNight, allPlays: List<Play>, group: Set<Long>, me: Person): List<Played> {
         val (own, others) = games.all().associateBy { it.id } to otherGames.all().associateBy { it.id }
-        return allPlays.filter { it.details.date == night.date && it.details.playerIds.intersect(group).size >= 2 }.sortedBy { it.id }.map { play ->
-            val game = own[play.gameId]
-            val name = game?.name ?: night.brought[play.gameId]?.link?.name ?: others.getValue(play.gameId).name
-            Played(name, game?.takeIf { it.isInCollection }?.address, play, wasThere = me is Owner || play.includes(me))
+        return allPlays.filter { it.details.date == night.date && it.details.playerIds.intersect(group).size >= 2 }.sortedBy { it.id }.groupBy { it.gameId }.mapNotNull { (id, plays) ->
+            val game = own[id]
+            val rounds = plays.map { Round(it, wasThere = me is Owner || it.includes(me)) }.filter { it.wasThere || id in night.brought || game?.isInCollection == true }
+            val name = game?.name ?: night.brought[id]?.link?.name ?: others.getValue(id).name
+            Played(name, game?.takeIf { it.isInCollection }?.address, rounds).takeIf { rounds.isNotEmpty() }
         }
     }
 
@@ -181,6 +193,8 @@ class NightPage(
                 .queryParam("guests", 0).queryParam("date", night.date).toUriString(),
         )
     }
+
+    private fun GameNight.comingFor(owner: Owner) = guests.filter { it.answer == Answer.YES }.map { it.friend.id } + owner.id
 
     private fun UriComponentsBuilder.with(players: List<Long>, expansion: Game?): String =
         queryParam("players", players).apply { expansion?.let { queryParam("expansions", it.id) } }.toUriString()

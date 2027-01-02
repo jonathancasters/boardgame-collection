@@ -19,8 +19,15 @@ The system SHALL show with each game from the shelf on the list who won it last 
 - **WHEN** Bram says that he does not come
 - **THEN** his wins are not in the history any more
 
+### Requirement: Never tell who lost
+The system SHALL show friends only the history of plays they joined when at most three people come, because with so few it would tell who lost.
+
+#### Scenario: Three people
+- **WHEN** the owner won Azul from Anna, and only Anna and Bram come
+- **THEN** Anna sees that, and Bram does not
+
 ### Requirement: Look back on the evening
-The system SHALL show on the page of a game night, from that day on, which games were played and who won them. A play belongs to the evening when it has the same day and at least two people who did not say no. Places, scores and who did not win are only for who was at that table, and for the owner.
+The system SHALL show on the page of a game night, from that day on, which games were played and who won them. A play belongs to the evening when it has the same day and at least two people who did not say no. A game that is not on the shelf or the list of that evening is only shown to who played it. Places, scores and who did not win are only for who was at that table, and for the owner.
 
 #### Scenario: The morning after
 - **WHEN** Anna won Heat and Bram won Azul on Friday

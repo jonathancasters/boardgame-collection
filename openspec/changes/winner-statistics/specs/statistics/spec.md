@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Show personal wins
-The system SHALL show people how many plays they won of the ones they joined that have a winner, and in which game they win most often. Somebody who played alone did not win from anyone. From five of those plays on, it says next to it how many wins luck alone would give at tables of that size. Plays against the game are counted apart.
+The system SHALL show people how many plays they won of the ones they joined that have a winner, and in which game they win most often. Somebody who played alone did not win from anyone. From five of those plays on, somebody who does better than luck sees how many wins luck alone would give at tables of that size. Plays against the game are counted apart.
 
 #### Scenario: How many times did I win
 - **WHEN** Anna joined 8 plays with a winner, all with four people, and won 3
@@ -27,7 +27,7 @@ The system SHALL show everyone a podium of who won most often, with the number o
 - **THEN** Anna sees neither of them, and Daan sees his own 0 of 7
 
 ### Requirement: Rank the best ratio
-The system SHALL show next to it a podium of the best win ratio: how many times as often somebody wins as with luck alone, at tables of that size. It counts from ten plays on. Who wins less often than by luck only sees that themselves, and the owner sees everybody.
+The system SHALL show next to it a podium of the best win ratio: how many times as often somebody wins as with luck alone, at tables of that size. It counts from ten plays on, and equal numbers share a place. Only the owner sees who wins less often than by luck.
 
 #### Scenario: Big tables are harder
 - **WHEN** Bram won 8 of 16 plays with two people, and Anna 4 of 12 plays with six

@@ -51,7 +51,8 @@ class VictoriesTest {
         assertEquals("5 Daan 0/10", victories.mostWins(daan).short().last())
         assertEquals(5, victories.mostWins(jonathan).size)
         assertFalse("Daan" in victories.bestRatio(anna).ratios())
-        assertEquals(0.0, victories.bestRatio(daan).ratios()["Daan"])
+        assertFalse("Daan" in victories.bestRatio(daan).ratios(), "nobody hears that they do worse than luck")
+        assertEquals(0.0, victories.bestRatio(jonathan).ratios()["Daan"])
     }
 
     @Test
@@ -64,6 +65,9 @@ class VictoriesTest {
         val duels = List(16) { play(won(if (it < 8) bram else daan), bram, daan) }
         val bigTables = List(12) { if (it < 4) play(won(anna), anna, others = 5) else play(won(othersWon = 1), anna, others = 5) }
         assertEquals(mapOf("Anna" to 2.0, "Bram" to 1.0, "Daan" to 1.0), Victories(duels + bigTables, people).bestRatio(cato).ratios())
+
+        val fives = List(15) { play(won(if (it < 3) anna else bram), anna, bram, cato, daan, others = 1) }
+        assertEquals(1.0, Victories(fives, people).bestRatio(cato).ratios()["Anna"], "not just below one")
 
         val teams = List(10) { play(won(anna, bram), anna, bram, cato, daan) }
         assertEquals(2.0, Victories(teams, people).bestRatio(anna).ratios()["Anna"])
@@ -84,6 +88,7 @@ class VictoriesTest {
         assertEquals(MyWins.BestGame(1, 2, 2), wins.bestGame)
         assertEquals(1 to 2, wins.beaten to wins.againstTheGame)
 
+        assertNull(MyWins(bram, List(6) { play(won(anna), anna, bram) }).byLuck)
         val first = MyWins(anna, plays.take(1))
         assertEquals(listOf(1, null, null), listOf(first.wins?.won, first.byLuck, first.bestGame))
         assertEquals(true, MyWins(jonathan, plays).isEmpty)
@@ -111,18 +116,18 @@ class RankingPageTest : AppTest() {
         assertEquals("", textOf(cato, "ranking"))
         (1..9).forEach { won(azul, LocalDate.of(2027, 1, it), bram, anna) }
         val first = textOf(cato, "ranking")
-        assertContains(first, "2027 Most wins 1 B Bram 9 of 9")
-        assertContains(first, "Nobody yet: it counts from ten plays on.")
+        assertContains(first, "2027 so far Most wins 1 B Bram 9 of 9")
+        assertContains(first, "Nobody yet. You need ten plays")
         assertFalse("All time" in first || "Anna" in first)
 
         clock.forward(Duration.ofDays(365))
         won(azul, LocalDate.of(2028, 1, 3), anna, bram)
         val second = textOf(cato, "ranking")
-        assertContains(second, "2028 Most wins 1 A Anna 1 of 1")
+        assertContains(second, "2028 so far Most wins 1 A Anna 1 of 1")
         assertContains(second, "All time Most wins 1 B Bram 9 of 10 2 A Anna 1 of 10 Best ratio 1 B Bram 1.8×")
         assertContains(textOf(cato, "ranking", "/statistics?year=2027"), "2027 Most wins 1 B Bram 9 of 9")
 
-        assertContains(textOf(bram, "wins"), "9 of 10 plays won With luck alone, that would be about 5. You win most often at Azul (9 of 10)")
+        assertContains(textOf(bram, "wins"), "9 of 10 plays won With luck alone, you would win about 5. Of all years, and plays with a winner. You win most often at Azul (9 of 10)")
         assertNull(textOf(cato, "wins").ifEmpty { null })
     }
 }

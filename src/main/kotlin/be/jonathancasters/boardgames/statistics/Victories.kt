@@ -6,6 +6,9 @@ import be.jonathancasters.boardgames.plays.Competed
 import be.jonathancasters.boardgames.plays.Ending
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.plays.Together
+import kotlin.math.roundToInt
+
+private const val AS_LUCK = 1.0
 
 /** With fewer plays, somebody lucky looks like a champion. */
 private const val PLAYS_FOR_A_RATIO = 10
@@ -15,7 +18,8 @@ private const val PODIUM = 3
 
 /** How often somebody won, of the plays that somebody won. By luck is how often everyone wins when all are equally good. */
 data class Wins(val person: Person, val won: Int, val of: Int, val byLuck: Double) {
-    val ratio = won / byLuck
+    /** As it is shown, so equal numbers share a place. */
+    val ratio = (won / byLuck * 10).roundToInt() / 10.0
     val hasRatio = of >= PLAYS_FOR_A_RATIO
 }
 
@@ -36,8 +40,9 @@ class Victories(plays: List<Play>, people: List<Person>) {
     /** Nobody is shown as the last one: the others only see the podium, and where they are themselves. */
     fun mostWins(me: Person): List<Ranked> = ranked(perPerson) { it.won.toDouble() }.filter { it.wins.person == me || me is Owner || (it.place <= PODIUM && it.wins.won > 0) }
 
-    /** Who wins less often than by luck only sees that himself. */
-    fun bestRatio(me: Person): List<Ranked> = ranked(perPerson.filter { it.hasRatio }) { it.ratio }.filter { it.wins.person == me || me is Owner || (it.place <= PODIUM && it.wins.ratio >= 1) }
+    /** Nobody hears that they win less often than by luck. */
+    fun bestRatio(me: Person): List<Ranked> =
+        ranked(perPerson.filter { it.hasRatio }) { it.ratio }.filter { me is Owner || (it.wins.ratio >= AS_LUCK && (it.place <= PODIUM || it.wins.person == me)) }
 
     private fun ranked(wins: List<Wins>, by: (Wins) -> Double) =
         wins.map { Ranked(wins.count { other -> by(other) > by(it) } + 1, it) }.sortedWith(compareBy({ it.place }, { it.wins.of }, { it.wins.person.name.lowercase() }))
@@ -52,7 +57,7 @@ class MyWins(me: Person, allPlays: List<Play>) {
     private val together = mine.mapNotNull { (it.result as? Together)?.ending }.filter { it != Ending.SCORED }
 
     val wins: Wins? = Victories(mine, listOf(me)).mostWins(me).firstOrNull()?.wins
-    val byLuck: Double? = wins?.takeIf { it.of >= PLAYS_FOR_LUCK }?.byLuck
+    val byLuck: Double? = wins?.takeIf { it.of >= PLAYS_FOR_LUCK && it.won >= it.byLuck }?.byLuck
 
     val bestGame: BestGame? = finished.groupBy { it.gameId }
         .map { (game, plays) -> BestGame(game, plays.count { me.id in (it.result as Competed).winners }, plays.size) }

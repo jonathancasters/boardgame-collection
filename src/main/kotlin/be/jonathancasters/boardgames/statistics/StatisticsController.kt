@@ -70,6 +70,7 @@ class StatisticsController(
         model.addAttribute("map", taste.map?.let { map -> MapDrawing(map) { names.getValue(it.id) } })
         model.addAttribute("needed", GAMES_NEEDED)
         model.addAttribute("rankings", rankings)
+        model.addAttribute("thisYear", calendar.today().year)
         model.addAttribute("rankingYears", yearsWithWinners(allPlays))
         val wins = MyWins(me, allPlays)
         model.addAttribute("wins", wins)

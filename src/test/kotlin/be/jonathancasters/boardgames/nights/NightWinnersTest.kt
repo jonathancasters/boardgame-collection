@@ -2,6 +2,7 @@ package be.jonathancasters.boardgames.nights
 
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Competed
@@ -27,6 +28,9 @@ class NightWinnersTest : AppTest() {
 
     @Autowired
     lateinit var plays: Plays
+
+    @Autowired
+    lateinit var otherGames: OtherGames
 
     private val anna by lazy { friend("Anna") }
     private val bram by lazy { friend("Bram") }
@@ -54,14 +58,14 @@ class NightWinnersTest : AppTest() {
     @Covers("game-nights / Revenge", "game-nights / Stays at home")
     fun `the list tells who of the group won`() {
         val azul = game()
-        val night = plan(anna, bram)
+        val night = plan(anna, bram, cato)
         nights.propose(nights.find(night)!!, azul)
         assertFalse("Of you" in see(night, anna, "voting"))
         won(azul, 2, bram, anna)
         won(azul, 3, bram, anna)
         won(azul, 4, anna, bram)
         assertContains(see(night, owner, "voting"), "Of you, Anna won last, Bram most often (2 of 3)")
-        assertContains(see(night, anna, "voting"), "Of you, you won last, Bram most often")
+        assertContains(see(night, anna, "voting"), "You won last, Bram most often")
 
         browserOf(bram).post("/nights/$night/answer", "answer" to "NO")
         assertFalse("Of you" in see(night, anna, "voting"))
@@ -74,7 +78,7 @@ class NightWinnersTest : AppTest() {
         val night = plan(anna, bram)
         nights.propose(nights.find(night)!!, azul)
         won(azul, 2, cato, anna)
-        assertFalse("Of you" in see(night, anna, "voting"))
+        assertFalse("crown" in ownerBrowser().get("/nights/$night").contentAsString.substringAfter("id=\"voting\""))
         won(azul, 3, bram, anna)
         won(azul, 4, cato, anna, bram)
         val seen = see(night, owner, "voting")
@@ -83,11 +87,23 @@ class NightWinnersTest : AppTest() {
     }
 
     @Test
+    @Covers("game-nights / Three people")
+    fun `with few people, the history does not tell who lost`() {
+        val azul = game()
+        val night = plan(anna, bram)
+        nights.propose(nights.find(night)!!, azul)
+        won(azul, 2, owner, anna)
+        assertContains(see(night, anna, "voting"), "Of you, Jonathan won last")
+        assertFalse("Jonathan" in see(night, bram, "voting"))
+    }
+
+    @Test
     fun `a game that is played together shows how often it was beaten`() {
         val pandemic = game("Pandemic")
         val night = plan(anna)
         nights.propose(nights.find(night)!!, pandemic)
         play(pandemic, 2, Together(Ending.LOST), owner, anna)
+        assertContains(see(night, anna, "voting"), "Not beaten yet")
         play(pandemic, 3, Together(Ending.WON), owner, anna)
         assertContains(see(night, anna, "voting"), "Beaten 1 of 2")
     }
@@ -107,5 +123,10 @@ class NightWinnersTest : AppTest() {
         assertContains(see(night, cato, "played"), "What we played Azul Winner: Bram Root Beat the game")
         assertFalse("Anna" in see(night, cato, "played") || "Daan" in see(night, cato, "played"))
         assertContains(see(night, anna, "played"), "Bram 90 2. Anna 89")
+
+        val heat = otherGames.add("Heat of a neighbour", null).id
+        won(heat, 15, anna, owner)
+        assertEquals(listOf(true, false), listOf(anna, cato).map { "Heat" in see(night, it, "played") })
+        assertContains(ownerBrowser().get("/nights/$night").contentAsString, "/plays/new?date=2027-01-15&amp;players=${owner.id}")
     }
 }
