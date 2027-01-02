@@ -24,9 +24,12 @@ fun String.cleanText(): String =
 fun <P, T : Any> Raise<P>.optional(typed: String, problem: P, parse: (String) -> T?): T? =
     typed.trim().ifEmpty { null }?.let { ensureNotNull(parse(it)) { problem } }
 
+private val scheme = Regex("^[a-z][a-z0-9+.-]*://", RegexOption.IGNORE_CASE)
+
+/** People often copy an address without its first part. */
 fun webAddressFrom(typed: String): String? {
     val text = typed.trim().replace(" ", "%20").replace("|", "%7C")
-    val address = if ("://" in text) text else "https://$text"
+    val address = if (scheme.containsMatchIn(text)) text else "https://$text"
     val uri = runCatching { URI(address) }.getOrNull() ?: return null
-    return address.takeIf { uri.scheme.lowercase() in setOf("http", "https") && '.' in uri.host.orEmpty() && uri.userInfo == null && address.length <= 1000 }
+    return address.takeIf { uri.scheme?.lowercase() in setOf("http", "https") && '.' in uri.host.orEmpty() && uri.userInfo == null && address.length <= 1000 }
 }

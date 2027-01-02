@@ -61,6 +61,7 @@ class GameFormTest {
             assertEquals(listOf(GameProblem.VIDEO_INVALID), problems(azul.copy(rulesVideo = it)), it)
         }
         assertEquals(null, details(azul.copy(rulesVideo = " ")).rulesVideo)
+        assertEquals("https://example.com/go?to=https://youtu.be/a", details(azul.copy(rulesVideo = "example.com/go?to=https://youtu.be/a")).rulesVideo)
     }
 
     @Test

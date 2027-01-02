@@ -278,7 +278,16 @@ class ManageGamesTest : AppTest() {
         val form = browser.get("/games/$azul/edit").contentAsString
         assertContains(form, "value=\"https://youtu.be/a?t=1&amp;b=2\"")
         assertEquals(2, Regex("name=\"languages\"[^>]*checked|checked[^>]*name=\"languages\"").findAll(form).count())
-        assertContains(browser.get("/?box=DUTCH").contentAsString, ">1 game found<")
-        assertContains(browser.get("/?box=ENGLISH").contentAsString, ">2 games found<")
+        assertContains(page.substringAfter("<strong>Mosaic"), "English")
+        val found = friend.get("/?box=ENGLISH").contentAsString
+        assertContains(found, ">2 games found<")
+        assertContains(found, Regex("<details open[\\s\\S]*<option[^>]*selected[^>]*>English"))
+        assertContains(friend.get("/?box=DUTCH").contentAsString, ">1 game found<")
+        games.setStatus(azul, Status.SOLD, withExpansions = false)
+        assertFalse(">Dutch<" in friend.get("/").contentAsString)
+
+        val refused = browser.post("/games/$azul/edit", "name" to "Azul", "mechanic" to "${mechanic()}", "rulesVideo" to "ask Anna")
+        assertEquals(422, refused.status)
+        assertContains(refused.contentAsString, "Use a web address")
     }
 }

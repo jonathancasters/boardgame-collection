@@ -56,7 +56,7 @@ class ShelfController(
         labels.addChoices(model, locale)
         model.addAttribute("filter", filter)
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
-        model.addAttribute("boxLanguages", baseGames.filter { it.isInCollection }.flatMap { it.details.languages }.distinct().sorted())
+        model.addAttribute("boxLanguages", (baseGames.filter { it.isInCollection }.flatMap { it.details.languages } + listOfNotNull(box)).distinct().sorted())
         model.addAttribute("total", baseGames.count { it.isInCollection })
         model.addAttribute("found", found.size)
         model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.COMPLEXITY, locale))
