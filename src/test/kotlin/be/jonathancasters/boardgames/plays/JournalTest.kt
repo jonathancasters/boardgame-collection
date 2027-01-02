@@ -139,12 +139,20 @@ class JournalTest : AppTest() {
 
     @Test
     fun `a game that was logged twice under other names comes home as one`() {
-        val bgg = 366013
-        listOf("Heat", "https://boardgamegeek.com/boardgame/$bgg/heat-pedal-metal").forEach { me.post("/plays/new", "game" to it, "date" to "2027-01-05") }
-        val heat = others.all().single { it.bggId == null }.id
-        assertEquals(303, me.post("/games", "name" to "Heat", "bgg" to "$bgg", "mechanic" to "${mechanic()}", "playedElsewhere" to "$heat").status)
-        assertEquals(2, plays.of(games.all().single().id).size)
-        assertEquals(emptyList(), others.all())
+        val address = "https://boardgamegeek.com/boardgame/366013/heat-pedal-metal"
+        listOf(false, true).forEach { choosesNumber ->
+            listOf(address, "Heat").forEach { me.post("/plays/new", "game" to it, "date" to "2027-01-05") }
+            val (numbered, named) = others.all()
+            listOf(numbered to "5", named to "9").forEach { (game, score) -> me.post("/journal/${game.id}/score", "score" to score, "year" to "2027") }
+            val chosen = if (choosesNumber) numbered else named
+            assertEquals(303, me.post("/games", "name" to "Heat", "bgg" to "366013", "mechanic" to "${mechanic()}", "playedElsewhere" to "${chosen.id}").status)
+            val own = games.all().single().id
+            assertEquals(2, plays.of(own).size)
+            assertEquals(emptyList(), others.all())
+            assertEquals(if (choosesNumber) 5 else 9, ratings.perGame().getValue(own).owner?.score)
+            startClean()
+            me = ownerBrowser()
+        }
     }
 
     @Test

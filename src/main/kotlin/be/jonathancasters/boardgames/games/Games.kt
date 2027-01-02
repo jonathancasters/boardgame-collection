@@ -16,7 +16,7 @@ import java.sql.ResultSet
 import java.time.Clock
 
 @Repository
-class Games(private val db: JdbcClient, private val clock: Clock) {
+class Games(private val db: JdbcClient, private val otherGames: OtherGames, private val clock: Clock) {
 
     fun all(): List<Game> = db.sql(SELECT_GAMES).query { row, _ -> gameFrom(row) }.list()
 
@@ -68,11 +68,12 @@ class Games(private val db: JdbcClient, private val clock: Clock) {
 
     /** More than one when it was logged twice, once by name and once by its page on BoardGameGeek. */
     private fun playedElsewhere(details: GameDetails, chosen: Long?): List<Long> {
-        data class Elsewhere(val id: Long, val name: String, val bggId: Int?)
-        val games = db.sql("select id, name, bgg_id from games g where not exists (select from collection_items c where c.game_id = g.id) order by id")
-            .query { row, _ -> Elsewhere(row.getLong("id"), row.getString("name"), row.intOrNull("bgg_id")) }.list()
-        return games.filter { it.id == chosen || (it.bggId != null && it.bggId == details.bggId) }
-            .ifEmpty { listOfNotNull(games.find { isSame(it.name, it.bggId, details.name, details.bggId) }) }.map { it.id }
+        val games = otherGames.all()
+        fun hasSameName(game: OtherGame) = game.bggId == null && isSame(game.name, null, details.name, details.bggId)
+        return games.filter { it.id == chosen || (it.bggId != null && it.bggId == details.bggId) || hasSameName(it) }
+            .ifEmpty { listOfNotNull(games.find { isSame(it.name, it.bggId, details.name, details.bggId) }) }
+            // Of two scores, the first one stays
+            .sortedByDescending { it.id == chosen }.map { it.id }
     }
 
     /** A play of an expansion is a play of its base game, with that expansion. */

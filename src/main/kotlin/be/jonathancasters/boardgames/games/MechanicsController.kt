@@ -1,6 +1,5 @@
 package be.jonathancasters.boardgames.games
 
-import arrow.core.flatMap
 import java.text.Collator
 import java.util.Locale
 import org.springframework.stereotype.Controller
