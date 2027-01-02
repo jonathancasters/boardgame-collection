@@ -440,7 +440,7 @@ class GameNightsTest : AppTest() {
         me.post("/plays/new", "game" to "Heat", "date" to "2027-01-10", "minutes" to "120")
         me.post("/journal/${broughtGame("Heat")}/score", "year" to "2027", "score" to "3")
         bramsPhone.bring(address, "Heat")
-        listOf(annasPhone, me).forEach { assertFalse(Regex("class=\"stars\"|Played 1|120|2h") in it.see(address)) }
+        listOf(annasPhone, me).forEach { assertFalse("class=\"stars\"" in it.see(address) || Regex("Played 1|120|2h") in textOf(it.see(address))) }
 
         games.setStatus(game(GameDetails("Azul", bggId = 12)), Status.SOLD, withExpansions = false)
         assertEquals("$address#voting", bramsPhone.bring(address, "https://boardgamegeek.com/boardgame/12/azul").redirectedUrl)

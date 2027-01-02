@@ -100,11 +100,11 @@ class ManageGamesTest : AppTest() {
         val root = game("Root")
         filed(root, setOf("Abstract Strategy"), setOf("Area Majority / Influence"))
         val page = friend.get("/games/$azul").contentAsString
-        assertContains(page, Regex("Categories</dt><dd lang=\"en\"><a href=\"/\\?category=Abstract%20Strategy\">Abstract Strategy</a>, <a [^>]*>Puzzle</a></dd>"))
-        assertContains(page, Regex("<summary>How you play it: 2 mechanisms</summary>\\s*<ul[^>]*><li><a href=\"/\\?mechanism=Open%20Drafting\">Open Drafting</a>"))
+        assertContains(page, Regex("Categories</dt><dd lang=\"en\"><a href=\"/\\?category=Abstract%20Strategy#results\">Abstract Strategy</a>, <a [^>]*>Puzzle</a></dd>"))
+        assertContains(page, Regex("<summary>How you play it: 2 mechanisms</summary>\\s*<ul[^>]*><li><a href=\"/\\?mechanism=Open%20Drafting#results\">Open Drafting</a>"))
 
         val kinds = friend.get("/mechanics").contentAsString
-        assertContains(kinds, Regex("<li><a href=\"/\\?category=Abstract%20Strategy\">Abstract Strategy <b>2</b></a></li><li><a [^>]*>Puzzle <b>1</b>"))
+        assertContains(kinds, Regex("<li><a href=\"/\\?category=Abstract%20Strategy#results\">Abstract Strategy <b>2</b></a></li><li><a [^>]*>Puzzle <b>1</b>"))
         assertContains(friend.get("/?mechanism=Area%20Majority%20/%20Influence").contentAsString, "Root")
         filed(game("Brass"), mechanisms = (1..11).map { "Rare $it" }.toSet() + "Open Drafting")
         assertContains(friend.get("/mechanics").contentAsString, Regex("Open Drafting <b>2</b></a></li></ul>\\s*<details>\\s*<summary>And 13 with one game</summary>"))
@@ -195,7 +195,7 @@ class ManageGamesTest : AppTest() {
         val two = labels.all().single { it.id == tag("Just the two of us") }
         game(GameDetails("Root", tagIds = setOf(two.id)))
         val friend = browserOf(friend())
-        assertContains(friend.get("/mechanics").contentAsString, Regex("Really good with two, not just possible.</dd>\\s*<dd><a href=\"/\\?tag=${two.id}\">See that game on the shelf"))
+        assertContains(friend.get("/mechanics").contentAsString, Regex("Really good with two, not just possible.</dd>\\s*<dd><a href=\"/\\?tag=${two.id}#results\">See that game on the shelf"))
 
         fun save(english: String, dutch: String) =
             browser.post("/labels/${two.id}", "english" to two.names.english!!, "dutch" to two.names.dutch!!, "englishExplanation" to english, "dutchExplanation" to dutch)

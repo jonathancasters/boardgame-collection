@@ -114,6 +114,8 @@ class CollectionTest : AppTest() {
         assertEquals(2, friend.shelf("?category=&mechanism=").size)
 
         db.sql("insert into bgg_terms (kind, name, bgg_id) values ('MECHANISM', 'Open Drafting', 2041) on conflict do nothing").update()
+        listOf("/?category=Nope", "/?mechanism=%00").forEach { assertEquals(200, friend.get(it).status) }
+        assertContains(friend.get("/?category=Nope").contentAsString, Regex("<option[^>]* selected=[^>]*>Nope"))
         assertContains(friend.get("/?mechanism=Open%20Drafting").contentAsString, Regex("href=\"https://boardgamegeek.com/boardgamemechanic/2041\"[^>]*>What does “Open Drafting” mean"))
     }
 

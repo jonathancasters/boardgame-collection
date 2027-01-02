@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Show personal favourites
-The system SHALL show the owner and friends the games they gave their highest score, and the category, mechanism and complexity level that stand out, with their average score and number of games. A kind needs at least two games and another kind to compare it with, and many good scores count for more than a few. When the best kind scores no better than all their games, nothing stands out.
+The system SHALL show the owner and friends the games they gave their highest score, and the category, mechanism and complexity level that stand out, with their average score and number of games. A complexity level needs at least two games, and a category or mechanism four and half a point more than usual. Many good scores count for more than a few. When nothing scores clearly better than all their games, nothing stands out.
 
 #### Scenario: Favourite game
 - **WHEN** a friend rated Azul 9 and Root 7

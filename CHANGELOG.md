@@ -14,6 +14,10 @@ What changed for the people who use the app. Everything else is in the commits.
 
 - A new game only needs a name. Nobody has to choose a main mechanic any more
 
+**Gone**
+
+- The own list of mechanics with its explanations. The words of BoardGameGeek come by themselves within some minutes, for games with a number there
+
 ## 1.20.0 (2 January 2027)
 
 **New**

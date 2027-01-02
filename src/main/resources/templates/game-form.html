@@ -5,7 +5,7 @@
     <p th:with="around=${base ?: game}"><a th:href="${around == null} ? '/' : @{/games/{id}(id=${around.id})}" th:text="${around == null} ? #{game.back} : #{form.back(${around.name})}">Back to Azul</a></p>
     <h1 th:text="${game != null} ? ${game.name} : (${base != null} ? #{form.expansion.title} : #{form.title})">Add a game</h1>
     <p th:if="${game == null and base != null}" th:text="#{form.expansion.text(${base.name})}">Only a name is needed.</p>
-    <p th:if="${game == null and base == null}" th:text="#{form.text}">Only a name is needed.</p>
+    <p th:if="${game == null and base == null}"><th:block th:text="#{form.text}">Only a name is needed.</th:block> <th:block th:if="${canLookUp}" th:text="#{form.text.lookup}">Look it up, and most of it fills itself in.</th:block></p>
 
     <section class="tile lookup" id="lookup" th:if="${canLookUp}">
         <!-- Enter in the form below uses its first button, and that should not be a search result -->

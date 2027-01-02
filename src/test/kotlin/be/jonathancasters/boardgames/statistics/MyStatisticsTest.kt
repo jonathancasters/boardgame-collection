@@ -66,7 +66,7 @@ class MyStatisticsTest : StatisticsSamples() {
         assertNull(mine.level, "all games are as easy as each other")
         assertEquals(dice, of(8, 8, 8, 8, 3, 3).mechanism?.of)
         assertNull(of(7, 7, 7, 7, 7, 7).mechanism)
-        assertNull(of(9, 9, 9, 9, 2).mechanism, "one game is no kind")
+        assertNull(of(9, 9, 9).mechanism, "too few games")
         assertNull(taste(emptyMap(), games).of(anna).highestScore)
 
         val levels = listOf(game(1, complexity = "1.5"), game(2, complexity = "1.5"), game(3, complexity = "3.5"), game(4, complexity = "3.5"))
@@ -75,11 +75,12 @@ class MyStatisticsTest : StatisticsSamples() {
     }
 
     @Test
-    fun `many good games beat two that are a little better`() {
-        val games = (1L..12L).map { game(it, kinds = setOf(if (it <= 8) "Many" else if (it <= 10) "Two" else "Bad")) }
-        val given = (1L..12L).associateWith { scores(anna to if (it <= 8) 8 else if (it <= 10) 9 else 2) }.let { it + (1L..3L).associateWith { scores(anna to 9) } }
-        assertEquals("Many", taste(given, games).of(anna).mechanism?.of)
-        assertEquals("Two", taste(given + (9L..10L).associateWith { scores(anna to 10) }, games).of(anna).mechanism?.of, "but not two that are a lot better")
+    fun `many good games beat a few that are a little better`() {
+        val games = (1L..14L).map { game(it, kinds = setOf(if (it <= 8) "Many" else if (it <= 12) "Few" else "Bad")) }
+        fun favouriteWith(vararg few: Int) = (listOf(9, 9, 9, 8, 8, 8, 8, 8) + few.toList() + listOf(2, 2))
+            .withIndex().associate { (index, score) -> index + 1L to scores(anna to score) }.let { taste(it, games).of(anna).mechanism?.of }
+        assertEquals("Many", favouriteWith(9, 9, 8, 8))
+        assertEquals("Few", favouriteWith(10, 10, 10, 10), "but not four that are a lot better")
     }
 
     @Test
@@ -117,8 +118,9 @@ class MyStatisticsTest : StatisticsSamples() {
         val games = listOf(
             game(1, "Azul", kinds = setOf(dice)), game(2, "Root", kinds = setOf(dice)), game(3, "King of Tokyo", kinds = setOf(dice)), game(4, "Played", kinds = setOf(dice)),
             game(5, "Both", kinds = setOf(cards, dice)), game(6, "Uno", kinds = setOf(cards)), game(7, "Skip-Bo", kinds = setOf(cards)),
+            game(8, "Yahtzee", kinds = setOf(dice)), game(9, "Qwixx", kinds = setOf(dice)),
         )
-        val ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9), 6L to scores(anna to 2), 7L to scores(anna to 2))
+        val ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9), 6L to scores(anna to 2), 7L to scores(anna to 2), 8L to scores(anna to 9), 9L to scores(anna to 9))
         assertEquals(listOf("Both", "King of Tokyo"), taste(ratings, games, listOf(play(4, "2027-01-02", 1, anna))).of(anna).untried.map { it.name })
         assertEquals(emptyList(), taste(emptyMap(), games).of(anna).untried)
     }

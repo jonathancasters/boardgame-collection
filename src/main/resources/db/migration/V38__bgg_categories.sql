@@ -2,6 +2,7 @@
 alter table bgg_opinions add column categories text[], add column mechanisms text[];
 update bgg_opinions set asked_at = '2000-01-01';
 alter table wishes add column categories text[] not null default '{}';
+alter table wishes rename column mechanics to mechanisms;
 update wishes set facts_for = null;
 
 -- The number leads to the explanation on BoardGameGeek

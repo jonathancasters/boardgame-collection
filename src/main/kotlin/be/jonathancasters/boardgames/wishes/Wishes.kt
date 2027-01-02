@@ -68,7 +68,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
     private fun factsFrom(row: ResultSet): Wish.Facts {
         if (row.getObject("facts_for") == null || row.getObject("facts_for") != row.getObject("bgg_id")) return Wish.Facts()
         val fewest = row.intOrNull("min_players")
-        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), Kinds(row.texts("categories").toSet(), row.texts("mechanics").toSet()))
+        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), Kinds(row.texts("categories").toSet(), row.texts("mechanisms").toSet()))
     }
 
     private fun wishFrom(row: ResultSet) = Wish(

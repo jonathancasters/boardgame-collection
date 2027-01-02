@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.suggestions
 
 import be.jonathancasters.boardgames.bgg.Kinds
+import be.jonathancasters.boardgames.bgg.SharedWords
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.bgg.PlayersPoll
 import be.jonathancasters.boardgames.games.ComplexityLevel
@@ -36,6 +37,7 @@ class SuggestionsTest {
     private fun game(name: String, players: IntRange? = 1..8, mechanism: String = WORKERS, minutes: IntRange? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
         Game(name.hashCode().toLong(), name, base?.id, status, GameDetails(name, players, minutes, complexity?.toBigDecimal(), tagIds = tags), Kinds(mechanisms = setOf(mechanism)))
 
+    private val words = SharedWords(emptyList())
     private val azul = game("Azul")
     private val root = game("Root")
 
@@ -176,12 +178,23 @@ class SuggestionsTest {
     }
 
     @Test
+    @Covers("game-suggestions / Only what everybody has")
+    fun `what many games have says little`() {
+        fun kinds(vararg mechanisms: String) = Kinds(mechanisms = mechanisms.toSet())
+        val (wonders, pandemic) = kinds("Hand Management", "Set Collection", "Closed Drafting", "Income") to kinds("Hand Management", "Set Collection", "Cooperative Game", "Trading")
+        val shelf = listOf(wonders, pandemic) + List(4) { kinds("Hand Management", "Set Collection", "Word $it") }
+        assertEquals(0.4, SharedWords(shelf).likeness(wonders, pandemic), 0.001)
+        assertEquals(1.0, SharedWords(shelf.take(4)).likeness(wonders, pandemic), "too few games to know")
+        assertEquals(1.0, SharedWords(shelf + List(20) { kinds() }).likeness(wonders, pandemic), "not that many games")
+    }
+
+    @Test
     @Covers("game-suggestions / Shares a few things")
     fun `the more two games share, the more alike they are`() {
         fun kinds(vararg mechanisms: String) = Kinds(setOf("Animals"), mechanisms.toSet())
         val everdell = kinds("Worker Placement", "Open Drafting", "Set Collection")
-        assertEquals(listOf(1.0, 1.0, 0.5, 0.0, 0.0), listOf(everdell, kinds("Worker Placement", "Dice Rolling", "Income"), Kinds(setOf("Animals"), setOf("A", "B", "C")), Kinds(setOf("Economic")), Kinds()).map(everdell::likeness))
-        assertEquals(0.0, Kinds().likeness(Kinds()))
+        assertEquals(listOf(1.0, 1.0, 0.5, 0.0, 0.0), listOf(everdell, kinds("Worker Placement", "Dice Rolling", "Income"), Kinds(setOf("Animals"), setOf("A", "B", "C")), Kinds(setOf("Economic")), Kinds()).map { words.likeness(everdell, it) })
+        assertEquals(0.0, words.likeness(Kinds(), Kinds()))
     }
 
     @Test
@@ -202,11 +215,11 @@ class SuggestionsTest {
     @Test
     fun `games are alike in what they share`() {
         val one = game("One", complexity = "2", tags = setOf(1, 2))
-        assertEquals(1.0, likeness(one, one), 0.001)
-        assertEquals(0.5 + 0.15 + 0.2 / 3, likeness(one, game("Two", complexity = "3", tags = setOf(2, 3))), 0.001)
-        assertEquals(0.3, likeness(one, game("Three", mechanism = PARTY, complexity = "2")), 0.001)
-        assertEquals(0.0, likeness(one, game("Four", mechanism = PARTY, complexity = "4.5")), 0.001)
-        assertEquals(0.5, likeness(game("Five"), game("Six")), 0.001)
+        assertEquals(1.0, words.likeness(one, one), 0.001)
+        assertEquals(0.5 + 0.15 + 0.2 / 3, words.likeness(one, game("Two", complexity = "3", tags = setOf(2, 3))), 0.001)
+        assertEquals(0.3, words.likeness(one, game("Three", mechanism = PARTY, complexity = "2")), 0.001)
+        assertEquals(0.0, words.likeness(one, game("Four", mechanism = PARTY, complexity = "4.5")), 0.001)
+        assertEquals(0.5, words.likeness(game("Five"), game("Six")), 0.001)
     }
 
     @Test

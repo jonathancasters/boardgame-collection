@@ -73,7 +73,7 @@
 
         <section class="known">
             <dl class="facts more">
-                <div th:unless="${game.categories.isEmpty()}"><dt th:text="${game.categories.size() == 1} ? #{game.category} : #{game.categories}">Categories</dt><dd lang="en"><th:block th:each="name, number : ${game.categories}"><th:block th:unless="${number.first}">, </th:block><a th:href="@{/(category=${name})}" th:text="${name}">Abstract Strategy</a></th:block></dd></div>
+                <div th:unless="${game.categories.isEmpty()}"><dt th:text="${game.categories.size() == 1} ? #{game.category} : #{game.categories}">Categories</dt><dd lang="en"><th:block th:each="name, number : ${game.categories}"><th:block th:unless="${number.first}">, </th:block><a th:href="@{/(category=${name})} + '#results'" th:text="${name}">Abstract Strategy</a></th:block></dd></div>
                 <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
                 <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
                 <div th:unless="${interested == null or interested.isEmpty()}"><dt th:text="#{interest.who}">Want to play it</dt><dd th:text="${#strings.listJoin(interested, ', ')}">Anna, Bram</dd></div>
@@ -81,7 +81,7 @@
             </dl>
             <details th:unless="${game.mechanisms.isEmpty()}">
                 <summary th:text="${game.mechanisms.size() == 1} ? #{game.mechanisms.one} : #{game.mechanisms.count(${game.mechanisms.size()})}">How you play it: 8 mechanisms</summary>
-                <ul class="terms" lang="en"><li th:each="name : ${game.mechanisms}"><a th:href="@{/(mechanism=${name})}" th:text="${name}">Open Drafting</a></li></ul>
+                <ul class="terms" lang="en"><li th:each="name : ${game.mechanisms}"><a th:href="@{/(mechanism=${name})} + '#results'" th:text="${name}">Open Drafting</a></li></ul>
             </details>
             <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
         </section>

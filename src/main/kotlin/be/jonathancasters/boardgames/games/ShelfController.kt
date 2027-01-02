@@ -62,9 +62,12 @@ class ShelfController(
 
         val onShelf = baseGames.filter { it.isOnShelf }
         model.addAttribute("tags", labels.choices(locale))
-        model.addAttribute("categories", onShelf.flatMap { it.kinds.categories }.distinct().sorted())
-        model.addAttribute("mechanisms", onShelf.flatMap { it.kinds.mechanisms }.distinct().sorted())
-        model.addAttribute("terms", listOfNotNull(filter.category?.let { bggOpinions.term(TermKind.CATEGORY, it) }, filter.mechanism?.let { bggOpinions.term(TermKind.MECHANISM, it) }))
+        val (categories, mechanisms) = onShelf.flatMap { it.kinds.categories }.toSet() to onShelf.flatMap { it.kinds.mechanisms }.toSet()
+        // What is chosen stays in the list, also when its last game is gone
+        model.addAttribute("categories", (categories + setOfNotNull(filter.category)).sorted())
+        model.addAttribute("mechanisms", (mechanisms + setOfNotNull(filter.mechanism)).sorted())
+        val terms = listOf(TermKind.CATEGORY to filter.category.takeIf { it in categories }, TermKind.MECHANISM to filter.mechanism.takeIf { it in mechanisms })
+        model.addAttribute("terms", terms.mapNotNull { (kind, name) -> name?.let { bggOpinions.term(kind, it) } })
         model.addAttribute("filter", filter)
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
         model.addAttribute("boxLanguages", (baseGames.filter { it.isInCollection }.flatMap { it.details.languages } + listOfNotNull(box)).distinct().sorted())

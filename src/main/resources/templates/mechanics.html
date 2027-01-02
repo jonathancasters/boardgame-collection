@@ -3,8 +3,8 @@
 <body>
 <main class="wide">
     <h1 th:text="#{mechanics.title}">What kind of game is it?</h1>
-    <p th:text="#{mechanics.text}">This is how BoardGameGeek files our games.</p>
-    <section class="tile" th:unless="${categories.common.isEmpty() and categories.rare.isEmpty()}">
+    <p th:text="#{mechanics.text}" th:unless="${categories.isEmpty() and mechanisms.isEmpty()}">This is how BoardGameGeek files our games.</p>
+    <section class="tile" th:unless="${categories.isEmpty()}">
         <h2 th:text="#{game.categories}">Categories</h2>
         <ul class="terms" th:replace="~{:: terms(${categories.common}, 'category')}"></ul>
         <details th:unless="${categories.rare.isEmpty()}">
@@ -12,7 +12,7 @@
             <ul class="terms" th:replace="~{:: terms(${categories.rare}, 'category')}"></ul>
         </details>
     </section>
-    <section class="tile" th:unless="${mechanisms.common.isEmpty() and mechanisms.rare.isEmpty()}">
+    <section class="tile" th:unless="${mechanisms.isEmpty()}">
         <h2 th:text="#{game.mechanisms}">Mechanisms</h2>
         <ul class="terms" th:replace="~{:: terms(${mechanisms.common}, 'mechanism')}"></ul>
         <details th:unless="${mechanisms.rare.isEmpty()}">
@@ -24,13 +24,13 @@
     <dl th:replace="~{:: explained(${tags})}"></dl>
 </main>
 
-<ul class="terms" lang="en" th:fragment="terms(terms, filter)"><li th:each="term : ${terms}"><a th:href="@{/(${filter}=${term.key})}"><th:block th:text="${term.key}">Deduction</th:block> <b th:text="${term.value}">4</b></a></li></ul>
+<ul class="terms" lang="en" th:fragment="terms(terms, filter)"><li th:each="term : ${terms}"><a th:href="@{/(${filter}=${term.key})} + '#results'"><th:block th:text="${term.key}">Deduction</th:block> <b th:text="${term.value}">4</b></a></li></ul>
 
 <dl class="tile mechanics" th:fragment="explained(labels)">
     <div th:each="label : ${labels}">
         <dt th:text="${label.name}">Drafting</dt>
         <dd th:if="${label.explanation}" th:text="${label.explanation}">You pick one card from a shared offer.</dd>
-        <dd th:if="${label.games > 0}"><a th:href="@{/(tag=${label.id})}" th:text="${label.games == 1} ? #{mechanics.games.one} : #{mechanics.games(${label.games})}">See 4 games</a></dd>
+        <dd th:if="${label.games > 0}"><a th:href="@{/(tag=${label.id})} + '#results'" th:text="${label.games == 1} ? #{mechanics.games.one} : #{mechanics.games(${label.games})}">See 4 games</a></dd>
     </div>
 </dl>
 </body>

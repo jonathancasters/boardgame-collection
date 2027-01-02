@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.suggestions
 
+import be.jonathancasters.boardgames.bgg.SharedWords
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.GameRatings
@@ -16,8 +17,8 @@ private const val WEIGHT_OF_ANYONE = 0.25
 private const val OPPOSITE_TASTE = 4.0
 
 /** Not at all is 0, and in everything that is known is 1. */
-fun likeness(one: Game, other: Game): Double {
-    val kinds = 0.5 * one.kinds.likeness(other.kinds)
+fun SharedWords.likeness(one: Game, other: Game): Double {
+    val kinds = 0.5 * likeness(one.kinds, other.kinds)
     val complexity = one.details.complexity?.let { a -> other.details.complexity?.let { b -> 0.3 * (1 - abs(a.toDouble() - b.toDouble()) / 2).coerceAtLeast(0.0) } } ?: 0.0
     val allTags = one.details.tagIds union other.details.tagIds
     val tags = if (allTags.isEmpty()) 0.0 else 0.2 * (one.details.tagIds intersect other.details.tagIds).size / allTags.size
@@ -31,6 +32,7 @@ data class Expectation(val person: Person, val score: Double, val isGuess: Boole
 class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings>) {
     private data class Evidence(val score: Double, val weight: Double)
 
+    private val words = SharedWords(games.filterNot { it.isExpansion }.map { it.kinds })
     private val ratedGames = games.filter { !it.isExpansion && it.id in ratings }
     private val scores: Map<Long, List<Pair<Game, Int>>> = ratedGames
         .flatMap { game -> ratings.getValue(game.id).all.map { it.person.id to (game to it.opinion.score) } }
@@ -44,12 +46,12 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
 
     /** The favourite that looks most like this game. */
     fun favouriteLike(game: Game, person: Person): Game? = scoresOf(person)
-        .filter { (other, score) -> score >= LOVED && other.id != game.id && game.kinds.likeness(other.kinds) > 0 && likeness(game, other) >= ALIKE }
-        .maxByOrNull { (other, score) -> likeness(game, other) + score / 100.0 }?.first
+        .filter { (other, score) -> score >= LOVED && other.id != game.id && words.likeness(game.kinds, other.kinds) > 0 && words.likeness(game, other) >= ALIKE }
+        .maxByOrNull { (other, score) -> words.likeness(game, other) + score / 100.0 }?.first
 
     private fun guess(person: Person, game: Game): Double {
         val usual = usualScoreOf(person)
-        val evidence = scoresOf(person).map { (other, score) -> Evidence(score.toDouble(), likeness(game, other).pow(2)) } +
+        val evidence = scoresOf(person).map { (other, score) -> Evidence(score.toDouble(), words.likeness(game, other).pow(2)) } +
             ratings[game.id]?.all.orEmpty().map { Evidence(usual + it.opinion.score - usualScoreOf(it.person), WEIGHT_OF_ANYONE + (sameTaste[setOf(person.id, it.person.id)] ?: 0.0)) } +
             Evidence(usual, 1.0)
         return (evidence.sumOf { it.score * it.weight } / evidence.sumOf { it.weight }).coerceIn(1.0, 10.0)

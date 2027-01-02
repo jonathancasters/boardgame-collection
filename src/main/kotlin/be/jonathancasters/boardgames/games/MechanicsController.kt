@@ -22,11 +22,13 @@ class MechanicsController(private val labels: Labels, private val games: Games) 
     }
 
     /** Names with their number of games. Those with one game are many, and say little about the shelf. */
-    data class Terms(val common: Map<String, Int>, val rare: Map<String, Int>)
+    data class Terms(val common: Map<String, Int>, val rare: Map<String, Int>) {
+        val isEmpty = common.isEmpty() && rare.isEmpty()
+    }
 
     private fun mostUsed(names: List<String>): Terms {
         val counted = names.groupingBy { it }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-        val (common, rare) = counted.partition { it.value > 1 || counted.size <= FEW }
+        val (common, rare) = counted.partition { it.value > 1 || counted.size <= FEW || counted.first().value == 1 }
         return Terms(common.associate { it.key to it.value }, rare.associate { it.key to it.value })
     }
 

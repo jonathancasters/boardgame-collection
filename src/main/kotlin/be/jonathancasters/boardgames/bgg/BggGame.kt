@@ -47,12 +47,18 @@ fun gamesIn(answer: ByteArray): List<BggGame> = itemsIn(answer).mapNotNull { ite
         players = rangeOf(item.numberOf("minplayers"), item.numberOf("maxplayers"), 1..99),
         playtime = rangeOf(item.numberOf("minplaytime"), item.numberOf("maxplaytime"), 1..6000),
         complexity = item.valueOf("averageweight")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(5) },
-        terms = item.all("link").mapNotNull { link -> TermKind.entries.find { it.onBgg == link.getAttribute("type") }?.let { BggTerm(it, link.id, link.getAttribute("value").cleanLine()) } },
+        terms = item.all("link").mapNotNull(::termIn),
         cover = item.all("image").firstOrNull()?.textContent?.trim(),
         raters = item.numberOf("usersrated") ?: 0,
         score = item.valueOf("average")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(10) },
         poll = PlayersPoll.of(votesIn(item)),
     )
+}
+
+private fun termIn(link: Element): BggTerm? {
+    val kind = TermKind.entries.find { it.onBgg == link.getAttribute("type") }
+    val (id, name) = link.getAttribute("id").toIntOrNull() to link.getAttribute("value").cleanLine()
+    return if (kind == null || id == null || name.isEmpty()) null else BggTerm(kind, id, name)
 }
 
 /** "4+" says something about more players than the box allows, so it is left out. */
@@ -76,7 +82,7 @@ private fun itemsIn(answer: ByteArray): List<Element> = DocumentBuilderFactory.n
     setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
 }.newDocumentBuilder().apply { setErrorHandler(null) }.parse(InputSource(StringReader(answer.decodeToString().replace(impossibleCharacter, "")))).documentElement.all("item").filter { it.getAttribute("id").toIntOrNull() != null }
 
-private val Element.id get() = getAttribute("id").toIntOrNull() ?: 0
+private val Element.id get() = getAttribute("id").toInt()
 
 private fun Element.all(tag: String): List<Element> = getElementsByTagName(tag).let { found -> List(found.length) { found.item(it) as Element } }
 

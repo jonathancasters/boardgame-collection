@@ -12,7 +12,7 @@ import java.time.Duration
 /** What thousands of people think hardly moves, so once a month is enough. */
 private val goodFor = Duration.ofDays(30)
 
-/** What the people on BoardGameGeek think of the games on the shelf. */
+/** What BoardGameGeek and its people say about our games. Once is enough for a sold game, because its scores still tell who likes what. */
 @Repository
 class BggOpinions(private val db: JdbcClient, private val clock: Clock, bgg: BoardGameGeek) {
     private val rounds = BggRounds(bgg, clock)
@@ -31,7 +31,8 @@ class BggOpinions(private val db: JdbcClient, private val clock: Clock, bgg: Boa
             db.sql(
                 """
                 select distinct g.bgg_id from games g join collection_items i on i.game_id = g.id left join bgg_opinions s on s.bgg_id = g.bgg_id
-                where g.bgg_id is not null and g.base_game_id is null and i.status <> 'SOLD' and (s.asked_at is null or s.asked_at < :tooOld)
+                where g.bgg_id is not null and g.base_game_id is null 
+                    and (s.asked_at is null or s.asked_at < '2001-01-01' or (i.status <> 'SOLD' and s.asked_at < :tooOld))
                 order by g.bgg_id limit :most
                 """,
             ).param("tooOld", (clock.instant() - goodFor).toDb()).param("most", most).query { row, _ -> row.getInt(1) }.list()
