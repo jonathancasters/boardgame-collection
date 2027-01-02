@@ -25,6 +25,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.13.0: `better-labels`
 - [x] Version 1.14.0: `length-filter`
 - [x] Version 1.15.0: `best-with`
+- [x] Version 1.16.0: `bring-a-game`
 
 ## To go online
 
