@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.14.0 (not out yet)
+
+**New**
+
+- Only an hour left? Filter the shelf on how long a game takes
+
 ## 1.13.0 (2 January 2027)
 
 **New**
