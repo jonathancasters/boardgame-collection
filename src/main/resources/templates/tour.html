@@ -48,6 +48,24 @@
         </section>
         <section class="step">
             <div class="balloon">
+                <h2 tabindex="-1" th:text="#{tour.won.title}">Step</h2>
+                <p aria-live="polite" data-reply th:text="#{tour.won.text}">I keep who wins.</p>
+            </div>
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/cheer.webp}" width="520">
+            <fieldset class="tile symbols" hidden>
+                <legend class="hidden" th:text="#{tour.won.title}">Who won?</legend>
+                <label><input name="won" th:data-reaction="#{tour.won.game}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg><b th:text="#{tour.won.game.name}">game</b></span></label>
+                <label><input name="won" th:data-reaction="#{tour.won.night}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#calendar}"/></svg><b th:text="#{tour.won.night.name}">night</b></span></label>
+                <label><input name="won" th:data-reaction="#{tour.won.statistics}" type="radio"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg><b th:text="#{statistics.title}">statistics</b></span></label>
+            </fieldset>
+            <noscript><dl class="tile example">
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg></dt><dd th:text="#{tour.won.game}">Meaning</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#calendar}"/></svg></dt><dd th:text="#{tour.won.night}">Meaning</dd></div>
+                <div><dt><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#chart}"/></svg></dt><dd th:text="#{tour.won.statistics}">Meaning</dd></div>
+            </dl></noscript>
+        </section>
+        <section class="step">
+            <div class="balloon">
                 <h2 tabindex="-1" th:text="#{tour.scan.title}">Step</h2>
                 <p th:text="#{tour.scan.text}">Point your camera at the code.</p>
             </div>
@@ -59,7 +77,7 @@
                 <h2 tabindex="-1" th:text="#{tour.keep.title}">Step</h2>
                 <p th:text="#{tour.keep.text}">Put the shelf on your home screen.</p>
             </div>
-            <img alt="" class="guide" height="507" th:src="@{/img/owner/cheer.webp}" width="520">
+            <img alt="" class="guide" height="507" th:src="@{/img/owner/wave.webp}" width="520">
             <div class="tile">
                 <p><b>iPhone</b><br><span th:text="#{tour.keep.iphone}">Safari: share button, then Add to Home Screen.</span></p>
                 <p><b>Android</b><br><span th:text="#{tour.keep.android}">Chrome: menu, then Add to Home screen.</span></p>
