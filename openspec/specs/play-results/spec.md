@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change play-results. Update Purpose after archive.
+Keeps who won each play, with places and scores where they matter, so that everyone can look back on who won what.
 
 ## Requirements
 
