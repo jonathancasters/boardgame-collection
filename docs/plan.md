@@ -31,6 +31,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.19.0: `play-results`
 - [x] Version 1.20.0: `winners-on-game-nights`, `winner-statistics`, `expansion-pictures`
 - [x] Version 1.21.0: `bgg-categories`, `shelf-as-list`
+- [x] Version 1.21.1: `tour-winners`
 
 ## To go online
 
