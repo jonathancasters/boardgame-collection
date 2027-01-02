@@ -119,7 +119,7 @@ The system SHALL let the owner delete a game only while it has no ratings, plays
 - **THEN** it is kept and the owner is offered to mark it as sold
 
 ### Requirement: Search and filter the collection
-The system SHALL let the owner and friends search by name and filter by mechanic, complexity level, player count and tags. The list shows base games. A game is found by its main mechanic and by its extra ones.
+The system SHALL let the owner and friends search by name and filter by mechanic, complexity level, player count, playing time and tags. A game fits the time when even its longest playtime does. The list shows base games. A game is found by its main mechanic and by its extra ones.
 
 #### Scenario: Combine filters
 - **WHEN** a friend filters on 4 players and normal complexity
@@ -144,6 +144,10 @@ The system SHALL let the owner and friends search by name and filter by mechanic
 #### Scenario: Drafting too
 - **WHEN** Everdell has worker placement as its main mechanic and drafting as an extra one, and a friend filters on drafting
 - **THEN** Everdell is listed
+
+#### Scenario: Only an hour left
+- **WHEN** a friend filters on at most 60 minutes, Everdell takes 40 to 60 minutes and Root 60 to 90
+- **THEN** Everdell is listed, and Root and games without a playtime are not
 
 ### Requirement: Arrange the shelf
 The system SHALL divide the shelf by complexity level, from easy to hard, with games of unknown complexity last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
@@ -268,3 +272,14 @@ The system MUST NOT see games as alike, or call it a favourite mechanic, because
 #### Scenario: Nothing in common
 - **WHEN** Dixit and Jenga both have "Other" as their main mechanic, and Anna loves both
 - **THEN** they do not look alike, and "Other" is not her favourite mechanic
+
+### Requirement: Show the best number of players
+The system SHALL show on the page of a game with how many players it is best, and with how many it is less fun, according to BoardGameGeek. When the shelf is filtered on a number of players, the games that are best with that number are marked.
+
+#### Scenario: Box says two to four
+- **WHEN** Azul is for 2 to 4 players, and people on BoardGameGeek like it best with 2 or 3 and advise against 4
+- **THEN** its page says that it is best with 2–3 and less fun with 4
+
+#### Scenario: Three at the table
+- **WHEN** a friend filters on 3 players, and Azul is best with 3
+- **THEN** the shelf says so with Azul
