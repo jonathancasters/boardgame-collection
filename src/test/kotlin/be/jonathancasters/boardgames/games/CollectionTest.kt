@@ -39,6 +39,14 @@ class CollectionTest : AppTest() {
     }
 
     @Test
+    @Covers("game-collection / Only an hour left")
+    fun `filters on the most time there is`() {
+        listOf("Azul" to 30..45, "Root" to 60..90, "Dominion" to 30..30, "Coup" to null, "Everdell" to 40..60).forEach { (name, minutes) -> game(GameDetails(name, playtime = minutes)) }
+        assertEquals(listOf("Azul", "Dominion", "Everdell"), friend.shelf("?minutes=60"))
+        assertEquals(5, friend.shelf("?minutes=").size)
+    }
+
+    @Test
     @Covers("game-collection / Open the shelf")
     fun `divides the shelf from easy to extreme`() {
         listOf("Root" to "3.8", "Azul" to "1.7", "Voyages" to "4.01", "Citadels" to "2", "Carcassonne" to "1.9").forEach { (name, complexity) -> game(GameDetails(name, complexity = complexity.toBigDecimal())) }

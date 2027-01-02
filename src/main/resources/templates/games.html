@@ -47,12 +47,19 @@
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
-            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'COMPLEXITY'}">
+            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or filter.minutes != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'COMPLEXITY'}">
                 <summary th:text="#{filter.more}">Filter and sort</summary>
                 <div class="fields">
                     <div>
                         <label for="players" th:text="#{filter.players}">Number of players</label>
                         <input id="players" inputmode="numeric" max="99" min="1" name="players" th:value="${filter.players}" type="number">
+                    </div>
+                    <div>
+                        <label for="minutes" th:text="#{filter.minutes}">Playing time</label>
+                        <select id="minutes" name="minutes">
+                            <option th:text="#{filter.any}" value="">Any</option>
+                            <option th:each="most : ${ {30, 45, 60, 90, 120, 180} }" th:selected="${most == filter.minutes}" th:text="#{filter.minutes.most(${most})}" th:value="${most}">Up to 60 min</option>
+                        </select>
                     </div>
                     <div>
                         <label for="complexity" th:text="#{filter.complexity}">Complexity</label>

@@ -70,6 +70,8 @@ data class CollectionFilter(
     val players: Int? = null,
     val tagIds: Set<Long> = emptySet(),
     val status: Status? = null,
+    /** The most time there is. */
+    val minutes: Int? = null,
 ) {
     val isEmpty get() = this == CollectionFilter()
 
@@ -79,6 +81,7 @@ data class CollectionFilter(
             (mechanicId == null || mechanicId in game.details.allMechanicIds) &&
             (level == null || game.level == level) &&
             (players == null || game.details.players?.contains(players) == true) &&
+            (minutes == null || game.details.playtime?.let { it.last <= minutes } == true) &&
             game.details.tagIds.containsAll(tagIds) &&
             (isNamed(game) || expansions.any { hasStatus(it) && isNamed(it) })
 

@@ -37,6 +37,7 @@ class ShelfController(
         @RequestParam mechanic: Long?,
         @RequestParam complexity: ComplexityLevel?,
         @RequestParam players: Int?,
+        @RequestParam minutes: Int?,
         @RequestParam tag: Set<Long>?,
         @RequestParam status: Status?,
         @RequestParam sort: SortOrder?,
@@ -44,7 +45,7 @@ class ShelfController(
         model: Model,
         locale: Locale,
     ): String {
-        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner })
+        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes)
         val all = games.all()
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
