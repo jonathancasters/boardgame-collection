@@ -22,6 +22,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [x] Version 1.10.0: `visits`
 - [x] Version 1.11.0: `more-statistics`
 - [x] Version 1.12.0: `better-statistics`
+- [x] Version 1.13.0: `better-labels`
 
 ## To go online
 
