@@ -19,5 +19,6 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: gradle
+      - run: shellcheck -S warning server/*.sh
       - run: ./gradlew build
       - run: docker build .

@@ -3,9 +3,9 @@ package be.jonathancasters.boardgames.games
 import arrow.core.Either
 import arrow.core.flatMap
 import arrow.core.raise.either
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -58,7 +58,7 @@ class LabelsController(private val labels: Labels) {
     private fun Either<LabelProblem, Unit>.orExplain(kind: LabelKind, id: Long?, model: Model, response: HttpServletResponse): Any =
         fold(
             { problem ->
-                response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+                response.askForCorrection()
                 model.addAttribute("problem", textOf(problem))
                 model.addAttribute("gamesInUse", (problem as? LabelProblem.InUse)?.games)
                 model.addAttribute("problemKind", kind)

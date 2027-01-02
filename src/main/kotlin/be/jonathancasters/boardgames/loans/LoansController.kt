@@ -6,10 +6,10 @@ import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.plays.Plays
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -39,7 +39,7 @@ class LoansController(private val loans: Loans, private val games: Games, privat
             loans.start(it)
             goTo("/games/$id") as Any
         }.getOrElse { problem ->
-            response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+            response.askForCorrection()
             showForm(game, form, problem, model)
         }
     }

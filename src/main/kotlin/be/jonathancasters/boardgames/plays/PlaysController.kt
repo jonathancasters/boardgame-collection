@@ -8,6 +8,7 @@ import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.stopwatch.Stopwatch
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -16,7 +17,6 @@ import java.time.LocalDate
 import java.util.Optional
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.CacheControl
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
@@ -123,7 +123,7 @@ class PlaysController(
         if (photo != null) plays.addPhoto(id, photo)
         goTo(pageOf(played, details, logged = id.takeIf { play == null }))
     }.getOrElse { problem ->
-        response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+        response.askForCorrection()
         showForm(form, game, play, problem, model)
     }
 

@@ -3,10 +3,10 @@ package be.jonathancasters.boardgames.tips
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -29,7 +29,7 @@ class TipsController(private val tips: Tips, private val games: Games) {
         val friend = me as? Friend ?: notFound()
         return tips.tell(friend, form, games.all().filter { it.isInCollection }).fold(
             { problem ->
-                response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+                response.askForCorrection()
                 showForm(friend, form, problem, model)
             },
             { goTo("/tips?saved") },

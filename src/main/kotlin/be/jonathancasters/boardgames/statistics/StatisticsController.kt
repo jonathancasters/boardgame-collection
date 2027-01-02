@@ -10,16 +10,17 @@ import be.jonathancasters.boardgames.interest.Interests
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.clearNames
 import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.visits.VisitCounter
+import java.time.YearMonth
+import java.util.Locale
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
-import java.time.YearMonth
-import java.util.Locale
 
 private const val LONGEST_NAME = 14
 
@@ -65,13 +66,8 @@ class StatisticsController(
     }
 
     /** First names where they are clear, and never longer than a chart has room for. */
-    private fun shortNames(people: List<Person>): Map<Long, String> {
-        val firstNames = people.groupingBy { it.firstName.lowercase() }.eachCount()
-        return people.associate { person ->
-            val name = if (firstNames[person.firstName.lowercase()] == 1) person.firstName else person.name
-            person.id to if (name.length > LONGEST_NAME) name.take(LONGEST_NAME - 1) + "…" else name
-        }
-    }
+    private fun shortNames(people: List<Person>): Map<Long, String> =
+        clearNames(people).mapValues { (_, name) -> if (name.length > LONGEST_NAME) name.take(LONGEST_NAME - 1) + "…" else name }
 
     class Rounded(private val locale: Locale) {
         fun one(number: Double): String = averageText(number.toBigDecimal(), locale)

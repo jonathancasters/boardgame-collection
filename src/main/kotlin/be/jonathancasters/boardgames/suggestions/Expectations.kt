@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.suggestions
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.LOVED
 import be.jonathancasters.boardgames.statistics.compareTaste
 import kotlin.math.abs
 import kotlin.math.pow
@@ -69,7 +70,6 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
     private fun scoresOf(person: Person) = scores[person.id].orEmpty()
 
     private companion object {
-        const val LOVED = 8
         const val ALIKE = 0.5
     }
 }

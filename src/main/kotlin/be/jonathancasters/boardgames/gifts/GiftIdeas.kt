@@ -10,7 +10,6 @@ import be.jonathancasters.boardgames.wishes.Stage
 import be.jonathancasters.boardgames.wishes.Wish
 
 private const val MOST_IDEAS = 5
-private const val LOVED = 8
 
 /** In points of the score that the friend is expected to give. */
 private const val POINTS_FOR_FAVOURITE = 2.0
@@ -53,7 +52,7 @@ class GiftIdeas(
         return GiftIdea(
             wish = wish,
             base = base,
-            becauseOf = base?.takeIf { (ratings[it.id]?.of(friend)?.score ?: 0) >= LOVED } ?: if (base == null) expectations.favouriteLike(game, friend) else null,
+            becauseOf = base?.takeIf { ratings[it.id]?.of(friend)?.isLoved == true } ?: if (base == null) expectations.favouriteLike(game, friend) else null,
             points = expectations.of(friend, game).score + if (wish.isFavourite) POINTS_FOR_FAVOURITE else 0.0,
         )
     }

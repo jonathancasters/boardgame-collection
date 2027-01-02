@@ -1,14 +1,14 @@
 package be.jonathancasters.boardgames.statistics
 
-import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.ComplexityLevel
+import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.plays.Play
 import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.LOVED
 import kotlin.math.abs
 
 private const val GAMES_FOR_A_FAVOURITE = 2
-private const val GOOD_ENOUGH_TO_SUGGEST = 8
 private const val LONGEST_LIST = 5
 
 /** With fewer people who rate, every game is a secret. */
@@ -51,12 +51,12 @@ class MyStatistics(me: Person, games: List<Game>, plays: List<Play>, ratings: Ma
 
     val suggestions: List<Suggestion> = compared.filter { it.match.isAlike && it.match.isCertain }
         .flatMap { (person) -> games.mapNotNull { game -> ratings[game.id]?.of(person)?.let { Suggestion(game, person, it.score) } } }
-        .filter { it.score >= GOOD_ENOUGH_TO_SUGGEST && it.game !in scores }
+        .filter { it.score >= LOVED && it.game !in scores }
         .sortedByDescending { it.score }.distinctBy { it.game }.take(LONGEST_LIST)
 
     /** Loved, and at most one other person gave a score. */
     val gems: List<Game> = if (ratings.values.flatMap { it.all }.distinctBy { it.person.id }.size < RATERS_FOR_A_GEM) emptyList() else scores.entries
-        .filter { (game, score) -> score >= GOOD_ENOUGH_TO_SUGGEST && ratings.getValue(game.id).all.size <= 2 }
+        .filter { (game, score) -> score >= LOVED && ratings.getValue(game.id).all.size <= 2 }
         .sortedWith(compareByDescending<Map.Entry<Game, Int>> { it.value }.thenBy { it.key.name }).map { it.key }.take(LONGEST_LIST)
 
     private val against: List<Against> = scores.mapNotNull { (game, score) -> bggScores[game.details.bggId]?.let { Against(game, score, it) } }

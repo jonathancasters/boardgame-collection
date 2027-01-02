@@ -8,6 +8,7 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.translation.DeepL
 import jakarta.servlet.RequestDispatcher
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.security.web.csrf.CsrfToken
 import org.springframework.web.bind.annotation.ControllerAdvice
@@ -21,6 +22,9 @@ fun goTo(address: String) = RedirectView(address).apply {
     setExpandUriTemplateVariables(false)
     setExposeModelAttributes(false)
 }
+
+/** For a form that is shown again, with what to correct. */
+fun HttpServletResponse.askForCorrection() { status = HttpStatus.UNPROCESSABLE_CONTENT.value() }
 
 fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 

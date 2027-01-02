@@ -1,12 +1,12 @@
 package be.jonathancasters.boardgames.translation
 
 import be.jonathancasters.boardgames.cleanText
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletResponse
 import java.util.Locale
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -30,7 +30,7 @@ class TranslationsController(private val translations: Translations) {
         val translation = translations.find(id) ?: notFound()
         val text = english.cleanText()
         if (text.length !in 1..MAX_TRANSLATION_LENGTH) {
-            response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+            response.askForCorrection()
             model.addAttribute("hasProblem", true)
             return form(translation, english, to, model, locale)
         }

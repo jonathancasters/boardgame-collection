@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.statistics
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.GameRatings
+import be.jonathancasters.boardgames.ratings.LOVED
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -12,7 +13,6 @@ import kotlin.math.sin
 /** With fewer games in common, a comparison is a guess. */
 const val GAMES_NEEDED = 3
 private const val ALIKE = 1.5
-private const val LOVED = 8
 private const val LIKED = 6
 private const val STEPS = 300
 

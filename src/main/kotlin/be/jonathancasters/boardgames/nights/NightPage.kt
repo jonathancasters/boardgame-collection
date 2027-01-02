@@ -1,0 +1,141 @@
+package be.jonathancasters.boardgames.nights
+
+import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.access.Invites
+import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.games.GameView
+import be.jonathancasters.boardgames.games.GameViews
+import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.rangeText
+import be.jonathancasters.boardgames.interest.Interests
+import be.jonathancasters.boardgames.loans.Loans
+import be.jonathancasters.boardgames.people.Initials
+import be.jonathancasters.boardgames.people.Owner
+import be.jonathancasters.boardgames.people.People
+import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.people.clearNames
+import be.jonathancasters.boardgames.plays.PlayCalendar
+import be.jonathancasters.boardgames.plays.Plays
+import be.jonathancasters.boardgames.plays.Playtimes
+import be.jonathancasters.boardgames.ratings.Ratings
+import be.jonathancasters.boardgames.stopwatch.Stopwatch
+import be.jonathancasters.boardgames.suggestions.Suggestions
+import be.jonathancasters.boardgames.suggestions.Table
+import be.jonathancasters.boardgames.suggestions.expansionFor
+import java.util.Locale
+import org.springframework.stereotype.Component
+import org.springframework.ui.Model
+import org.springframework.web.util.UriComponentsBuilder
+
+/** Fills the page of one game night. What is on it depends on who looks. */
+@Component
+class NightPage(
+    private val games: Games,
+    private val gameViews: GameViews,
+    private val people: People,
+    private val invites: Invites,
+    private val plays: Plays,
+    private val stopwatch: Stopwatch,
+    private val ratings: Ratings,
+    private val loans: Loans,
+    private val interests: Interests,
+    private val calendar: PlayCalendar,
+    private val settings: AppSettings,
+) {
+    data class GuestView(val id: Long, val name: String, val initials: Initials, val answer: Answer?, val canSignIn: Boolean)
+
+    data class Choice(
+        val game: GameView,
+        val votes: Int,
+        /** Only for the owner. Friends see how many votes a game has, and not whose. */
+        val voters: List<String>,
+        val isMine: Boolean,
+        val isChosen: Boolean,
+        val expansion: String?,
+        val playAddress: String,
+        val timeAddress: String,
+        val minutes: String?,
+    )
+
+    data class Offer(val id: Long, val name: String, val expansion: String?)
+
+    fun show(night: GameNight, me: Person, model: Model, locale: Locale): String {
+        val views = gameViews.seenBy(me, locale)
+        val shelf = games.all().filter { it.isInCollection }
+        val onShelf = shelf.filter { it.isOnShelf }.associateBy { it.id }
+        val listed = night.ranked { id -> onShelf[id]?.let { views.ratingsOf(it).average } }.mapNotNull(onShelf::get)
+        val playtimes = Playtimes(plays.all())
+        val minutes = listed.associateWith { playtimes.of(it.id, night.expected.size + 1) ?: it.details.playtime }
+        val today = calendar.today()
+        val isOver = night.isOver(today)
+        val links = invites.all()
+        val owner = people.owner()
+
+        model.addAttribute("night", night)
+        model.addAttribute("isOver", isOver)
+        model.addAttribute("canVote", !isOver && night.answerOf(me) != Answer.NO)
+        model.addAttribute("canLog", night.date in calendar.start..today)
+        model.addAttribute("myAnswer", night.answerOf(me))
+        model.addAttribute("guests", night.guests.map { GuestView(it.friend.id, it.friend.name, it.friend.initials, it.answer, it.friend.id in links) })
+        model.addAttribute("choices", listed.map { choice(night, it, me, owner, views.of(it), minutes[it], expansions = shelf.filter { other -> other.baseGameId == it.id }) })
+        addLength(night, minutes, model)
+        if (me is Owner) {
+            model.addAttribute("timed", stopwatch.view(games))
+            // A long evening ends after midnight
+            model.addAttribute("canTime", night.date in maxOf(today.minusDays(1), calendar.start)..today && stopwatch.now() == null)
+        }
+        if (me is Owner && !isOver) addPlanning(night, me, onShelf.values, hasRoom = listed.size < GameNight.MOST_GAMES, model)
+        return "night"
+    }
+
+    private fun choice(night: GameNight, game: Game, me: Person, owner: Owner, view: GameView, minutes: IntRange?, expansions: List<Game>): Choice {
+        val voters = night.votesFor(game.id)
+        val names = clearNames(night.guests.map { it.friend } + owner)
+        val players = night.guests.filter { it.answer == Answer.YES }.map { it.friend.id } + owner.id
+        val needed = expansionFor(night.expected.size + 1, game, expansions)
+        return Choice(
+            game = view,
+            votes = voters.size,
+            voters = if (me is Owner) voters.mapNotNull(names::get).sorted() else emptyList(),
+            isMine = me.id in night.votes.getValue(game.id),
+            isChosen = game.id in night.chosen,
+            expansion = needed?.name,
+            playAddress = UriComponentsBuilder.fromPath("/games/${game.id}/plays/new").queryParam("date", night.date).with(players, needed),
+            timeAddress = UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed),
+            minutes = minutes?.let(::rangeText),
+        )
+    }
+
+    /** Of what was chosen, or of the whole list while nothing is. */
+    private fun addLength(night: GameNight, minutes: Map<Game, IntRange?>, model: Model) {
+        val chosen = minutes.filterKeys { it.id in night.chosen }
+        val counted = chosen.ifEmpty { minutes }
+        val length = EveningLength.of(counted.values.toList())
+        model.addAttribute("hasChosen", chosen.isNotEmpty())
+        model.addAttribute("length", length)
+        model.addAttribute("unknownLength", counted.filterValues { it == null }.keys.map { it.name })
+        model.addAttribute("ends", night.time?.let { length?.endsBetween(it) })
+    }
+
+    private fun addPlanning(night: GameNight, me: Owner, onShelf: Collection<Game>, hasRoom: Boolean, model: Model) {
+        model.addAttribute("link", settings.linkTo("/nights/${night.id}"))
+        model.addAttribute("hasRoom", hasRoom)
+        model.addAttribute("ideas", ideasFor(night, me))
+        model.addAttribute("others", onShelf.filter { it.id !in night.votes }.sortedBy { it.name.lowercase() })
+        model.addAttribute(
+            "suggestionsAddress",
+            UriComponentsBuilder.fromPath("/suggestions").queryParam("players", listOf(me.id) + night.expected.map { it.id })
+                .queryParam("guests", 0).queryParam("date", night.date).toUriString(),
+        )
+    }
+
+    private fun UriComponentsBuilder.with(players: List<Long>, expansion: Game?): String =
+        queryParam("players", players).apply { expansion?.let { queryParam("expansions", it.id) } }.toUriString()
+
+    /** What suits who probably comes, on that day. */
+    private fun ideasFor(night: GameNight, me: Owner): List<Offer> {
+        val table = Table(listOf(me) + night.expected)
+        val suggestions = Suggestions(table, games.all(), ratings.perGame(), plays.all(), night.date, loans.all(), interests.perGame(), chosen = night.votes.keys)
+        return (listOfNotNull(suggestions.best) + suggestions.familiar + suggestions.new).map { Offer(it.game.id, it.game.name, it.expansion?.name) }
+    }
+}

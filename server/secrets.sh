@@ -29,6 +29,7 @@ ask() {
 token_in() {
     local found
     found=$(grep -oE 'eyJ[A-Za-z0-9+/=]+' <<< "$1" | head -1) || return 0
+    # shellcheck disable=SC2337 # A token is far too short for that race
     ! base64 -d <<< "$found" 2> /dev/null | grep -qE '^\{[^{}]*"t":"[^{}]*\}$' || printf '%s' "$found"
 }
 

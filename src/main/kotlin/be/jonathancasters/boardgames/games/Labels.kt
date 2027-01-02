@@ -4,11 +4,13 @@ import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.cleanLine
+import java.text.Collator
+import java.util.Locale
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.util.Locale
+import org.springframework.ui.Model
 
 enum class LabelKind(val table: String, val countGames: String) {
     MECHANICS("mechanics", "select count(*) from games g where mechanic_id = :id or exists (select from game_extra_mechanics e where e.game_id = g.id and e.mechanic_id = :id)"),
@@ -80,4 +82,15 @@ class Labels(private val db: JdbcClient) {
 
     private fun refusingDuplicates(change: () -> Unit): Either<LabelProblem, Unit> =
         Either.catchOrThrow<DuplicateKeyException, Unit>(change).mapLeft { LabelProblem.Taken }
+}
+
+data class LabelChoice(val id: Long, val name: String)
+
+fun Labels.choices(kind: LabelKind, locale: Locale): List<LabelChoice> =
+    all(kind).map { LabelChoice(it.id, it.name(locale)) }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name })
+
+/** For a page where people choose from all labels. */
+fun Labels.addChoices(model: Model, locale: Locale) {
+    model.addAttribute("mechanics", choices(LabelKind.MECHANICS, locale))
+    model.addAttribute("tags", choices(LabelKind.TAGS, locale))
 }

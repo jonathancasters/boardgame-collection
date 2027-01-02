@@ -14,7 +14,12 @@ import java.math.RoundingMode
 
 const val MAX_COMMENT_LENGTH = 1000
 
-data class Opinion(val score: Int, val comment: String?, val felt: ComplexityLevel? = null)
+/** Who gives this or more would love to play it again. */
+const val LOVED = 8
+
+data class Opinion(val score: Int, val comment: String?, val felt: ComplexityLevel? = null) {
+    val isLoved get() = score >= LOVED
+}
 
 data class Rating(val person: Person, val opinion: Opinion)
 

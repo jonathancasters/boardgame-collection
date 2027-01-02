@@ -33,7 +33,21 @@ data class GameForm(
     val playedElsewhere: Long? = null,
     /** The game on BoardGameGeek that filled in this form before. */
     val filledFrom: Int? = null,
-)
+) {
+    constructor(details: GameDetails, locale: Locale) : this(
+        name = details.name,
+        mechanic = details.mechanicId?.toString().orEmpty(),
+        extraMechanics = details.extraMechanicIds,
+        minPlayers = details.players?.first?.toString().orEmpty(),
+        maxPlayers = details.players?.last?.toString().orEmpty(),
+        minPlaytime = details.playtime?.first?.toString().orEmpty(),
+        maxPlaytime = details.playtime?.takeIf { it.first != it.last }?.last?.toString().orEmpty(),
+        complexity = details.complexity?.let { numberText(it, locale) }.orEmpty(),
+        bgg = details.bggId?.toString().orEmpty(),
+        tags = details.tagIds,
+        description = details.description.orEmpty(),
+    )
+}
 
 /** What was filled in before stays. */
 fun GameForm.filledWith(game: BggGame, locale: Locale): GameForm {

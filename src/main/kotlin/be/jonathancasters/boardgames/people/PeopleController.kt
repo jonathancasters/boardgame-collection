@@ -8,11 +8,11 @@ import be.jonathancasters.boardgames.access.Invite
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.qrcodes.QrCode
 import be.jonathancasters.boardgames.ratings.Ratings
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
 import java.time.ZonedDateTime
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -99,7 +99,7 @@ class PeopleController(
     fun forget(@PathVariable id: Long, model: Model, response: HttpServletResponse): Any {
         val friend = friend(id)
         if (people.forget(friend)) return goTo("/people?done=${Done.FORGOTTEN}")
-        response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+        response.askForCorrection()
         model.addAttribute("hasGames", true)
         return showPerson(friend, model)
     }
@@ -107,7 +107,7 @@ class PeopleController(
     private fun Either<NameProblem, Any>.orAskAgain(typed: String, model: Model, response: HttpServletResponse, page: () -> String): Any =
         fold(
             { problem ->
-                response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+                response.askForCorrection()
                 model.addAttribute("problem", problem)
                 model.addAttribute("typedName", typed)
                 page()

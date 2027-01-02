@@ -7,6 +7,7 @@ import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.tips.Tip
 import be.jonathancasters.boardgames.tips.Tips
+import be.jonathancasters.boardgames.web.askForCorrection
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
@@ -14,7 +15,6 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -120,7 +120,7 @@ class WishesController(
         val campaign = CampaignAddress.from(form.campaign)
         return form.toDetails(campaign?.let { campaigns.lookUp(it)?.name ?: it.readableName }).fold(
             { problems ->
-                response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+                response.askForCorrection()
                 showForm(form, wish, problems, model)
             },
             { details ->

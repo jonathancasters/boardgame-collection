@@ -43,6 +43,8 @@ data class GameNight(
 
     fun answerOf(person: Person): Answer? = guests.find { it.friend.id == person.id }?.answer
 
+    fun isOver(today: LocalDate) = date.isBefore(today)
+
     fun isFor(person: Person) = person is Owner || guests.any { it.friend.id == person.id }
 
     /** Who stays at home does not decide what the others play. */
