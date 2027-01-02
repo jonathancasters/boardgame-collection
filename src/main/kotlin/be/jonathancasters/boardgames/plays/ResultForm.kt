@@ -41,12 +41,14 @@ data class ResultForm(
         val othersThere = if (otherWon) maxOf(1, typedOthers) else typedOthers
         val othersWon = if (otherWon) (before?.othersWon ?: 0).coerceIn(1, othersThere) else 0
         val hasSameWinners = before != null && before.winners == winners && before.othersWon == othersWon
-        val standings = play.details.playerIds.associateWith { player ->
+        val scores = play.details.playerIds.associateWith { pointsFrom(points[it].orEmpty()) }
+        val pointsDecide = othersThere == 0 && scores.values.all { it != null }
+        val standings = scores.mapValues { (player, score) ->
             val typed = optional(places[player].orEmpty(), ResultProblem.PLACE_INVALID) { text -> text.trim().toIntOrNull()?.takeIf { it in PLACES } }
             val place = if (player in winners) 1 else typed
             val followed = before?.standings[player]?.takeUnless { it.isGiven }?.place
-            val isGiven = place != null && (place != followed || (place == 1 && !hasSameWinners))
-            Standing(place, pointsFrom(points[player].orEmpty()), isGiven)
+            val isGiven = place != null && (place != followed || (place == 1 && !(hasSameWinners && pointsDecide)))
+            Standing(place, score, isGiven)
         }
         if (!otherWon && standings.values.all { it == Standing() }) return Ended(null, othersThere, wasLowest)
         ensure(standings.size + othersThere > 1) { ResultProblem.ALONE }

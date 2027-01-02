@@ -62,9 +62,10 @@ class PlaysController(
         @RequestParam expansions: Set<Long>?,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate?,
         @RequestParam minutes: Int?,
+        @ModelAttribute("me") me: Owner,
         model: Model,
     ): String =
-        showForm(PlayForm(PlayDetails(date ?: calendar.today(), 1, expansions.orEmpty(), players.orEmpty(), minutes = minutes)), baseGame(id), null, null, model)
+        showForm(PlayForm(PlayDetails(date ?: calendar.today(), 1, expansions.orEmpty(), players ?: setOf(me.id), minutes = minutes)), baseGame(id), null, null, model)
 
     @PostMapping("/games/{id}/plays")
     fun add(@PathVariable id: Long, form: PlayForm, @RequestParam photo: MultipartFile?, model: Model, response: HttpServletResponse): Any {

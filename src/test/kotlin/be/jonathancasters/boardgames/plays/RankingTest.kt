@@ -53,7 +53,8 @@ class RankingTest {
         assertEquals(listOf<Int?>(2, 1), places(highest.rank(given(null to 72, null to 40, null to 65), 0).getOrNull()!!))
         assertEquals(listOf<Int?>(1, 2), places(given(2 to null, 1 to null, 3 to null)))
         assertEquals(listOf<Int?>(1, 2), places(given(1 to null, 2 to null, 3 to null)))
-        assertEquals(listOf<Int?>(1, 3), places(given(2 to null, 1 to null, 3 to null), others = 1), "maybe the other was second")
+        assertEquals(listOf(1, 3, null), highest.among(setOf(1, 3, 4), given(1 to null, 3 to null, 4 to null, null to null), others = 0)?.standings?.values?.map { it.place })
+        assertEquals(listOf<Int?>(1, 3), highest.among(setOf(1, 2), given(1 to null, 3 to null, 4 to null, othersWon = 1), others = 1)?.standings?.values?.map { it.place })
         assertNull(places(given(1 to null, null to 5, null to null)))
     }
 

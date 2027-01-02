@@ -39,12 +39,16 @@ class Ranking(private val lowestWins: Boolean) {
         if (hasAllPoints && others == given.othersWon) crowned.fillIn() else crowned
     }
 
-    /** After a correction of who played. Null when nobody won any more. */
+    /** After a correction of who played. Who stays moves up. Null when nobody won any more. */
     fun among(players: Set<Long>, competed: Competed, others: Int): Competed? {
-        val left = players.associateWith { competed.standings[it] ?: Standing() }
-        fun movedUp(standing: Standing) = standing.copy(place = standing.place?.let { place -> competed.othersWon + left.values.count { it.place != null && it.place < place } + 1 })
-        val closed = competed.copy(standings = if (others == competed.othersWon) left.mapValues { movedUp(it.value) } else left)
-        return (rank(closed, others).getOrNull() ?: closed).takeIf { (it.winners.isNotEmpty() || it.othersWon > 0) && players.size + others > 1 }
+        val gone = competed.standings.filterKeys { it !in players }.values.mapNotNull { it.place }
+        val left = competed.copy(
+            standings = players.associateWith { player ->
+                val standing = competed.standings[player] ?: Standing()
+                standing.copy(place = standing.place?.let { place -> place - gone.count { it < place } })
+            },
+        )
+        return (rank(left, others).getOrNull() ?: left).takeIf { (it.winners.isNotEmpty() || it.othersWon > 0) && players.size + others > 1 }
     }
 
     private fun Competed.crownBest(): Competed {

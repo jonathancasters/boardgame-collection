@@ -97,7 +97,7 @@ The system SHALL show on the page of a game who won last and when, and who won m
 - **THEN** the play stays with as many people at the table, and somebody who is not in the app won it
 
 ### Requirement: Show the best score
-The system SHALL show on the page of a game the best score that anyone won with, with their name, its day and the expansions. Of equal scores, the first one stays.
+The system SHALL show on the page of a game the best score that anyone won with, or that was not lost together, with their name, its day and the expansions. Of equal scores, the first one stays.
 
 #### Scenario: Better score, but not first
 - **WHEN** Anna won with the crown and 65 points, and Bram had 70

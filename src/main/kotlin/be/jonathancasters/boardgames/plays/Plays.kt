@@ -67,7 +67,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
         db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
         saveExtras(play.id, play.gameId, details)
-        val result = play.result.let { if (it is Competed) Ranking(lowestWins(play.gameId) == true).among(details.playerIds, it, play.others) else it }
+        val result = play.result.let { if (it is Competed && it.standings.keys != details.playerIds) Ranking(lowestWins(play.gameId) == true).among(details.playerIds, it, play.others) else it }
         saveResult(play.id, result, play.others)
     }
 
@@ -94,7 +94,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         }
     }
 
-    private fun rankAgain(gameId: Long, ranking: Ranking) = of(gameId).forEach { play ->
+    /** With others at the table, the winner never followed from the points. */
+    private fun rankAgain(gameId: Long, ranking: Ranking) = of(gameId).filter { it.others == 0 }.forEach { play ->
         (play.result as? Competed)?.let { ranking.rank(it, play.others).getOrNull() }?.let { saveResult(play.id, it, play.others) }
     }
 

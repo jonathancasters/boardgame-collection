@@ -55,7 +55,7 @@ class WinnersTest {
         assertEquals(Winners.BestScore(98, setOf(anna), first.details.date, emptySet()), winners(first, won(bram, 98, 12), won(anna, 97, 3)).best)
         assertEquals(65, winners(won(anna, 65, 70)).best?.points)
         assertEquals(-3, winners(won(anna, -3, 60), won(anna, 5, 60), lowestWins = true).best?.points)
-        assertEquals(21 to emptySet(), winners(won(anna, 98, 2), play(Together(Ending.SCORED, 21)), play(Together(Ending.LOST))).best?.let { it.points to it.people })
+        assertEquals(21 to emptySet(), winners(won(anna, 98, 2), play(Together(Ending.SCORED, 21)), play(Together(Ending.LOST, 30))).best?.let { it.points to it.people })
         assertNull(winners(won(anna)).best)
     }
 

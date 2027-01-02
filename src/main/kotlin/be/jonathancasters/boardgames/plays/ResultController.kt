@@ -50,7 +50,7 @@ class ResultController(private val plays: Plays, private val playedGames: Played
         model.addAttribute("isAlone", play.tableSize == 1)
         val before = (lastResult(play) as? Competed)?.standings.orEmpty().values
         model.addAttribute("withPoints", form.hasPoints || before.any { it.points != null })
-        model.addAttribute("withPlaces", form.hasPlaces && !form.hasPoints || before.any { it.isGiven && it.place != 1 })
+        model.addAttribute("withPlaces", problem == ResultProblem.PLACE_INVALID || form.hasPlaces && !form.hasPoints || (before + (play.result as? Competed)?.standings.orEmpty().values).any { it.isGiven && it.place != 1 })
         return "play-result"
     }
 

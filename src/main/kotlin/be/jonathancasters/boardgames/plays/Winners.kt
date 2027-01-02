@@ -42,7 +42,7 @@ class Winners(plays: List<Play>, private val lowestWins: Boolean) {
 
     private fun pointsOf(result: PlayResult?): Int? = when (result) {
         is Competed -> result.winners.mapNotNull { result.standings.getValue(it).points }.let { if (lowestWins) it.minOrNull() else it.maxOrNull() }
-        is Together -> result.points
+        is Together -> result.points.takeIf { result.ending != Ending.LOST }
         null -> null
     }
 }

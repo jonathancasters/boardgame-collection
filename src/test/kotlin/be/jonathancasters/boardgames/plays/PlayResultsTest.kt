@@ -113,8 +113,6 @@ class PlayResultsTest : AppTest() {
         assertEquals(mapOf(anna.id to Standing(1, 72), bram.id to Standing(2, 65), owner.id to Standing()), (resultOf(play) as Competed).standings)
         finish(play, *crown(anna), *points(anna to 72, bram to 65))
         assertEquals("/plays/$play/result?logged=false", correct(bram, owner).redirectedUrl)
-        assertEquals(setOf(bram.id), winnersOf(play))
-        correct(owner)
         assertNull(resultOf(play))
     }
 
@@ -161,6 +159,15 @@ class PlayResultsTest : AppTest() {
         assertEquals(listOf<Int?>(2, 3, 1), correct(72, 60, 40, owner), "a crown from the owner")
         assertEquals(listOf<Int?>(3, 2, 1), correct(72, 90, 40, owner), "stays")
         assertEquals(listOf<Int?>(1, 2, 1), correct(72, 90, 40, owner, anna).let { (annas, brams, owners) -> listOf(annas, brams?.minus(1), owners) })
+    }
+
+    @Test
+    fun `a ticked crown counts when the scores cannot decide any more`() {
+        val play = log(game(), anna, bram)
+        finish(play, *points(anna to 72, bram to 65))
+        assertEquals(303, finish(play, *crown(anna), *points(anna to 72, bram to 65), "others" to "2").status)
+        assertEquals(setOf(anna.id), winnersOf(play))
+        assertContains(finish(play, *crown(anna), *points(anna to 72, bram to 65), "places[${bram.id}]" to "0").contentAsString, Regex("id=\"with-places\"[^>]*checked"))
     }
 
     @Test
@@ -246,6 +253,9 @@ class PlayResultsTest : AppTest() {
         val pearlbrook = expansion(everdell, "Pearlbrook")
         finish(log(everdell, anna, bram, expansions = setOf(pearlbrook)), *points(anna to 98, bram to 60))
         assertContains(hallOfFame(everdell, friend("Cato")), "Best score 98, Anna 10 Jan 2027, with Pearlbrook")
+
+        finish(log(everdell, anna, bram, day = 9), *points(anna to 99, bram to 60))
+        assertContains(hallOfFame(everdell, bram), "Best score 99, Anna 9 Jan 2027 ")
     }
 
     @Test
