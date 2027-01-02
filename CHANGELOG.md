@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.21.2 (not out yet)
+
+**Better**
+
+- The overview of game nights shows who comes, where it is, and how many games are chosen
+
 ## 1.21.1 (2 January 2027)
 
 **Better**

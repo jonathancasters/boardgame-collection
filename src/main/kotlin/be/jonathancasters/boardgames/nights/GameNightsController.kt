@@ -40,8 +40,9 @@ class GameNightsController(
     @GetMapping("/nights")
     fun list(@ModelAttribute("me") me: Person, model: Model): String {
         val (past, coming) = nights.all().filter { it.isFor(me) }.partition { it.date.isBefore(calendar.today()) }
-        model.addAttribute("coming", coming)
-        model.addAttribute("past", if (me is Owner) past.reversed().take(MOST_PAST_NIGHTS) else emptyList())
+        val onShelf = games.all().filter { it.isOnShelf }.map { it.id }.toSet()
+        model.addAttribute("coming", coming.map { NightSummary(it, onShelf) })
+        model.addAttribute("past", if (me is Owner) past.reversed().take(MOST_PAST_NIGHTS).map { NightSummary(it, onShelf) } else emptyList())
         return "nights"
     }
 

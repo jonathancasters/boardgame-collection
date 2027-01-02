@@ -11,15 +11,31 @@
         <h2 th:text="#{nights.none.title}">Nothing planned yet</h2>
         <p th:text="${me.isOwner} ? #{nights.none.owner} : #{nights.none.friend(${ownerName})}">Choose a day and who comes.</p>
     </section>
-    <ul class="list" th:unless="${coming.isEmpty()}">
-        <li th:each="night : ${coming}"><a th:href="@{/nights/{id}(id=${night.id})}" th:insert="~{fragments :: night(${night})}"></a></li>
+    <ul class="list nights" th:unless="${coming.isEmpty()}">
+        <li th:each="line : ${coming}"><a th:href="@{/nights/{id}(id=${line.night.id})}" th:insert="~{::summary(${line}, 'EEEE d MMMM')}"></a></li>
     </ul>
     <th:block th:unless="${past.isEmpty()}">
         <h2 class="shelf-name" th:text="#{nights.past}">Earlier</h2>
-        <ul class="list">
-            <li th:each="night : ${past}"><a th:href="@{/nights/{id}(id=${night.id})}"><strong th:text="${#temporals.format(night.date, 'd MMMM yyyy', #locale)}">8 January 2027</strong></a></li>
+        <ul class="list nights">
+            <li th:each="line : ${past}"><a th:href="@{/nights/{id}(id=${line.night.id})}" th:insert="~{::summary(${line}, 'd MMMM yyyy')}"></a></li>
         </ul>
     </th:block>
 </main>
+<th:block th:fragment="summary(line, day)" th:with="night=${line.night}">
+    <strong th:text="${#strings.capitalize(#temporals.format(night.date, day, #locale))}">Friday 8 January</strong>
+    <span class="label" th:classappend="${night.answerOf(me)} ? 'answer-' + ${night.answerOf(me)}" th:unless="${me.isOwner}" th:text="${night.answerOf(me)} ? #{night.you.__${night.answerOf(me)}__} : #{night.coming}">Are you coming?</span>
+    <span class="facts" th:if="${night.time != null or night.place != null or line.onList > 0}">
+        <span th:if="${night.time}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#clock}"/></svg> <span class="hidden" th:text="#{night.at.time}">From</span> <th:block th:text="${#temporals.format(night.time, 'HH:mm')}">20:00</th:block></span>
+        <span th:if="${night.place}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#pin}"/></svg> <span class="hidden" th:text="#{night.at.place}">Where</span> <th:block th:text="${night.place}">Jonathan’s</th:block></span>
+        <span th:if="${line.onList > 0}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#die}"/></svg> <th:block th:text="${line.chosen > 0} ? (${line.chosen == 1} ? #{nights.chosen.one} : #{nights.chosen(${line.chosen})}) : (${line.onList == 1} ? #{nights.proposed.one} : #{nights.proposed(${line.onList})})">2 chosen</th:block></span>
+    </span>
+    <span class="faces">
+        <span th:title="${ownerName}"><th:block th:replace="~{fragments :: picture(null)}"></th:block><span class="hidden" th:text="${ownerName}">Jonathan</span></span>
+        <span th:class="${guest.answer == null} ? 'unsure'" th:each="guest : ${line.guests}" th:title="${guest.friend.name} + ': ' + (${guest.answer} ? #{night.answer.__${guest.answer}__} : #{night.answer.none})">
+            <th:block th:replace="~{fragments :: picture(${guest.friend.initials})}"></th:block><b aria-hidden="true" th:if="${guest.answer?.name() == 'MAYBE'}">?</b>
+            <span class="hidden" th:text="', ' + ${guest.friend.name} + ': ' + (${guest.answer} ? #{night.answer.__${guest.answer}__} : #{night.answer.none})">Anna: yes</span>
+        </span>
+    </span>
+</th:block>
 </body>
 </html>

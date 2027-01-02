@@ -227,6 +227,14 @@ button.link { min-height: 44px; margin: 0; padding: .5rem; background: none; box
 }
 .list strong { overflow-wrap: anywhere; }
 .list .picture { align-self: center; }
+.nights strong { flex: 1 1 8rem; font-size: 1.125rem; }
+.nights .facts { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.nights .facts > span { display: flex; gap: .375rem; min-width: 0; overflow-wrap: anywhere; }
+.nights .facts .icon { margin-top: .1875rem; }
+.faces { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+.faces > span { position: relative; }
+.faces .unsure .picture { opacity: .45; }
+.faces b { position: absolute; right: -.25rem; bottom: -.25rem; display: grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--main); color: var(--on-main); font-size: .75rem; line-height: 1; }
 .list .picture + strong { flex: 1 1 8rem; }
 
 details { margin-top: 1rem; }
