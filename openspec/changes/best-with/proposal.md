@@ -8,7 +8,7 @@ The box says 2 to 4 players, but many games are only really good with one of tho
 
 - The page of a game says with how many players it is best, and with how many it is less fun
 - Who filters the shelf on a number of players sees which games are best with that number
-- Suggestions, also for a game night, prefer games that are good with this many people, and say so
+- Suggestions, also for a game night, prefer games that are good with this many people. With a suggestion the app says so
 
 ## Capabilities
 

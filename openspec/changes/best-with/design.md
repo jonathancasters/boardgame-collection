@@ -2,7 +2,7 @@
 
 ## Votes
 
-On BoardGameGeek people vote for each number of players: best, recommended or not recommended. A number is best when that answer got the most votes, and less fun when more than half says not recommended. Below five votes, or for "more than the box says", the app says nothing. It always names BoardGameGeek as the source.
+On BoardGameGeek people vote for each number of players: best, recommended or not recommended. A number is best when that answer got the most votes, and less fun when more than half says not recommended. Below five votes, or for "more than the box says", the app says nothing. Numbers that the box does not allow are kept but not shown, because the owner can still correct the box. The app names BoardGameGeek as the source, on the shelf only when you point at it.
 
 ## Keep it with the scores
 
