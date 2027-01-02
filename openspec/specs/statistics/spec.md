@@ -18,7 +18,7 @@ The system SHALL show friends the statistics about themselves, the taste map and
 - **THEN** access is refused
 
 ### Requirement: Show personal favourites
-The system SHALL show the owner and friends the games they gave their highest score, and the main mechanic and complexity level that stand out, with their average score and number of games. A kind needs at least two games and another kind to compare it with, and many good scores count for more than a few. When the best kind scores no better than all their games, nothing stands out.
+The system SHALL show the owner and friends the games they gave their highest score, and the category, mechanism and complexity level that stand out, with their average score and number of games. A complexity level needs at least two games, and a category or mechanism four and half a point more than usual. Many good scores count for more than a few. When nothing scores clearly better than all their games, nothing stands out.
 
 #### Scenario: Favourite game
 - **WHEN** a friend rated Azul 9 and Root 7
@@ -26,11 +26,11 @@ The system SHALL show the owner and friends the games they gave their highest sc
 
 #### Scenario: Favourite mechanic
 - **WHEN** a friend rated four games with dice 9, 9, 8 and 9, and two with cards 9 and 3
-- **THEN** dice is their favourite mechanic, with 8.8 on average for 4 games
+- **THEN** dice is their favourite mechanism, with 8.8 on average for 4 games
 
 #### Scenario: Nothing stands out
 - **WHEN** a friend gave all games a 7
-- **THEN** no favourite mechanic is shown
+- **THEN** no favourite mechanism is shown
 
 #### Scenario: Nothing rated yet
 - **WHEN** a friend who rated nothing opens the statistics
@@ -154,7 +154,7 @@ The system SHALL show the owner for which games the average answer clearly diffe
 - **THEN** it is not shown yet
 
 ### Requirement: Show what the collection offers
-The system SHALL show the owner how many games suit each number of players at each complexity level, and how many games are missing there because one of those is unknown. From five plays on with known players, it also shows with how many people they usually are, and how many games suit that. From ten plays on, it shows for the most owned main mechanics how many of those games had a turn.
+The system SHALL show the owner how many games suit each number of players at each complexity level, and how many games are missing there because one of those is unknown. From five plays on with known players, it also shows with how many people they usually are, and how many games suit that. From ten plays on, it shows for the most owned categories how many of those games had a turn.
 
 #### Scenario: Gap
 - **WHEN** no challenging game supports 6 players
@@ -169,7 +169,7 @@ The system SHALL show the owner how many games suit each number of players at ea
 - **THEN** the page says that they are usually with 4, and how many games suit that
 
 #### Scenario: Bought but not played
-- **WHEN** the owner has 8 games with dice, and 3 of them were played
+- **WHEN** the owner has 8 games with dice as their category, and 3 of them were played
 - **THEN** the page shows 3 of 8
 
 ### Requirement: Look back at the year
@@ -206,10 +206,10 @@ The system SHALL show the owner and friends how many points more or less they gi
 - **THEN** she reads that she gives 1.5 points more on average
 
 ### Requirement: Point to games of the favourite kind
-The system SHALL show the owner and friends games on the shelf with their favourite mechanic that they did not rate or play yet.
+The system SHALL show the owner and friends games on the shelf with their favourite mechanism that they did not rate or play yet.
 
 #### Scenario: More of the same
-- **WHEN** dice is the favourite mechanic of Anna, and she never played or rated King of Tokyo, a game with dice
+- **WHEN** dice is the favourite mechanism of Anna, and she never played or rated King of Tokyo, a game with dice
 - **THEN** it is shown as not tried yet
 
 ### Requirement: Show personal wins

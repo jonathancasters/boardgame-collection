@@ -6,17 +6,6 @@ Keeps one reliable list of the owned games and expansions, described in a way th
 
 ## Requirements
 
-### Requirement: Add a game by hand
-The system SHALL let the owner add a game with a name and one main mechanic. Player count, playtime, complexity, BGG number and tags are optional.
-
-#### Scenario: Add with the minimum
-- **WHEN** the owner saves a game with a name and a main mechanic
-- **THEN** the game appears in the collection as owned
-
-#### Scenario: Missing main mechanic
-- **WHEN** the owner saves a game without a main mechanic
-- **THEN** the game is not saved and the form asks for one
-
 ### Requirement: Check entered values
 The system SHALL accept a complexity from 1 to 5, and refuse a minimum player count above the maximum and a playtime below 1 minute.
 
@@ -48,39 +37,6 @@ The system SHALL show the exact complexity with its level: under 2 is easy, from
 #### Scenario: No complexity known
 - **WHEN** a game has no complexity
 - **THEN** it is shown as unknown
-
-### Requirement: Manage mechanics and tags
-The system SHALL let the owner add and rename main mechanics and "good for" tags, and MUST refuse to delete one that is in use.
-
-#### Scenario: Delete a mechanic in use
-- **WHEN** the owner deletes a mechanic that a game uses
-- **THEN** it is kept and the owner sees how many games use it
-
-### Requirement: Name mechanics and tags in both languages
-The system SHALL let the owner give each mechanic and tag an English and a Dutch name, and MUST show the available name when the other is missing.
-
-#### Scenario: Only one name filled in
-- **WHEN** a tag has only a Dutch name and someone uses the app in English
-- **THEN** the Dutch name is shown
-
-### Requirement: Explain mechanics
-The system SHALL explain in one or two sentences what each main mechanic means, on the page of a game and on a page with all mechanics that the owner and friends can open. That page also explains what the "good for" labels mean. The owner can change these explanations in both languages. When one language is missing, the other is shown.
-
-#### Scenario: Unknown word
-- **WHEN** a friend opens a game with drafting as its main mechanic
-- **THEN** the page explains what drafting means
-
-#### Scenario: All mechanics
-- **WHEN** a friend opens the page with mechanics
-- **THEN** they see each explanation, with the number of games on the shelf and a way to see those games
-
-#### Scenario: Good for what
-- **WHEN** a friend wonders what "just the two of us" means
-- **THEN** the same page says that such a game is really good with two, and shows those games
-
-#### Scenario: Own words
-- **WHEN** the owner changes an explanation
-- **THEN** friends see the new text
 
 ### Requirement: Link expansions to a base game
 The system SHALL let the owner add an expansion, by name only if they wish, to a base game. Expansions appear on the base game page and MUST NOT count in collection totals.
@@ -117,37 +73,6 @@ The system SHALL let the owner delete a game only while it has no ratings, plays
 #### Scenario: Game in use
 - **WHEN** the owner tries to delete a game with an expansion
 - **THEN** it is kept and the owner is offered to mark it as sold
-
-### Requirement: Search and filter the collection
-The system SHALL let the owner and friends search by name and filter by mechanic, complexity level, player count, playing time and tags. A game fits the time when even its longest playtime does. The list shows base games. A game is found by its main mechanic and by its extra ones.
-
-#### Scenario: Combine filters
-- **WHEN** a friend filters on 4 players and normal complexity
-- **THEN** only normal games that support 4 players are listed
-
-#### Scenario: Search for an expansion
-- **WHEN** a friend searches for the name of an expansion
-- **THEN** its base game is listed
-
-#### Scenario: Several tags
-- **WHEN** a friend chooses two tags
-- **THEN** only games with both tags are listed
-
-#### Scenario: Unknown value
-- **WHEN** a game has no player count and a friend filters on 4 players
-- **THEN** that game is not listed
-
-#### Scenario: Nothing found
-- **WHEN** no game matches the filters
-- **THEN** a message says so and offers to clear the filters
-
-#### Scenario: Drafting too
-- **WHEN** Everdell has worker placement as its main mechanic and drafting as an extra one, and a friend filters on drafting
-- **THEN** Everdell is listed
-
-#### Scenario: Only an hour left
-- **WHEN** a friend filters on at most 60 minutes, Everdell takes 40 to 60 minutes and Root 60 to 90
-- **THEN** Everdell is listed, and Root and games without a playtime are not
 
 ### Requirement: Arrange the shelf
 The system SHALL divide the shelf by complexity level, from easy to hard, with games of unknown complexity last and games on each part sorted by name. People can choose one undivided list instead, sorted by name, by rating or by number of plays.
@@ -209,33 +134,6 @@ The system SHALL let the owner give a game or an expansion a short description o
 - **WHEN** a game with a description is suggested to the owner
 - **THEN** the suggestion shows it
 
-### Requirement: Add extra mechanics
-The system SHALL let the owner give a game or expansion up to three extra mechanics next to its main one, and show them to everyone on the page of the game. The main mechanic stays the only one that counts in statistics. A mechanic that is an extra one of a game is in use, so it cannot be deleted.
-
-#### Scenario: More than one thing
-- **WHEN** the owner gives Everdell, a worker placement game, drafting as an extra mechanic
-- **THEN** its page shows worker placement as the main mechanic, and drafting as an extra one
-
-#### Scenario: Too many
-- **WHEN** the owner chooses four extra mechanics
-- **THEN** the game is not saved, the form explains why, and what was chosen is kept
-
-#### Scenario: The same twice
-- **WHEN** the owner chooses drafting as the main and as an extra mechanic
-- **THEN** the game has drafting as its main mechanic only
-
-#### Scenario: Delete an extra mechanic
-- **WHEN** the owner deletes a mechanic that is only used as an extra one
-- **THEN** it is kept and the owner sees how many games use it
-
-#### Scenario: Change something else
-- **WHEN** the owner corrects the name of a game with three extra mechanics
-- **THEN** the game still has all three
-
-#### Scenario: Count the main mechanic
-- **WHEN** the only game is a worker placement game with drafting as an extra mechanic
-- **THEN** the statistics count worker placement once, and do not count drafting
-
 ### Requirement: Order expansions
 The system SHALL let everybody order the expansions of a game by name, by times played with the most played first, or by the rating of the owner with the highest first. They stand by name until somebody chooses. Expansions that were never played or rated come last, and equal ones stand by name. A game with fewer than two expansions offers no choice.
 
@@ -256,22 +154,15 @@ The system SHALL let everybody order the expansions of a game by name, by times 
 - **THEN** there is nothing to choose
 
 ### Requirement: Start with a short list of labels
-The system SHALL offer a short list of mechanics and "good for" labels from the start, with a name and an explanation in both languages. A better list in a new version MUST NOT change what the owner renamed or explained himself, and MUST NOT take a label away from a game.
+The system SHALL offer a short list of "good for" labels from the start, with a name and an explanation in both languages. A better list in a new version MUST NOT change what the owner renamed or explained himself, and MUST NOT take a label away from a game.
 
 #### Scenario: First time
 - **WHEN** the owner opens the labels of a new collection
-- **THEN** there are 17 mechanics and 7 "good for" labels, each explained in English and Dutch
+- **THEN** there are 7 "good for" labels, each explained in English and Dutch
 
 #### Scenario: Own labels
-- **WHEN** a new version has better labels, and the owner renamed "Dice" and uses "Experts" for a game
-- **THEN** his name for dice stays, and so does "Experts"
-
-### Requirement: Compare games by what they are
-The system MUST NOT see games as alike, or call it a favourite mechanic, because the main mechanic is "Other".
-
-#### Scenario: Nothing in common
-- **WHEN** Dixit and Jenga both have "Other" as their main mechanic, and Anna loves both
-- **THEN** they do not look alike, and "Other" is not her favourite mechanic
+- **WHEN** a new version has better labels, and the owner renamed "Party" and uses "Experts" for a game
+- **THEN** his name for it stays, and so does "Experts"
 
 ### Requirement: Show the best number of players
 The system SHALL show on the page of a game with how many players it is best, and with how many it is less fun, according to BoardGameGeek. When the shelf is filtered on a number of players, the games that are best with that number are marked.
@@ -301,3 +192,94 @@ The system SHALL let the owner say that a game or an expansion is in Dutch, in E
 #### Scenario: In which language
 - **WHEN** Azul is in Dutch and English and Root in English, and a friend filters on Dutch
 - **THEN** only Azul is listed
+
+### Requirement: Search and filter the shelf
+The system SHALL let the owner and friends search by name and filter by category, mechanism, complexity level, player count, playing time and tags. A game fits the time when even its longest playtime does. The list shows base games. The categories and mechanisms to choose from are those of the games on the shelf.
+
+#### Scenario: Combine filters
+- **WHEN** a friend filters on 4 players and normal complexity
+- **THEN** only normal games that support 4 players are listed
+
+#### Scenario: Search for an expansion
+- **WHEN** a friend searches for the name of an expansion
+- **THEN** its base game is listed
+
+#### Scenario: Several tags
+- **WHEN** a friend chooses two tags
+- **THEN** only games with both tags are listed
+
+#### Scenario: Unknown value
+- **WHEN** a game has no player count and a friend filters on 4 players
+- **THEN** that game is not listed
+
+#### Scenario: Nothing found
+- **WHEN** no game matches the filters
+- **THEN** a message says so and offers to clear the filters
+
+#### Scenario: Only an hour left
+- **WHEN** a friend filters on at most 60 minutes, Everdell takes 40 to 60 minutes and Root 60 to 90
+- **THEN** Everdell is listed, and Root and games without a playtime are not
+
+#### Scenario: Filter on a mechanism
+- **WHEN** a friend filters on the mechanism Cooperative Game
+- **THEN** only games are listed that BoardGameGeek files under it
+
+#### Scenario: What does it mean
+- **WHEN** a friend filters on Open Drafting, and does not know that word
+- **THEN** a link leads to the explanation on BoardGameGeek
+
+### Requirement: Add a game with a name
+The system SHALL let the owner add a game with only a name. Player count, playtime, complexity, BGG number and tags are optional.
+
+#### Scenario: Add with the minimum
+- **WHEN** the owner saves a game with a name
+- **THEN** the game appears in the collection as owned
+
+#### Scenario: Missing name
+- **WHEN** the owner saves a game without a name
+- **THEN** the game is not saved and the form asks for one
+
+### Requirement: Show what kind of game it is
+The system SHALL show on the page of a game the categories and mechanisms of BoardGameGeek, in its own words. The mechanisms only show after a tap, because there can be many. Each of them leads to the games on the shelf that have it. A page with all categories and mechanisms on the shelf shows with how many games each one is, with those of only one game behind a tap when there are many.
+
+#### Scenario: Abstract strategy
+- **WHEN** a friend opens Azul
+- **THEN** they see its categories, and how many mechanisms it has
+
+#### Scenario: All kinds
+- **WHEN** a friend opens the page with kinds of games
+- **THEN** the most used categories and mechanisms come first, and what is not on the shelf is not there
+
+#### Scenario: Not asked yet
+- **WHEN** BoardGameGeek was not asked about a game yet, or it has no number
+- **THEN** its page shows no categories or mechanisms
+
+### Requirement: Manage labels
+The system SHALL let the owner add, rename and explain "good for" labels, in English, Dutch or both, and MUST refuse to delete one that is in use. When one language is missing, the other is shown. Everyone can read what the labels mean.
+
+#### Scenario: Delete a label in use
+- **WHEN** the owner deletes a label that a game uses
+- **THEN** it is kept and the owner sees how many games use it
+
+#### Scenario: Only one name filled in
+- **WHEN** a label has only a Dutch name and someone uses the app in English
+- **THEN** the Dutch name is shown
+
+#### Scenario: Own words
+- **WHEN** the owner changes the explanation of a label
+- **THEN** friends read his words
+
+#### Scenario: Good for what
+- **WHEN** a friend wonders what "just the two of us" means
+- **THEN** a page says that such a game is really good with two, and shows those games
+
+### Requirement: Browse the shelf as a list
+The system SHALL let everybody switch the shelf between boxes and a short list without pictures. The list has the name of each game with its number of players, its complexity and the score of the owner. The filters and the order stay, and the device remembers the choice.
+
+#### Scenario: Short list
+- **WHEN** a friend filters on 4 players, and switches to the list
+- **THEN** they see the same games as a list, without pictures
+
+#### Scenario: Next time
+- **WHEN** they open the shelf again on that phone
+- **THEN** it is still a list, and on another device it has boxes

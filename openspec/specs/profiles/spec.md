@@ -18,7 +18,7 @@ The system SHALL show the first letters of a friend's first name and surname in 
 - **THEN** her picture shows A
 
 ### Requirement: Profile menu
-The system SHALL open a menu when someone taps their own picture, on every page and without leaving it. The menu shows their full name and lets them sign out on that device. For the owner it also leads to the people, the mechanics and tags, and the QR codes.
+The system SHALL open a menu when someone taps their own picture, on every page and without leaving it. The menu shows their full name and lets them sign out on that device. For the owner it also leads to the people, the labels, and the QR codes.
 
 #### Scenario: Owner opens the menu
 - **WHEN** the owner taps their portrait on a game page

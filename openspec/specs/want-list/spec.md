@@ -122,7 +122,7 @@ The system SHALL let the owner add the address of a Kickstarter campaign, and ta
 The system SHALL let the owner add a wish to the collection with what is already known filled in. The wish leaves the list once the game is saved.
 
 #### Scenario: It is here
-- **WHEN** the owner says that a wanted game has arrived, chooses a main mechanic and saves
+- **WHEN** the owner says that a wanted game has arrived, and saves
 - **THEN** the game stands on the shelf and is gone from the want list
 
 #### Scenario: Expansion arrives

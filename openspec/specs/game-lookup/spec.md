@@ -34,7 +34,7 @@ The system SHALL let the owner search BoardGameGeek by name when adding or chang
 - **THEN** the page says so, and the owner can still fill everything in
 
 ### Requirement: Fill in what is known
-The system SHALL fill in the name, players, playtime, complexity and number of the chosen game. What was filled in before stays, saved or not, and nothing is saved until the owner saves. The owner chooses the main mechanic, with those of BoardGameGeek as help.
+The system SHALL fill in the name, players, playtime, complexity and number of the chosen game. What was filled in before stays, saved or not, and nothing is saved until the owner saves.
 
 #### Scenario: New game
 - **WHEN** the owner chooses Azul from the results

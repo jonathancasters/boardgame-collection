@@ -28,25 +28,6 @@ The system SHALL only suggest gifts that cost no more than the budget, when the 
 - **WHEN** nobody knows what Ark Nova costs, and Anna gives a budget
 - **THEN** she does not see it, but reads that there is one more without a price
 
-### Requirement: Suggest what they would play together
-The system SHALL put first what the owner wants most of all and what the friend would like to play, judged by the friend’s own ratings. An expansion counts as the game that it belongs to. It says why it suggests a gift.
-
-#### Scenario: Most wanted
-- **WHEN** Anna would like two games as much, and the owner wants one of them most of all
-- **THEN** that one comes first
-
-#### Scenario: Taste of the friend
-- **WHEN** Anna loves Azul, and a wish looks like Azul
-- **THEN** it comes before a wish that looks like a game she dislikes, and she reads that it looks like Azul
-
-#### Scenario: Own name for a mechanic
-- **WHEN** the owner calls tile placement "Puzzling", and Anna loves Azul, which has it
-- **THEN** a wish with tile placement on BoardGameGeek still looks like Azul
-
-#### Scenario: Expansion of a favourite
-- **WHEN** Anna loves Wingspan, and the owner wants an expansion for it
-- **THEN** she reads that she loves Wingspan
-
 ### Requirement: Keep the surprise
 The system SHALL let a friend say what they are going to give. Other friends do not get that idea any more, and the owner MUST NOT learn about it. The friend can change their mind, and can see when the owner has it by now. Who cannot sign in any more gives nothing either.
 
@@ -65,3 +46,18 @@ The system SHALL let a friend say what they are going to give. Other friends do 
 #### Scenario: Bought it himself
 - **WHEN** Anna is giving Heat, and the owner orders it or takes it off the list
 - **THEN** Anna reads that he does not need it any more
+
+### Requirement: Suggest a fitting gift
+The system SHALL put first what the owner wants most of all and what the friend would like to play, judged by the friend’s own ratings. An expansion counts as the game that it belongs to. It says why it suggests a gift.
+
+#### Scenario: Most wanted
+- **WHEN** Anna would like two games as much, and the owner wants one of them most of all
+- **THEN** that one comes first
+
+#### Scenario: Taste of the friend
+- **WHEN** Anna loves Azul, and a wish looks like Azul
+- **THEN** it comes before a wish that looks like a game she dislikes, and she reads that it looks like Azul
+
+#### Scenario: Expansion of a favourite
+- **WHEN** Anna loves Wingspan, and the owner wants an expansion for it
+- **THEN** she reads that she loves Wingspan
