@@ -4,6 +4,7 @@ import arrow.core.flatMap
 import arrow.core.toEitherNel
 import be.jonathancasters.boardgames.bgg.BggGame
 import be.jonathancasters.boardgames.bgg.BoardGameGeek
+import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.web.askForCorrection
@@ -12,6 +13,7 @@ import be.jonathancasters.boardgames.web.notFound
 import be.jonathancasters.boardgames.wishes.Wishes
 import jakarta.servlet.http.HttpServletResponse
 import java.util.Locale
+import org.springframework.context.MessageSource
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.util.UriComponentsBuilder
 
 @Controller
 class GamesController(
@@ -30,6 +33,7 @@ class GamesController(
     private val otherGames: OtherGames,
     private val loans: Loans,
     private val bgg: BoardGameGeek,
+    private val texts: MessageSource,
 ) {
     @GetMapping("/games/{id:\\d+}")
     fun game(@PathVariable id: Long, @RequestParam sort: SortOrder?, @ModelAttribute("me") me: Person, model: Model, locale: Locale, response: HttpServletResponse): Any {
@@ -166,9 +170,14 @@ class GamesController(
         model.addAttribute("problems", problems.associateBy { it.field })
         model.addAttribute("canLookUp", bgg.isOn)
         model.addAttribute("lookupPath", if (game != null) "/games/${game.id}/edit" else if (base != null) "/games/${base.id}/expansions/new" else "/games/new")
+        model.addAttribute("videoSearch", form.name.cleanLine().ifEmpty { null }?.let { videosFor(it, locale) })
         model.addAttribute("ownedExpansions", game?.let { games.expansionsOf(it.id).count(Game::isInCollection) } ?: 0)
         return "game-form"
     }
+
+    private fun videosFor(name: String, locale: Locale): String =
+        UriComponentsBuilder.fromUriString("https://www.youtube.com/results").queryParam("search_query", "{words}").encode()
+            .buildAndExpand(texts.getMessage("form.video.words", arrayOf(name), locale)).toUriString()
 
     /** What is known about a wish or a game of someone else does not have to be typed again. */
     private fun formFor(wish: Long?, playedElsewhere: Long?): GameForm {

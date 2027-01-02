@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.17.0 (not out yet)
+
+**New**
+
+- Forgot how a game goes? Keep a rules video with it, and everyone can watch it from its page
+- Say in which language a box is, Dutch or English, and filter the shelf on it
+
 ## 1.16.0 (2 January 2027)
 
 **New**

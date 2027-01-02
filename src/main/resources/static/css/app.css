@@ -354,6 +354,7 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .ask-friends { margin-top: 1.5rem; }
 .loans p, .loans button { margin: 0; overflow-wrap: anywhere; }
 
+.rules { margin: 0; }
 .wants { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-bottom: 1.25rem; }
 .wants > * { margin: 0; }
 .wants p { font-weight: 600; }

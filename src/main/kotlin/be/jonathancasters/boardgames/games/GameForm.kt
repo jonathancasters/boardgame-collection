@@ -11,6 +11,7 @@ import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.optional
+import be.jonathancasters.boardgames.webAddressFrom
 import java.math.BigDecimal
 import java.util.Locale
 
@@ -27,6 +28,8 @@ data class GameForm(
     val bgg: String = "",
     val tags: Set<Long> = emptySet(),
     val description: String = "",
+    val rulesVideo: String = "",
+    val languages: Set<BoxLanguage> = emptySet(),
     /** The wish that came true with this game. */
     val wish: Long? = null,
     /** The game as it was played elsewhere before. */
@@ -46,6 +49,8 @@ data class GameForm(
         bgg = details.bggId?.toString().orEmpty(),
         tags = details.tagIds,
         description = details.description.orEmpty(),
+        rulesVideo = details.rulesVideo.orEmpty(),
+        languages = details.languages,
     )
 }
 
@@ -95,6 +100,7 @@ enum class GameProblem(val field: String) {
     BGG_INVALID("bgg"),
     BGG_TAKEN("bgg"),
     DESCRIPTION_TOO_LONG("description"),
+    VIDEO_INVALID("rulesVideo"),
     IN_USE("delete"),
 }
 
@@ -109,8 +115,9 @@ fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
         { optional(description.cleanText().takeUnless { it.cleanLine().isEmpty() }.orEmpty(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
-    ) { name, mechanic, _, players, playtime, complexity, bggId, description ->
-        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description, extraMechanics - setOfNotNull(mechanic))
+        { optional(rulesVideo, GameProblem.VIDEO_INVALID, ::webAddressFrom) },
+    ) { name, mechanic, _, players, playtime, complexity, bggId, description, video ->
+        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description, extraMechanics - setOfNotNull(mechanic), video, languages)
     }
 }
 

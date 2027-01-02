@@ -27,8 +27,8 @@ class GameFormTest {
 
     @Test
     fun `reads everything that was filled in`() {
-        val form = GameForm(" Azul ", "4", setOf(4, 5, 6, 7), "2", "4", "30", "45", "1,76", "230802", setOf(1, 2), " Tiles.\r\nPretty! ")
-        assertEquals(GameDetails("Azul", 4, 2..4, 30..45, "1.76".toBigDecimal(), 230802, setOf(1, 2), "Tiles.\nPretty!", setOf(5, 6, 7)), details(form))
+        val form = GameForm(" Azul ", "4", setOf(4, 5, 6, 7), "2", "4", "30", "45", "1,76", "230802", setOf(1, 2), " Tiles.\r\nPretty! ", "youtu.be/abc", setOf(BoxLanguage.DUTCH))
+        assertEquals(GameDetails("Azul", 4, 2..4, 30..45, "1.76".toBigDecimal(), 230802, setOf(1, 2), "Tiles.\nPretty!", setOf(5, 6, 7), "https://youtu.be/abc", setOf(BoxLanguage.DUTCH)), details(form))
     }
 
     @Test
@@ -52,6 +52,16 @@ class GameFormTest {
         assertEquals("a".repeat(500), details(azul.copy(description = "a".repeat(500))).description)
         assertEquals(listOf(DESCRIPTION_TOO_LONG), problems(azul.copy(description = "a".repeat(501))))
         assertEquals(null, details(azul.copy(description = " \n ")).description)
+    }
+
+    @Test
+    @Covers("game-collection / Not an address")
+    fun `a video is an address on the web`() {
+        listOf("javascript:alert(1)", "watch it with Anna", "https://", "ftp://example.com/a", "https://me:secret@example.com", "https://example.com/" + "a".repeat(1000)).forEach {
+            assertEquals(listOf(GameProblem.VIDEO_INVALID), problems(azul.copy(rulesVideo = it)), it)
+        }
+        assertEquals(null, details(azul.copy(rulesVideo = " ")).rulesVideo)
+        assertEquals("https://example.com/go?to=https://youtu.be/a", details(azul.copy(rulesVideo = "example.com/go?to=https://youtu.be/a")).rulesVideo)
     }
 
     @Test

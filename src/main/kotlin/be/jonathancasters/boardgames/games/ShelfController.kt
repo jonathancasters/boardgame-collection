@@ -38,6 +38,7 @@ class ShelfController(
         @RequestParam complexity: ComplexityLevel?,
         @RequestParam players: Int?,
         @RequestParam minutes: Int?,
+        @RequestParam box: BoxLanguage?,
         @RequestParam tag: Set<Long>?,
         @RequestParam status: Status?,
         @RequestParam sort: SortOrder?,
@@ -45,7 +46,7 @@ class ShelfController(
         model: Model,
         locale: Locale,
     ): String {
-        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes)
+        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes, box)
         val all = games.all()
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
@@ -55,6 +56,7 @@ class ShelfController(
         labels.addChoices(model, locale)
         model.addAttribute("filter", filter)
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
+        model.addAttribute("boxLanguages", (baseGames.filter { it.isInCollection }.flatMap { it.details.languages } + listOfNotNull(box)).distinct().sorted())
         model.addAttribute("total", baseGames.count { it.isInCollection })
         model.addAttribute("found", found.size)
         model.addAttribute("shelf", arrange(found.map(views::of), sort ?: SortOrder.COMPLEXITY, locale))

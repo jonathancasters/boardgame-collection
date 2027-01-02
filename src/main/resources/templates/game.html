@@ -16,6 +16,7 @@
                 <div th:if="${game.playtime}"><dt th:text="#{game.playtime}">Playtime</dt><dd th:text="#{game.minutes(${game.playtime})}">45 min</dd></div>
                 <div th:unless="${averages.isEmpty()}"><dt th:text="#{game.with-us}">With us</dt><dd><th:block th:each="average, number : ${averages}"><th:block th:unless="${number.first}">, </th:block><span th:text="#{game.with-us.minutes(${average.value}, ${average.key})}">72 min with 4</span></th:block></dd></div>
                 <div><dt th:text="#{game.complexity}">Complexity</dt><dd th:text="${game.level} ? #{game.complexity.with-level(${game.complexity}, #{complexity.__${game.level}__})} : #{complexity.unknown}">1.8 · Easy</dd></div>
+                <div th:unless="${game.languages.isEmpty()}"><dt th:text="#{game.language}">Language</dt><dd><th:block th:replace="~{fragments :: languages(${game.languages})}">Dutch</th:block></dd></div>
             </dl>
         </div>
     </div>
@@ -27,6 +28,7 @@
         <p class="description" th:text="${game.description.text}">Build a city of critters.</p>
         <details th:replace="~{fragments :: original(${game.description})}"></details>
     </div>
+    <p class="rules" th:if="${game.rulesVideo}"><a class="button second" rel="noopener" target="_blank" th:href="${game.rulesVideo}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#play}"/></svg> <span th:text="#{game.video}">How do you play this?</span></a></p>
     <form class="wants" method="post" th:action="@{/games/{id}/interest(id=${game.id})}" th:if="${game.isInCollection}">
         <button class="second" th:text="#{interest.show}" th:unless="${wantsToPlay}">I want to play this</button>
         <th:block th:if="${wantsToPlay}">
@@ -116,9 +118,10 @@
                     <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
                     <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>
                     <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
+                    <a rel="noopener" target="_blank" th:attr="aria-label=#{game.video.of(${expansion.name})}" th:href="${expansion.rulesVideo}" th:if="${expansion.rulesVideo}" th:text="#{game.video.short}">Rules video</a>
                     <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
                     <p class="quiet" th:if="${expansion.mechanic != null or !expansion.extraMechanics.isEmpty()}"><span th:if="${expansion.mechanic}" th:text="${expansion.mechanic}">Dice</span> <span th:unless="${expansion.extraMechanics.isEmpty()}" th:text="#{game.mechanics.extra} + ' ' + ${#strings.listJoin(expansion.extraMechanics, ', ')}">Also has drafting</span></p>
-                    <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.playtime != null or expansion.level != null}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.playtime}" th:text="#{game.minutes(${expansion.playtime})}">40–80 min</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span></p>
+                    <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.playtime != null or expansion.level != null or !expansion.languages.isEmpty()}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.playtime}" th:text="#{game.minutes(${expansion.playtime})}">40–80 min</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span> <span th:unless="${expansion.languages.isEmpty()}" th:insert="~{fragments :: languages(${expansion.languages})}">Dutch</span></p>
                     <p class="description" th:if="${expansion.description}" th:text="${expansion.description.text}">Frogs join the city.</p>
                     <details th:replace="~{fragments :: original(${expansion.description})}"></details>
                     <p class="done" role="status" th:if="${#strings.equals(param.saved, expansion.id)}" th:text="#{rating.saved}">Saved!</p>

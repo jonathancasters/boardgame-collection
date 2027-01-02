@@ -69,6 +69,8 @@
     <strong th:unless="${game.cover}" th:text="${game.name}">Azul</strong>
 </th:block>
 
+<th:block th:fragment="languages(languages)"><th:block th:each="language, number : ${languages}"><th:block th:unless="${number.first}">, </th:block><th:block th:text="#{game.language.__${language}__}">Dutch</th:block></th:block></th:block>
+
 <!-- The facts of a game as symbols. The same facts are there in words for a screen reader, and when you point at them. -->
 <span class="facts" th:fragment="facts(game, isNamed)">
     <strong class="name" th:if="${isNamed and game.cover != null}" th:text="${game.name}">Azul</strong>

@@ -260,4 +260,34 @@ class ManageGamesTest : AppTest() {
         assertContains(add("family"), "already in the list")
         assertContains(add("a".repeat(51)), "at most 50 characters")
     }
+
+    @Test
+    @Covers("game-collection / Forgot how it goes", "game-collection / In which language")
+    fun `shows a rules video and the language of the box`() {
+        val azul = game("Azul")
+        val friend = browserOf(friend())
+        assertContains(browser.get("/games/$azul/edit").contentAsString, "https://www.youtube.com/results?search_query=Azul%20how%20to%20play")
+        assertFalse("How do you play this?" in friend.get("/games/$azul").contentAsString || "Language</dt>" in friend.get("/games/$azul").contentAsString)
+        assertFalse("name=\"box\"" in friend.get("/").contentAsString)
+
+        browser.post("/games/$azul/edit", "name" to "Azul", "mechanic" to "${mechanic()}", "rulesVideo" to "https://youtu.be/a?t=1&b=2", "languages" to "ENGLISH", "languages" to "DUTCH")
+        browser.post("/games/$azul/expansions", "name" to "Mosaic", "rulesVideo" to "https://youtu.be/mosaic", "languages" to "ENGLISH")
+        game(GameDetails("Root", languages = setOf(BoxLanguage.ENGLISH)))
+        val page = friend.get("/games/$azul").contentAsString
+        listOf("href=\"https://youtu.be/a?t=1&amp;b=2\"", "href=\"https://youtu.be/mosaic\"", "<dd>Dutch, English</dd>").forEach { assertContains(page, it) }
+        val form = browser.get("/games/$azul/edit").contentAsString
+        assertContains(form, "value=\"https://youtu.be/a?t=1&amp;b=2\"")
+        assertEquals(2, Regex("name=\"languages\"[^>]*checked|checked[^>]*name=\"languages\"").findAll(form).count())
+        assertContains(page.substringAfter("<strong>Mosaic"), "English")
+        val found = friend.get("/?box=ENGLISH").contentAsString
+        assertContains(found, ">2 games found<")
+        assertContains(found, Regex("<details open[\\s\\S]*<option[^>]*selected[^>]*>English"))
+        assertContains(friend.get("/?box=DUTCH").contentAsString, ">1 game found<")
+        games.setStatus(azul, Status.SOLD, withExpansions = false)
+        assertFalse(">Dutch<" in friend.get("/").contentAsString)
+
+        val refused = browser.post("/games/$azul/edit", "name" to "Azul", "mechanic" to "${mechanic()}", "rulesVideo" to "ask Anna")
+        assertEquals(422, refused.status)
+        assertContains(refused.contentAsString, "Use a web address")
+    }
 }

@@ -7,6 +7,7 @@ import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.longOrNull
 import be.jonathancasters.boardgames.oneAtATime
+import be.jonathancasters.boardgames.texts
 import be.jonathancasters.boardgames.toDb
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -92,8 +93,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
     private fun insert(details: GameDetails, baseGameId: Long?): Long =
         db.sql(
             """
-            insert into games (base_game_id, name, mechanic_id, min_players, max_players, min_playtime, max_playtime, complexity, bgg_id, description, created_at)
-            values (:base, :name, :mechanic, :min, :max, :shortest, :longest, :complexity, :bgg, :description, :now) returning id
+            insert into games (base_game_id, name, mechanic_id, min_players, max_players, min_playtime, max_playtime, complexity, bgg_id, description, rules_video, languages, created_at)
+            values (:base, :name, :mechanic, :min, :max, :shortest, :longest, :complexity, :bgg, :description, :video, :languages, :now) returning id
             """,
         ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
 
@@ -101,7 +102,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         db.sql(
             """
             update games set name = :name, mechanic_id = :mechanic, min_players = :min, max_players = :max,
-                min_playtime = :shortest, max_playtime = :longest, complexity = :complexity, bgg_id = :bgg, description = :description
+                min_playtime = :shortest, max_playtime = :longest, complexity = :complexity, bgg_id = :bgg, description = :description,
+                rules_video = :video, languages = :languages
             where id = :id
             """,
         ).details(details).param("id", id).update()
@@ -140,6 +142,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         .param("complexity", details.complexity)
         .param("bgg", details.bggId)
         .param("description", details.description)
+        .param("video", details.rulesVideo)
+        .param("languages", details.languages.map { it.name }.toTypedArray())
 
     private fun gameFrom(row: ResultSet): Game {
         val fewest = row.intOrNull("min_players")
@@ -161,6 +165,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
                 tagIds = row.ids("tag_ids"),
                 description = row.getString("description"),
                 extraMechanicIds = row.ids("extra_mechanic_ids"),
+                rulesVideo = row.getString("rules_video"),
+                languages = row.texts("languages").map(BoxLanguage::valueOf).toSet(),
             ),
             isUnlikeOthers = row.getBoolean("is_other"),
         )
