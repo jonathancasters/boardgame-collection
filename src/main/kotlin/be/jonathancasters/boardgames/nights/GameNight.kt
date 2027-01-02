@@ -77,6 +77,17 @@ data class GameNight(
     }
 }
 
+/** A game night in the overview. It counts the games that are on the page of that night. */
+class NightSummary(val night: GameNight, onShelf: Set<Long>) {
+    private val listed = night.ranked { null }.filter { it in onShelf || it in night.brought }
+
+    val onList = listed.size
+    val chosen = listed.count { it in night.chosen }
+
+    /** Who comes for sure is first, and who still has to answer is last. */
+    val guests = night.guests.filter { it.answer != Answer.NO }.sortedWith(compareBy(nullsLast()) { it.answer })
+}
+
 enum class NightProblem { DATE_INVALID, IN_PAST, TIME_INVALID, PLACE_TOO_LONG, NOTE_TOO_LONG, NOBODY_INVITED }
 
 data class NightForm(val date: String = "", val time: String = "", val place: String = "", val note: String = "", val guests: Set<Long> = emptySet()) {

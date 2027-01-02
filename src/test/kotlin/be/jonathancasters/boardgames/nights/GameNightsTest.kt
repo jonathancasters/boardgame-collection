@@ -91,12 +91,12 @@ class GameNightsTest : AppTest() {
         val cato = browserOf(friend("Cato"))
         listOf(me, browserOf(anna), browserOf(bram)).forEach {
             assertContains(it.see("/"), "Game night on Friday 15 January")
-            assertContains(it.see("/nights"), "Game night on Friday 15 January")
+            assertContains(it.see("/nights"), "Friday 15 January")
             assertContains(it.see("/statistics").substringBefore("</header>"), "href=\"/nights\"")
             val page = it.see(address)
             listOf("From</span> 20:00", "Bij mij", "Breng chips mee", "Anna Peeters", "Bram").forEach { text -> assertContains(page, text) }
         }
-        assertFalse("Game night on" in cato.see("/") || "Game night on" in cato.see("/nights"))
+        assertFalse("Game night on" in cato.see("/") || "15 January" in cato.see("/nights"))
         assertEquals(listOf(404, 404, 404), listOf(cato.get(address), cato.answer(address, "YES"), cato.vote(address, game("Azul"))).map { it.status })
         assertFalse("Put on the list" in browserOf(anna).see(address) || "/edit" in browserOf(anna).see(address))
         assertContains(me.see(address), "https://games.example.com$address")
@@ -104,6 +104,32 @@ class GameNightsTest : AppTest() {
         assertEquals("/nights", me.post("$address/delete").redirectedUrl)
         assertEquals(404, browserOf(anna).get(address).status)
         assertFalse("Game night on" in me.see("/"))
+    }
+
+    @Test
+    @Covers("game-nights / Friday in one look", "game-nights / Nothing chosen yet")
+    fun `the overview says who comes, where, and how many games`() {
+        val cato = friend("Cato")
+        val address = plan(anna, bram, cato)
+        val (azul, root, heat) = listOf(game("Azul"), game("Root"), game("Heat"))
+        listOf(azul, root, heat).forEach { nights.propose(night, it) }
+        browserOf(bram).answer(address, "YES")
+        fun faces(who: Browser) = Regex("title=\"([^\"]*)").findAll(who.see("/nights").substringAfter("class=\"faces\"")).map { it.groupValues[1] }.toList()
+        fun overview(who: Browser) = textOf(who.see("/nights").substringAfter("class=\"list nights\"").substringBefore("</main>"))
+        listOf("20:00", "Bij mij", "3 games on the list").forEach { assertContains(overview(me), it) }
+        assertEquals(listOf("Jonathan", "Bram: Yes", "Anna Peeters: No answer yet", "Cato: No answer yet"), faces(me))
+
+        browserOf(anna).answer(address, "MAYBE")
+        browserOf(cato).answer(address, "NO")
+        browserOf(bram).bring(address, "Catan")
+        listOf(azul, root, broughtGame("Catan")).forEach { nights.choose(night, it, true) }
+        assertEquals(listOf("Jonathan", "Bram: Yes", "Anna Peeters: Maybe"), faces(browserOf(anna)))
+        assertContains(overview(browserOf(anna)), "3 games chosen")
+        assertContains(overview(browserOf(anna)), "You may be coming")
+
+        games.setStatus(azul, Status.SOLD, withExpansions = false)
+        browserOf(bram).answer(address, "NO")
+        assertContains(overview(me), "1 game chosen")
     }
 
     @Test
@@ -361,7 +387,7 @@ class GameNightsTest : AppTest() {
         assertContains(form, "value=\"2027-01-15\"")
         val chosen = Regex("<input[^>]*name=\"players\"[^>]*>").findAll(form).map { it.value }.filter { "checked" in it }.map { it.substringAfter("value=\"").substringBefore('"').toLong() }.toSet()
         assertEquals(setOf(owner.id, anna.id), chosen)
-        assertContains(me.see("/nights"), "15 January 2027")
+        assertContains(textOf(me.see("/nights")), Regex("15 January 2027 .*Bij mij .*1 game on the list"))
     }
 
     private fun Browser.bring(address: String, name: String) = post("$address/brought", "name" to name)
