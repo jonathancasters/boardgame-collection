@@ -11,17 +11,21 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /** With fewer games in common, a comparison is a guess. */
-const val GAMES_NEEDED = 3
-private const val ALIKE = 1.5
+const val GAMES_NEEDED = 4
+private const val ALIKE = 1.25
+private const val A_BIT_ALIKE = 2.0
 private const val LIKED = 6
 private const val STEPS = 300
 
 /** In points, between groups that cannot be compared. */
-private const val UNKNOWN = 2 * ALIKE
+private const val UNKNOWN = 3.0
+
+enum class Likeness { VERY, A_BIT, NOT }
 
 /** How far the scores of two people lie apart on average, in points. */
 data class TasteMatch(val one: Person, val other: Person, val difference: Double, val gamesInCommon: Int, val bothLove: List<Game> = emptyList()) {
-    val isAlike get() = difference <= ALIKE
+    val likeness get() = if (difference <= ALIKE) Likeness.VERY else if (difference <= A_BIT_ALIKE) Likeness.A_BIT else Likeness.NOT
+    val isAlike get() = likeness == Likeness.VERY
     val isCertain get() = gamesInCommon >= GAMES_NEEDED
     val certainty get() = gamesInCommon.coerceAtMost(GAMES_NEEDED) / GAMES_NEEDED.toDouble()
 

@@ -45,7 +45,7 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
         .flatMap { game -> ratings.getValue(game.id).all.map { it.person.id to (game to it.opinion.score) } }
         .groupBy({ it.first }, { it.second })
     private val sameTaste: Map<Set<Long>, Double> = compareTaste(ratedGames.associateWith { ratings.getValue(it.id) })
-        .associate { setOf(it.one.id, it.other.id) to it.certainty * (1 - it.difference / OPPOSITE_TASTE).coerceAtLeast(0.0) }
+        .associate { setOf(it.one.id, it.other.id) to certaintyOf(it.gamesInCommon) * (1 - it.difference / OPPOSITE_TASTE).coerceAtLeast(0.0) }
 
     fun of(person: Person, game: Game): Expectation =
         ratings[game.id]?.of(person)?.let { Expectation(person, it.score.toDouble(), isGuess = false) }
@@ -69,7 +69,10 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
 
     private fun scoresOf(person: Person) = scores[person.id].orEmpty()
 
+    private fun certaintyOf(gamesInCommon: Int) = gamesInCommon.coerceAtMost(CERTAIN_GAMES) / CERTAIN_GAMES.toDouble()
+
     private companion object {
+        const val CERTAIN_GAMES = 3
         const val ALIKE = 0.5
     }
 }

@@ -1,92 +1,125 @@
 package be.jonathancasters.boardgames.statistics
 
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.games.Game
-import be.jonathancasters.boardgames.games.GameDetails
-import be.jonathancasters.boardgames.games.Status
-import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.people.Person
+import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.plays.Play
-import be.jonathancasters.boardgames.plays.PlayDetails
-import be.jonathancasters.boardgames.ratings.GameRatings
-import be.jonathancasters.boardgames.ratings.Opinion
-import be.jonathancasters.boardgames.ratings.Rating
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
-class MyStatisticsTest {
-    private val people = listOf("Anna", "Bram", "Cato", "Daan").mapIndexed { id, name -> Friend(id + 2L, name, null) }
-    private val anna = people.first()
+class MyStatisticsTest : StatisticsSamples() {
+    private val games = listOf(game(1, "Azul"), game(2, "Root"), game(3, "Coup"))
+    private val azul = games[0]
+    private val root = games[1]
+    private val coup = games[2]
 
-    private fun game(id: Long, name: String, mechanic: Long? = null, extra: Set<Long> = emptySet()) =
-        Game(id, "$id", null, Status.OWNED, GameDetails(name, mechanicId = mechanic, extraMechanicIds = extra, bggId = id.toInt()))
-
-    private val azul = game(1, "Azul")
-    private val root = game(2, "Root")
-    private val coup = game(3, "Coup")
-    private val games = listOf(azul, root, coup)
-
-    private fun scores(vararg scores: Pair<Person, Int>) = GameRatings(scores.map { (person, score) -> Rating(person, Opinion(score, null)) })
-
-    private fun play(game: Game, date: String, minutes: Int? = null, times: Int = 1, players: List<Person> = listOf(anna)) =
-        Play(0, game.id, PlayDetails(LocalDate.parse(date), times, playerIds = players.map { it.id }.toSet(), minutes = minutes))
-
-    private fun yearOf(today: String, vararg plays: Play) =
-        Statistics(games, plays.toList(), emptyMap(), people, LocalDate.parse(today)).yearOf(anna, firstYear = 2027)
-
-    private fun mine(ratings: Map<Long, GameRatings>, bgg: Map<Int, Double> = emptyMap(), games: List<Game> = this.games, plays: List<Play> = emptyList()) =
-        Statistics(games, plays, ratings, people, LocalDate.of(2027, 3, 1)).of(anna, bgg)
+    private fun yearOf(today: String, vararg plays: Play, asked: Int? = null) =
+        MyYear.of(anna, Counted(games, plays.toList(), emptyMap()), asked, LocalDate.parse(today), firstYear = 2027)
 
     @Test
-    @Covers("statistics / This year")
+    @Covers("statistics / This year", "statistics / Own plays")
     fun `adds up the year`() {
-        val year = yearOf("2027-03-01", play(azul, "2027-01-02", minutes = 45), play(azul, "2027-01-03"), play(root, "2027-02-01"), play(coup, "2027-02-01", minutes = 30, players = people.drop(1)))!!
+        val plays = arrayOf(play(1, "2027-01-02", 1, anna, minutes = 45), play(1, "2027-01-03", 1, anna), play(2, "2027-02-01", 1, anna), play(3, "2027-02-01", 1, bram, minutes = 30), play(1, "2027-02-02"))
+        val year = yearOf("2027-03-01", *plays)!!
         assertEquals(listOf(2027, 3, 2, 45), listOf(year.year, year.timesPlayed, year.differentGames, year.minutes))
-        assertEquals(listOf(azul), year.favourites)
+        assertEquals(listOf(azul to 2, root to 1), year.mostPlayed.map { it.of to it.number })
         assertNull(year.newGames, "in the first year, everything would be new")
-        assertEquals(emptyList(), yearOf("2027-03-01", play(azul, "2027-01-02"), play(root, "2027-01-02"))!!.favourites)
+        assertEquals(false to null, year.hasBars to year.months)
+
+        val more = yearOf("2027-03-01", *plays, play(3, "2027-02-02", 2, anna))!!
+        assertEquals(true to listOf(2, 3), more.hasBars to more.months?.all?.take(2)?.map { it.times })
+        assertFalse(yearOf("2027-03-01", play(1, "2027-01-02", 1, anna))!!.hasBars)
     }
 
     @Test
-    @Covers("statistics / New to her", "statistics / January")
-    fun `looks back until there is something new to tell`() {
-        val last = play(azul, "2028-05-01")
+    fun `says how many games do not fit in the list, and draws no bars of the same length`() {
+        val many = (1L..8L).map { game(it) }
+        val year = MyYear.of(anna, Counted(many, many.map { play(it.id, "2027-01-02", 2, anna) }, emptyMap()), null, LocalDate.parse("2027-03-01"), 2027)!!
+        assertEquals(8 to false, year.mostPlayed.size + year.moreGames to year.hasBars)
+        assertEquals(true, year.moreGames > 0)
+    }
+
+    @Test
+    @Covers("statistics / New to her", "statistics / January", "statistics / Another year of her own")
+    fun `looks back until there is something to tell`() {
+        val last = play(1, "2028-05-01", 1, anna)
         assertEquals(2028, yearOf("2029-01-02", last)!!.year)
-        val year = yearOf("2029-01-09", last, play(azul, "2029-01-08"), play(root, "2029-01-08"))!!
+        val now = arrayOf(last, play(1, "2029-01-08", 1, anna), play(2, "2029-01-08", 1, anna))
+        val year = yearOf("2029-01-09", *now)!!
         assertEquals(listOf(2029, 2, 1), listOf(year.year, year.timesPlayed, year.newGames))
-        assertNull(yearOf("2030-01-02", last))
+        assertEquals(listOf(2029, 2028), year.years)
+        assertEquals(listOf(2028, 2029), listOf(2028, 2020).map { yearOf("2029-01-09", *now, asked = it)!!.year })
+        assertNull(yearOf("2029-01-02"))
+    }
+
+    @Test
+    @Covers("statistics / Favourite game", "statistics / Favourite mechanic", "statistics / Nothing stands out")
+    fun `knows what someone likes best`() {
+        val (dice, cards) = 7L to 8L
+        val games = (1L..6L).map { game(it, mechanic = if (it < 5) dice else cards, complexity = "1.5") }
+        fun of(vararg given: Int) = taste(given.withIndex().associate { (index, score) -> index + 1L to scores(anna to score, bram to 1) }, games).of(anna)
+        val mine = of(9, 9, 8, 9, 9, 3)
+        assertEquals(Favourite(dice, 8.75, 4), mine.mechanic)
+        assertEquals(listOf(1L, 2L, 4L, 5L) to 9, mine.favourites.map { it.id } to mine.highestScore)
+        assertNull(mine.level, "all games are as easy as each other")
+        assertEquals(dice, of(8, 8, 8, 8, 3, 3).mechanic?.of)
+        assertNull(of(7, 7, 7, 7, 7, 7).mechanic)
+        assertNull(of(9, 9, 9, 9, 2).mechanic, "one game is no kind")
+        assertNull(taste(emptyMap(), games).of(anna).highestScore)
+
+        val levels = listOf(game(1, complexity = "1.5"), game(2, complexity = "1.5"), game(3, complexity = "3.5"), game(4, complexity = "3.5"))
+        val level = taste(listOf(5, 6, 9, 8).withIndex().associate { (index, score) -> index + 1L to scores(anna to score) }, levels).of(anna).level
+        assertEquals(Favourite(ComplexityLevel.CHALLENGING, 8.5, 2), level)
+    }
+
+    @Test
+    fun `many good games beat two that are a little better`() {
+        val games = (1L..12L).map { game(it, mechanic = if (it <= 8) 7 else if (it <= 10) 8 else 9) }
+        val given = (1L..12L).associateWith { scores(anna to if (it <= 8) 8 else if (it <= 10) 9 else 2) }.let { it + (1L..3L).associateWith { scores(anna to 9) } }
+        assertEquals(7, taste(given, games).of(anna).mechanic?.of)
+        assertEquals(8, taste(given + (9L..10L).associateWith { scores(anna to 10) }, games).of(anna).mechanic?.of, "but not two that are a lot better")
+    }
+
+    @Test
+    @Covers("statistics / Biggest difference")
+    fun `shows where someone stands apart from at least two others`() {
+        val ratings = mapOf(1L to scores(anna to 8, bram to 6, cato to 7), 2L to scores(anna to 3, bram to 9, cato to 8), 3L to scores(anna to 1, bram to 9), 4L to scores(anna to 7, bram to 7, cato to 7), 5L to scores(bram to 1, cato to 9))
+        val apart = taste(ratings).of(anna).standsApart
+        assertEquals(listOf(2L to listOf(8, 9), 1L to listOf(6, 7)), apart.map { it.game.id to it.others })
+        assertEquals(-5.5, apart.first().difference)
+        assertEquals(listOf(9 to 0, 9 to 1, 3 to 1), Apart(azul, 3, listOf(9, 9, 3)).dots.map { it.score to it.floor })
     }
 
     @Test
     @Covers("statistics / Nobody else knows it")
     fun `points out what hardly anybody else knows`() {
-        val (_, bram, cato, daan) = people
         val ratings = mapOf(1L to scores(anna to 9, bram to 9, cato to 5), 2L to scores(anna to 8, daan to 3), 3L to scores(anna to 9))
-        assertEquals(listOf(coup, root), mine(ratings).gems)
-        assertEquals(emptyList(), mine(ratings + (3L to scores(anna to 7)) - 2L).gems)
-        assertEquals(emptyList(), mine(ratings - 2L).gems, "only three people rate")
+        assertEquals(listOf(coup, root), taste(ratings, games).of(anna).gems)
+        assertEquals(emptyList(), taste(ratings + (3L to scores(anna to 7)) - 2L, games).of(anna).gems)
+        assertEquals(emptyList(), taste(ratings - 2L, games).of(anna).gems, "only three people rate")
     }
 
     @Test
     @Covers("statistics / Milder")
     fun `compares with BoardGameGeek`() {
-        val ratings = games.associate { it.id to scores(anna to 9) }
+        val taste = taste(games.associate { it.id to scores(anna to 9) }, games)
         val bgg = mapOf(1 to 7.0, 2 to 8.5, 3 to 6.0)
-        val mine = mine(ratings, bgg)
-        assertEquals(1.83, mine.moreThanBgg!!, 0.01)
-        assertEquals(listOf(coup, azul), mine.farthestFromBgg.map { it.game })
-        assertNull(mine(ratings, bgg - 1).moreThanBgg)
+        assertEquals(1.83, taste.of(anna, bgg).moreThanBgg!!, 0.01)
+        assertNull(taste.of(anna, bgg - 1).moreThanBgg)
     }
 
     @Test
     @Covers("statistics / More of the same")
     fun `points to more of the favourite kind`() {
         val (dice, cards) = 7L to 8L
-        val games = listOf(game(1, "Azul", dice), game(2, "Root", dice), game(3, "King of Tokyo", dice), game(4, "Played", dice), game(5, "Both", cards, setOf(dice)), game(6, "Uno", cards))
-        val ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9))
-        assertEquals(listOf("Both", "King of Tokyo"), mine(ratings, games = games, plays = listOf(play(games[3], "2027-01-02"))).untried.map { it.name })
-        assertEquals(emptyList(), mine(emptyMap(), games = games).untried)
+        val games = listOf(
+            game(1, "Azul", mechanic = dice), game(2, "Root", mechanic = dice), game(3, "King of Tokyo", mechanic = dice), game(4, "Played", mechanic = dice),
+            game(5, "Both", mechanic = cards, extra = setOf(dice)), game(6, "Uno", mechanic = cards), game(7, "Skip-Bo", mechanic = cards),
+        )
+        val ratings = mapOf(1L to scores(anna to 9), 2L to scores(anna to 9), 6L to scores(anna to 2), 7L to scores(anna to 2))
+        assertEquals(listOf("Both", "King of Tokyo"), taste(ratings, games, listOf(play(4, "2027-01-02", 1, anna))).of(anna).untried.map { it.name })
+        assertEquals(emptyList(), taste(emptyMap(), games).of(anna).untried)
     }
 }

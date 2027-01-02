@@ -2,6 +2,18 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.12.0 (not out yet)
+
+**New**
+
+- Your statistics are two pages now: about you, and about the collection
+- See where you stand apart from the others, and look back at other years with a chart of the months
+- "Waiting for a turn" starts with the games that friends ask for, and what the shelf offers stands next to how many people usually come
+
+**Better**
+
+- Teams, favourite kinds and who is strict need more games before the app says anything about them
+
 ## 1.11.1 (2 January 2027)
 
 **Better**

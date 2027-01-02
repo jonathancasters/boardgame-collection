@@ -217,12 +217,25 @@
 <th:block th:fragment="compared(other)">
     <th:block th:replace="~{fragments :: picture(${other.person.initials})}"></th:block>
     <b th:text="${names.get(other.person.id)}">Bram</b>
-    <span th:text="#{statistics.matches.points(${numbers.one(other.match.difference)})}">0.3 points apart</span>
-    <svg aria-hidden="true" th:class="${other.match.isCertain} ? 'closeness' : 'closeness guess'"><rect height="100%" rx="4" th:width="|${other.match.difference >= 4.8 ? 4 : 100 - other.match.difference * 20}%|"/></svg>
-    <span class="quiet"><th:block th:text="${other.match.isCertain} ? #{statistics.matches.common(${other.match.gamesInCommon})} : #{statistics.taste.guess(${other.match.gamesInCommon}, ${needed})}">6 games</th:block><th:block th:unless="${other.match.bothLove.isEmpty()}" th:with="loved=${other.match.bothLove.![name]}"> · <th:block th:text="#{statistics.taste.love(${#strings.listJoin(loved.size() > 3 ? loved.subList(0, 3) : loved, ', ')})}">both love Azul</th:block></th:block></span>
+    <span th:text="${other.match.isCertain} ? #{statistics.likeness.__${other.match.likeness}__} : ''">Nearly the same taste</span>
+    <span class="quiet"><th:block th:text="${other.match.isCertain} ? #{statistics.matches.common(${other.match.gamesInCommon})} : #{statistics.taste.guess(${other.match.gamesInCommon}, ${needed})}">6 games</th:block> · <th:block th:text="#{statistics.matches.points(${numbers.one(other.match.difference)})}">0.3 points apart</th:block><th:block th:unless="${other.match.bothLove.isEmpty()}" th:with="loved=${other.match.bothLove.![name]}"> · <th:block th:text="#{statistics.taste.love(${#strings.listJoin(loved.size() > 3 ? loved.subList(0, 3) : loved, ', ')})}">both love Azul</th:block></th:block></span>
 </th:block>
 
 <g class="person" th:class="'person' + ${dot.person.isOwner ? '' : ' colour-' + dot.person.initials.number % 8}" th:fragment="dot(dot)"><circle r="19" th:cx="${dot.x}" th:cy="${dot.y}"/><image height="36" th:href="@{/img/owner/portrait.webp}" th:if="${dot.person.isOwner}" th:x="${dot.x - 18}" th:y="${dot.y - 18}" width="36"/><text class="inside" th:text="${dot.person.initials?.text}" th:unless="${dot.person.isOwner}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 34}">Anna</text></g>
+
+<!-- Other years, when there are any -->
+<nav class="years" th:aria-label="#{journal.years}" th:fragment="years(page, years, chosen)" th:if="${years.size() > 1}">
+    <a th:aria-current="${year == chosen} ? 'page'" th:each="year : ${years}" th:href="@{${page}(year=${year})} + '#year'" th:text="${year}">2027</a>
+</nav>
+
+<!-- January to December. Months that are still to come have no number. -->
+<ol class="months" th:fragment="months(months)">
+    <li th:classappend="${month.toCome} ? 'to-come'" th:each="month : ${months.all}">
+        <svg aria-hidden="true" th:with="height=${month.times * 100.0 / months.top}"><rect rx="4" width="100%" th:height="|${height}%|" th:y="|${100 - height}%|"/><text dy="-5" th:class="${month.times == 0} ? 'zero'" th:unless="${month.toCome}" th:text="${month.times}" th:y="|${100 - height}%|" x="50%">3</text></svg>
+        <span th:attr="data-letter=${#strings.toUpperCase(#strings.substring(#temporals.format(month.month.atDay(1), 'MMM', #locale), 0, 1))}"><span th:text="${#temporals.format(month.month.atDay(1), 'MMM', #locale)}">Jan</span></span>
+        <b class="hidden" th:unless="${month.toCome}" th:text="${month.times}">3</b>
+    </li>
+</ol>
 
 <!-- One row of a bar chart -->
 <th:block th:fragment="amount(name, number, most, text)"><span th:text="${name}">Azul</span><svg aria-hidden="true"><rect height="100%" rx="4" th:width="|${number * 100.0 / most}%|"/></svg><b th:text="${text}">12</b></th:block>
