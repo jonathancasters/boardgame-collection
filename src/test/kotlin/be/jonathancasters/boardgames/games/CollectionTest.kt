@@ -186,4 +186,16 @@ class CollectionTest : AppTest() {
         assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Normal")
         assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
     }
+
+    @Test
+    @Covers("game-collection / Nothing in common")
+    fun `says nothing about a game that is in no box`() {
+        listOf("Dixit", "Jenga").forEach { game(GameDetails(it, mechanicId = mechanic("Other"))) }
+        game("Azul")
+        val kinds = games.all().associate { it.name to it.allKinds }
+        assertEquals(mapOf("Dixit" to emptySet(), "Jenga" to emptySet(), "Azul" to setOf(mechanic())), kinds)
+        val anna = friend("Anna")
+        games.all().forEach { browserOf(anna).post("/games/${it.id}/rating", "score" to "9") }
+        assertFalse("mechanic=${mechanic("Other")}" in browserOf(anna).get("/statistics").contentAsString)
+    }
 }

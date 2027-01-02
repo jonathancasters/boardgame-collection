@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.util.Locale
 
 /** Friends look for a gift for the owner. He does not see any of this. */
 @Controller
@@ -70,7 +69,7 @@ class GiftsController(
 
     private fun mechanicIds(onBgg: List<String>): Set<Long> {
         val ours = ourMechanics(onBgg)
-        return labels.all(LabelKind.MECHANICS).filter { it.name(Locale.ENGLISH) in ours }.map { it.id }.toSet()
+        return labels.all(LabelKind.MECHANICS).filter { it.code in ours }.map { it.id }.toSet()
     }
 
     private fun view(idea: GiftIdea) = with(idea.wish.details) {

@@ -38,7 +38,7 @@ class MyStatistics(me: Person, games: List<Game>, plays: List<Play>, ratings: Ma
     val ratedGames = scores.size
     val highestScore: Int? = scores.values.maxOrNull()
     val favourites: List<Game> = scores.filterValues { it == highestScore }.keys.sortedBy { it.name }
-    val mechanic: Favourite<Long>? = favourite { it.details.mechanicId }
+    val mechanic: Favourite<Long>? = favourite { it.kind }
     val level: Favourite<ComplexityLevel>? = favourite { it.level }
 
     val mostPlayed: List<Count<Game>> = games

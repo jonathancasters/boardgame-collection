@@ -44,11 +44,11 @@ class LabelsController(private val labels: Labels) {
         model: Model,
         response: HttpServletResponse,
     ): Any = either {
-        model.addAttribute("typed", Label(id, Translated(english, dutch), Translated(englishExplanation, dutchExplanation).takeIf { kind == LabelKind.MECHANICS }))
+        model.addAttribute("typed", Label(id, Translated(english, dutch), Translated(englishExplanation, dutchExplanation)))
         val names = labelNames(english, dutch).bind()
         val explanation = explanation(englishExplanation, dutchExplanation).bind()
         labels.rename(kind, id, names).bind()
-        if (kind == LabelKind.MECHANICS) labels.explain(id, explanation)
+        labels.explain(kind, id, explanation)
     }.orExplain(kind, id, model, response)
 
     @PostMapping("/{kind}/{id}/delete")

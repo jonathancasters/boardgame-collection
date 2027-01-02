@@ -5,8 +5,9 @@ import kotlin.test.assertEquals
 
 class GiftIdeasTest {
     @Test
-    fun `knows the mechanics of BoardGameGeek by our names`() {
-        assertEquals(setOf("Deck building", "Drafting"), ourMechanics(listOf("Deck, Bag, and Pool Building", "Open Drafting", "Income")))
-        assertEquals(setOf("Cooperative"), ourMechanics(listOf("Cooperative Game")))
+    fun `knows the mechanics of BoardGameGeek by our codes`() {
+        assertEquals(setOf("DECK_BUILDING", "DRAFTING"), ourMechanics(listOf("Deck, Bag, and Pool Building", "Open Drafting", "Income")))
+        assertEquals(setOf("AUCTIONS"), ourMechanics(listOf("Auction: English")))
+        assertEquals(emptySet(), ourMechanics(listOf("Semi-Cooperative Game", "Action Drafting")), "only looks like one of ours")
     }
 }

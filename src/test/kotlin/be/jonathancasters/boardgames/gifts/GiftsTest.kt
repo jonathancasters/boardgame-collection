@@ -5,6 +5,8 @@ import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Translated
+import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.wishes.CampaignAddress
 import be.jonathancasters.boardgames.wishes.Stage
 import be.jonathancasters.boardgames.wishes.WishDetails
@@ -78,7 +80,7 @@ class GiftsTest : AppTest() {
     }
 
     @Test
-    @Covers("gifts / Taste of the friend", "gifts / Expansion of a favourite")
+    @Covers("gifts / Taste of the friend", "gifts / Expansion of a favourite", "gifts / Own name for a mechanic")
     fun `puts first what the friend would like, with what BoardGameGeek knows`() {
         val azul = game(GameDetails("Azul", mechanicId = mechanic("Tile placement"), complexity = BigDecimal("1.8")))
         val uno = game(GameDetails("Uno", mechanicId = mechanic("Trick-taking and card play"), complexity = BigDecimal("1.1")))
@@ -94,7 +96,9 @@ class GiftsTest : AppTest() {
         repeat(2) { facts.learn() }
         assertEquals(1, FakeBgg.asked.size)
 
-        val page = anna.ideas()
+        val tiles = labels.all(LabelKind.MECHANICS).single { it.id == mechanic("Tile placement") }
+        labels.rename(LabelKind.MECHANICS, tiles.id, Translated("Puzzling", "Puzzelen"))
+        val page = anna.ideas().also { labels.rename(LabelKind.MECHANICS, tiles.id, tiles.names) }
         assertOrder(page, "Oceania", "Calico", "A card game")
         listOf("You love Wingspan", "Looks like Azul, which you love", "2–4").forEach { assertContains(page, it) }
         assertFalse("Looks like Uno" in page)

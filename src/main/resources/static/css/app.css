@@ -406,6 +406,7 @@ dt { color: var(--quiet); }
 dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .facts .explanation { flex-basis: 100%; color: var(--quiet); font-weight: 500; }
 .mechanics { margin-bottom: 1.25rem; }
+.mechanics + h2 { margin: 2rem 0 .75rem; }
 .mechanics div + div { margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--edge); }
 .mechanics dt { color: var(--ink); font: 600 1.1875rem/1.3 Fraunces, Georgia, serif; }
 .mechanics dd { font-weight: 500; }

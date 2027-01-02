@@ -65,7 +65,7 @@ class LookupTest : AppTest() {
     @Test
     @Covers("game-lookup / Typed first, looked up later")
     fun `keeps what was typed but not saved yet`() {
-        val page = me.post("/games", "fill" to "101", "name" to "", "description" to "With the blue tiles", "minPlaytime" to "60", "mechanic" to "${mechanic("Dice")}", "tags" to "${tag("Family")}", "wish" to "7").contentAsString
+        val page = me.post("/games", "fill" to "101", "name" to "", "description" to "With the blue tiles", "minPlaytime" to "60", "mechanic" to "${mechanic("Dice and luck")}", "tags" to "${tag("Family")}", "wish" to "7").contentAsString
         assertEquals(listOf("Azul", "60", "", "2", "7"), listOf("name", "minPlaytime", "maxPlaytime", "minPlayers", "wish").map { fieldIn(page, it) })
         listOf("With the blue tiles</textarea>", "<option[^>]* selected=[^>]*>Dice", "<input[^>]*name=\"tags\"[^>]* checked=[^>]*><span>Family").forEach { assertContains(page, Regex(it)) }
 

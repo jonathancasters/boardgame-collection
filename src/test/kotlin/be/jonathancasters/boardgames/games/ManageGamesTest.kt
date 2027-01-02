@@ -102,7 +102,7 @@ class ManageGamesTest : AppTest() {
         assertContains(page, "<dt>Also has</dt><dd>Drafting</dd>")
         assertContains(anna.get("/?mechanic=$drafting").contentAsString, "Everdell")
         assertContains(anna.get("/?mechanic=$workers").contentAsString, "Everdell")
-        assertFalse("Everdell" in anna.get("/?mechanic=${mechanic("Dice")}").contentAsString)
+        assertFalse("Everdell" in anna.get("/?mechanic=${mechanic("Dice and luck")}").contentAsString)
         assertContains(anna.get("/mechanics").contentAsString, "href=\"/?mechanic=$drafting\"")
         assertContains(browser.post("/labels/MECHANICS/$drafting/delete").contentAsString, "Games that use it: 1.")
 
@@ -119,7 +119,7 @@ class ManageGamesTest : AppTest() {
     @Test
     @Covers("game-collection / Change something else")
     fun `extra mechanics survive a change of something else`() {
-        val (workers, dice) = mechanic("Worker placement") to mechanic("Dice")
+        val (workers, dice) = mechanic("Worker placement") to mechanic("Dice and luck")
         val extra = setOf(mechanic("Drafting"), dice, mechanic("Deck building"))
         val everdell = game(GameDetails("Everdel", workers, extraMechanicIds = extra))
         val form = browser.get("/games/$everdell/edit").contentAsString
@@ -130,7 +130,7 @@ class ManageGamesTest : AppTest() {
 
         browser.post("/games/$everdell/expansions", "name" to "Pearlbrook", "mechanic" to "$dice", "extraMechanics" to "${mechanic("Area control")}")
         val expansion = browser.get("/games/$everdell").contentAsString.substringAfter("Pearlbrook</strong>")
-        assertContains(expansion, "Dice</span> <span>Also has Area control")
+        assertContains(expansion, "Dice and luck</span> <span>Also has Area control")
         val explained = browser.get("/mechanics").contentAsString
         assertContains(explained, "/?mechanic=$dice\"")
         assertFalse("/?mechanic=${mechanic("Area control")}\"" in explained, "expansions are not on the shelf")
@@ -209,45 +209,47 @@ class ManageGamesTest : AppTest() {
         val rainy = labels.all(LabelKind.TAGS).last()
         assertContains(browser.get("/games/new").contentAsString, "Regenachtige dag")
 
-        browser.post("/labels/TAGS/${rainy.id}", "english" to "Rainy day", "dutch" to "Regenachtige dag")
+        browser.post("/labels/TAGS/${rainy.id}", "english" to "Rainy day", "dutch" to "Regenachtige dag", "englishExplanation" to "Long and cosy")
+        assertContains(browser.get("/mechanics").contentAsString, "Long and cosy")
         assertContains(browser.get("/games/new").contentAsString, "Rainy day")
         browser.post("/labels/TAGS/${rainy.id}/delete")
         assertFalse("Rainy day" in browser.get("/games/new").contentAsString)
     }
 
     @Test
-    @Covers("game-collection / Unknown word", "game-collection / All mechanics")
+    @Covers("game-collection / Unknown word", "game-collection / All mechanics", "game-collection / Good for what")
     fun `explains the mechanic of a game, and all of them on one page`() {
         val drafting = mechanic("Drafting")
         val azul = game(GameDetails("Azul", mechanicId = drafting))
-        val sold = game(GameDetails("Sushi Go", mechanicId = mechanic("Dice")))
+        val sold = game(GameDetails("Sushi Go", mechanicId = mechanic("Dice and luck")))
         browser.post("/games/$sold/status", "status" to "SOLD")
         val friend = browserOf(friend())
         assertContains(friend.get("/games/$azul").contentAsString, "You pick one card or tile from a shared offer")
 
         val page = friend.get("/mechanics").contentAsString
-        assertContains(page, "You roll dice and make the best of what you get.")
+        assertContains(page, "You roll or draw and make the best of it, or dare to go on.")
         assertContains(page, "href=\"/?mechanic=$drafting\">See that game on the shelf")
-        assertFalse("mechanic=${mechanic("Dice")}" in page)
-        game(GameDetails("Root", mechanicId = drafting))
+        assertFalse("mechanic=${mechanic("Dice and luck")}" in page)
+        game(GameDetails("Root", mechanicId = drafting, tagIds = setOf(tag("Just the two of us"))))
+        assertContains(friend.get("/mechanics").contentAsString, Regex("Really good with two, not just possible.</dd>\\s*<dd><a href=\"/\\?tag=${tag("Just the two of us")}\">See that game on the shelf"))
         assertContains(friend.get("/mechanics").contentAsString, "See the 2 games on the shelf")
     }
 
     @Test
     @Covers("game-collection / Own words")
     fun `the owner writes the explanations`() {
-        val id = mechanic("Dice")
+        val id = mechanic("Dice and luck")
         val before = labels.all(LabelKind.MECHANICS).single { it.id == id }
         fun save(english: String, dutch: String) =
-            browser.post("/labels/MECHANICS/$id", "english" to "Dice", "dutch" to "Dobbelstenen", "englishExplanation" to english, "dutchExplanation" to dutch)
+            browser.post("/labels/MECHANICS/$id", "english" to "Dice and luck", "dutch" to "Dobbelen en gokken", "englishExplanation" to english, "dutchExplanation" to dutch)
 
         save("", "Gooi maar raak.")
         assertContains(browserOf(friend()).get("/mechanics").contentAsString, "Gooi maar raak.")
         assertContains(save("a".repeat(301), "Blijft staan").contentAsString, Regex("at most 300 characters.*Blijft staan", RegexOption.DOT_MATCHES_ALL))
 
         save("", "")
-        assertFalse(">Dice<" in browser.get("/mechanics").contentAsString)
-        save(before.explanation!!.english!!, before.explanation.dutch!!)
+        assertFalse(">Dice and luck<" in browser.get("/mechanics").contentAsString)
+        save(before.explanation.english!!, before.explanation.dutch!!)
         assertEquals(before, labels.all(LabelKind.MECHANICS).single { it.id == id })
     }
 

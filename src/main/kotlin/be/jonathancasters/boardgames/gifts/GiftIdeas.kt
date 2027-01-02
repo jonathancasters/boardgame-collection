@@ -66,15 +66,3 @@ class GiftIdeas(
         details = GameDetails(wish.details.name, players = wish.facts.players, complexity = wish.facts.complexity, extraMechanicIds = mechanicIdsOf(wish.facts.mechanics)),
     )
 }
-
-/** What the mechanics of BoardGameGeek are called here, by a part of their name. */
-private val ourNames = mapOf(
-    "Area Majority" to "Area control", "Auction" to "Auction and bidding", "Bidding" to "Auction and bidding", "Cooperative" to "Cooperative",
-    "Deck, Bag" to "Deck building", "Deck Construction" to "Deck building", "Dice Rolling" to "Dice", "Drafting" to "Drafting",
-    "Hidden Roles" to "Social deduction", "Traitor" to "Social deduction", "Tile Placement" to "Tile placement",
-    "Trick-taking" to "Trick-taking and card play", "Ladder Climbing" to "Trick-taking and card play", "Worker Placement" to "Worker placement",
-)
-
-/** In English, as this app starts with them. One that the owner renamed is not recognised. */
-fun ourMechanics(onBgg: List<String>): Set<String> =
-    onBgg.flatMap { name -> ourNames.filterKeys { name.contains(it, ignoreCase = true) }.values }.toSet()
