@@ -114,7 +114,7 @@ class SecurityConfig {
 
     private fun invitePageFor(request: HttpServletRequest): String {
         // HTMX asks for a part of a page, and that is no place to come back to
-        val page = request.getHeader("HX-Current-URL")?.let { runCatching { URI(it).rawPath }.getOrNull() }
+        val page = request.getHeader("HX-Current-URL")?.let { runCatching { URI(it).run { rawPath + (rawQuery?.let { query -> "?$query" } ?: "") } }.getOrNull() }
         val address = page ?: (request.requestURI + (request.queryString?.let { "?$it" } ?: ""))
         val to = if (request.method == HttpMethod.GET.name()) safeReturnAddress(address) else "/"
         return UriComponentsBuilder.fromPath("/invite").queryParam("to", "{to}").encode().buildAndExpand(to).toUriString()

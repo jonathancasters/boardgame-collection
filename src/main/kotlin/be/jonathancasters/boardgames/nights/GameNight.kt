@@ -26,6 +26,8 @@ data class NightDetails(val date: LocalDate, val time: LocalTime?, val place: St
 /** The game on BoardGameGeek that a guest means. */
 data class LinkedGame(val bggId: Int, val name: String, val players: IntRange? = null, val playtime: IntRange? = null, val complexity: BigDecimal? = null) {
     constructor(found: BggGame) : this(found.id, found.name, found.players, found.playtime, found.complexity)
+
+    val hasFacts get() = players != null || playtime != null || complexity != null
 }
 
 data class Brought(val by: Friend, val link: LinkedGame?)

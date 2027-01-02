@@ -28,7 +28,7 @@ class BroughtGames(private val nights: GameNights, private val games: Games, pri
     /** What was picked from BoardGameGeek, or pasted from there. Ask this before [bring], because nobody should wait for BoardGameGeek with the database locked. */
     fun linkFor(typed: String, picked: Int?): LinkedGame? {
         val page = BggPage.from(typed)
-        return (picked ?: page?.bggId)?.let(bgg::find)?.let(::LinkedGame) ?: page?.takeIf { it.name.isNotEmpty() }?.let { LinkedGame(it.bggId, it.name) }
+        return (picked ?: page?.bggId)?.let(bgg::find)?.let(::LinkedGame) ?: page?.takeIf { it.name.isNotEmpty() }?.let { LinkedGame(it.bggId, it.name.take(150)) }
     }
 
     @Transactional

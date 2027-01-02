@@ -9,3 +9,7 @@ create table linked_games (
     complexity   numeric(3, 2)
 );
 alter table night_games add column linked_to int references linked_games;
+
+-- From before, when guests could only paste an address
+insert into linked_games (bgg_id, name) select distinct g.bgg_id, g.name from games g join night_games n on n.game_id = g.id where n.brought_by is not null and g.bgg_id is not null;
+update night_games n set linked_to = g.bgg_id from games g where g.id = n.game_id and n.brought_by is not null and g.bgg_id is not null;

@@ -280,8 +280,8 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .lookup li a, .lookup li button { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .625rem; min-height: 44px; padding-block: .5rem; color: inherit; text-decoration: none; }
 .lookup li button { width: 100%; margin: 0; padding-inline: 0; border-radius: 0; background: none; box-shadow: none; font-weight: inherit; text-align: left; }
 .lookup li a:hover strong, .lookup li button:hover strong { text-decoration: underline; }
-.bring { display: flex; gap: .5rem; margin-bottom: 1rem; }
-.bring input { flex: 1; min-width: 0; margin: 0; }
+.bring { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bring input { flex: 1 1 10rem; min-width: 0; margin: 0; }
 .bring button { flex: none; margin: 0; }
 #suggestions p { margin: 0; }
 #suggestions ul { margin: 0 0 .75rem; }

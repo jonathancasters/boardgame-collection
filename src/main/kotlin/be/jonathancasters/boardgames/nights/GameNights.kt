@@ -122,15 +122,17 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
         ).param("night", night.id).param("game", game.id).param("now", clock.instant().toDb()).param("friend", friend.id).param("link", link?.bggId, Types.INTEGER).update()
     }
 
+    /** Other evenings can have the same game, so what comes from an address alone does not replace what BoardGameGeek said. */
     private fun remember(link: LinkedGame) {
         db.sql(
             """
             insert into linked_games values (:id, :name, :fewest, :most, :shortest, :longest, :complexity)
             on conflict (bgg_id) do update set name = excluded.name, min_players = excluded.min_players, max_players = excluded.max_players,
                 min_playtime = excluded.min_playtime, max_playtime = excluded.max_playtime, complexity = excluded.complexity
+            where :hasFacts
             """,
         ).param("id", link.bggId).param("name", link.name).param("fewest", link.players?.first).param("most", link.players?.last)
-            .param("shortest", link.playtime?.first).param("longest", link.playtime?.last).param("complexity", link.complexity).update()
+            .param("shortest", link.playtime?.first).param("longest", link.playtime?.last).param("complexity", link.complexity).param("hasFacts", link.hasFacts).update()
     }
 
     @Transactional

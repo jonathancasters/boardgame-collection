@@ -76,8 +76,8 @@ class PageAccessTest : AppTest() {
     fun `a part of a page that needs signing in again loads the whole invite page`() {
         val response = browser().send(MockMvcRequestBuilders.get("/people").header("HX-Request", "true"))
         assertEquals("/invite?to=%2Fpeople", response.getHeader("HX-Redirect"))
-        val suggestions = browser().send(MockMvcRequestBuilders.get("/nights/1/brought/suggestions").header("HX-Request", "true").header("HX-Current-URL", "https://games.example.com/nights/1"))
-        assertEquals("/invite?to=%2Fnights%2F1", suggestions.getHeader("HX-Redirect"))
+        val suggestions = browser().send(MockMvcRequestBuilders.get("/nights/1/brought/suggestions").header("HX-Request", "true").header("HX-Current-URL", "https://games.example.com/nights/1?answered"))
+        assertEquals("/invite?to=%2Fnights%2F1%3Fanswered", suggestions.getHeader("HX-Redirect"))
     }
 
     @Test

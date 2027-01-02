@@ -123,7 +123,13 @@ class BringFromBggTest : AppTest() {
         FakeBgg.game(321, "Azul", playtime = 30 to 45)
         games.setStatus(game(GameDetails("Azul", bggId = 321)), Status.SOLD, withExpansions = false)
         bram.post("$page/brought", "name" to "https://boardgamegeek.com/boardgame/321")
-        assertEquals(LinkedGame(321, "Azul", 2..4, 30..45, "1.77".toBigDecimal()), brought("Azul").link)
+        val link = LinkedGame(321, "Azul", 2..4, 30..45, "1.77".toBigDecimal())
+        assertEquals(link, brought("Azul").link)
+
+        FakeBgg.reset()
+        clock.forward(Duration.ofDays(2))
+        bram.post("$page/brought", "name" to "https://boardgamegeek.com/boardgame/321/something-silly")
+        assertEquals(link, nights.all().single().brought.values.last().link, "an address alone does not change what is known")
     }
 
     @Test
