@@ -70,7 +70,7 @@ object FakeBgg {
     /** The fields are those of a real answer, where 0 means unknown. */
     fun game(
         id: Int, name: String, year: Int = 2017, players: Pair<Int, Int> = 2 to 4, playtime: Pair<Int, Int> = 30 to 45, weight: String = "1.7677",
-        raters: Int = 100, isExpansion: Boolean = false, mechanics: List<String> = listOf("Open Drafting", "Pattern Building"), cover: String? = null, score: String = "7.7",
+        raters: Int = 100, isExpansion: Boolean = false, mechanics: List<String> = listOf("Open Drafting", "Pattern Building"), categories: List<String> = listOf("Abstract Strategy"), cover: String? = null, score: String = "7.7",
         /** Best, recommended and not recommended. */
         poll: Map<String, List<Int>> = emptyMap(),
     ) {
@@ -82,7 +82,7 @@ object FakeBgg {
             <minplayers value="${players.first}"/><maxplayers value="${players.second}"/>
             <poll name="suggested_numplayers" title="Players" totalvotes="1">${poll.entries.joinToString("") { (number, votes) -> """<results numplayers="$number">${listOf("Best", "Recommended", "Not Recommended").zip(votes).joinToString("") { (answer, count) -> """<result value="$answer" numvotes="$count"/>""" }}</results>""" }}</poll>
             <playingtime value="${playtime.second}"/><minplaytime value="${playtime.first}"/><maxplaytime value="${playtime.second}"/><minage value="8"/>
-            <link type="boardgamecategory" id="1009" value="Abstract Strategy"/>${mechanics.joinToString("") { """<link type="boardgamemechanic" id="2041" value="$it"/>""" }}
+            ${categories.joinToString("") { """<link type="boardgamecategory" id="1009" value="$it"/>""" }}${mechanics.joinToString("") { """<link type="boardgamemechanic" id="2041" value="$it"/>""" }}
             <statistics page="1"><ratings><usersrated value="$raters"/><average value="$score"/><ranks><rank type="subtype" id="1" name="boardgame" value="91"/></ranks><averageweight value="$weight"/></ratings></statistics>
             </item>""")
     }

@@ -38,8 +38,8 @@ data class Strictness(val person: Person, val difference: Double) {
     val place get() = (difference.coerceIn(-3.0, 3.0) + 3) / 6
 }
 
-/** Games with the same main mechanic. */
-data class Kind(val mechanicId: Long, val owned: Int, val played: Int)
+/** Games in the same category. One game can be in more of them. */
+data class Kind(val category: String, val owned: Int, val played: Int)
 
 /** How many games suit each number of players, for each complexity. */
 data class Offer(val rows: Map<ComplexityLevel, List<Int>>, val missing: Int) {
@@ -96,9 +96,9 @@ class CollectionStatistics(
     val years = yearsOf(counted.playsOfOwnGames)
     val year: CollectionYear? = chosenYear(years, askedYear)?.let { CollectionYear(it, counted, people, today) }
 
-    val kinds: List<Kind> = if (playCount < PLAYS_FOR_KINDS) emptyList() else games.filter { it.details.mechanicId != null }.groupBy { it.details.mechanicId!! }
-        .map { (mechanic, ofKind) -> Kind(mechanic, ofKind.size, ofKind.count { it.id in playedIds }) }
-        .filter { it.owned >= GAMES_FOR_A_KIND }.sortedByDescending { it.owned }.take(MOST_KINDS)
+    val kinds: List<Kind> = if (playCount < PLAYS_FOR_KINDS) emptyList() else games.flatMap { game -> game.kinds.categories.map { it to game } }.groupBy({ it.first }, { it.second })
+        .map { (category, ofKind) -> Kind(category, ofKind.size, ofKind.count { it.id in playedIds }) }
+        .filter { it.owned >= GAMES_FOR_A_KIND }.sortedWith(compareByDescending<Kind> { it.owned }.thenBy { it.category }).take(MOST_KINDS)
 
     val feltComplexities: List<FeltComplexity> = counted.ratings.mapNotNull { (game, ofGame) ->
         val answers = ofGame.all.mapNotNull { it.opinion.felt }

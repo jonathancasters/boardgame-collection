@@ -18,14 +18,18 @@ data class BggGame(
     /** In minutes. */
     val playtime: IntRange?,
     val complexity: BigDecimal?,
-    val mechanics: List<String>,
+    val terms: List<BggTerm>,
     val cover: String?,
     /** How many people rated it, which tells how well-known it is. */
     val raters: Int,
     /** The average of those people, out of 10. */
     val score: BigDecimal?,
     val poll: PlayersPoll = PlayersPoll(),
-)
+) {
+    val kinds get() = Kinds(namesOf(TermKind.CATEGORY), namesOf(TermKind.MECHANISM))
+
+    private fun namesOf(kind: TermKind) = terms.filter { it.kind == kind }.map { it.name }.toSet()
+}
 
 /** One line of a search. The name is the one that fits what was typed, which can be a translation. */
 data class BggName(val id: Int, val name: String)
@@ -43,12 +47,18 @@ fun gamesIn(answer: ByteArray): List<BggGame> = itemsIn(answer).mapNotNull { ite
         players = rangeOf(item.numberOf("minplayers"), item.numberOf("maxplayers"), 1..99),
         playtime = rangeOf(item.numberOf("minplaytime"), item.numberOf("maxplaytime"), 1..6000),
         complexity = item.valueOf("averageweight")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(5) },
-        mechanics = item.all("link").filter { it.getAttribute("type") == "boardgamemechanic" }.map { it.getAttribute("value").cleanLine() },
+        terms = item.all("link").mapNotNull(::termIn),
         cover = item.all("image").firstOrNull()?.textContent?.trim(),
         raters = item.numberOf("usersrated") ?: 0,
         score = item.valueOf("average")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(10) },
         poll = PlayersPoll.of(votesIn(item)),
     )
+}
+
+private fun termIn(link: Element): BggTerm? {
+    val kind = TermKind.entries.find { it.onBgg == link.getAttribute("type") }
+    val (id, name) = link.getAttribute("id").toIntOrNull() to link.getAttribute("value").cleanLine()
+    return if (kind == null || id == null || name.isEmpty()) null else BggTerm(kind, id, name)
 }
 
 /** "4+" says something about more players than the box allows, so it is left out. */

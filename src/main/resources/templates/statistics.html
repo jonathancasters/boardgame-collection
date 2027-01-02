@@ -25,7 +25,7 @@
         </th:block>
         <th:block th:unless="${mine.untried.isEmpty()}">
             <h3 th:text="#{mine.untried}">Not tried yet</h3>
-            <p class="quiet" th:text="#{mine.untried.text(${mechanicNames.get(mine.mechanic?.of)})}">More of your favourite kind: Dice.</p>
+            <p class="quiet" th:text="#{mine.untried.text(${mine.mechanism?.of})}">More of your favourite kind: Dice.</p>
             <ul class="waiting"><li th:each="game : ${mine.untried}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Root</a></li></ul>
         </th:block>
         <th:block th:unless="${wantsToPlay.isEmpty()}">
@@ -135,7 +135,8 @@
         <h2 th:text="#{mine.own.title}">That’s so you</h2>
         <dl>
             <div><dt th:text="${mine.favourites.size() == 1} ? #{mine.favourite} : #{mine.favourites}">Favourite game so far</dt><dd><th:block th:each="game, row : ${mine.favourites}" th:if="${row.index < 3}"><a th:href="@{/games/{id}(id=${game.id})}" th:text="${game.name}">Azul</a><th:block th:unless="${row.last or row.index == 2}">, </th:block></th:block> <span th:if="${mine.favourites.size() > 3}" th:text="#{mine.favourites.more(${mine.favourites.size() - 3})}">and 1 more</span> <span class="score" th:text="${mine.highestScore}">9</span></dd></div>
-            <div th:if="${mine.mechanic}"><dt th:text="#{mine.mechanic}">Favourite kind of game</dt><dd><th:block th:text="${mechanicNames.get(mine.mechanic.of)}">Dice</th:block> <span class="score" th:text="${numbers.one(mine.mechanic.average)}">8.5</span> <span class="quiet" th:text="#{statistics.matches.common(${mine.mechanic.games})}">6 games</span></dd></div>
+            <div th:if="${mine.category}"><dt th:text="#{mine.category}">Favourite kind of game</dt><dd><span lang="en" th:text="${mine.category.of}">Dice</span> <span class="score" th:text="${numbers.one(mine.category.average)}">8.5</span> <span class="quiet" th:text="#{statistics.matches.common(${mine.category.games})}">6 games</span></dd></div>
+            <div th:if="${mine.mechanism}"><dt th:text="#{mine.mechanism}">Favourite kind of game</dt><dd><span lang="en" th:text="${mine.mechanism.of}">Dice</span> <span class="score" th:text="${numbers.one(mine.mechanism.average)}">8.5</span> <span class="quiet" th:text="#{statistics.matches.common(${mine.mechanism.games})}">6 games</span></dd></div>
             <div th:if="${mine.level}"><dt th:text="#{mine.level}">Favourite complexity</dt><dd><th:block th:text="#{complexity.__${mine.level?.of}__}">Normal</th:block> <span class="score" th:text="${numbers.one(mine.level.average)}">8.0</span> <span class="quiet" th:text="#{statistics.matches.common(${mine.level.games})}">6 games</span></dd></div>
             <div th:if="${mine.closest}"><dt th:text="#{mine.closest}">Closest to your taste so far</dt><dd th:text="${names.get(mine.closest?.person?.id)}">Bram</dd></div>
         </dl>

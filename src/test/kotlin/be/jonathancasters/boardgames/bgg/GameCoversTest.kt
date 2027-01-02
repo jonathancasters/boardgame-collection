@@ -119,7 +119,7 @@ class GameCoversTest : AppTest() {
         assertContains(browserOf(friend("Bram")).get("/").contentAsString, "/games/$azul/cover?v=213")
         assertContains(me.get("/games/$azul").contentAsString, "2–4")
         assertContentEquals(before, me.get("/games/$azul/cover").contentAsByteArray)
-        me.post("/games", "name" to "Root", "bgg" to "214", "mechanic" to "${mechanic()}")
+        me.post("/games", "name" to "Root", "bgg" to "214")
         assertContains(me.get("/").contentAsString, "Root")
         assertEquals(emptyList(), FakeBgg.asked)
 

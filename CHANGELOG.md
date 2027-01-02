@@ -2,6 +2,22 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.21.0 (not out yet)
+
+**New**
+
+- See what kind of game it is, in the words of BoardGameGeek: its categories, and behind one line its mechanisms. Tap one to find the other games with it
+- Filter the shelf on category and on mechanism
+- Browse the shelf as a short list, without the boxes: tap the lines next to the number of games
+
+**Better**
+
+- A new game only needs a name. Nobody has to choose a main mechanic any more
+
+**Gone**
+
+- The own list of mechanics with its explanations. The words of BoardGameGeek come by themselves within some minutes, for games with a number there
+
 ## 1.20.0 (2 January 2027)
 
 **New**

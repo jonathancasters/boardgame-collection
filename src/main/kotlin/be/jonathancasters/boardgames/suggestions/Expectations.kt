@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.suggestions
 
+import be.jonathancasters.boardgames.bgg.SharedWords
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.GameRatings
@@ -15,22 +16,13 @@ private const val WEIGHT_OF_ANYONE = 0.25
 /** In points. People who differ this much on average say nothing about each other. */
 private const val OPPOSITE_TASTE = 4.0
 
-/** The main mechanic of one game is in the other one too. */
-private fun shareMain(one: Game, other: Game) =
-    one.kind in other.allKinds || other.kind in one.allKinds
-
 /** Not at all is 0, and in everything that is known is 1. */
-fun likeness(one: Game, other: Game): Double {
-    val mechanic = when {
-        one.kind != null && one.kind == other.kind -> 0.5
-        shareMain(one, other) -> 0.25
-        one.allKinds.any { it in other.allKinds } -> 0.1
-        else -> 0.0
-    }
+fun SharedWords.likeness(one: Game, other: Game): Double {
+    val kinds = 0.5 * likeness(one.kinds, other.kinds)
     val complexity = one.details.complexity?.let { a -> other.details.complexity?.let { b -> 0.3 * (1 - abs(a.toDouble() - b.toDouble()) / 2).coerceAtLeast(0.0) } } ?: 0.0
     val allTags = one.details.tagIds union other.details.tagIds
     val tags = if (allTags.isEmpty()) 0.0 else 0.2 * (one.details.tagIds intersect other.details.tagIds).size / allTags.size
-    return mechanic + complexity + tags
+    return kinds + complexity + tags
 }
 
 /** A score that someone gave, or a guess of the score they would give. */
@@ -40,6 +32,7 @@ data class Expectation(val person: Person, val score: Double, val isGuess: Boole
 class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings>) {
     private data class Evidence(val score: Double, val weight: Double)
 
+    private val words = SharedWords(games.filterNot { it.isExpansion }.map { it.kinds })
     private val ratedGames = games.filter { !it.isExpansion && it.id in ratings }
     private val scores: Map<Long, List<Pair<Game, Int>>> = ratedGames
         .flatMap { game -> ratings.getValue(game.id).all.map { it.person.id to (game to it.opinion.score) } }
@@ -53,12 +46,12 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
 
     /** The favourite that looks most like this game. */
     fun favouriteLike(game: Game, person: Person): Game? = scoresOf(person)
-        .filter { (other, score) -> score >= LOVED && other.id != game.id && shareMain(game, other) && likeness(game, other) >= ALIKE }
-        .maxByOrNull { (other, score) -> likeness(game, other) + score / 100.0 }?.first
+        .filter { (other, score) -> score >= LOVED && other.id != game.id && words.likeness(game.kinds, other.kinds) > 0 && words.likeness(game, other) >= ALIKE }
+        .maxByOrNull { (other, score) -> words.likeness(game, other) + score / 100.0 }?.first
 
     private fun guess(person: Person, game: Game): Double {
         val usual = usualScoreOf(person)
-        val evidence = scoresOf(person).map { (other, score) -> Evidence(score.toDouble(), likeness(game, other).pow(2)) } +
+        val evidence = scoresOf(person).map { (other, score) -> Evidence(score.toDouble(), words.likeness(game, other).pow(2)) } +
             ratings[game.id]?.all.orEmpty().map { Evidence(usual + it.opinion.score - usualScoreOf(it.person), WEIGHT_OF_ANYONE + (sameTaste[setOf(person.id, it.person.id)] ?: 0.0)) } +
             Evidence(usual, 1.0)
         return (evidence.sumOf { it.score * it.weight } / evidence.sumOf { it.weight }).coerceIn(1.0, 10.0)

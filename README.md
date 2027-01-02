@@ -22,7 +22,7 @@ The app is invite-only. It has no ads, payments or donations.
 
 Game information comes from the [BoardGameGeek XML API](https://boardgamegeek.com/using_the_xml_api). The app is meant to complement BoardGameGeek, not replace it.
 
-- The API is used to search for a game by name and to show its name, image, player count, playtime, complexity and mechanics.
+- The API is used to search for a game by name and to show its name, image, player count, playtime, complexity, categories and mechanisms.
 - All requests come from the server, and results are cached to keep traffic low.
 - Game pages link back to BoardGameGeek, and the app shows the "Powered by BGG" logo.
 - BoardGameGeek data is not passed on to other applications or used to train AI models.

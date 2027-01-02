@@ -21,11 +21,11 @@ class PageAccessTest : AppTest() {
     lateinit var mappings: RequestMappingHandlerMapping
 
     private val forEveryone = setOf("GET /login", "POST /login", "GET /invite", "POST /invite", "GET /i/{token}", "POST /i/{token}", "POST /language", "POST /look", "GET /app.webmanifest")
-    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "GET /g/{code}", "GET /tour", "GET /statistics", "GET /mechanics", "GET /privacy", "POST /tour/done", "GET /plays/{id:\\d+}/photo", "GET /games/{id:\\d+}/cover", "POST /logout", "POST /games/{id}/rating", "POST /games/{id}/rating/remove", "POST /games/{id}/interest", "POST /games/{id}/interest/remove", "GET /nights", "GET /nights/{id:\\d+}", "GET /nights/{id}/brought/suggestions", "GET /nights/{id}/games/{game}/cover", "POST /nights/{id}/answer", "POST /nights/{id}/games/{game}/vote", "POST /nights/{id}/brought", "POST /nights/{id}/brought/{game}/remove", "GET /tips", "POST /tips", "POST /tips/{id}/withdraw", "GET /gifts", "POST /gifts/wishes/{id}", "POST /gifts/{id}/leave")
+    private val forFriends = setOf("GET /", "GET /games/{id:\\d+}", "GET /g/{code}", "GET /tour", "GET /statistics", "GET /mechanics", "GET /privacy", "POST /tour/done", "GET /plays/{id:\\d+}/photo", "GET /games/{id:\\d+}/cover", "POST /logout", "POST /shelf", "POST /games/{id}/rating", "POST /games/{id}/rating/remove", "POST /games/{id}/interest", "POST /games/{id}/interest/remove", "GET /nights", "GET /nights/{id:\\d+}", "GET /nights/{id}/brought/suggestions", "GET /nights/{id}/games/{game}/cover", "POST /nights/{id}/answer", "POST /nights/{id}/games/{game}/vote", "POST /nights/{id}/brought", "POST /nights/{id}/brought/{game}/remove", "GET /tips", "POST /tips", "POST /tips/{id}/withdraw", "GET /gifts", "POST /gifts/wishes/{id}", "POST /gifts/{id}/leave")
     private val forOwner = setOf(
         "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
         "GET /games/{id}/expansions/new", "POST /games/{id}/expansions", "POST /games/{id}/status", "POST /games/{id}/delete",
-        "GET /translations/{id}", "POST /translations/{id}", "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
+        "GET /translations/{id}", "POST /translations/{id}", "GET /labels", "POST /labels", "POST /labels/{id}", "POST /labels/{id}/delete",
         "GET /games/{id}/plays/new", "POST /games/{id}/plays",
         "GET /plays/new", "POST /plays/new", "GET /journal", "GET /suggestions", "POST /journal/{id}/score",
         "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete", "GET /plays/{id}/result", "POST /plays/{id}/result",
@@ -56,7 +56,7 @@ class PageAccessTest : AppTest() {
 
     private fun Browser.open(page: String): MockHttpServletResponse {
         val (method, pattern) = page.split(" ")
-        val address = pattern.replace("{kind}", "TAGS").replace(Regex("\\{[^}]+}"), "0")
+        val address = pattern.replace(Regex("\\{[^}]+}"), "0")
         return if (method == "GET") get(address) else post(address)
     }
 

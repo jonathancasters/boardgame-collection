@@ -2,8 +2,6 @@ package be.jonathancasters.boardgames.plays
 
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
-import be.jonathancasters.boardgames.games.GameDetails
-import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.people.Person
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
@@ -203,7 +201,8 @@ class PlayResultsTest : AppTest() {
     @Test
     @Covers("play-results / Pandemic", "play-results / Traitor")
     fun `against the game`() {
-        val pandemic = game(GameDetails("Pandemic", extraMechanicIds = setOf(labels.all(LabelKind.MECHANICS).single { it.code == "COOPERATIVE" }.id)))
+        val pandemic = game("Pandemic")
+        filed(pandemic, mechanisms = setOf("Cooperative Game"))
         fun ask(play: Long, more: String = "") = browser.get("/plays/$play/result$more").contentAsString
         val first = log(pandemic, anna, bram, day = 2)
         assertContains(ask(first), "Did you beat Pandemic?")

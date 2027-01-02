@@ -43,6 +43,7 @@ class SuggestionsPageTest : AppTest() {
         val (anna, bram) = friend("Anna") to friend("Bram")
         val everdell = game(GameDetails("Everdell", players = 1..1))
         val root = game(GameDetails("Root", players = 2..4, description = "Cats against birds"))
+        listOf(everdell, root).forEach { filed(it, setOf("Animals"), setOf("Worker Placement")) }
         ratings.rate(everdell, anna, Opinion(9, null))
         ratings.rate(root, bram, Opinion(7, null))
         assertContains(me.get("/").contentAsString, "href=\"/suggestions\"")
@@ -108,7 +109,7 @@ class SuggestionsPageTest : AppTest() {
         assertContains(none, "I don’t know enough about these")
         assertContains(none, "suits 2 players")
 
-        games.change(game("Coup"), GameDetails("Coup", mechanic(), players = 1..2))
+        games.change(game("Coup"), GameDetails("Coup", players = 1..2))
         val coup = games.all().single { it.name == "Coup" }.id
         plays.add(coup, PlayDetails(LocalDate.of(2027, 1, 9)))
         assertContains(me.get("/suggestions?players=${owner.id}&guests=0").contentAsString, "The first one to play again is Coup, from 9 March")

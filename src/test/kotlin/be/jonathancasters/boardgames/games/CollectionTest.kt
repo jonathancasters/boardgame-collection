@@ -83,10 +83,40 @@ class CollectionTest : AppTest() {
     }
 
     @Test
-    fun `filters on the main mechanic`() {
-        game(GameDetails("Pandemic", mechanicId = mechanic("Cooperative")))
-        game("Azul")
-        assertEquals(listOf("Pandemic"), friend.shelf("?mechanic=${mechanic("Cooperative")}"))
+    @Covers("game-collection / Short list", "game-collection / Next time")
+    fun `the shelf can be a short list`() {
+        val azul = game(GameDetails("Azul", players = 2..4, complexity = "1.8".toBigDecimal()))
+        game(GameDetails("Coup", players = 2..3))
+        ownerBrowser.post("/games/$azul/rating", "score" to "9")
+        val anna = friend("Anna")
+        val phone = browserOf(anna)
+        fun listOn(browser: Browser, filters: String = "") = browser.get("/$filters").contentAsString.substringAfter("class=\"names\"", "").substringBefore("</ul>")
+        assertEquals("", listOn(phone))
+
+        assertEquals("/?players=4", phone.post("/shelf", "view" to "LIST", "to" to "/?players=4").redirectedUrl)
+        val list = listOn(phone, "?players=4")
+        listOf("Azul</strong>", "2–4", "Easy", "<b>9</b>").forEach { assertContains(list, it) }
+        assertFalse("Coup" in list || "<img" in list || "class=\"box" in phone.get("/").contentAsString)
+        assertContains(phone.get("/").contentAsString, Regex("aria-pressed=\"true\"[^>]*value=\"LIST\"|value=\"LIST\"[^>]*aria-pressed=\"true\""))
+        assertEquals("", listOn(browserOf(anna)), "another device")
+        phone.post("/shelf", "view" to "BOXES")
+        assertEquals("", listOn(phone))
+    }
+
+    @Test
+    @Covers("game-collection / Filter on a mechanism", "game-collection / What does it mean")
+    fun `filters on what BoardGameGeek calls it`() {
+        filed(game("Pandemic"), setOf("Medical"), setOf("Cooperative Game", "Hand Management"))
+        filed(game("Azul"), setOf("Abstract Strategy"), setOf("Open Drafting"))
+        assertEquals(listOf("Pandemic"), friend.shelf("?mechanism=Cooperative%20Game"))
+        assertEquals(listOf("Pandemic"), friend.shelf("?category=Medical&mechanism=Hand%20Management"))
+        assertEquals(emptyList(), friend.shelf("?category=Medical&mechanism=Open%20Drafting"))
+        assertEquals(2, friend.shelf("?category=&mechanism=").size)
+
+        db.sql("insert into bgg_terms (kind, name, bgg_id) values ('MECHANISM', 'Open Drafting', 2041) on conflict do nothing").update()
+        listOf("/?category=Nope", "/?mechanism=%00").forEach { assertEquals(200, friend.get(it).status) }
+        assertContains(friend.get("/?category=Nope").contentAsString, Regex("<option[^>]* selected=[^>]*>Nope"))
+        assertContains(friend.get("/?mechanism=Open%20Drafting").contentAsString, Regex("href=\"https://boardgamegeek.com/boardgamemechanic/2041\"[^>]*>What does “Open Drafting” mean"))
     }
 
     @Test
@@ -194,17 +224,5 @@ class CollectionTest : AppTest() {
         val everdell = game(GameDetails("Everdell", complexity = "3.0".toBigDecimal()))
         assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Normal")
         assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
-    }
-
-    @Test
-    @Covers("game-collection / Nothing in common")
-    fun `says nothing about a game that is in no box`() {
-        listOf("Dixit", "Jenga").forEach { game(GameDetails(it, mechanicId = mechanic("Other"))) }
-        game("Azul")
-        val kinds = games.all().associate { it.name to it.allKinds }
-        assertEquals(mapOf("Dixit" to emptySet(), "Jenga" to emptySet(), "Azul" to setOf(mechanic())), kinds)
-        val anna = friend("Anna")
-        games.all().forEach { browserOf(anna).post("/games/${it.id}/rating", "score" to "9") }
-        assertFalse("mechanic=${mechanic("Other")}" in browserOf(anna).get("/statistics").contentAsString)
     }
 }

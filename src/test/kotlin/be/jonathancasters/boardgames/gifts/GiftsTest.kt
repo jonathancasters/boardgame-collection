@@ -1,12 +1,11 @@
 package be.jonathancasters.boardgames.gifts
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.games.GameDetails
-import be.jonathancasters.boardgames.games.Translated
-import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.wishes.CampaignAddress
 import be.jonathancasters.boardgames.wishes.Stage
 import be.jonathancasters.boardgames.wishes.WishDetails
@@ -80,25 +79,25 @@ class GiftsTest : AppTest() {
     }
 
     @Test
-    @Covers("gifts / Taste of the friend", "gifts / Expansion of a favourite", "gifts / Own name for a mechanic")
+    @Covers("gifts / Taste of the friend", "gifts / Expansion of a favourite")
     fun `puts first what the friend would like, with what BoardGameGeek knows`() {
-        val azul = game(GameDetails("Azul", mechanicId = mechanic("Tile placement"), complexity = BigDecimal("1.8")))
-        val uno = game(GameDetails("Uno", mechanicId = mechanic("Trick-taking and card play"), complexity = BigDecimal("1.1")))
-        val wingspan = game(GameDetails("Wingspan", mechanicId = mechanic("Engine building")))
+        val azul = game(GameDetails("Azul", complexity = BigDecimal("1.8")))
+        val uno = game(GameDetails("Uno", complexity = BigDecimal("1.1")))
+        val wingspan = game("Wingspan")
+        filed(azul, setOf("Abstract Strategy"), setOf("Tile Placement", "Open Drafting"))
+        filed(uno, setOf("Card Game"), setOf("Hand Management"))
         anna.rates(azul, 10)
         anna.rates(uno, 2)
         anna.rates(wingspan, 9)
         wish("A card game", bggId = 901)
         wish("Calico", bggId = 902)
         wish("Oceania", base = wingspan)
-        FakeBgg.game(901, "A card game", weight = "1.1", mechanics = listOf("Trick-taking"))
+        FakeBgg.game(901, "A card game", weight = "1.1", mechanics = listOf("Hand Management"), categories = listOf("Card Game"))
         FakeBgg.game(902, "Calico", weight = "1.8", mechanics = listOf("Tile Placement"))
         repeat(2) { facts.learn() }
         assertEquals(1, FakeBgg.asked.size)
 
-        val tiles = labels.all(LabelKind.MECHANICS).single { it.id == mechanic("Tile placement") }
-        labels.rename(LabelKind.MECHANICS, tiles.id, Translated("Puzzling", "Puzzelen"))
-        val page = anna.ideas().also { labels.rename(LabelKind.MECHANICS, tiles.id, tiles.names) }
+        val page = anna.ideas()
         assertOrder(page, "Oceania", "Calico", "A card game")
         listOf("You love Wingspan", "Looks like Azul, which you love", "2–4").forEach { assertContains(page, it) }
         assertFalse("Looks like Uno" in page)
@@ -155,9 +154,9 @@ class GiftsTest : AppTest() {
         val id = wish("Calico", bggId = 903)
         FakeBgg.game(903, "Calico", mechanics = listOf("Tile Placement"))
         facts.learn()
-        assertEquals(listOf("Tile Placement"), wishes.find(id)!!.facts.mechanics)
+        assertEquals(Kinds(setOf("Abstract Strategy"), setOf("Tile Placement")), wishes.find(id)!!.facts.kinds)
         wishes.change(id, wishes.find(id)!!.details.copy(bggId = 904))
-        assertEquals(emptyList(), wishes.find(id)!!.facts.mechanics)
+        assertEquals(Kinds(), wishes.find(id)!!.facts.kinds)
     }
 
     @Test
@@ -187,6 +186,6 @@ class GiftsTest : AppTest() {
         repeat(2) { facts.learn() }
         FakeBgg.nonsense = null
         repeat(2) { facts.learn() }
-        assertEquals(listOf(emptyList(), listOf("Tile Placement")), wishes.all().map { it.facts.mechanics })
+        assertEquals(listOf(emptySet(), setOf("Tile Placement")), wishes.all().map { it.facts.kinds.mechanisms })
     }
 }

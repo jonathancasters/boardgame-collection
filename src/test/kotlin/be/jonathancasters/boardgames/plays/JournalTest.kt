@@ -145,7 +145,7 @@ class JournalTest : AppTest() {
             val (numbered, named) = others.all()
             listOf(numbered to "5", named to "9").forEach { (game, score) -> me.post("/journal/${game.id}/score", "score" to score, "year" to "2027") }
             val chosen = if (choosesNumber) numbered else named
-            assertEquals(303, me.post("/games", "name" to "Heat", "bgg" to "366013", "mechanic" to "${mechanic()}", "playedElsewhere" to "${chosen.id}").status)
+            assertEquals(303, me.post("/games", "name" to "Heat", "bgg" to "366013", "playedElsewhere" to "${chosen.id}").status)
             val own = games.all().single().id
             assertEquals(2, plays.of(own).size)
             assertEquals(emptyList(), others.all())
@@ -168,7 +168,7 @@ class JournalTest : AppTest() {
 
         val form = me.get("/games/new?playedElsewhere=$heat").contentAsString
         assertContains(form, "value=\"Heat\"")
-        me.post("/games", "name" to "Heat: Pedal to the Metal", "mechanic" to "${mechanic()}", "playedElsewhere" to "$heat")
+        me.post("/games", "name" to "Heat: Pedal to the Metal", "playedElsewhere" to "$heat")
         val own = games.all().single().id
         assertEquals(emptyList(), others.all())
         val page = bram.get("/games/$own").contentAsString
@@ -187,7 +187,7 @@ class JournalTest : AppTest() {
         assertContains(journal(), ">On your want list<")
         assertEquals(listOf("Heat" to 1), played())
 
-        me.post("/games", "name" to "heat", "mechanic" to "${mechanic()}", "wish" to "${wishes.all().single().id}")
+        me.post("/games", "name" to "heat", "wish" to "${wishes.all().single().id}")
         assertEquals(1, plays.of(games.all().single().id).size)
         assertEquals(emptyList(), others.all())
 
@@ -266,7 +266,7 @@ class JournalTest : AppTest() {
     fun `a game on the shelf that gets the number also gets the plays`() {
         log("https://boardgamegeek.com/boardgame/7/heat")
         val azul = game("Azul")
-        games.change(azul, GameDetails("Azul", mechanic(), bggId = 7))
+        games.change(azul, GameDetails("Azul", bggId = 7))
         assertEquals(emptyList(), others.all())
         assertEquals(1, plays.of(azul).size)
     }

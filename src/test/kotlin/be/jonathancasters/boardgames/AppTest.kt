@@ -10,7 +10,6 @@ import arrow.core.getOrElse
 import arrow.core.flatMap
 import be.jonathancasters.boardgames.games.GameDetails
 import be.jonathancasters.boardgames.games.Games
-import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -97,13 +96,18 @@ abstract class AppTest {
 
     fun tokenOf(person: Person): String = invites.of(person.id)!!.token
 
-    fun mechanic(name: String = "Tile placement"): Long = labels.all(LabelKind.MECHANICS).single { it.names.english == name }.id
+    fun tag(name: String): Long = labels.all().single { it.names.english == name }.id
 
-    fun tag(name: String): Long = labels.all(LabelKind.TAGS).single { it.names.english == name }.id
-
-    fun game(details: GameDetails): Long = games.add(details.copy(mechanicId = details.mechanicId ?: mechanic())).getOrElse { error("$it") }
+    fun game(details: GameDetails): Long = games.add(details).getOrElse { error("$it") }
 
     fun game(name: String = "Azul"): Long = game(GameDetails(name))
+
+    /** As if BoardGameGeek said so. */
+    fun filed(game: Long, categories: Set<String> = emptySet(), mechanisms: Set<String> = emptySet()) {
+        db.sql("update games set bgg_id = coalesce(bgg_id, 900000 + id) where id = :id").param("id", game).update()
+        db.sql("insert into bgg_opinions (bgg_id, asked_at, categories, mechanisms) select bgg_id, :now, :categories, :mechanisms from games where id = :id")
+            .param("id", game).param("now", clock.instant().toDb()).param("categories", categories.toTypedArray()).param("mechanisms", mechanisms.toTypedArray()).update()
+    }
 
     fun expansion(base: Long, name: String): Long = games.add(GameDetails(name), base).getOrElse { error("$it") }
 

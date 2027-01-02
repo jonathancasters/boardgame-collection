@@ -140,7 +140,7 @@ class GamesController(
     }
 
     private fun save(form: GameForm, game: Game?, base: Game?, model: Model, locale: Locale, response: HttpServletResponse): Any =
-        withoutDeletedLabels(form).toDetails(isExpansion = base != null)
+        withoutDeletedLabels(form).toDetails()
             .flatMap { details ->
                 val saved = if (game == null) games.add(details, base?.id, form.playedElsewhere) else games.change(game.id, details)
                 saved.onLeft { model.addAttribute("sameNumber", games.findByBggId(details.bggId)) }.toEitherNel()
@@ -156,14 +156,10 @@ class GamesController(
                 },
             )
 
-    private fun withoutDeletedLabels(form: GameForm) = form.copy(
-        mechanic = form.mechanic.takeIf { chosen -> labels.all(LabelKind.MECHANICS).any { "${it.id}" == chosen } }.orEmpty(),
-        extraMechanics = form.extraMechanics intersect labels.all(LabelKind.MECHANICS).map { it.id }.toSet(),
-        tags = form.tags intersect labels.all(LabelKind.TAGS).map { it.id }.toSet(),
-    )
+    private fun withoutDeletedLabels(form: GameForm) = form.copy(tags = form.tags intersect labels.all().map { it.id }.toSet())
 
     private fun showForm(form: GameForm, game: Game?, base: Game?, problems: List<GameProblem>, model: Model, locale: Locale): String {
-        labels.addChoices(model, locale)
+        model.addAttribute("tags", labels.choices(locale))
         model.addAttribute("form", form)
         model.addAttribute("game", game)
         model.addAttribute("base", base)

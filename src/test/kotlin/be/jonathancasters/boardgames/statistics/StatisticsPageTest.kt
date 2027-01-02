@@ -68,15 +68,16 @@ class StatisticsPageTest : AppTest() {
         val owner = ownerBrowser()
         val me = this.owner.id
         val phones = listOf("Anna", "Bram").map { browserOf(friend(it)) }
-        val dice = mechanic("Dice and luck")
         (1..5).map { game(GameDetails("Tiles $it", players = 2..4, complexity = "2.0".toBigDecimal())) }.forEach { game ->
+            filed(game, setOf("Puzzle"), setOf("Tile Placement"))
             owner.post("/games/$game/rating", "score" to "9")
             phones.forEach { it.post("/games/$game/rating", "score" to "6", "felt" to "CHALLENGING") }
             owner.post("/games/$game/plays", "date" to "2027-01-05", "times" to "2", "minutes" to "36", "players" to "$me")
         }
-        (1..2).map { game(GameDetails("Dice $it", mechanicId = dice)) }.forEach { owner.post("/games/$it/rating", "score" to "3") }
+        (1..2).map { game("Dice $it") }.forEach { filed(it, setOf("Dice"), setOf("Dice Rolling")); owner.post("/games/$it/rating", "score" to "3") }
         owner.post("/games/${games.all().first { it.name == "Tiles 1" }.id}/plays", "date" to "2027-01-05", "minutes" to "5")
         val pandemic = game("Pandemic")
+        filed(pandemic, mechanisms = setOf("Tile Placement"))
         phones.first().post("/games/$pandemic/interest")
         browserOf(friend("Daan")).post("/games/${game("Dixit")}/rating", "score" to "3")
         phones.first().let { anna -> anna.post("/games/${game("Only Anna")}/rating", "score" to "10"); assertContains(anna.get("/statistics").contentAsString, "Your hidden gems") }
@@ -85,10 +86,10 @@ class StatisticsPageTest : AppTest() {
         val mine = owner.get("/statistics").contentAsString
         listOf(
             "somebody else rated too: Cato", "<svg class=\"map\"", "Team Tiles 1", "Anna and the others", "nearly the same taste", "a different taste", "You 9, the others 6.0 (2 people)",
-            "Your 2027", "3h05", "Month by month", "Not tried yet", "Tile placement", "9.0", "5 games",
+            "Your 2027", "3h05", "Month by month", "Not tried yet", "Tile Placement", "Puzzle", "9.0", "5 games",
         ).forEach { assertContains(mine, it, message = it) }
         val collection = owner.get("/statistics/collection").contentAsString
-        listOf("asked by Anna", "3.5 against 2.0", "3.0 milder", "1.5 stricter", "Played in 2027", "Most often at the table", "You mostly play on your own", "5 of 8", "games are missing here")
+        listOf("asked by Anna", "3.5 against 2.0", "3.0 milder", "1.5 stricter", "Played in 2027", "Most often at the table", "You mostly play on your own", "5 of 5", "games are missing here")
             .forEach { assertContains(collection, it, message = it) }
     }
 }

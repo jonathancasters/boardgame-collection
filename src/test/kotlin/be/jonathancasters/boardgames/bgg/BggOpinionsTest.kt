@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.Status
 import be.jonathancasters.boardgames.games.numbersText
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Duration
@@ -57,6 +58,29 @@ class BggOpinionsTest : AppTest() {
         opinions.refresh()
         assertEquals(1, FakeBgg.asked.size)
         onPage()
+    }
+
+    @Test
+    fun `learns what kind of game it is, and remembers it when an answer fails`() {
+        FakeBgg.game(971, "Codenames", mechanics = listOf("Deck, Bag, and Pool Building"), categories = listOf("Spies / Secret Agents"))
+        FakeBgg.game(972, "Sold")
+        val codenames = game(GameDetails("Codenames", bggId = 971))
+        games.setStatus(game(GameDetails("Sold", bggId = 972)), Status.SOLD, withExpansions = false)
+        opinions.refresh()
+        assertEquals(setOf("Open Drafting", "Pattern Building"), games.findByBggId(972)!!.kinds.mechanisms)
+        val anna = browserOf(friend("Anna"))
+        fun links() = Regex("href=\"(/\\?(?:category|mechanism)=[^\"#]*)").findAll(anna.get("/games/$codenames").contentAsString).map { it.groupValues[1] }.toList()
+        assertEquals(2, links().size)
+        links().zip(listOf("boardgamecategory/1009", "boardgamemechanic/2041")).forEach { (link, address) ->
+            val shelf = anna.get(link).contentAsString
+            listOf("1 game found", "Codenames</strong>", "https://boardgamegeek.com/$address").forEach { assertContains(shelf, it) }
+        }
+
+        clock.forward(Duration.ofDays(31))
+        FakeBgg.reset()
+        opinions.refresh()
+        assertEquals(1, FakeBgg.asked.size)
+        assertEquals(2, links().size)
     }
 
     @Test

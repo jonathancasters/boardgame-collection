@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.games
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.ids
 import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.longOrNull
@@ -45,7 +46,7 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
             val id = insert(details, baseGameId)
             db.sql("insert into collection_items (game_id, status, added_at) values (:id, 'OWNED', :now)")
                 .param("id", id).param("now", clock.instant().toDb()).update()
-            saveLabels(id, details)
+            saveTags(id, details)
             id
         }
     }
@@ -56,7 +57,7 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         ensure(findByBggId(details.bggId).let { it == null || it.id == id }) { GameProblem.BGG_TAKEN }
         bringingHome(details, null) {
             save(id, details)
-            saveLabels(id, details)
+            saveTags(id, details)
             id
         }
     }
@@ -95,15 +96,15 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
     private fun insert(details: GameDetails, baseGameId: Long?): Long =
         db.sql(
             """
-            insert into games (base_game_id, name, mechanic_id, min_players, max_players, min_playtime, max_playtime, complexity, bgg_id, description, rules_video, languages, created_at)
-            values (:base, :name, :mechanic, :min, :max, :shortest, :longest, :complexity, :bgg, :description, :video, :languages, :now) returning id
+            insert into games (base_game_id, name, min_players, max_players, min_playtime, max_playtime, complexity, bgg_id, description, rules_video, languages, created_at)
+            values (:base, :name, :min, :max, :shortest, :longest, :complexity, :bgg, :description, :video, :languages, :now) returning id
             """,
         ).param("base", baseGameId).details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
 
     private fun save(id: Long, details: GameDetails) {
         db.sql(
             """
-            update games set name = :name, mechanic_id = :mechanic, min_players = :min, max_players = :max,
+            update games set name = :name, min_players = :min, max_players = :max,
                 min_playtime = :shortest, max_playtime = :longest, complexity = :complexity, bgg_id = :bgg, description = :description,
                 rules_video = :video, languages = :languages
             where id = :id
@@ -127,16 +128,13 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
             db.sql("delete from games where id = :id").param("id", id).update()
         }.mapLeft { GameProblem.IN_USE }
 
-    private fun saveLabels(id: Long, details: GameDetails) {
-        listOf(Triple("game_tags", "tag_id", details.tagIds), Triple("game_extra_mechanics", "mechanic_id", details.extraMechanicIds)).forEach { (table, column, labels) ->
-            db.sql("delete from $table where game_id = :id").param("id", id).update()
-            labels.forEach { db.sql("insert into $table (game_id, $column) values (:id, :label)").param("id", id).param("label", it).update() }
-        }
+    private fun saveTags(id: Long, details: GameDetails) {
+        db.sql("delete from game_tags where game_id = :id").param("id", id).update()
+        details.tagIds.forEach { db.sql("insert into game_tags (game_id, tag_id) values (:id, :tag)").param("id", id).param("tag", it).update() }
     }
 
     private fun JdbcClient.StatementSpec.details(details: GameDetails) = this
         .param("name", details.name)
-        .param("mechanic", details.mechanicId)
         .param("min", details.players?.first)
         .param("max", details.players?.last)
         .param("shortest", details.playtime?.first)
@@ -155,18 +153,16 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
             status = Status.valueOf(row.getString("status")),
             details = GameDetails(
                 name = row.getString("name"),
-                mechanicId = row.longOrNull("mechanic_id"),
                 players = row.rangeOrNull("min_players", "max_players"),
                 playtime = row.rangeOrNull("min_playtime", "max_playtime"),
                 complexity = row.getBigDecimal("complexity"),
                 bggId = row.intOrNull("bgg_id"),
                 tagIds = row.ids("tag_ids"),
                 description = row.getString("description"),
-                extraMechanicIds = row.ids("extra_mechanic_ids"),
                 rulesVideo = row.getString("rules_video"),
                 languages = row.texts("languages").map(BoxLanguage::valueOf).toSet(),
             ),
-            isUnlikeOthers = row.getBoolean("is_other"),
+            kinds = Kinds(row.texts("categories").toSet(), row.texts("mechanisms").toSet()),
         )
     }
 
@@ -174,9 +170,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         const val SELECT_GAMES = """
             select g.*, c.status,
                 array(select tag_id from game_tags t where t.game_id = g.id) as tag_ids,
-                array(select mechanic_id from game_extra_mechanics e where e.game_id = g.id) as extra_mechanic_ids,
-                exists (select from mechanics m where m.id = g.mechanic_id and m.code = 'OTHER') as is_other
-            from games g join collection_items c on c.game_id = g.id
+                coalesce(o.categories, '{}') as categories, coalesce(o.mechanisms, '{}') as mechanisms
+            from games g join collection_items c on c.game_id = g.id left join bgg_opinions o on o.bgg_id = g.bgg_id
         """
     }
 }

@@ -20,22 +20,20 @@ class LabelsController(private val labels: Labels) {
 
     @GetMapping
     fun page(model: Model): String {
-        model.addAttribute("lists", LabelKind.entries.associateWith(labels::all))
+        model.addAttribute("labels", labels.all())
         return "labels"
     }
 
-    @PostMapping("/{kind}")
+    @PostMapping
     fun add(
-        @PathVariable kind: LabelKind,
         @RequestParam english: String,
         @RequestParam dutch: String,
         model: Model,
         response: HttpServletResponse,
-    ): Any = labelNames(english, dutch).flatMap { labels.add(kind, it) }.orExplain(kind, null, model, response)
+    ): Any = labelNames(english, dutch).flatMap { labels.add(it) }.orExplain(null, model, response)
 
-    @PostMapping("/{kind}/{id}")
+    @PostMapping("/{id}")
     fun rename(
-        @PathVariable kind: LabelKind,
         @PathVariable id: Long,
         @RequestParam english: String,
         @RequestParam dutch: String,
@@ -47,21 +45,20 @@ class LabelsController(private val labels: Labels) {
         model.addAttribute("typed", Label(id, Translated(english, dutch), Translated(englishExplanation, dutchExplanation)))
         val names = labelNames(english, dutch).bind()
         val explanation = explanation(englishExplanation, dutchExplanation).bind()
-        labels.rename(kind, id, names).bind()
-        labels.explain(kind, id, explanation)
-    }.orExplain(kind, id, model, response)
+        labels.rename(id, names).bind()
+        labels.explain(id, explanation)
+    }.orExplain(id, model, response)
 
-    @PostMapping("/{kind}/{id}/delete")
-    fun delete(@PathVariable kind: LabelKind, @PathVariable id: Long, model: Model, response: HttpServletResponse): Any =
-        labels.delete(kind, id).orExplain(kind, id, model, response)
+    @PostMapping("/{id}/delete")
+    fun delete(@PathVariable id: Long, model: Model, response: HttpServletResponse): Any =
+        labels.delete(id).orExplain(id, model, response)
 
-    private fun Either<LabelProblem, Unit>.orExplain(kind: LabelKind, id: Long?, model: Model, response: HttpServletResponse): Any =
+    private fun Either<LabelProblem, Unit>.orExplain(id: Long?, model: Model, response: HttpServletResponse): Any =
         fold(
             { problem ->
                 response.askForCorrection()
                 model.addAttribute("problem", textOf(problem))
                 model.addAttribute("gamesInUse", (problem as? LabelProblem.InUse)?.games)
-                model.addAttribute("problemKind", kind)
                 model.addAttribute("problemId", id)
                 page(model)
             },

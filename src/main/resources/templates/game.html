@@ -73,13 +73,16 @@
 
         <section class="known">
             <dl class="facts more">
-                <div th:if="${game.mechanic}"><dt th:text="#{game.mechanic}">Main mechanic</dt><dd th:text="${game.mechanic}">Tile placement</dd><dd class="explanation" th:if="${game.explanation}" th:text="${game.explanation}">You lay tiles next to each other.</dd></div>
-                <div th:unless="${game.extraMechanics.isEmpty()}"><dt th:text="#{game.mechanics.extra}">Also has</dt><dd th:text="${#strings.listJoin(game.extraMechanics, ', ')}">Drafting, dice</dd></div>
+                <div th:unless="${game.categories.isEmpty()}"><dt th:text="${game.categories.size() == 1} ? #{game.category} : #{game.categories}">Categories</dt><dd lang="en"><th:block th:each="name, number : ${game.categories}"><th:block th:unless="${number.first}">, </th:block><a th:href="@{/(category=${name})} + '#results'" th:text="${name}">Abstract Strategy</a></th:block></dd></div>
                 <div th:if="${game.plays}"><dt th:text="#{game.played}">Played</dt><dd th:text="${game.plays.count == 1} ? #{game.played.once(${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})} : #{game.played.times(${game.plays.count}, ${#temporals.format(game.plays.last, 'd MMM yyyy', #locale)})}">3 times, last on 12 Jan 2027</dd></div>
                 <div th:if="${game.plays != null and joined > 0}"><dt th:text="#{game.joined}">You joined</dt><dd th:text="${joined == 1} ? #{game.joined.once} : #{game.joined.times(${joined})}">2 times</dd></div>
                 <div th:unless="${interested == null or interested.isEmpty()}"><dt th:text="#{interest.who}">Want to play it</dt><dd th:text="${#strings.listJoin(interested, ', ')}">Anna, Bram</dd></div>
                 <div th:unless="${game.tags.isEmpty()}"><dt th:text="#{game.tags}">Good for</dt><dd th:text="${#strings.listJoin(game.tags, ', ')}">Family</dd></div>
             </dl>
+            <details th:unless="${game.mechanisms.isEmpty()}">
+                <summary th:text="${game.mechanisms.size() == 1} ? #{game.mechanisms.one} : #{game.mechanisms.count(${game.mechanisms.size()})}">How you play it: 8 mechanisms</summary>
+                <ul class="terms" lang="en"><li th:each="name : ${game.mechanisms}"><a th:href="@{/(mechanism=${name})} + '#results'" th:text="${name}">Open Drafting</a></li></ul>
+            </details>
             <p th:if="${game.bggAddress}"><a rel="noopener" target="_blank" th:href="${game.bggAddress}" th:text="#{game.bgg}">See it on BoardGameGeek</a></p>
         </section>
 
@@ -133,7 +136,6 @@
                     <a rel="noopener" target="_blank" th:attr="aria-label=#{game.bgg.of(${expansion.name})}" th:href="${expansion.bggAddress}" th:if="${expansion.bggAddress}">BoardGameGeek</a>
                     <a rel="noopener" target="_blank" th:attr="aria-label=#{game.video.of(${expansion.name})}" th:href="${expansion.rulesVideo}" th:if="${expansion.rulesVideo}" th:text="#{game.video.short}">Rules video</a>
                     <a th:attr="aria-label=#{game.edit.of(${expansion.name})}" th:href="@{/games/{id}/edit(id=${expansion.id})}" th:if="${me.isOwner}" th:text="#{game.edit}">Change</a>
-                    <p class="quiet" th:if="${expansion.mechanic != null or !expansion.extraMechanics.isEmpty()}"><span th:if="${expansion.mechanic}" th:text="${expansion.mechanic}">Dice</span> <span th:unless="${expansion.extraMechanics.isEmpty()}" th:text="#{game.mechanics.extra} + ' ' + ${#strings.listJoin(expansion.extraMechanics, ', ')}">Also has drafting</span></p>
                     <p class="quiet" th:if="${expansion.fewestPlayers != null or expansion.playtime != null or expansion.level != null or !expansion.languages.isEmpty()}"><span th:if="${expansion.fewestPlayers}" th:text="${expansion.fewestPlayers == expansion.mostPlayers} ? #{game.players.short.exact(${expansion.mostPlayers})} : #{game.players.short(${expansion.fewestPlayers}, ${expansion.mostPlayers})}">1–5 players</span> <span th:if="${expansion.playtime}" th:text="#{game.minutes(${expansion.playtime})}">40–80 min</span> <span th:if="${expansion.level}" th:text="#{game.complexity.with-level(${expansion.complexity}, #{complexity.__${expansion.level}__})}">3.1 · Hard</span> <span th:unless="${expansion.languages.isEmpty()}" th:insert="~{fragments :: languages(${expansion.languages})}">Dutch</span></p>
                     <p class="description" th:if="${expansion.description}" th:text="${expansion.description.text}">Frogs join the city.</p>
                     <details th:replace="~{fragments :: original(${expansion.description})}"></details>

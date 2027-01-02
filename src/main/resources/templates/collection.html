@@ -63,7 +63,7 @@
     <section class="tile" th:unless="${statistics.kinds.isEmpty()}">
         <h2 th:text="#{statistics.kinds.title}">What you own and what you play</h2>
         <p class="quiet" th:text="#{statistics.kinds.text}">The dark part had a turn already.</p>
-        <ul class="amounts kinds-played"><li th:each="kind : ${statistics.kinds}"><span th:text="${mechanicNames.get(kind.mechanicId)}">Dice</span><svg aria-hidden="true"><rect class="owned" height="100%" rx="4" th:width="|${kind.owned * 100.0 / statistics.kinds[0].owned}%|"/><rect height="100%" rx="4" th:width="|${kind.played * 100.0 / statistics.kinds[0].owned}%|"/></svg><b th:text="#{statistics.kinds.value(${kind.played}, ${kind.owned})}">3 of 8</b></li></ul>
+        <ul class="amounts kinds-played"><li th:each="kind : ${statistics.kinds}"><span lang="en" th:text="${kind.category}">Dice</span><svg aria-hidden="true"><rect class="owned" height="100%" rx="4" th:width="|${kind.owned * 100.0 / statistics.kinds[0].owned}%|"/><rect height="100%" rx="4" th:width="|${kind.played * 100.0 / statistics.kinds[0].owned}%|"/></svg><b th:text="#{statistics.kinds.value(${kind.played}, ${kind.owned})}">3 of 8</b></li></ul>
     </section>
 
     <section class="tile" th:unless="${statistics.feltComplexities.isEmpty()}">

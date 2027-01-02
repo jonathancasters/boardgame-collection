@@ -35,15 +35,14 @@ class LookupTest : AppTest() {
 
         val filled = me.post("/games", "fill" to "101").contentAsString
         assertEquals(listOf("Azul", "2", "4", "30", "45", "1.77", "101"), listOf("name", "minPlayers", "maxPlayers", "minPlaytime", "maxPlaytime", "complexity", "bgg").map { fieldIn(filled, it) })
-        assertContains(filled, "On BoardGameGeek: Open Drafting, Pattern Building")
-        assertContains(filled, "Choose a main mechanic")
+        assertContains(filled, "Filled in. Check it, and save.")
         assertEquals(emptyList(), games.all())
 
         assertContains(me.get("/games/new?search=zzz").contentAsString, "doesn’t know a game with that name")
         FakeBgg.troubles += 404
         val away = me.get("/games/new?search=busy").contentAsString
         assertContains(away, "doesn’t answer now")
-        assertContains(away, "name=\"mechanic\"")
+        assertContains(away, "name=\"complexity\"")
     }
 
     @Test
@@ -65,9 +64,9 @@ class LookupTest : AppTest() {
     @Test
     @Covers("game-lookup / Typed first, looked up later")
     fun `keeps what was typed but not saved yet`() {
-        val page = me.post("/games", "fill" to "101", "name" to "", "description" to "With the blue tiles", "minPlaytime" to "60", "mechanic" to "${mechanic("Dice and luck")}", "tags" to "${tag("Family")}", "wish" to "7").contentAsString
+        val page = me.post("/games", "fill" to "101", "name" to "", "description" to "With the blue tiles", "minPlaytime" to "60", "tags" to "${tag("Family")}", "wish" to "7").contentAsString
         assertEquals(listOf("Azul", "60", "", "2", "7"), listOf("name", "minPlaytime", "maxPlaytime", "minPlayers", "wish").map { fieldIn(page, it) })
-        listOf("With the blue tiles</textarea>", "<option[^>]* selected=[^>]*>Dice", "<input[^>]*name=\"tags\"[^>]* checked=[^>]*><span>Family").forEach { assertContains(page, Regex(it)) }
+        listOf("With the blue tiles</textarea>", "<input[^>]*name=\"tags\"[^>]* checked=[^>]*><span>Family").forEach { assertContains(page, Regex(it)) }
 
         FakeBgg.troubles += 404
         val away = me.post("/games", "fill" to "199", "description" to "With the blue tiles").contentAsString
@@ -95,10 +94,10 @@ class LookupTest : AppTest() {
     @Covers("game-lookup / Own values stay")
     fun `fills in only what is empty`() {
         val azul = game(GameDetails("Azul (mini)", playtime = 60..60))
-        val page = me.post("/games/$azul/edit", "fill" to "101", "name" to "Azul (mini)", "minPlaytime" to "60", "mechanic" to "${mechanic()}").contentAsString
+        val page = me.post("/games/$azul/edit", "fill" to "101", "name" to "Azul (mini)", "minPlaytime" to "60").contentAsString
         assertEquals(listOf("Azul (mini)", "60", "", "2", "4", "1.77", "101"), listOf("name", "minPlaytime", "maxPlaytime", "minPlayers", "maxPlayers", "complexity", "bgg").map { fieldIn(page, it) })
         assertContains(page, "Filled in. Check it, and save.")
-        assertEquals(GameDetails("Azul (mini)", mechanic(), playtime = 60..60), games.find(azul)!!.details)
+        assertEquals(GameDetails("Azul (mini)", playtime = 60..60), games.find(azul)!!.details)
     }
 
     @Test
