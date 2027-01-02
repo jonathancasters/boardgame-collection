@@ -24,6 +24,7 @@ data class BggGame(
     val raters: Int,
     /** The average of those people, out of 10. */
     val score: BigDecimal?,
+    val poll: PlayersPoll = PlayersPoll(),
 )
 
 /** One line of a search. The name is the one that fits what was typed, which can be a translation. */
@@ -46,8 +47,16 @@ fun gamesIn(answer: ByteArray): List<BggGame> = itemsIn(answer).mapNotNull { ite
         cover = item.all("image").firstOrNull()?.textContent?.trim(),
         raters = item.numberOf("usersrated") ?: 0,
         score = item.valueOf("average")?.toBigDecimalOrNull()?.setScale(2, RoundingMode.HALF_UP)?.takeIf { it >= BigDecimal(1) && it <= BigDecimal(10) },
+        poll = PlayersPoll.of(votesIn(item)),
     )
 }
+
+/** "4+" says something about more players than the box allows, so it is left out. */
+private fun votesIn(item: Element): Map<Int, PlayersPoll.Votes> = item.all("results").mapNotNull { results ->
+    val votes = results.all("result").associate { it.getAttribute("value") to (it.getAttribute("numvotes").toIntOrNull() ?: 0) }
+    fun of(answer: String) = votes[answer] ?: 0
+    results.getAttribute("numplayers").toIntOrNull()?.let { it to PlayersPoll.Votes(of("Best"), of("Recommended"), of("Not Recommended")) }
+}.toMap()
 
 /** BoardGameGeek writes 0 for what it does not know, and sometimes knows only one of the two. */
 private fun rangeOf(least: Int?, most: Int?, possible: IntRange): IntRange? {

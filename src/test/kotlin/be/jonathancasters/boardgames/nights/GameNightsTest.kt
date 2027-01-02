@@ -263,6 +263,16 @@ class GameNightsTest : AppTest() {
     }
 
     @Test
+    fun `offers first what is best with this many people`() {
+        val address = plan()
+        listOf(971 to "{}", 972 to "{3}", 973 to "{}").forEach { (number, best) ->
+            game(GameDetails("Game $number", players = 2..4, bggId = number))
+            db.sql("insert into bgg_opinions (bgg_id, best_with, asked_at) values ($number, '$best', now())").update()
+        }
+        assertEquals(games.findByBggId(972)!!.id, Regex("name=\"game\"[^>]*value=\"(\\d+)\"").find(me.see(address))!!.groupValues[1].toLong())
+    }
+
+    @Test
     fun `names the expansion that this group needs`() {
         val address = plan()
         val everdell = game(GameDetails("Everdell", players = 1..2))

@@ -1,7 +1,7 @@
 package be.jonathancasters.boardgames.statistics
 
 import be.jonathancasters.boardgames.access.Invites
-import be.jonathancasters.boardgames.bgg.BggScores
+import be.jonathancasters.boardgames.bgg.BggOpinions
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.games.LabelKind
 import be.jonathancasters.boardgames.games.Labels
@@ -38,7 +38,7 @@ class StatisticsController(
     private val loans: Loans,
     private val visits: VisitCounter,
     private val invites: Invites,
-    private val bggScores: BggScores,
+    private val bggOpinions: BggOpinions,
 ) {
     /** Everybody sees what is about themselves. The owner can also compare the others. */
     @GetMapping("/statistics")
@@ -56,7 +56,7 @@ class StatisticsController(
             model.addAttribute("tastes", taste.map?.places?.map { it.person }?.associateWith(taste::comparedWith))
         }
         model.addAttribute("isMissing", taste.map?.let { me in it.missing })
-        model.addAttribute("mine", taste.of(me, bggScores.all()))
+        model.addAttribute("mine", taste.of(me, bggOpinions.scores()))
         model.addAttribute("year", MyYear.of(me, counted, year, calendar.today(), firstYear = calendar.start.year))
         val wanted = interests.perGame().filterValues { people -> people.any { it.id == me.id } }.keys
         model.addAttribute("wantsToPlay", allGames.filter { it.id in wanted && it.isInCollection }.sortedBy { it.name.lowercase() })

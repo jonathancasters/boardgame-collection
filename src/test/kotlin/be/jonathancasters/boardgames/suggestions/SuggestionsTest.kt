@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.suggestions
 
 import be.jonathancasters.boardgames.Covers
+import be.jonathancasters.boardgames.bgg.PlayersPoll
 import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameDetails
@@ -188,6 +189,21 @@ class SuggestionsTest {
     fun `an extra mechanic counts less than the main one`() {
         fun game(main: Long?, vararg extra: Long) = game("$main ${extra.toList()}").let { it.copy(details = it.details.copy(mechanicId = main, extraMechanicIds = extra.toSet())) }
         assertEquals(listOf(0.5, 0.25, 0.25, 0.1, 0.1, 0.0, 0.0), listOf(game(1), game(3, 1), game(2), game(3, 2), game(3, 2, 4), game(3), game(null)).map { likeness(game(1, 2, 4), it) })
+    }
+
+    @Test
+    @Covers("game-suggestions / Best with two", "game-suggestions / Needs an expansion")
+    fun `prefers a game that is good with this many players`() {
+        fun Game.numbered(id: Int) = copy(details = details.copy(bggId = id))
+        val games = listOf(azul.numbered(1), root.numbered(2), game("Coup").numbered(3))
+        val scores = arrayOf(azul.scored(anna to 7, bram to 7), root.scored(anna to 8, bram to 8), games[2].scored(anna to 7, bram to 7))
+        val polls = mapOf(1 to PlayersPoll(best = setOf(2)), 2 to PlayersPoll(worst = setOf(2)), 3 to PlayersPoll(best = setOf(3), worst = setOf(4)))
+        fun of(shelf: List<Game>) = Suggestions(both, shelf, scores.toMap(), emptyList(), today, polls = polls)
+        assertEquals(listOf("Azul", "Coup", "Root"), of(games).names)
+        assertEquals(listOf(Crowd.BEST, null, Crowd.WORST), of(games).let { listOfNotNull(it.best) + it.familiar }.map { it.crowd })
+
+        val everdell = game("Everdell", players = 3..4).numbered(1)
+        assertNull(of(listOf(everdell, game("For two", players = 2..2, base = everdell))).best!!.crowd)
     }
 
     @Test

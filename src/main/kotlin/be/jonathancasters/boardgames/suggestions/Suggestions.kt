@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.suggestions
 
+import be.jonathancasters.boardgames.bgg.PlayersPoll
 import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.loans.Loan
@@ -19,10 +20,17 @@ private const val MOST_IDEAS = 6
 /** When everybody at the table wants to play it. */
 private const val POINTS_FOR_INTEREST = 2
 
+/** A game that does not work with this number disappoints more than an ideal number pleases. */
+private const val POINTS_FOR_BEST_NUMBER = 0.5
+private const val POINTS_FOR_WORST_NUMBER = -1.5
+
 /** Who plays, and what they feel like. Guests are not in the app, so only their number is known. */
 data class Table(val people: List<Person>, val guests: Int = 0, val minutes: Int? = null, val hardest: ComplexityLevel? = null) {
     val size = people.size + guests
 }
+
+/** What BoardGameGeek says about this number of players. */
+enum class Crowd { BEST, WORST }
 
 /** Why a game was chosen. The expansion is needed for this number of players. */
 data class Idea(
@@ -36,6 +44,7 @@ data class Idea(
     val broughtBy: Person?,
     val wantedBy: List<Person>,
     val minutes: IntRange?,
+    val crowd: Crowd?,
     val points: Double,
 ) {
     /** The owner knows most of his own games, and can explain this one to the others. */
@@ -71,6 +80,8 @@ class Suggestions(
     private val interests: Map<Long, List<Person>> = emptyMap(),
     /** Games that were chosen already, and need no suggestion. */
     chosen: Set<Long> = emptySet(),
+    /** By the number of the game on BoardGameGeek. */
+    private val polls: Map<Int, PlayersPoll> = emptyMap(),
 ) {
     private enum class Suits { YES, NO, UNKNOWN }
 
@@ -121,9 +132,16 @@ class Suggestions(
         val unknown = table.people.count { isNewFor(it, game) } / table.people.size.toDouble()
         val plays = table.people.map { playsPastYear(it, game) }.average()
         val wantedBy = table.people.filter { wants(it, game) }
+        val expansion = expansionFor(table.size, game, expansions[game.id].orEmpty())
+        val crowd = if (expansion == null) crowdFor(game) else null
+        val fits = when (crowd) {
+            Crowd.BEST -> POINTS_FOR_BEST_NUMBER
+            Crowd.WORST -> POINTS_FOR_WORST_NUMBER
+            null -> 0.0
+        }
         return Idea(
             game = game,
-            expansion = expansionFor(table.size, game, expansions[game.id].orEmpty()),
+            expansion = expansion,
             expected = expected,
             newFor = table.people.filter { isNewFor(it, game) },
             favourites = expected.filter { it.isGuess }.mapNotNull { (person) -> expectations.favouriteLike(game, person)?.let { it to person } }.groupBy({ it.first }, { it.second }),
@@ -131,8 +149,13 @@ class Suggestions(
             broughtBy = broughtBy(game),
             wantedBy = wantedBy,
             minutes = minutesOf(game),
-            points = joy - 3 * tired - 0.3 * plays + 0.3 * unknown + POINTS_FOR_INTEREST * wantedBy.size / table.people.size.toDouble(),
+            crowd = crowd,
+            points = joy + fits - 3 * tired - 0.3 * plays + 0.3 * unknown + POINTS_FOR_INTEREST * wantedBy.size / table.people.size.toDouble(),
         )
+    }
+
+    private fun crowdFor(game: Game): Crowd? = polls[game.details.bggId]?.let {
+        if (table.size in it.best) Crowd.BEST else if (table.size in it.worst) Crowd.WORST else null
     }
 
     /** Null when at most half of the table still has enough of it. */

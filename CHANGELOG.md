@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.15.0 (not out yet)
+
+**New**
+
+- See with how many players a game is best, according to people on BoardGameGeek: on its page, and on the shelf when you filter on the number of players
+- Suggestions prefer games that are good with as many people as you are
+
 ## 1.14.0 (2 January 2027)
 
 **New**
