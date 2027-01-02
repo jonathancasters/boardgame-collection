@@ -44,7 +44,7 @@ class BggOpinionsTest : AppTest() {
         val azul = game(GameDetails("Azul", players = 2..4, bggId = 961))
         opinions.refresh()
         val anna = browserOf(friend("Anna"))
-        fun onPage() = assertContains(anna.get("/games/$azul").contentAsString, Regex("best with 2–3.*, .*less fun with 4"))
+        fun onPage() = assertContains(anna.get("/games/$azul").contentAsString, Regex("Best with</dt><dd>2–3 .*\\s*.*Less fun with</dt><dd>4 "))
         onPage()
         assertContains(anna.get("/?players=3").contentAsString, "Best with 3")
         assertFalse("Best with" in anna.get("/?players=4").contentAsString)
