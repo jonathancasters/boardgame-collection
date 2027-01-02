@@ -42,6 +42,7 @@ What the app does is described in `openspec/specs/`, and a feature that is being
 - [ ] A copy of the backups on another disk and in Proton Drive
 - [ ] One wish with a real Gamefound campaign
 - [ ] The whole journey on a real iPhone and Android phone, starting from a link in a chat app
+- [ ] Notifications on a real iPhone and Android phone, and then for all friends, with a step in the tour
 - [ ] One printed QR code scanned with a phone, before printing them all
 
 ## Later

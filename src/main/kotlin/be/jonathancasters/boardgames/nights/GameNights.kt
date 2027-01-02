@@ -9,6 +9,7 @@ import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
 import be.jonathancasters.boardgames.rangeOrNull
 import be.jonathancasters.boardgames.toDb
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -19,7 +20,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 @Repository
-class GameNights(private val db: JdbcClient, private val otherGames: OtherGames, private val clock: Clock) {
+class GameNights(private val db: JdbcClient, private val otherGames: OtherGames, private val clock: Clock, private val news: ApplicationEventPublisher) {
 
     /** The first one first. */
     fun all(): List<GameNight> {
@@ -69,6 +70,7 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
         val id = db.sql("insert into game_nights (held_on, starts_at, place, note, created_at) values (:date, :time, :place, :note, :now) returning id")
             .details(details).param("now", clock.instant().toDb()).query(Long::class.java).single()
         details.guestIds.forEach { invite(id, it) }
+        news.publishEvent(NightPlanned(find(id)!!))
         return id
     }
 
@@ -77,6 +79,8 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
     fun change(night: GameNight, details: NightDetails) {
         db.oneAtATime()
         val id = night.id
+        // Cancelled in the meantime
+        val before = find(id) ?: return
         db.sql("update game_nights set held_on = :date, starts_at = :time, place = :place, note = :note where id = :id").details(details).param("id", id).update()
         listOf("night_votes" to "person_id not in (select id from people where is_owner) and", "night_guests" to "").forEach { (table, onlyGuests) ->
             db.sql("delete from $table where night_id = :id and $onlyGuests person_id not in (:guests)").param("id", id).param("guests", details.guestIds).update()
@@ -84,14 +88,17 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
         db.sql("delete from night_games where night_id = :id and brought_by not in (:guests)").param("id", id).param("guests", details.guestIds).update()
         otherGames.forgetUnplayed()
         details.guestIds.forEach { invite(id, it) }
-        if (details.date != night.date) db.sql("update night_guests set answer = null where night_id = :id").param("id", id).update()
+        if (details.date != before.date) db.sql("update night_guests set answer = null where night_id = :id").param("id", id).update()
+        news.publishEvent(NightChanged(before, find(id)!!))
     }
 
     @Transactional
     fun cancel(id: Long) {
         db.oneAtATime()
+        val night = find(id) ?: return
         db.sql("delete from game_nights where id = :id").param("id", id).update()
         otherGames.forgetUnplayed()
+        news.publishEvent(NightCancelled(night))
     }
 
     /** A game that was sold in the meantime is not shown, so it takes no place. */
@@ -143,9 +150,11 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
     }
 
     /** Nothing happens when the owner took this person off the night in the meantime. */
+    @Transactional
     fun answer(night: GameNight, friend: Friend, answer: Answer) {
-        db.sql("update night_guests set answer = :answer where night_id = :night and person_id = :person")
-            .param("answer", answer.name).param("night", night.id).param("person", friend.id).update()
+        val isNew = db.sql("update night_guests set answer = :answer where night_id = :night and person_id = :person and answer is distinct from :answer")
+            .param("answer", answer.name).param("night", night.id).param("person", friend.id).update() == 1
+        if (isNew) news.publishEvent(GuestAnswered(night.id, friend))
     }
 
     @Transactional

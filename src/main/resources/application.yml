@@ -60,6 +60,11 @@ app:
     key: ${DEEPL_KEY:}
     urls: [https://api-free.deepl.com, https://api.deepl.com]
     timeout: 30s
+  push:
+    services: ["https://fcm.googleapis.com", "https://*.push.apple.com", "https://*.push.services.mozilla.com", "https://*.notify.windows.com"]
+    test-delay: 8s
+    answer-delay: 30s
+  new-games-news: 0 0 18 * * *
   translations-refresh: 10 * * * * *
   campaigns-refresh: 0 17 1,7,13,19 * * *
   owner:

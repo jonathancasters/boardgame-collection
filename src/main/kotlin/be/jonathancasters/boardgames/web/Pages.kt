@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.web
 import be.jonathancasters.boardgames.access.person
 import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.bgg.GameCovers
+import be.jonathancasters.boardgames.notifications.NotifiedDevices
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.translation.DeepL
@@ -29,10 +30,10 @@ fun HttpServletResponse.askForCorrection() { status = HttpStatus.UNPROCESSABLE_C
 fun notFound(): Nothing = throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
 /** A form with a problem is shown at the address it was sent to, which cannot be opened by itself. */
-private val pageBehindForm = Regex("^/(?:plays/\\d+/result|(?:games|people|plays|wishes|nights|translations)/\\d+|plays/new|people|labels|wishes|nights|login|invite|tips|i/[^/]+)")
+private val pageBehindForm = Regex("^/(?:plays/\\d+/result|(?:games|people|plays|wishes|nights|translations)/\\d+|plays/new|notifications|people|labels|wishes|nights|login|invite|tips|i/[^/]+)")
 
 @ControllerAdvice
-class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People, private val deepL: DeepL) {
+class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, private val people: People, private val deepL: DeepL, private val devices: NotifiedDevices) {
     /** BoardGameGeek asks for its logo on everything that uses its data. */
     @ModelAttribute("usesBgg")
     fun usesBgg() = bgg.isOn || covers.hasAny()
@@ -46,6 +47,9 @@ class EveryPage(private val bgg: BoardGameGeek, private val covers: GameCovers, 
     /** Visitors do not learn whose collection this is. */
     @ModelAttribute("ownerName")
     fun ownerName(request: HttpServletRequest): String? = request.person?.let { people.owner().firstName }
+
+    @ModelAttribute("canBeNotified")
+    fun canBeNotified(request: HttpServletRequest) = request.person?.let(devices::isFor) == true
 
     @ModelAttribute("look")
     fun look(request: HttpServletRequest): Look? = request.look()

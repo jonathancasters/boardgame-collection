@@ -7,6 +7,8 @@ import be.jonathancasters.boardgames.toDb
 import be.jonathancasters.boardgames.visits.VisitCounter
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
+import java.time.OffsetDateTime
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 
@@ -36,19 +38,22 @@ class Sessions(private val db: JdbcClient, private val clock: Clock, private val
             .param("hash", sha256(token)).param("now", clock.instant().toDb())
             .query(personMapper).optional().orElse(null)
 
-    /** Does nothing within an hour of the last visit, to save writes. A new day counts anyway. */
+    /** Does nothing within five minutes of the last visit, to save writes. A new day counts anyway. */
     fun renew(token: String, person: Person): Boolean {
         val now = clock.instant()
-        val isRenewed = db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and (last_seen_at <= :hourAgo or last_seen_at < :today)")
+        val isRenewed = db.sql("update sessions set last_seen_at = :now, expires_at = :expires where token_hash = :hash and (last_seen_at <= :recently or last_seen_at < :today)")
             .param("now", now.toDb())
             .param("expires", (now + person.sessionDuration).toDb())
             .param("hash", sha256(token))
             .param("today", calendar.startOfToday().toDb())
-            .param("hourAgo", (now - Duration.ofHours(1)).toDb())
+            .param("recently", (now - Duration.ofMinutes(5)).toDb())
             .update() > 0
         if (isRenewed) visits.count(person)
         return isRenewed
     }
+
+    fun lastVisits(): Map<Long, Instant> = db.sql("select person_id, max(last_seen_at) as last_seen_at from sessions group by person_id")
+        .query { row, _ -> row.getLong("person_id") to row.getObject("last_seen_at", OffsetDateTime::class.java).toInstant() }.list().toMap()
 
     fun end(token: String) {
         db.sql("delete from sessions where token_hash = :hash").param("hash", sha256(token)).update()

@@ -6,6 +6,7 @@ import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.DeepLSettings
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.OwnerSettings
+import be.jonathancasters.boardgames.PushSettings
 import be.jonathancasters.boardgames.TestClock
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
@@ -21,7 +22,7 @@ class BoardGameGeekTest {
     private val bgg = with(token = " secret\n\n")
 
     private fun with(token: String) =
-        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), DeepLSettings("", emptyList(), Duration.ZERO), OwnerSettings("", "", "")), clock)
+        BoardGameGeek(AppSettings("", false, "", LocalDate.EPOCH, "", FakeBgg.address, "${FakeBgg.address}/pictures", token, Duration.ZERO, Duration.ofMillis(500), DeepLSettings("", emptyList(), Duration.ZERO), PushSettings(emptyList(), Duration.ZERO, Duration.ZERO), OwnerSettings("", "", "")), clock)
 
     @BeforeEach
     fun reset() = FakeBgg.reset()

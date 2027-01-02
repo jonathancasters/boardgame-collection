@@ -62,6 +62,7 @@
             <a href="/labels" th:text="#{labels.title}">Mechanics and tags</a>
             <a href="/qr-codes" th:text="#{qr.title}">QR codes</a>
             </th:block>
+            <a href="/notifications" th:if="${canBeNotified}" th:text="#{notifications.title}">Notifications</a>
         </nav>
         <form method="post" th:action="@{/logout}"><button class="link" th:text="#{nav.sign-out}">Sign out</button></form>
     </div>

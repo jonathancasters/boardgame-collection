@@ -37,6 +37,12 @@
         </details>
     </section>
 
+    <form class="tile" method="post" th:action="@{/people/{id}/notifications(id=${person.id})}" th:if="${person.link != null}">
+        <h2 th:text="#{notifications.title}">Notifications</h2>
+        <p th:text="${triesNotifications} ? #{person.notifications.yes(${person.name})} : #{person.notifications.no(${person.name})}">Only you can turn them on.</p>
+        <button class="second" name="allowed" th:text="${triesNotifications} ? #{person.notifications.stop(${person.name})} : #{person.notifications.try(${person.name})}" th:value="${!triesNotifications}">Let Anna try</button>
+    </form>
+
     <section class="tile" th:if="${!person.isOwner and person.link == null}">
         <h2 th:text="#{person.link.title}">Invite link</h2>
         <p th:text="#{person.no-link.text(${person.name})}">Anna cannot sign in.</p>
