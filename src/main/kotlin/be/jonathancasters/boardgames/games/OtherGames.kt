@@ -1,10 +1,12 @@
 package be.jonathancasters.boardgames.games
 
 import be.jonathancasters.boardgames.intOrNull
+import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 /** A game of someone else, that the owner played or that a guest brings to a game night. Friends only see it on the list of that night. */
@@ -24,7 +26,9 @@ class OtherGames(private val db: JdbcClient, private val clock: Clock) {
             .param("name", name).param("bgg", bggId).param("now", clock.instant().toDb()).query(mapper).single()
 
     /** Without plays or a game night, nothing is left to remember. */
+    @Transactional
     fun forgetUnplayed() {
+        db.oneAtATime()
         val unplayed = "select g.id from games g where ${listOf("collection_items", "plays", "night_games").joinToString(" and ") { "not exists (select from $it where game_id = g.id)" }}"
         db.sql("delete from ratings where game_id in ($unplayed)").update()
         db.sql("delete from games where id in ($unplayed)").update()

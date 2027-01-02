@@ -15,6 +15,10 @@ The system SHALL let a friend who is invited and did not say no put up to three 
 - **WHEN** Anna wants to bring Azul, and it stands on the shelf
 - **THEN** the app says so, and suggests to ask the owner to put it on the list
 
+#### Scenario: What Jonathan thinks of it
+- **WHEN** the owner played Heat somewhere else and gave it a 3, and Bram brings Heat
+- **THEN** the guests see neither the score nor the plays
+
 #### Scenario: One is enough
 - **WHEN** Bram brings Heat, and Anna wants to bring it too
 - **THEN** the app says that somebody else brings it

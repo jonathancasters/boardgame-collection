@@ -84,6 +84,7 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
 
     @Transactional
     fun cancel(id: Long) {
+        db.oneAtATime()
         db.sql("delete from game_nights where id = :id").param("id", id).update()
         otherGames.forgetUnplayed()
     }
@@ -113,6 +114,7 @@ class GameNights(private val db: JdbcClient, private val otherGames: OtherGames,
 
     @Transactional
     fun withdraw(night: GameNight, gameId: Long) {
+        db.oneAtATime()
         db.sql("delete from night_games where night_id = :night and game_id = :game").param("night", night.id).param("game", gameId).update()
         otherGames.forgetUnplayed()
     }
