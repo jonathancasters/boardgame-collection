@@ -4,13 +4,21 @@
 <main class="wide">
     <h1 th:text="#{mechanics.title}">What kind of game is it?</h1>
     <p th:text="#{mechanics.text}">This is how BoardGameGeek files our games.</p>
-    <section class="tile" th:unless="${categories.isEmpty()}">
+    <section class="tile" th:unless="${categories.common.isEmpty() and categories.rare.isEmpty()}">
         <h2 th:text="#{game.categories}">Categories</h2>
-        <ul class="terms" th:replace="~{:: terms(${categories}, 'category')}"></ul>
+        <ul class="terms" th:replace="~{:: terms(${categories.common}, 'category')}"></ul>
+        <details th:unless="${categories.rare.isEmpty()}">
+            <summary th:text="#{mechanics.rare(${categories.rare.size()})}">And 20 more with one game</summary>
+            <ul class="terms" th:replace="~{:: terms(${categories.rare}, 'category')}"></ul>
+        </details>
     </section>
-    <section class="tile" th:unless="${mechanisms.isEmpty()}">
+    <section class="tile" th:unless="${mechanisms.common.isEmpty() and mechanisms.rare.isEmpty()}">
         <h2 th:text="#{game.mechanisms}">Mechanisms</h2>
-        <ul class="terms" th:replace="~{:: terms(${mechanisms}, 'mechanism')}"></ul>
+        <ul class="terms" th:replace="~{:: terms(${mechanisms.common}, 'mechanism')}"></ul>
+        <details th:unless="${mechanisms.rare.isEmpty()}">
+            <summary th:text="#{mechanics.rare(${mechanisms.rare.size()})}">And 20 more with one game</summary>
+            <ul class="terms" th:replace="~{:: terms(${mechanisms.rare}, 'mechanism')}"></ul>
+        </details>
     </section>
     <h2 th:text="#{mechanics.tags}">And what is it good for?</h2>
     <dl th:replace="~{:: explained(${tags})}"></dl>

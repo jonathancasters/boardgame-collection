@@ -47,7 +47,7 @@ The system SHALL let the owner add a game with only a name. Player count, playti
 - **THEN** the game is not saved and the form asks for one
 
 ### Requirement: Show what kind of game it is
-The system SHALL show on the page of a game the categories and mechanisms of BoardGameGeek, in its own words. The mechanisms only show after a tap, because there can be many. Each of them leads to the games on the shelf that have it. A page with all categories and mechanisms on the shelf shows with how many games each one is.
+The system SHALL show on the page of a game the categories and mechanisms of BoardGameGeek, in its own words. The mechanisms only show after a tap, because there can be many. Each of them leads to the games on the shelf that have it. A page with all categories and mechanisms on the shelf shows with how many games each one is, with those of only one game behind a tap when there are many.
 
 #### Scenario: Abstract strategy
 - **WHEN** a friend opens Azul

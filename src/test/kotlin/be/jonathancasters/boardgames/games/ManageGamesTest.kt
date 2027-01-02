@@ -106,6 +106,8 @@ class ManageGamesTest : AppTest() {
         val kinds = friend.get("/mechanics").contentAsString
         assertContains(kinds, Regex("<li><a href=\"/\\?category=Abstract%20Strategy\">Abstract Strategy <b>2</b></a></li><li><a [^>]*>Puzzle <b>1</b>"))
         assertContains(friend.get("/?mechanism=Area%20Majority%20/%20Influence").contentAsString, "Root")
+        filed(game("Brass"), mechanisms = (1..11).map { "Rare $it" }.toSet() + "Open Drafting")
+        assertContains(friend.get("/mechanics").contentAsString, Regex("Open Drafting <b>2</b></a></li></ul>\\s*<details>\\s*<summary>And 13 with one game</summary>"))
         browser.post("/games/$root/status", "status" to "SOLD")
         assertFalse("Area Majority" in friend.get("/mechanics").contentAsString)
     }
