@@ -122,7 +122,7 @@ class RankingPageTest : AppTest() {
         assertContains(second, "All time Most wins 1 B Bram 9 of 10 2 A Anna 1 of 10 Best ratio 1 B Bram 1.8×")
         assertContains(textOf(cato, "ranking", "/statistics?year=2027"), "2027 Most wins 1 B Bram 9 of 9")
 
-        assertContains(textOf(bram, "wins"), "9 of 10 plays won With luck alone, that would be about 5.0. You win most often at Azul (9 of 10)")
+        assertContains(textOf(bram, "wins"), "9 of 10 plays won With luck alone, that would be about 5. You win most often at Azul (9 of 10)")
         assertNull(textOf(cato, "wins").ifEmpty { null })
     }
 }

@@ -47,7 +47,7 @@
 
     <section class="tile" id="year" th:if="${statistics.year}" th:with="year=${statistics.year}">
         <h2 th:text="#{statistics.year.title(${'' + year.year})}">Played in 2027</h2>
-        <th:block th:replace="~{fragments :: years('/statistics/collection', ${statistics.years}, ${year.year})}"></th:block>
+        <th:block th:replace="~{fragments :: years('/statistics/collection', 'year', ${statistics.years}, ${year.year})}"></th:block>
         <h3 th:text="#{statistics.year.months}">Plays per month</h3>
         <th:block th:replace="~{fragments :: months(${year.months})}"></th:block>
         <th:block th:unless="${year.mostPlayed.isEmpty()}">

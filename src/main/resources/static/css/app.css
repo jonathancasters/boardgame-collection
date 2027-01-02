@@ -504,6 +504,7 @@ form:not(:has(#with-points:checked, #with-places:checked)) div.scored { display:
 .winners div { padding-block: .375rem; }
 .winners dt { color: var(--quiet); font-size: .9375rem; }
 .winners dd { margin: 0; }
+.statistics h4 { margin: .75rem 0 .125rem; color: var(--quiet); font-size: .9375rem; }
 .podium { margin: 0 0 1rem; padding: 0; list-style: none; }
 .podium li { display: flex; align-items: center; gap: .625rem; padding-block: .375rem; }
 .podium li + li { border-top: 2px solid var(--edge); }

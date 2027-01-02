@@ -36,7 +36,7 @@
 
     <section class="tile broad" id="year" th:if="${year}">
         <h2 th:text="#{year.title(${'' + year.year})}">Your 2027</h2>
-        <th:block th:replace="~{fragments :: years('/statistics', ${year.years}, ${year.year})}"></th:block>
+        <th:block th:replace="~{fragments :: years('/statistics', 'year', ${year.years}, ${year.year})}"></th:block>
         <dl class="numbers">
             <div><dd th:text="${year.timesPlayed}">14</dd><dt th:text="${year.timesPlayed == 1} ? #{year.played.one} : #{year.played}">times at the table</dt></div>
             <div><dd th:text="${year.differentGames}">9</dd><dt th:text="${year.differentGames == 1} ? #{year.games.one} : #{year.games}">different games</dt></div>
@@ -64,13 +64,13 @@
             <div th:if="${wins.wins}"><dd th:text="#{winners.times(${wins.wins.won}, ${wins.wins.of})}">3 of 8</dd><dt th:text="#{wins.won}">plays won</dt></div>
             <div th:if="${wins.againstTheGame > 0}"><dd th:text="#{winners.times(${wins.beaten}, ${wins.againstTheGame})}">3 of 5</dd><dt th:text="#{wins.together}">won against the game</dt></div>
         </dl>
-        <p th:if="${wins.byLuck}" th:text="#{wins.luck(${numbers.one(wins.byLuck)})}">With luck alone, that would be about 2.0.</p>
+        <p th:if="${wins.byLuck}" th:text="#{wins.luck(${T(java.lang.Math).round(wins.byLuck)})}">With luck alone, that would be about 2.0.</p>
         <p th:if="${bestGame}"><th:block th:text="#{wins.best}">You win most often at</th:block> <b th:text="${bestGame}">Everdell</b> <span class="quiet" th:text="'(' + #{winners.times(${wins.bestGame.won}, ${wins.bestGame.of})} + ')'">(3 of 5)</span></p>
     </section>
 
     <section class="tile broad" id="ranking" th:unless="${rankings.isEmpty()}">
         <h2 th:text="#{ranking.title}">Who wins most?</h2>
-        <th:block th:replace="~{fragments :: years('/statistics', ${rankingYears}, ${rankings.keySet().iterator().next()})}"></th:block>
+        <th:block th:replace="~{fragments :: years('/statistics', 'ranking', ${rankingYears}, ${rankings.keySet().iterator().next()})}"></th:block>
         <div class="columns">
             <div th:each="ranking : ${rankings}" th:with="most=${ranking.value.mostWins(me)},best=${ranking.value.bestRatio(me)}">
                 <h3 th:text="${ranking.key} ?: #{ranking.all}">2027</h3>
