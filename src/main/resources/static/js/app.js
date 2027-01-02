@@ -195,7 +195,7 @@ if (next) {
     const cards = document.querySelector(".cards");
     const stop = document.querySelector("[data-stop]");
     const steps = document.querySelector("[data-steps]");
-    cards.querySelector(".symbols").hidden = false;
+    cards.querySelectorAll(".symbols").forEach((symbols) => { symbols.hidden = false; });
     cards.classList.add("sideways");
     steps.append(...Array.from(cards.children, () => document.createElement("i")));
     let shown = 0;

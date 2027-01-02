@@ -43,6 +43,15 @@ class TourTest : AppTest() {
     }
 
     @Test
+    @Covers("guided-tour / Who won")
+    fun `tells where the winners are`() {
+        val reactions = Regex("name=\"won\"[^>]*data-reaction=\"([^\"]*)|data-reaction=\"([^\"]*)\"[^>]*name=\"won\"").findAll(browserOf(friend()).get("/tour").contentAsString)
+            .map { it.groupValues.drop(1).joinToString("") }.toList()
+        assertEquals(3, reactions.size)
+        listOf("On the page of a game", "On the list of a game night", "Under Statistics").zip(reactions).forEach { (place, reaction) -> assertContains(reaction, place) }
+    }
+
+    @Test
     @Covers("guided-tour / Try a score")
     fun `a score in the tour goes nowhere`() {
         val tour = browserOf(friend()).get("/tour").contentAsString

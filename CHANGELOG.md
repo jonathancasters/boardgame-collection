@@ -2,6 +2,12 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.21.1 (not out yet)
+
+**Better**
+
+- The tour shows where you find who won
+
 ## 1.21.0 (2 January 2027)
 
 **New**
