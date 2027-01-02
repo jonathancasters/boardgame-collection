@@ -79,11 +79,11 @@ class CollectionStatisticsTest : StatisticsSamples() {
     }
 
     @Test
-    @Covers("statistics / Bought but not played", "game-collection / Count the main mechanic")
+    @Covers("statistics / Bought but not played")
     fun `compares what is owned with what is played`() {
-        val games = (1L..4L).map { game(it, mechanic = 7, extra = setOf(9)) } + (5L..7L).map { game(it, mechanic = 8) } + game(8, mechanic = 9)
+        val games = (1L..4L).map { game(it, kinds = setOf("Animals", "Farming")) } + (5L..7L).map { game(it, kinds = setOf("Economic")) } + game(8, kinds = setOf("Party Game"))
         val plays = listOf(play(1, "2027-01-02", 8), play(2, "2027-01-02"), play(8, "2027-01-02"))
-        assertEquals(listOf(Kind(7, 4, 2), Kind(8, 3, 0)), statistics(games, plays).kinds)
+        assertEquals(listOf(Kind("Animals", 4, 2), Kind("Farming", 4, 2), Kind("Economic", 3, 0)), statistics(games, plays).kinds)
         assertEquals(emptyList(), statistics(games, plays.drop(1)).kinds)
     }
 

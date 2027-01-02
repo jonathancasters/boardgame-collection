@@ -47,7 +47,7 @@
               data-hx-sync="this:replace" data-hx-target="#results" data-hx-trigger="submit, change from:find details, input changed delay:300ms from:#q" method="get" role="search">
             <label class="hidden" for="q" th:text="#{filter.search}">Search by name</label>
             <input autocomplete="off" enterkeyhint="search" id="q" name="q" th:placeholder="#{filter.search}" th:value="${filter.search}" type="search">
-            <details th:open="${filter.mechanicId != null or filter.level != null or filter.players != null or filter.minutes != null or filter.language != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'COMPLEXITY'}">
+            <details th:open="${filter.category != null or filter.mechanism != null or filter.level != null or filter.players != null or filter.minutes != null or filter.language != null or !filter.tagIds.isEmpty() or filter.status != null or sort.name() != 'COMPLEXITY'}">
                 <summary th:text="#{filter.more}">Filter and sort</summary>
                 <div class="fields">
                     <div>
@@ -68,11 +68,18 @@
                             <option th:each="level : ${T(be.jonathancasters.boardgames.games.ComplexityLevel).values()}" th:selected="${level == filter.level}" th:text="#{complexity.__${level}__}" th:value="${level}">Easy</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="mechanic" th:text="#{filter.mechanic}">Main mechanic</label>
-                        <select id="mechanic" name="mechanic">
+                    <div th:unless="${categories.isEmpty()}">
+                        <label for="category" th:text="#{filter.category}">Category</label>
+                        <select id="category" name="category">
                             <option th:text="#{filter.any}" value="">Any</option>
-                            <option th:each="mechanic : ${mechanics}" th:selected="${mechanic.id == filter.mechanicId}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
+                            <option lang="en" th:each="name : ${categories}" th:selected="${name == filter.category}" th:text="${name}" th:value="${name}">Dice</option>
+                        </select>
+                    </div>
+                    <div th:unless="${mechanisms.isEmpty()}">
+                        <label for="mechanism" th:text="#{filter.mechanism}">Mechanism</label>
+                        <select id="mechanism" name="mechanism">
+                            <option th:text="#{filter.any}" value="">Any</option>
+                            <option lang="en" th:each="name : ${mechanisms}" th:selected="${name == filter.mechanism}" th:text="${name}" th:value="${name}">Dice</option>
                         </select>
                     </div>
                     <div th:unless="${boxLanguages.isEmpty()}">
@@ -106,6 +113,7 @@
 
         <div id="results">
             <p class="quiet" role="status" th:text="${filter.isEmpty()} ? (${total == 1} ? #{games.count.one} : #{games.count(${total})}) : (${found == 1} ? #{games.found.one} : #{games.found(${found})})">12 games</p>
+            <p class="quiet" th:each="term : ${terms}"><a rel="noopener" target="_blank" th:href="${term.address}" th:text="#{filter.term(${term.name})}">What does Deduction mean?</a></p>
             <section th:each="part : ${shelf}">
                 <h2 class="shelf-name" th:if="${part.name}" th:text="${part.name.level} ? #{complexity.__${part.name.level}__} : #{complexity.none}">Easy</h2>
                 <ul class="shelf">

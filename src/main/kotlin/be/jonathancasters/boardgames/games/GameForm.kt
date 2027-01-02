@@ -18,8 +18,6 @@ import java.util.Locale
 /** The form as it was typed, so nothing is lost when something needs a correction. */
 data class GameForm(
     val name: String = "",
-    val mechanic: String = "",
-    val extraMechanics: Set<Long> = emptySet(),
     val minPlayers: String = "",
     val maxPlayers: String = "",
     val minPlaytime: String = "",
@@ -39,8 +37,6 @@ data class GameForm(
 ) {
     constructor(details: GameDetails, locale: Locale) : this(
         name = details.name,
-        mechanic = details.mechanicId?.toString().orEmpty(),
-        extraMechanics = details.extraMechanicIds,
         minPlayers = details.players?.first?.toString().orEmpty(),
         maxPlayers = details.players?.last?.toString().orEmpty(),
         minPlaytime = details.playtime?.first?.toString().orEmpty(),
@@ -89,8 +85,6 @@ fun GameForm.without(game: BggGame, locale: Locale): GameForm {
 enum class GameProblem(val field: String) {
     NAME_MISSING("name"),
     NAME_TOO_LONG("name"),
-    MECHANIC_MISSING("mechanic"),
-    MECHANICS_TOO_MANY("extraMechanics"),
     PLAYERS_INVALID("players"),
     PLAYERS_INCOMPLETE("players"),
     PLAYERS_REVERSED("players"),
@@ -105,19 +99,17 @@ enum class GameProblem(val field: String) {
 }
 
 /** Reports everything that needs a correction at once. */
-fun GameForm.toDetails(isExpansion: Boolean): EitherNel<GameProblem, GameDetails> = either {
+fun GameForm.toDetails(): EitherNel<GameProblem, GameDetails> = either {
     zipOrAccumulate(
         { nameFrom(name) },
-        { mechanicFrom(mechanic, isRequired = !isExpansion) },
-        { ensure((extraMechanics - setOfNotNull(mechanic.toLongOrNull())).size <= 3) { GameProblem.MECHANICS_TOO_MANY } },
         { playersFrom(minPlayers, maxPlayers) },
         { playtimeFrom(minPlaytime, maxPlaytime) },
         { optional(complexity, GameProblem.COMPLEXITY_INVALID, ::complexityFrom) },
         { optional(bgg, GameProblem.BGG_INVALID, ::bggIdFrom) },
         { optional(description.cleanText().takeUnless { it.cleanLine().isEmpty() }.orEmpty(), GameProblem.DESCRIPTION_TOO_LONG) { text -> text.takeIf { it.length <= 500 } } },
         { optional(rulesVideo, GameProblem.VIDEO_INVALID, ::webAddressFrom) },
-    ) { name, mechanic, _, players, playtime, complexity, bggId, description, video ->
-        GameDetails(name, mechanic, players, playtime, complexity, bggId, tags, description, extraMechanics - setOfNotNull(mechanic), video, languages)
+    ) { name, players, playtime, complexity, bggId, description, video ->
+        GameDetails(name, players, playtime, complexity, bggId, tags, description, video, languages)
     }
 }
 
@@ -127,9 +119,6 @@ private fun Raise<GameProblem>.nameFrom(typed: String): String {
     ensure(name.length <= 150) { GameProblem.NAME_TOO_LONG }
     return name
 }
-
-private fun Raise<GameProblem>.mechanicFrom(typed: String, isRequired: Boolean): Long? =
-    typed.toLongOrNull().also { ensure(it != null || !isRequired) { GameProblem.MECHANIC_MISSING } }
 
 private fun Raise<GameProblem>.playersFrom(typedFewest: String, typedMost: String): IntRange? {
     fun count(typed: String) =

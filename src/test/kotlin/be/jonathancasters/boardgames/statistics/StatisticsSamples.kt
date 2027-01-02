@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.statistics
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.games.ComplexityLevel
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.GameDetails
@@ -24,8 +25,8 @@ abstract class StatisticsSamples {
     protected val people = listOf(jonathan, anna, bram, cato, daan)
     protected val today: LocalDate = LocalDate.of(2027, 2, 10)
 
-    protected fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, complexity: String? = null, mechanic: Long? = 1, extra: Set<Long> = emptySet()) =
-        Game(id, "$id", null, status, GameDetails(name, mechanicId = mechanic, players = players, complexity = complexity?.toBigDecimal(), bggId = id.toInt(), extraMechanicIds = extra))
+    protected fun game(id: Long, name: String = "Game $id", status: Status = Status.OWNED, players: IntRange? = null, complexity: String? = null, kinds: Set<String> = setOf("Economic")) =
+        Game(id, "$id", null, status, GameDetails(name, players = players, complexity = complexity?.toBigDecimal(), bggId = id.toInt()), Kinds(kinds, kinds))
 
     protected fun play(game: Long, date: String, times: Int = 1, vararg players: Person, minutes: Int? = null) =
         Play(0, game, PlayDetails(LocalDate.parse(date), times, emptySet(), players.map { it.id }.toSet(), minutes = minutes))

@@ -23,8 +23,8 @@ class WishFacts(private val db: JdbcClient, bgg: BoardGameGeek, clock: Clock) {
     )
 
     private fun keep(bggId: Int, game: BggGame?) {
-        db.sql("update wishes set facts_for = bgg_id, complexity = :complexity, mechanics = :mechanics, min_players = :least, max_players = :most where bgg_id = :id")
-            .param("complexity", game?.complexity).param("mechanics", game?.mechanics.orEmpty().toTypedArray())
+        db.sql("update wishes set facts_for = bgg_id, complexity = :complexity, categories = :categories, mechanics = :mechanics, min_players = :least, max_players = :most where bgg_id = :id")
+            .param("complexity", game?.complexity).param("categories", game?.kinds?.categories.orEmpty().toTypedArray()).param("mechanics", game?.kinds?.mechanisms.orEmpty().toTypedArray())
             .param("least", game?.players?.first).param("most", game?.players?.last).param("id", bggId).update()
     }
 }

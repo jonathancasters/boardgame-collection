@@ -25,7 +25,7 @@ class PageAccessTest : AppTest() {
     private val forOwner = setOf(
         "GET /games/new", "POST /games", "GET /games/{id}/edit", "POST /games/{id}/edit",
         "GET /games/{id}/expansions/new", "POST /games/{id}/expansions", "POST /games/{id}/status", "POST /games/{id}/delete",
-        "GET /translations/{id}", "POST /translations/{id}", "GET /labels", "POST /labels/{kind}", "POST /labels/{kind}/{id}", "POST /labels/{kind}/{id}/delete",
+        "GET /translations/{id}", "POST /translations/{id}", "GET /labels", "POST /labels", "POST /labels/{id}", "POST /labels/{id}/delete",
         "GET /games/{id}/plays/new", "POST /games/{id}/plays",
         "GET /plays/new", "POST /plays/new", "GET /journal", "GET /suggestions", "POST /journal/{id}/score",
         "GET /plays/{id}", "POST /plays/{id}", "POST /plays/{id}/delete", "GET /plays/{id}/result", "POST /plays/{id}/result",
@@ -56,7 +56,7 @@ class PageAccessTest : AppTest() {
 
     private fun Browser.open(page: String): MockHttpServletResponse {
         val (method, pattern) = page.split(" ")
-        val address = pattern.replace("{kind}", "TAGS").replace(Regex("\\{[^}]+}"), "0")
+        val address = pattern.replace(Regex("\\{[^}]+}"), "0")
         return if (method == "GET") get(address) else post(address)
     }
 

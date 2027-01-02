@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.wishes
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import arrow.core.EitherNel
 import arrow.core.raise.Raise
 import arrow.core.raise.either
@@ -23,7 +24,7 @@ enum class Stage { TO_LOOK_INTO, TO_BUY, ON_ITS_WAY }
 /** A game or expansion that is not here yet. It becomes a [be.jonathancasters.boardgames.games.Game] when it arrives. */
 data class Wish(val id: Long, val details: WishDetails, /** When a friend came up with it. */ val tipId: Long? = null, /** Wanted most of all. */ val isFavourite: Boolean = false, val facts: Facts = Facts()) {
     /** What BoardGameGeek says about it. */
-    data class Facts(val players: IntRange? = null, val complexity: BigDecimal? = null, val mechanics: List<String> = emptyList())
+    data class Facts(val players: IntRange? = null, val complexity: BigDecimal? = null, val kinds: Kinds = Kinds())
 }
 
 data class WishDetails(

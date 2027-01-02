@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.suggestions
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.bgg.PlayersPoll
 import be.jonathancasters.boardgames.games.ComplexityLevel
@@ -22,8 +23,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private const val WORKERS = 1L
-private const val PARTY = 2L
+private const val WORKERS = "Worker Placement"
+private const val PARTY = "Party Game"
 
 class SuggestionsTest {
     private val jonathan = Owner(1, "Jonathan", null)
@@ -32,8 +33,8 @@ class SuggestionsTest {
     private val cato = Friend(4, "Cato", null)
     private val today = LocalDate.of(2027, 6, 15)
 
-    private fun game(name: String, players: IntRange? = 1..8, mechanic: Long = WORKERS, minutes: IntRange? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
-        Game(name.hashCode().toLong(), name, base?.id, status, GameDetails(name, mechanic, players, minutes, complexity?.toBigDecimal(), tagIds = tags))
+    private fun game(name: String, players: IntRange? = 1..8, mechanism: String = WORKERS, minutes: IntRange? = null, complexity: String? = null, status: Status = Status.OWNED, base: Game? = null, tags: Set<Long> = emptySet()) =
+        Game(name.hashCode().toLong(), name, base?.id, status, GameDetails(name, players, minutes, complexity?.toBigDecimal(), tagIds = tags), Kinds(mechanisms = setOf(mechanism)))
 
     private val azul = game("Azul")
     private val root = game("Root")
@@ -143,8 +144,8 @@ class SuggestionsTest {
     @Test
     @Covers("game-suggestions / Looks like a favourite")
     fun `guesses from games that look alike`() {
-        val scored = listOf(game("Everdell", complexity = "2.8"), game("Lacerda", complexity = "4"), game("Codenames", mechanic = PARTY, complexity = "1.3"), game("Dixit", mechanic = PARTY, complexity = "1.2"))
-        val (agricola, wavelength) = game("Agricola", complexity = "3") to game("Wavelength", mechanic = PARTY, complexity = "1.1")
+        val scored = listOf(game("Everdell", complexity = "2.8"), game("Lacerda", complexity = "4"), game("Codenames", mechanism = PARTY, complexity = "1.3"), game("Dixit", mechanism = PARTY, complexity = "1.2"))
+        val (agricola, wavelength) = game("Agricola", complexity = "3") to game("Wavelength", mechanism = PARTY, complexity = "1.1")
         val ratings = scored.mapIndexed { index, game -> game.scored(anna to if (index < 2) 9 else 4) }.toTypedArray()
         val expected = Expectations(scored + agricola + wavelength, ratings.toMap())
         val (worker, party) = expected.of(anna, agricola) to expected.of(anna, wavelength)
@@ -160,7 +161,7 @@ class SuggestionsTest {
     @Test
     @Covers("game-suggestions / Same taste")
     fun `listens more to people with the same taste`() {
-        val common = (1..4).map { game("Common $it", mechanic = PARTY, complexity = "1") }
+        val common = (1..4).map { game("Common $it", mechanism = PARTY, complexity = "1") }
         val ratings = common.mapIndexed { index, game -> if (index % 2 == 0) game.scored(anna to 9, bram to 9, cato to 4) else game.scored(anna to 4, bram to 4, cato to 9) } +
             root.scored(bram to 9) + azul.scored(cato to 9)
         val expected = Expectations(common + root + azul, ratings.toMap())
@@ -169,26 +170,18 @@ class SuggestionsTest {
 
     @Test
     fun `corrects for people who always score high`() {
-        val others = (1..6).map { game("Other $it", mechanic = PARTY) }
+        val others = (1..6).map { game("Other $it", mechanism = PARTY) }
         val expected = Expectations(others + root + azul, (others.map { it.scored(bram to 10, cato to 5) } + root.scored(bram to 10) + azul.scored(cato to 7)).toMap())
         assertTrue(expected.of(anna, azul).score > expected.of(anna, root).score)
     }
 
     @Test
-    @Covers("game-suggestions / Only an extra in common")
-    fun `only a main mechanic in common makes a game look like a favourite`() {
-        fun game(name: String, main: Long, extra: Long) = game(name, mechanic = main, complexity = "2.8", tags = setOf(1)).let { it.copy(details = it.details.copy(extraMechanicIds = setOf(extra))) }
-        val (everdell, bloodRage, agricola) = Triple(game("Everdell", 1, 3), game("Blood Rage", 2, 3), game("Agricola", 4, 1))
-        val expected = Expectations(listOf(everdell, bloodRage, agricola), mapOf(everdell.scored(anna to 9)))
-        assertNull(expected.favouriteLike(bloodRage, anna))
-        assertEquals(everdell, expected.favouriteLike(agricola, anna))
-    }
-
-    @Test
-    @Covers("game-suggestions / Shares an extra mechanic")
-    fun `an extra mechanic counts less than the main one`() {
-        fun game(main: Long?, vararg extra: Long) = game("$main ${extra.toList()}").let { it.copy(details = it.details.copy(mechanicId = main, extraMechanicIds = extra.toSet())) }
-        assertEquals(listOf(0.5, 0.25, 0.25, 0.1, 0.1, 0.0, 0.0), listOf(game(1), game(3, 1), game(2), game(3, 2), game(3, 2, 4), game(3), game(null)).map { likeness(game(1, 2, 4), it) })
+    @Covers("game-suggestions / Shares a few things")
+    fun `the more two games share, the more alike they are`() {
+        fun kinds(vararg mechanisms: String) = Kinds(setOf("Animals"), mechanisms.toSet())
+        val everdell = kinds("Worker Placement", "Open Drafting", "Set Collection")
+        assertEquals(listOf(1.0, 1.0, 0.5, 0.0, 0.0), listOf(everdell, kinds("Worker Placement", "Dice Rolling", "Income"), Kinds(setOf("Animals"), setOf("A", "B", "C")), Kinds(setOf("Economic")), Kinds()).map(everdell::likeness))
+        assertEquals(0.0, Kinds().likeness(Kinds()))
     }
 
     @Test
@@ -211,8 +204,8 @@ class SuggestionsTest {
         val one = game("One", complexity = "2", tags = setOf(1, 2))
         assertEquals(1.0, likeness(one, one), 0.001)
         assertEquals(0.5 + 0.15 + 0.2 / 3, likeness(one, game("Two", complexity = "3", tags = setOf(2, 3))), 0.001)
-        assertEquals(0.3, likeness(one, game("Three", mechanic = PARTY, complexity = "2")), 0.001)
-        assertEquals(0.0, likeness(one, game("Four", mechanic = PARTY, complexity = "4.5")), 0.001)
+        assertEquals(0.3, likeness(one, game("Three", mechanism = PARTY, complexity = "2")), 0.001)
+        assertEquals(0.0, likeness(one, game("Four", mechanism = PARTY, complexity = "4.5")), 0.001)
         assertEquals(0.5, likeness(game("Five"), game("Six")), 0.001)
     }
 
@@ -256,7 +249,7 @@ class SuggestionsTest {
         assertEquals(8.0, suggest(alone, listOf(azul), azul.scored(anna to 8), plays = listOf(azul.played(today.minusYears(1), anna, times = 5))).best!!.points, 0.001, "a year ago no longer counts")
         assertEquals(listOf("Root", "Azul"), suggest(alone, listOf(azul, root), azul.scored(anna to 9), root.scored(anna to 8), plays = listOf(azul.played(spring, anna, times = 4))).names, "after a while, a favourite makes room")
 
-        val known = (0..9).map { game("Known $it", mechanic = PARTY) }
+        val known = (0..9).map { game("Known $it", mechanism = PARTY) }
         val unknown = listOf(game("New 1"), game("New 2"))
         val three = Table(listOf(jonathan, anna, bram))
         val suggestions = suggest(three, known + unknown, *known.map { it.scored(anna to 9) }.toTypedArray(), *unknown.map { it.scored(jonathan to 7) }.toTypedArray())

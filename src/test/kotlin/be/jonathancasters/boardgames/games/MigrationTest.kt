@@ -46,6 +46,21 @@ class MigrationTest : AppTest() {
     )
 
     @Test
+    fun `games and their labels stay when the mechanics go`() = migrating(
+        "37", "38",
+        before = {
+            run("insert into $schema.games (name, mechanic_id, bgg_id, created_at) select 'Azul', min(id), 7, now() from $schema.mechanics")
+            run("insert into $schema.game_extra_mechanics select g.id, m.id from $schema.games g, $schema.mechanics m")
+            run("insert into $schema.game_tags select g.id, min(t.id) from $schema.games g, $schema.tags t group by g.id")
+            run("insert into $schema.bgg_opinions (bgg_id, score, asked_at) values (7, 7.7, now())")
+        },
+        after = {
+            assertEquals(listOf(listOf<Any?>("Azul", 1L)), rows("select name, count(tag_id) from $schema.games join $schema.game_tags on game_id = id group by name"))
+            assertEquals(listOf(listOf<Any?>(true, null)), rows("select asked_at < now() - interval '1 year', mechanisms from $schema.bgg_opinions"))
+        },
+    )
+
+    @Test
     @Covers("game-collection / Own labels")
     fun `better labels leave alone what the owner changed or uses`() = migrating(
         "31", "32",
@@ -78,9 +93,7 @@ class MigrationTest : AppTest() {
     @Test
     @Covers("game-collection / First time")
     fun `a new collection starts with a short list, explained in both languages`() {
-        val mechanics = labels.all(LabelKind.MECHANICS)
-        val tags = labels.all(LabelKind.TAGS)
-        assertEquals(17 to 7, mechanics.size to tags.size)
-        (mechanics + tags).flatMap { listOf(it.names, it.explanation) }.forEach { assertEquals(2, listOfNotNull(it.english, it.dutch).size, "$it") }
+        assertEquals(7, labels.all().size)
+        labels.all().flatMap { listOf(it.names, it.explanation) }.forEach { assertEquals(2, listOfNotNull(it.english, it.dutch).size, "$it") }
     }
 }

@@ -257,9 +257,9 @@ class WishesTest : AppTest() {
         assertContains(form, "value=\"366013\"")
         assertEquals(1, wishes.all().size)
 
-        assertContains(owner.post("/games", "name" to "Heat", "wish" to "$id").contentAsString, "name=\"wish\"")
+        assertContains(owner.post("/games", "name" to "", "wish" to "$id").contentAsString, "name=\"wish\"")
         assertEquals(1, wishes.all().size)
-        owner.post("/games", "name" to "Heat", "bgg" to "366013", "mechanic" to "${mechanic()}", "wish" to "$id")
+        owner.post("/games", "name" to "Heat", "bgg" to "366013", "wish" to "$id")
         assertEquals(listOf("Heat"), games.all().map { it.name })
         assertEquals(emptyList(), wishes.all())
     }

@@ -33,7 +33,7 @@ class QrCodesTest : AppTest() {
         val printed = printedAddresses(ownerBrowser().get("/qr-codes/print?game=$azul").contentAsString).single()
         assertEquals("https://games.example.com/g/${codeOf(azul)}", printed)
 
-        games.change(azul, GameDetails("Azul, first edition", mechanic()))
+        games.change(azul, GameDetails("Azul, first edition"))
         val phone = browserOf(friend())
         assertEquals("/games/$azul", phone.get(printed.removePrefix("https://games.example.com")).redirectedUrl)
         assertContains(phone.get("/games/$azul").contentAsString, "name=\"score\"")

@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.wishes
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.longOrNull
 import be.jonathancasters.boardgames.texts
@@ -67,7 +68,7 @@ class Wishes(private val db: JdbcClient, private val clock: Clock) {
     private fun factsFrom(row: ResultSet): Wish.Facts {
         if (row.getObject("facts_for") == null || row.getObject("facts_for") != row.getObject("bgg_id")) return Wish.Facts()
         val fewest = row.intOrNull("min_players")
-        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), row.texts("mechanics"))
+        return Wish.Facts(fewest?.let { it..row.getInt("max_players") }, row.getBigDecimal("complexity"), Kinds(row.texts("categories").toSet(), row.texts("mechanics").toSet()))
     }
 
     private fun wishFrom(row: ResultSet) = Wish(

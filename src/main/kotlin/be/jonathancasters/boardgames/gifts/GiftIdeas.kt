@@ -34,7 +34,6 @@ class GiftIdeas(
     private val games: List<Game>,
     private val ratings: Map<Long, GameRatings>,
     private val friend: Friend,
-    private val mechanicIdsOf: (List<String>) -> Set<Long>,
     budget: Int? = null,
 ) {
     private val expectations = Expectations(games, ratings)
@@ -57,12 +56,13 @@ class GiftIdeas(
         )
     }
 
-    /** So it can be compared with the games on the shelf. BoardGameGeek does not say which mechanic is the main one. */
+    /** So it can be compared with the games on the shelf. */
     private fun asGame(wish: Wish) = Game(
         id = -wish.id,
         code = "",
         baseGameId = null,
         status = Status.OWNED,
-        details = GameDetails(wish.details.name, players = wish.facts.players, complexity = wish.facts.complexity, extraMechanicIds = mechanicIdsOf(wish.facts.mechanics)),
+        details = GameDetails(wish.details.name, players = wish.facts.players, complexity = wish.facts.complexity),
+        kinds = wish.facts.kinds,
     )
 }

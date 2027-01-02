@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.games
 
+import be.jonathancasters.boardgames.bgg.Kinds
 import be.jonathancasters.boardgames.forSearch
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
@@ -26,7 +27,6 @@ enum class BoxLanguage { DUTCH, ENGLISH }
 
 data class GameDetails(
     val name: String,
-    val mechanicId: Long? = null,
     val players: IntRange? = null,
     /** In minutes. */
     val playtime: IntRange? = null,
@@ -35,14 +35,10 @@ data class GameDetails(
     val tagIds: Set<Long> = emptySet(),
     /** What the game is about, in the words of the owner. */
     val description: String? = null,
-    /** Next to the main one. */
-    val extraMechanicIds: Set<Long> = emptySet(),
     /** An address, for who forgot how it goes. */
     val rulesVideo: String? = null,
     val languages: Set<BoxLanguage> = emptySet(),
-) {
-    val allMechanicIds get() = extraMechanicIds + setOfNotNull(mechanicId)
-}
+)
 
 /** The code is printed on the box and never changes. */
 data class Game(
@@ -51,12 +47,9 @@ data class Game(
     val baseGameId: Long?,
     val status: Status,
     val details: GameDetails,
-    /** Its main mechanic is "Other". */
-    val isUnlikeOthers: Boolean = false,
+    /** Empty while BoardGameGeek was not asked yet. */
+    val kinds: Kinds = Kinds(),
 ) {
-    /** The main mechanic, when it says something about the game. */
-    val kind get() = details.mechanicId.takeUnless { isUnlikeOthers }
-    val allKinds get() = details.extraMechanicIds + setOfNotNull(kind)
     val isExpansion get() = baseGameId != null
     val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD
@@ -71,7 +64,8 @@ data class Game(
 
 data class CollectionFilter(
     val search: String = "",
-    val mechanicId: Long? = null,
+    val category: String? = null,
+    val mechanism: String? = null,
     val level: ComplexityLevel? = null,
     val players: Int? = null,
     val tagIds: Set<Long> = emptySet(),
@@ -85,7 +79,8 @@ data class CollectionFilter(
     /** An expansion is found through its base game. */
     fun matches(game: Game, expansions: List<Game>): Boolean =
         (hasStatus(game) || (status != null && expansions.any(::hasStatus))) &&
-            (mechanicId == null || mechanicId in game.details.allMechanicIds) &&
+            (category == null || category in game.kinds.categories) &&
+            (mechanism == null || mechanism in game.kinds.mechanisms) &&
             (level == null || game.level == level) &&
             (players == null || game.details.players?.contains(players) == true) &&
             (minutes == null || game.details.playtime?.let { it.last <= minutes } == true) &&

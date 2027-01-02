@@ -152,5 +152,5 @@ The database, Java and the Linux in the containers need updates as well, also wh
 - **Your fork.** The server follows the tags of the copy it was cloned from. To decide yourself what runs, fork the repository and clone your fork. Keep the fork public and turn on **Actions** in it, because the server only installs a version that GitHub built.
 - **Your face.** The guide in the tour is the owner. Replace the pictures in `src/main/resources/static/img/owner`, with the same names and sizes.
 - **Your words.** All texts, the name of the app included, are in [`messages_nl.properties`](../src/main/resources/messages_nl.properties) and [`messages.properties`](../src/main/resources/messages.properties).
-- **Your mechanics and tags.** Change them in the app, in the menu behind your picture.
+- **Your labels.** What games are good for. Change them in the app, in the menu behind your picture.
 - **The first day that counts.** `PLAYS_COUNT_FROM` in `.env` decides from which day plays are logged.

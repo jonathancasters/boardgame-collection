@@ -22,6 +22,9 @@ class BggOpinions(private val db: JdbcClient, private val clock: Clock, bgg: Boa
     fun playersPolls(): Map<Int, PlayersPoll> = db.sql("select bgg_id, best_with, worst_with from bgg_opinions")
         .query { row, _ -> row.getInt("bgg_id") to PlayersPoll(row.numbers("best_with"), row.numbers("worst_with")) }.list().toMap()
 
+    fun term(kind: TermKind, name: String): BggTerm? = db.sql("select bgg_id from bgg_terms where kind = :kind and name = :name").param("kind", kind.name).param("name", name)
+        .query { row, _ -> BggTerm(kind, row.getInt(1), name) }.list().firstOrNull()
+
     @Scheduled(cron = "\${app.covers-refresh}")
     fun refresh() = rounds.next(
         missing = { most ->
@@ -40,7 +43,12 @@ class BggOpinions(private val db: JdbcClient, private val clock: Clock, bgg: Boa
     private fun keep(bggId: Int, game: BggGame?) {
         db.sql("insert into bgg_opinions (bgg_id, asked_at) values (:id, :now) on conflict (bgg_id) do update set asked_at = excluded.asked_at")
             .param("id", bggId).param("now", clock.instant().toDb()).update()
-        if (game != null) db.sql("update bgg_opinions set score = coalesce(:score, score), best_with = :best, worst_with = :worst where bgg_id = :id")
-            .param("id", bggId).param("score", game.score, Types.NUMERIC).param("best", game.poll.best.toTypedArray()).param("worst", game.poll.worst.toTypedArray()).update()
+        if (game != null) db.sql("update bgg_opinions set score = coalesce(:score, score), best_with = :best, worst_with = :worst, categories = :categories, mechanisms = :mechanisms where bgg_id = :id")
+            .param("id", bggId).param("score", game.score, Types.NUMERIC).param("best", game.poll.best.toTypedArray()).param("worst", game.poll.worst.toTypedArray())
+            .param("categories", game.kinds.categories.toTypedArray()).param("mechanisms", game.kinds.mechanisms.toTypedArray()).update()
+        game?.terms?.forEach { term ->
+            db.sql("insert into bgg_terms (kind, name, bgg_id) values (:kind, :name, :id) on conflict (kind, name) do update set bgg_id = excluded.bgg_id")
+                .param("kind", term.kind.name).param("name", term.name).param("id", term.id).update()
+        }
     }
 }

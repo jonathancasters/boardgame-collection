@@ -3,8 +3,6 @@ package be.jonathancasters.boardgames.statistics
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.bgg.BggOpinions
 import be.jonathancasters.boardgames.games.Games
-import be.jonathancasters.boardgames.games.LabelKind
-import be.jonathancasters.boardgames.games.Labels
 import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.games.averageText
 import be.jonathancasters.boardgames.interest.Interests
@@ -35,7 +33,6 @@ class StatisticsController(
     private val plays: Plays,
     private val ratings: Ratings,
     private val people: People,
-    private val labels: Labels,
     private val calendar: PlayCalendar,
     private val interests: Interests,
     private val loans: Loans,
@@ -103,7 +100,6 @@ class StatisticsController(
     private fun show(page: String, names: Map<Long, String>, model: Model, locale: Locale): String {
         model.addAttribute("names", names)
         model.addAttribute("numbers", Rounded(locale))
-        model.addAttribute("mechanicNames", labels.all(LabelKind.MECHANICS).associate { it.id to it.name(locale) })
         return page
     }
 

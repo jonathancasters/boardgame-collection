@@ -2,8 +2,6 @@ package be.jonathancasters.boardgames.gifts
 
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
-import be.jonathancasters.boardgames.games.LabelKind
-import be.jonathancasters.boardgames.games.Labels
 import be.jonathancasters.boardgames.people.Friend
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.ratings.Ratings
@@ -31,7 +29,6 @@ class GiftsController(
     private val wishes: Wishes,
     private val games: Games,
     private val ratings: Ratings,
-    private val labels: Labels,
 ) {
     /** Never holds the note of the owner. */
     data class IdeaView(val id: Long, val name: String, val price: Int?, val isFavourite: Boolean, val players: IntRange?, val base: String?, val because: Game?, val bgg: String, val comparison: String, val shops: List<Shop>)
@@ -47,7 +44,7 @@ class GiftsController(
         model.addAttribute("isAsked", budget != null)
         model.addAttribute("mine", gifts.of(friend).map { gift -> GiftView(gift.id, gift.name, all.any { it.id == gift.wishId && it.canBeGiven }) })
         if (budget != null) {
-            val ideas = GiftIdeas(all, gifts.taken(), games.all(), ratings.perGame(), friend, ::mechanicIds, most)
+            val ideas = GiftIdeas(all, gifts.taken(), games.all(), ratings.perGame(), friend, most)
             model.addAttribute("ideas", ideas.found.map(::view))
             model.addAttribute("withoutPrice", ideas.withoutPrice)
         }
@@ -65,11 +62,6 @@ class GiftsController(
     fun leave(@PathVariable id: Long, @ModelAttribute("me") me: Person): Any {
         gifts.leave(me as? Friend ?: notFound(), id)
         return goTo("/gifts")
-    }
-
-    private fun mechanicIds(onBgg: List<String>): Set<Long> {
-        val ours = ourMechanics(onBgg)
-        return labels.all(LabelKind.MECHANICS).filter { it.code in ours }.map { it.id }.toSet()
     }
 
     private fun view(idea: GiftIdea) = with(idea.wish.details) {

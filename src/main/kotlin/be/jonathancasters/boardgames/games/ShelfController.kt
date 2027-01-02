@@ -1,6 +1,8 @@
 package be.jonathancasters.boardgames.games
 
 import be.jonathancasters.boardgames.HomeCalendar
+import be.jonathancasters.boardgames.bgg.BggOpinions
+import be.jonathancasters.boardgames.bgg.TermKind
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.nights.GameNights
 import be.jonathancasters.boardgames.people.Friend
@@ -28,13 +30,15 @@ class ShelfController(
     private val tips: Tips,
     private val stopwatch: Stopwatch,
     private val calendar: HomeCalendar,
+    private val bggOpinions: BggOpinions,
 ) {
     data class Borrowed(val game: Game, val since: LocalDate)
 
     @GetMapping("/")
     fun collection(
         @RequestParam(defaultValue = "") q: String,
-        @RequestParam mechanic: Long?,
+        @RequestParam category: String?,
+        @RequestParam mechanism: String?,
         @RequestParam complexity: ComplexityLevel?,
         @RequestParam players: Int?,
         @RequestParam minutes: Int?,
@@ -46,14 +50,18 @@ class ShelfController(
         model: Model,
         locale: Locale,
     ): String {
-        val filter = CollectionFilter(q, mechanic, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes, box)
+        val filter = CollectionFilter(q, category?.ifEmpty { null }, mechanism?.ifEmpty { null }, complexity, players, tag.orEmpty(), status.takeIf { me.isOwner }, minutes, box)
         val all = games.all()
         val expansions = all.filter { it.isExpansion }.groupBy { it.baseGameId }
         val baseGames = all.filterNot { it.isExpansion }
         val found = baseGames.filter { filter.matches(it, expansions[it.id].orEmpty()) }
         val views = gameViews.seenBy(me, locale)
 
-        labels.addChoices(model, locale)
+        val onShelf = baseGames.filter { it.isOnShelf }
+        model.addAttribute("tags", labels.choices(locale))
+        model.addAttribute("categories", onShelf.flatMap { it.kinds.categories }.distinct().sorted())
+        model.addAttribute("mechanisms", onShelf.flatMap { it.kinds.mechanisms }.distinct().sorted())
+        model.addAttribute("terms", listOfNotNull(filter.category?.let { bggOpinions.term(TermKind.CATEGORY, it) }, filter.mechanism?.let { bggOpinions.term(TermKind.MECHANISM, it) }))
         model.addAttribute("filter", filter)
         model.addAttribute("hasGames", baseGames.any { it.isVisibleTo(me) })
         model.addAttribute("boxLanguages", (baseGames.filter { it.isInCollection }.flatMap { it.details.languages } + listOfNotNull(box)).distinct().sorted())

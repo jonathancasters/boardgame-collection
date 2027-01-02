@@ -17,11 +17,19 @@ class SpecCoverageTest {
     private val notBuiltYet = emptySet<String>()
 
     /** Specs move from changes/ to specs/ when a change is archived. The archive itself holds old copies. */
-    private val scenarios: Set<String> = File("openspec").walk()
-        .onEnter { it.name != "archive" }
-        .filter { it.name == "spec.md" }
-        .flatMap { spec -> scenarioTitle.findAll(spec.readText()).map { "${spec.parentFile.name} / ${it.groupValues[1].trim()}" } }
-        .toSet()
+    private val specs: List<File> = File("openspec").walk().onEnter { it.name != "archive" }.filter { it.name == "spec.md" }.toList()
+
+    /** What an open change takes away is not expected any more. */
+    private val removed: Set<String> = specs.flatMap { spec -> requirementsIn(spec.readText().substringAfter("## REMOVED Requirements", "")).map { "${spec.parentFile.name} / ${it.first}" } }.toSet()
+
+    private val scenarios: Set<String> = specs.flatMap { spec ->
+        requirementsIn(spec.readText()).filter { "${spec.parentFile.name} / ${it.first}" !in removed }
+            .flatMap { (_, text) -> scenarioTitle.findAll(text).map { "${spec.parentFile.name} / ${it.groupValues[1].trim()}" } }
+    }.toSet()
+
+    /** The title of each requirement, with its text. */
+    private fun requirementsIn(text: String): List<Pair<String, String>> =
+        text.split("### Requirement: ").drop(1).map { it.substringBefore("\n").trim() to it }
 
     private val covered: Set<String> = File("src/test/kotlin").walk()
         .filter { it.extension == "kt" && it.name != "Spec.kt" }

@@ -83,10 +83,17 @@ class CollectionTest : AppTest() {
     }
 
     @Test
-    fun `filters on the main mechanic`() {
-        game(GameDetails("Pandemic", mechanicId = mechanic("Cooperative")))
-        game("Azul")
-        assertEquals(listOf("Pandemic"), friend.shelf("?mechanic=${mechanic("Cooperative")}"))
+    @Covers("game-collection / Filter on a mechanism", "game-collection / What does it mean")
+    fun `filters on what BoardGameGeek calls it`() {
+        filed(game("Pandemic"), setOf("Medical"), setOf("Cooperative Game", "Hand Management"))
+        filed(game("Azul"), setOf("Abstract Strategy"), setOf("Open Drafting"))
+        assertEquals(listOf("Pandemic"), friend.shelf("?mechanism=Cooperative%20Game"))
+        assertEquals(listOf("Pandemic"), friend.shelf("?category=Medical&mechanism=Hand%20Management"))
+        assertEquals(emptyList(), friend.shelf("?category=Medical&mechanism=Open%20Drafting"))
+        assertEquals(2, friend.shelf("?category=&mechanism=").size)
+
+        db.sql("insert into bgg_terms (kind, name, bgg_id) values ('MECHANISM', 'Open Drafting', 2041) on conflict do nothing").update()
+        assertContains(friend.get("/?mechanism=Open%20Drafting").contentAsString, Regex("href=\"https://boardgamegeek.com/boardgamemechanic/2041\"[^>]*>What does “Open Drafting” mean"))
     }
 
     @Test
@@ -194,17 +201,5 @@ class CollectionTest : AppTest() {
         val everdell = game(GameDetails("Everdell", complexity = "3.0".toBigDecimal()))
         assertContains(friend.get("/games/$everdell").contentAsString, "3.0 · Normal")
         assertContains(friend.get("/games/${game()}").contentAsString, "Unknown")
-    }
-
-    @Test
-    @Covers("game-collection / Nothing in common")
-    fun `says nothing about a game that is in no box`() {
-        listOf("Dixit", "Jenga").forEach { game(GameDetails(it, mechanicId = mechanic("Other"))) }
-        game("Azul")
-        val kinds = games.all().associate { it.name to it.allKinds }
-        assertEquals(mapOf("Dixit" to emptySet(), "Jenga" to emptySet(), "Azul" to setOf(mechanic())), kinds)
-        val anna = friend("Anna")
-        games.all().forEach { browserOf(anna).post("/games/${it.id}/rating", "score" to "9") }
-        assertFalse("mechanic=${mechanic("Other")}" in browserOf(anna).get("/statistics").contentAsString)
     }
 }

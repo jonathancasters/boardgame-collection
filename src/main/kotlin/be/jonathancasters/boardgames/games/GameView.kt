@@ -44,8 +44,7 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
     fun seenBy(me: Person, locale: Locale) = SeenBy(me, locale)
 
     inner class SeenBy(private val me: Person, private val locale: Locale) {
-        private val mechanics = labels.all(LabelKind.MECHANICS).associateBy { it.id }
-        private val tags = labels.all(LabelKind.TAGS).associateBy { it.id }
+        private val tags = labels.all().associateBy { it.id }
         private val ratingsPerGame = ratings.perGame()
         private val playsPerGame = plays.summaries()
         private val loanPerGame = loans.all().associateBy { it.gameId }
@@ -53,10 +52,10 @@ class GameViews(private val labels: Labels, private val ratings: Ratings, privat
         private val polls = bggOpinions.playersPolls()
         private val reading = translations.readIn(locale)
 
-        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], coverOf(game, "/games/${game.id}/cover"), polls[game.details.bggId] ?: PlayersPoll(), mechanics, tags, me, locale, reading)
+        fun of(game: Game) = GameView(game, ratingsOf(game), playsPerGame[game.id], loanPerGame[game.id], coverOf(game, "/games/${game.id}/cover"), polls[game.details.bggId] ?: PlayersPoll(), tags, me, locale, reading)
 
         /** For a game of someone else. What the owner thinks of it, and when he played it, is only for him. */
-        fun ofOther(game: Game, coverAddress: String) = GameView(game, GameRatings(), plays = null, loan = null, coverOf(game, coverAddress), PlayersPoll(), mechanics, tags, me, locale, reading)
+        fun ofOther(game: Game, coverAddress: String) = GameView(game, GameRatings(), plays = null, loan = null, coverOf(game, coverAddress), PlayersPoll(), tags, me, locale, reading)
 
         /** Ends with the number, because browsers keep a cover for a month. */
         private fun coverOf(game: Game, address: String) = game.details.bggId?.takeIf { it in numbersWithCover }?.let { "$address?v=$it" }
@@ -72,7 +71,6 @@ class GameView(
     loan: Loan?,
     val cover: String?,
     poll: PlayersPoll,
-    mechanics: Map<Long, Label>,
     tags: Map<Long, Label>,
     me: Person,
     locale: Locale,
@@ -82,9 +80,8 @@ class GameView(
     val name = game.name
     val description = game.details.description?.let(reading)
     val isExpansion = game.isExpansion
-    val mechanic = mechanics[game.details.mechanicId]?.name(locale)
-    val extraMechanics = mechanics.values.filter { it.id in game.details.extraMechanicIds }.map { it.name(locale) }
-    val explanation = mechanics[game.details.mechanicId]?.explanation?.of(locale)
+    val categories = game.kinds.categories.sorted()
+    val mechanisms = game.kinds.mechanisms.sorted()
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
@@ -105,7 +102,7 @@ class GameView(
     val isInCollection = game.isInCollection
     val loan = loan?.let { LoanView.of(it, me) }
 
-    val colour = "colour-${(game.details.mechanicId ?: 0) % COVER_COLOURS}"
+    val colour = "colour-${game.id % COVER_COLOURS}"
 
     val ownerRating = ratings.owner
     val ownerComment = ratings.owner?.comment?.let(reading)

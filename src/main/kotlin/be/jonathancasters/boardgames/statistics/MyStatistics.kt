@@ -49,8 +49,9 @@ class MyStatistics(me: Person, counted: Counted, matches: List<TasteMatch>, bggS
     val ratedGames = scores.size
     val highestScore: Int? = scores.values.maxOrNull()
     val favourites: List<Game> = scores.filterValues { it == highestScore }.keys.sortedBy { it.name.lowercase() }
-    val mechanic: Favourite<Long>? = favourite { it.kind }
-    val level: Favourite<ComplexityLevel>? = favourite { it.level }
+    val category: Favourite<String>? = favourite { it.kinds.categories }
+    val mechanism: Favourite<String>? = favourite { it.kinds.mechanisms }
+    val level: Favourite<ComplexityLevel>? = favourite { setOfNotNull(it.level) }
 
     val compared: List<Compared> = compared(me, matches)
     val closest: Compared? = compared.firstOrNull { it.match.isAlike && it.match.isCertain }
@@ -60,8 +61,8 @@ class MyStatistics(me: Person, counted: Counted, matches: List<TasteMatch>, bggS
         .filter { it.score >= LOVED && it.game !in scores }
         .sortedByDescending { it.score }.distinctBy { it.game }.take(LONGEST_LIST)
 
-    /** With the mechanic that this person scores highest. */
-    val untried: List<Game> = mechanic?.let { (favourite) -> counted.games.filter { favourite in it.details.allMechanicIds } }.orEmpty()
+    /** With the mechanism that this person scores highest. */
+    val untried: List<Game> = mechanism?.let { (favourite) -> counted.games.filter { favourite in it.kinds.mechanisms } }.orEmpty()
         .filter { game -> game !in scores && game.id !in played && suggestions.none { it.game == game } }.sortedBy { it.name.lowercase() }.take(LONGEST_LIST)
 
     val standsApart: List<Apart> = scores.map { (game, score) -> Apart(game, score, ratings.getValue(game).all.filter { it.person.id != me.id }.map { it.opinion.score }.sorted()) }
@@ -76,9 +77,9 @@ class MyStatistics(me: Person, counted: Counted, matches: List<TasteMatch>, bggS
     val moreThanBgg: Double? = scores.mapNotNull { (game, score) -> bggScores[game.details.bggId]?.let { score - it } }.takeIf { it.size >= GAMES_TO_COMPARE }?.average()
 
     /** Null when nothing stands out: with one kind to choose from, or when the best kind scores no better than all games. */
-    private fun <T : Any> favourite(kindOf: (Game) -> T?): Favourite<T>? {
+    private fun <T : Any> favourite(kindsOf: (Game) -> Set<T>): Favourite<T>? {
         val usual = scores.values.average()
-        val kinds = scores.entries.mapNotNull { (game, score) -> kindOf(game)?.let { it to score } }.groupBy({ it.first }, { it.second }).filterValues { it.size >= GAMES_FOR_A_FAVOURITE }
+        val kinds = scores.entries.flatMap { (game, score) -> kindsOf(game).map { it to score } }.groupBy({ it.first }, { it.second }).filterValues { it.size >= GAMES_FOR_A_FAVOURITE }
         if (kinds.size < 2) return null
         return kinds.maxBy { (_, ofKind) -> (ofKind.sum() + USUAL_GAMES * usual) / (ofKind.size + USUAL_GAMES) }
             .let { (kind, ofKind) -> Favourite(kind, ofKind.average(), ofKind.size) }.takeIf { it.average > usual }

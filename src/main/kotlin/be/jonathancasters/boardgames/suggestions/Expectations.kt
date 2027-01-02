@@ -15,22 +15,13 @@ private const val WEIGHT_OF_ANYONE = 0.25
 /** In points. People who differ this much on average say nothing about each other. */
 private const val OPPOSITE_TASTE = 4.0
 
-/** The main mechanic of one game is in the other one too. */
-private fun shareMain(one: Game, other: Game) =
-    one.kind in other.allKinds || other.kind in one.allKinds
-
 /** Not at all is 0, and in everything that is known is 1. */
 fun likeness(one: Game, other: Game): Double {
-    val mechanic = when {
-        one.kind != null && one.kind == other.kind -> 0.5
-        shareMain(one, other) -> 0.25
-        one.allKinds.any { it in other.allKinds } -> 0.1
-        else -> 0.0
-    }
+    val kinds = 0.5 * one.kinds.likeness(other.kinds)
     val complexity = one.details.complexity?.let { a -> other.details.complexity?.let { b -> 0.3 * (1 - abs(a.toDouble() - b.toDouble()) / 2).coerceAtLeast(0.0) } } ?: 0.0
     val allTags = one.details.tagIds union other.details.tagIds
     val tags = if (allTags.isEmpty()) 0.0 else 0.2 * (one.details.tagIds intersect other.details.tagIds).size / allTags.size
-    return mechanic + complexity + tags
+    return kinds + complexity + tags
 }
 
 /** A score that someone gave, or a guess of the score they would give. */
@@ -53,7 +44,7 @@ class Expectations(games: List<Game>, private val ratings: Map<Long, GameRatings
 
     /** The favourite that looks most like this game. */
     fun favouriteLike(game: Game, person: Person): Game? = scoresOf(person)
-        .filter { (other, score) -> score >= LOVED && other.id != game.id && shareMain(game, other) && likeness(game, other) >= ALIKE }
+        .filter { (other, score) -> score >= LOVED && other.id != game.id && game.kinds.likeness(other.kinds) > 0 && likeness(game, other) >= ALIKE }
         .maxByOrNull { (other, score) -> likeness(game, other) + score / 100.0 }?.first
 
     private fun guess(person: Person, game: Game): Double {

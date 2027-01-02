@@ -77,13 +77,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
 
     /** People play against a game like this one. */
     fun isCooperative(gameId: Long): Boolean =
-        db.sql(
-            """
-            select exists (select from mechanics m where m.code = 'COOPERATIVE' and (
-                exists (select from games g where g.id = :game and g.mechanic_id = m.id)
-                or exists (select from game_extra_mechanics e where e.game_id = :game and e.mechanic_id = m.id)))
-            """,
-        ).param("game", gameId).query(Boolean::class.java).single()
+        db.sql("select exists (select from games g join bgg_opinions o on o.bgg_id = g.bgg_id where g.id = :game and 'Cooperative Game' = any(o.mechanisms))")
+            .param("game", gameId).query(Boolean::class.java).single()
 
     @Transactional
     fun finish(play: Play, ended: Ended) {

@@ -5,13 +5,13 @@
     <p th:with="around=${base ?: game}"><a th:href="${around == null} ? '/' : @{/games/{id}(id=${around.id})}" th:text="${around == null} ? #{game.back} : #{form.back(${around.name})}">Back to Azul</a></p>
     <h1 th:text="${game != null} ? ${game.name} : (${base != null} ? #{form.expansion.title} : #{form.title})">Add a game</h1>
     <p th:if="${game == null and base != null}" th:text="#{form.expansion.text(${base.name})}">Only a name is needed.</p>
-    <p th:if="${game == null and base == null}" th:text="#{form.text}">A name and a main mechanic are enough.</p>
+    <p th:if="${game == null and base == null}" th:text="#{form.text}">Only a name is needed.</p>
 
     <section class="tile lookup" id="lookup" th:if="${canLookUp}">
         <!-- Enter in the form below uses its first button, and that should not be a search result -->
         <button aria-hidden="true" class="hidden" form="game" tabindex="-1"></button>
         <h2 th:text="#{lookup.title}">Look it up</h2>
-        <p class="done" role="status" th:if="${filledFrom}" th:text="${base != null or !form.mechanic.isEmpty()} ? #{lookup.filled} : #{lookup.filled.mechanic}">Filled in. Check it, and save.</p>
+        <p class="done" role="status" th:if="${filledFrom}" th:text="#{lookup.filled}">Filled in. Check it, and save.</p>
         <form method="get" th:action="@{__${lookupPath}__}" th:attr="data-hx-get=${lookupPath}" data-hx-indicator="#lookup" data-hx-select="#found > *" data-hx-swap="innerHTML" data-hx-target="#found">
             <label class="hidden" for="search" th:text="#{lookup.search}">Name or address on BoardGameGeek</label>
             <input autocomplete="off" enterkeyhint="search" id="search" maxlength="400" name="search" required th:placeholder="#{lookup.search}" th:value="${param.search != null ? param.search[0] : (filledFrom == null ? form.name : '')}" type="search">
@@ -36,22 +36,6 @@
         <label for="name" th:text="#{form.name}">Name</label>
         <p class="problem" id="name-problem" role="alert" th:if="${problems['name']}" th:text="#{game.problem.__${problems['name']}__}">Fill in a name.</p>
         <input aria-describedby="name-problem" th:aria-invalid="${problems['name'] != null}" autocomplete="off" id="name" maxlength="150" name="name" required th:value="${form.name}" type="text">
-
-        <label for="mechanic" th:text="${base != null} ? #{form.mechanic.optional} : #{game.mechanic}">Main mechanic</label>
-        <p class="problem" id="mechanic-problem" role="alert" th:if="${problems['mechanic']}" th:text="#{game.problem.__${problems['mechanic']}__}">Choose one.</p>
-        <select aria-describedby="mechanic-problem mechanic-help" th:aria-invalid="${problems['mechanic'] != null}" id="mechanic" name="mechanic">
-            <option th:text="#{form.choose}" value="">Choose…</option>
-            <option th:each="mechanic : ${mechanics}" th:selected="${form.mechanic == '' + mechanic.id}" th:text="${mechanic.name}" th:value="${mechanic.id}">Dice</option>
-        </select>
-        <p class="quiet" id="mechanic-help" th:if="${filledFrom != null and !filledFrom.mechanics.isEmpty()}" th:text="#{lookup.mechanics(${#strings.listJoin(filledFrom.mechanics, ', ')})}">On BoardGameGeek: Pattern Building</p>
-        <details class="extra" th:open="${problems['extraMechanics'] != null or !form.extraMechanics.isEmpty()}">
-            <summary th:text="#{form.mechanics.extra}">Something else in it too?</summary>
-            <fieldset aria-describedby="extra-mechanics-problem">
-                <legend th:text="#{form.mechanics.extra.text}">Choose at most three extra mechanics</legend>
-                <p class="problem" id="extra-mechanics-problem" role="alert" th:if="${problems['extraMechanics']}" th:text="#{game.problem.__${problems['extraMechanics']}__}">At most three.</p>
-                <label class="chip" th:each="mechanic : ${mechanics}"><input name="extraMechanics" th:checked="${#sets.contains(form.extraMechanics, mechanic.id)}" th:value="${mechanic.id}" type="checkbox"><span th:text="${mechanic.name}">Dice</span></label>
-            </fieldset>
-        </details>
 
         <label for="description" th:text="#{form.description}">What is it about? (you can skip this)</label>
         <p class="problem" id="description-problem" role="alert" th:if="${problems['description']}" th:text="#{game.problem.__${problems['description']}__}">Too long.</p>
