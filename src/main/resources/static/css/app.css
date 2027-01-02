@@ -496,7 +496,8 @@ form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; ma
 .ranking input[type="number"] { flex: none; width: 4.5rem; margin: 0; text-align: center; }
 .ranking div.scored { display: flex; flex: 1 0 100%; align-items: center; gap: .5rem; padding-left: 2.625rem; }
 .ranking .scored label { margin: 0; color: var(--quiet); font-size: .9375rem; }
-.ranking .scored label + input:last-child { flex: 1; min-width: 0; max-width: 7rem; }
+.ranking .scored input[type="number"] { width: 3.5rem; padding-inline: .25rem; }
+.ranking .scored input[type="number"]:last-child { flex: 1; min-width: 0; max-width: 7rem; }
 form:not(:has(#with-scores:checked)) div.scored { display: none; }
 .winners { margin: 0; }
 .winners div { padding-block: .375rem; }
@@ -768,12 +769,14 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
     .shelf .box { min-height: 9.5rem; }
 
-    main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 0 1.5rem; align-items: start; }
-    main.game > p, main.game > .cover, main.game > .about { grid-column: 1 / -1; }
-    main.game > aside { grid-column: 2; grid-row: 3 / span 2; }
+    main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; grid-template-rows: repeat(12, auto) 1fr; --timed: 0; --lent: 0; --about: 0; gap: 0 1.5rem; align-items: start; }
+    main.game > :is(p:not(.rules), .night-soon, .cover, .lent, .about) { grid-column: 1 / -1; }
+    main.game:has(> .night-soon) { --timed: 1; }
+    main.game:has(> .lent) { --lent: 1; }
+    main.game:has(> .about) { --about: 1; }
+    main.game > aside { grid-column: 2; grid-row: calc(3 + var(--timed) + var(--lent) + var(--about)) / 14; }
     .about { max-width: 48rem; }
     .about .description { font-size: 1.125rem; }
-    main.game:has(> .about) > aside { grid-row: 4 / span 2; }
     main.game > div:last-child { grid-column: 1; }
     .known { margin-bottom: 1.25rem; padding: 1.125rem; border-radius: var(--radius); background: var(--tile); box-shadow: 0 var(--press) 0 var(--edge); }
     .known > :last-child { margin-bottom: 0; }
