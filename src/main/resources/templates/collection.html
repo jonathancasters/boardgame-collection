@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{statistics.title}, ~{::main})}">
+<body>
+<main class="statistics wide">
+    <h1 th:text="#{statistics.title}">Statistics</h1>
+    <nav class="years" th:aria-label="#{statistics.title}" th:if="${me.isOwner}">
+        <a href="/statistics" th:aria-current="null" th:text="#{statistics.you}">You</a>
+        <a href="/statistics/collection" th:aria-current="'page'" th:text="#{statistics.collection}">The collection</a>
+    </nav>
+    <dl class="glance three">
+        <div><dd th:text="${statistics.gameCount}">24</dd><dt th:text="#{statistics.glance.games}">games on the shelf</dt></div>
+        <div><dd th:text="${statistics.playedGameCount}">12</dd><dt th:text="#{statistics.glance.played}">had a turn</dt></div>
+        <div><dd th:text="${statistics.playCount}">31</dd><dt th:text="#{statistics.glance.plays}">times played</dt></div>
+    </dl>
+
+    <div class="rest">
+    <section class="tile" th:unless="${statistics.waiting.isEmpty()}">
+        <h2 th:text="#{statistics.waiting.title}">Waiting for a turn</h2>
+        <p class="quiet" th:text="#{statistics.waiting.text}">What friends ask for comes first, and then what you did not play for the longest time.</p>
+        <ul class="waiting">
+            <li th:each="waiting : ${statistics.waiting}">
+                <a th:href="@{/games/{id}(id=${waiting.game.id})}" th:text="${waiting.game.name}">Azul</a>
+                <span class="quiet" th:classappend="${!waiting.askedBy.isEmpty()} ? 'asked'" th:text="${!waiting.askedBy.isEmpty()} ? #{statistics.waiting.asked(${#strings.listJoin(waiting.askedBy.![#root.names.get(id)], ', ')})} : (${waiting.lastPlayed == null} ? #{statistics.waiting.never} : ${#temporals.format(waiting.lastPlayed, 'd MMM yyyy', #locale)})">never played</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="tile">
+        <h2 th:text="#{statistics.offer.title}">What can we play?</h2>
+        <p class="quiet" th:text="#{statistics.offer.text}">Games per number of players and complexity. A zero is a gap.</p>
+        <table class="offer">
+            <thead><tr><th><span class="hidden" th:text="#{game.complexity}">Complexity</span></th><th scope="col" th:each="players : ${#numbers.sequence(1, 8)}"><span th:text="${players == 8} ? '8+' : ${players}">4</span></th></tr></thead>
+            <tbody>
+                <tr th:each="row : ${statistics.offer.rows}">
+                    <th scope="row"><a th:href="@{/(complexity=${row.key})}" th:text="#{complexity.__${row.key}__}">Easy</a></th>
+                    <td th:class="|shade-${statistics.offer.shade(number)}|" th:each="number : ${row.value}" th:text="${number}">3</td>
+                </tr>
+            </tbody>
+            <tfoot th:if="${statistics.tableSizes}"><tr>
+                <th scope="row" th:text="#{statistics.offer.table}">At the table</th>
+                <td th:each="number : ${statistics.tableSizes.numbers}"><svg aria-hidden="true"><rect rx="3" width="100%" th:height="|${number * 100.0 / statistics.tableSizes.most}%|" th:y="|${100 - number * 100.0 / statistics.tableSizes.most}%|"/></svg><span th:text="${number}">3</span></td>
+            </tr></tfoot>
+        </table>
+        <p th:if="${statistics.tableSizes?.usual != null}" th:with="usual=${statistics.tableSizes.usual == 8 ? '8+' : statistics.tableSizes.usual}" th:text="${statistics.tableSizes.usual == 1} ? #{statistics.offer.usual.alone} : (${statistics.suitingUsual == 1} ? #{statistics.offer.usual.one(${usual})} : #{statistics.offer.usual(${usual}, ${statistics.suitingUsual})})">You are most often with 4. 9 games suit that.</p>
+        <p class="quiet" th:if="${statistics.offer.missing > 0}" th:text="${statistics.offer.missing == 1} ? #{statistics.offer.missing.one} : #{statistics.offer.missing(${statistics.offer.missing})}">3 games are missing here.</p>
+    </section>
+
+    <section class="tile" id="year" th:if="${statistics.year}" th:with="year=${statistics.year}">
+        <h2 th:text="#{statistics.year.title(${'' + year.year})}">Played in 2027</h2>
+        <th:block th:replace="~{fragments :: years('/statistics/collection', ${statistics.years}, ${year.year})}"></th:block>
+        <h3 th:text="#{statistics.year.months}">Plays per month</h3>
+        <th:block th:replace="~{fragments :: months(${year.months})}"></th:block>
+        <th:block th:unless="${year.mostPlayed.isEmpty()}">
+            <h3 th:text="#{statistics.played.title}">Most played</h3>
+            <ul th:class="${year.hasBars} ? 'amounts' : 'amounts no-bars'"><li th:each="game : ${year.mostPlayed}"><th:block th:replace="~{fragments :: amount(${game.of.name}, ${game.number}, ${year.mostPlayed[0].number}, ${game.number})}"></th:block></li></ul>
+        </th:block>
+        <th:block th:unless="${year.players.isEmpty()}">
+            <h3 th:text="#{statistics.players.title}">Most at the table</h3>
+            <ul th:class="${year.hasBars} ? 'amounts' : 'amounts no-bars'"><li th:each="player : ${year.players}"><th:block th:replace="~{fragments :: amount(${names.get(player.of.id)}, ${player.number}, ${year.players[0].number}, ${player.number})}"></th:block></li></ul>
+        </th:block>
+    </section>
+
+    <section class="tile" th:unless="${statistics.kinds.isEmpty()}">
+        <h2 th:text="#{statistics.kinds.title}">What you own and what you play</h2>
+        <p class="quiet" th:text="#{statistics.kinds.text}">The dark part had a turn already.</p>
+        <ul class="amounts kinds-played"><li th:each="kind : ${statistics.kinds}"><span th:text="${mechanicNames.get(kind.mechanicId)}">Dice</span><svg aria-hidden="true"><rect class="owned" height="100%" rx="4" th:width="|${kind.owned * 100.0 / statistics.kinds[0].owned}%|"/><rect height="100%" rx="4" th:width="|${kind.played * 100.0 / statistics.kinds[0].owned}%|"/></svg><b th:text="#{statistics.kinds.value(${kind.played}, ${kind.owned})}">3 of 8</b></li></ul>
+    </section>
+
+    <section class="tile" th:unless="${statistics.feltComplexities.isEmpty()}">
+        <h2 th:text="#{statistics.felt.title}">More complex than it looks</h2>
+        <p class="quiet" th:text="#{statistics.felt.text}">How heavy games felt, next to their BGG complexity.</p>
+        <p class="key"><span class="first" th:text="#{statistics.felt.felt}">Felt</span><span class="second-colour" th:text="#{statistics.felt.bgg}">BGG complexity</span></p>
+        <ul class="spans">
+            <li th:each="game : ${statistics.feltComplexities}">
+                <a th:href="@{/games/{id}(id=${game.game.id})}" th:text="${game.game.name}">Azul</a>
+                <svg aria-hidden="true" th:with="one=${(game.felt - 1) / 4.0 * 92 + 4}, two=${(game.complexity - 1) / 4.0 * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line y1="50%" y2="50%" th:x1="|${one}%|" th:x2="|${two}%|"/><circle class="second-colour" cy="50%" r="7" th:cx="|${two}%|"/><circle class="first" cy="50%" r="7" th:cx="|${one}%|"/></svg>
+                <b><th:block th:text="#{statistics.felt.value(${numbers.one(game.felt)}, ${numbers.one(game.complexity)})}">3.5 against 2.0</th:block> <span class="quiet" th:text="#{statistics.felt.answers(${game.answers})}">2 answers</span></b>
+            </li>
+        </ul>
+        <p aria-hidden="true" class="ends"><span>1</span><span>5</span></p>
+    </section>
+
+    <section class="tile" th:unless="${statistics.strictness.isEmpty()}">
+        <h2 th:text="#{statistics.judges.title}">Who is the strictest?</h2>
+        <p class="quiet" th:text="#{statistics.judges.text}">In points, next to what the others give for the same games.</p>
+        <ul class="spans">
+            <li th:each="judge : ${statistics.strictness}" th:with="gap=${numbers.one(T(java.lang.Math).abs(judge.difference))}">
+                <span th:text="${names.get(judge.person.id)}">Anna</span>
+                <svg aria-hidden="true" th:with="at=${judge.place * 92 + 4}"><line class="axis" x1="4%" x2="96%" y1="50%" y2="50%"/><line class="axis" x1="50%" x2="50%" y1="15%" y2="85%"/><line x1="50%" y1="50%" y2="50%" th:x2="|${at}%|"/><circle class="first" cy="50%" r="7" th:cx="|${at}%|"/></svg>
+                <b th:text="${T(java.lang.Math).abs(judge.difference) < 0.05} ? #{statistics.judges.same} : (${judge.difference < 0} ? #{statistics.judges.stricter(${gap})} : #{statistics.judges.milder(${gap})})">0.8 stricter</b>
+            </li>
+        </ul>
+        <p aria-hidden="true" class="ends"><span th:text="#{statistics.judges.strict}">stricter</span><span th:text="#{statistics.judges.mild}">milder</span></p>
+    </section>
+
+    <section class="tile" th:if="${usage.since}">
+        <details><summary th:text="#{statistics.usage.title}">Who drops by?</summary>
+        <p class="quiet" th:text="#{statistics.usage.text(${#temporals.format(usage.since.atDay(1), 'MMMM yyyy', #locale)})}">Days on which somebody opened the app, since January 2027.</p>
+        <p th:text="${usage.friendsThisMonth == 0} ? #{statistics.usage.month.none} : (${usage.friendsThisMonth == 1} ? #{statistics.usage.month.one} : #{statistics.usage.month(${usage.friendsThisMonth})})">3 friends this month.</p>
+        <ul class="amounts" th:unless="${usage.friends.isEmpty()}"><li th:each="friend : ${usage.friends}"><th:block th:replace="~{fragments :: amount(${names.get(friend.of.id)}, ${friend.number}, ${usage.friends[0].number}, ${friend.number})}"></th:block></li></ul>
+        <p class="quiet"><th:block th:text="#{statistics.usage.you(${usage.ownDays})}">You: 20.</th:block> <th:block th:unless="${usage.absent.isEmpty()}" th:text="#{statistics.usage.absent(${#strings.listJoin(usage.absent.![#root.names.get(id)], ', ')})}">Not yet: Bram.</th:block></p>
+    </details></section>
+    </div>
+</main>
+</body>
+</html>

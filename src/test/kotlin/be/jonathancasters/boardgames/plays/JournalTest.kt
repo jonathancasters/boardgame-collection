@@ -65,7 +65,7 @@ class JournalTest : AppTest() {
         listOf("/", "/?q=heat", "/statistics", "/mechanics").forEach { assertFalse("Heat" in phone.get(it).contentAsString.replace("value=\"heat\"", ""), it) }
         assertEquals(404, phone.get("/games/${play.gameId}").status)
         assertContains(me.get("/").contentAsString, "1 game<")
-        assertContains(me.get("/statistics").contentAsString, Regex("<dd>0</dd>\\s*<dt>times played"))
+        assertContains(me.get("/statistics/collection").contentAsString, Regex("<dd>0</dd>\\s*<dt>times played"))
         assertFalse("Heat" in me.get("/qr-codes").contentAsString)
     }
 

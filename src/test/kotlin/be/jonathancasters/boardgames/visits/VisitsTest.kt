@@ -26,7 +26,7 @@ class VisitsTest : AppTest() {
         clock.forward(Duration.ofDays(1))
         repeat(2) { anna.get("/") }
 
-        val page = ownerBrowser().get("/statistics").contentAsString.substringAfter("Who drops by?")
+        val page = ownerBrowser().get("/statistics/collection").contentAsString.substringAfter("Who drops by?")
         listOf("One friend came by this month.", "You yourself: 1.", "Not in that time: Bram.").forEach { assertContains(page, it) }
         assertContains(page, Regex("Anna</span>.*<b>2</b>"))
         assertFalse("drops by" in anna.get("/statistics").contentAsString)

@@ -33,7 +33,7 @@
             <button class="add" popovertarget="add" th:if="${me.isOwner}" type="button"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#plus}"/></svg><span th:text="#{add}">Add</span></button>
             <a href="/journal" th:aria-current="${path == '/journal' or #strings.startsWith(path, '/plays')} ? 'page'" th:if="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#die}"/></svg><span th:text="#{nav.journal}">Played</span></a>
             <a href="/nights" th:aria-current="${#strings.startsWith(path, '/nights')} ? 'page'" th:unless="${me.isOwner}"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#calendar}"/></svg><span th:text="#{nights.title}">Game nights</span></a>
-            <a href="/statistics" th:aria-current="${path == '/statistics'} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
+            <a href="/statistics" th:aria-current="${#strings.startsWith(path, '/statistics')} ? 'page'"><svg aria-hidden="true"><use th:href="@{/img/icons.svg#chart}"/></svg><span th:text="#{nav.statistics}">Statistics</span></a>
         </nav>
         <form class="look" data-look-switch method="post" th:action="@{/look}">
             <input data-here name="to" th:value="${here}" type="hidden">
