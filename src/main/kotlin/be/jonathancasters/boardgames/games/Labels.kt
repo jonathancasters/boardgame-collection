@@ -22,8 +22,8 @@ data class Translated(val english: String?, val dutch: String?) {
     fun of(locale: Locale): String? = if (locale.language == "nl") dutch ?: english else english ?: dutch
 }
 
-/** Only mechanics have an explanation. */
-data class Label(val id: Long, val names: Translated, val explanation: Translated?) {
+/** The code is for mechanics that came with the app. It stays when the owner changes the name. */
+data class Label(val id: Long, val names: Translated, val explanation: Translated, val code: String? = null) {
     fun name(locale: Locale): String = names.of(locale) ?: error("Label $id has no name")
 }
 
@@ -56,7 +56,8 @@ class Labels(private val db: JdbcClient) {
             Label(
                 id = row.getLong("id"),
                 names = Translated(row.getString("name_en"), row.getString("name_nl")),
-                explanation = if (kind == LabelKind.MECHANICS) Translated(row.getString("explanation_en"), row.getString("explanation_nl")) else null,
+                explanation = Translated(row.getString("explanation_en"), row.getString("explanation_nl")),
+                code = if (kind == LabelKind.MECHANICS) row.getString("code") else null,
             )
         }.list()
 
@@ -70,9 +71,9 @@ class Labels(private val db: JdbcClient) {
             .param("english", names.english).param("dutch", names.dutch).param("id", id).update()
     }
 
-    fun explain(mechanicId: Long, explanation: Translated) {
-        db.sql("update mechanics set explanation_en = :english, explanation_nl = :dutch where id = :id")
-            .param("english", explanation.english).param("dutch", explanation.dutch).param("id", mechanicId).update()
+    fun explain(kind: LabelKind, id: Long, explanation: Translated) {
+        db.sql("update ${kind.table} set explanation_en = :english, explanation_nl = :dutch where id = :id")
+            .param("english", explanation.english).param("dutch", explanation.dutch).param("id", id).update()
     }
 
     fun delete(kind: LabelKind, id: Long): Either<LabelProblem, Unit> =

@@ -68,7 +68,7 @@ class StatisticsPageTest : AppTest() {
         val owner = ownerBrowser()
         val me = this.owner.id
         val phones = listOf("Anna", "Bram").map { browserOf(friend(it)) }
-        val dice = mechanic("Dice")
+        val dice = mechanic("Dice and luck")
         (1..5).map { game(GameDetails("Tiles $it", players = 2..4, complexity = "2.0".toBigDecimal())) }.forEach { game ->
             owner.post("/games/$game/rating", "score" to "9")
             phones.forEach { it.post("/games/$game/rating", "score" to "6", "felt" to "CHALLENGING") }

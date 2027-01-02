@@ -17,14 +17,14 @@ private const val OPPOSITE_TASTE = 4.0
 
 /** The main mechanic of one game is in the other one too. */
 private fun shareMain(one: Game, other: Game) =
-    one.details.mechanicId in other.details.allMechanicIds || other.details.mechanicId in one.details.allMechanicIds
+    one.kind in other.allKinds || other.kind in one.allKinds
 
 /** Not at all is 0, and in everything that is known is 1. */
 fun likeness(one: Game, other: Game): Double {
     val mechanic = when {
-        one.details.mechanicId != null && one.details.mechanicId == other.details.mechanicId -> 0.5
+        one.kind != null && one.kind == other.kind -> 0.5
         shareMain(one, other) -> 0.25
-        one.details.allMechanicIds.any { it in other.details.allMechanicIds } -> 0.1
+        one.allKinds.any { it in other.allKinds } -> 0.1
         else -> 0.0
     }
     val complexity = one.details.complexity?.let { a -> other.details.complexity?.let { b -> 0.3 * (1 - abs(a.toDouble() - b.toDouble()) / 2).coerceAtLeast(0.0) } } ?: 0.0

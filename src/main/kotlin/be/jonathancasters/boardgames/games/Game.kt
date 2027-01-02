@@ -39,7 +39,18 @@ data class GameDetails(
 }
 
 /** The code is printed on the box and never changes. */
-data class Game(val id: Long, val code: String, val baseGameId: Long?, val status: Status, val details: GameDetails) {
+data class Game(
+    val id: Long,
+    val code: String,
+    val baseGameId: Long?,
+    val status: Status,
+    val details: GameDetails,
+    /** Its main mechanic is "Other". */
+    val isUnlikeOthers: Boolean = false,
+) {
+    /** The main mechanic, when it says something about the game. */
+    val kind get() = details.mechanicId.takeUnless { isUnlikeOthers }
+    val allKinds get() = details.extraMechanicIds + setOfNotNull(kind)
     val isExpansion get() = baseGameId != null
     val address get() = if (baseGameId == null) "/games/$id" else "/games/$baseGameId#expansion-$id"
     val isInCollection get() = status != Status.SOLD

@@ -12,8 +12,8 @@
             <form method="post" th:action="@{/labels/{kind}/{id}(kind=${kind},id=${label.id})}" th:with="shown=${typed != null and problemKind == kind and problemId == label.id ? typed : label}">
                 <input maxlength="50" name="english" th:attr="aria-label=#{labels.english}" th:value="${shown.names.english}" type="text">
                 <input maxlength="50" name="dutch" th:attr="aria-label=#{labels.dutch}" th:value="${shown.names.dutch}" type="text">
-                <textarea maxlength="300" name="englishExplanation" rows="3" th:attr="aria-label=#{labels.explanation.english}" th:if="${shown.explanation}" th:placeholder="#{labels.explanation.english}" th:text="${shown.explanation.english}"></textarea>
-                <textarea maxlength="300" name="dutchExplanation" rows="3" th:attr="aria-label=#{labels.explanation.dutch}" th:if="${shown.explanation}" th:placeholder="#{labels.explanation.dutch}" th:text="${shown.explanation.dutch}"></textarea>
+                <textarea maxlength="300" name="englishExplanation" rows="3" th:attr="aria-label=#{labels.explanation.english}" th:placeholder="#{labels.explanation.english}" th:text="${shown.explanation.english}"></textarea>
+                <textarea maxlength="300" name="dutchExplanation" rows="3" th:attr="aria-label=#{labels.explanation.dutch}" th:placeholder="#{labels.explanation.dutch}" th:text="${shown.explanation.dutch}"></textarea>
                 <button class="link" th:text="#{labels.save}">Save</button>
                 <button class="link" th:formaction="@{/labels/{kind}/{id}/delete(kind=${kind},id=${label.id})}" th:text="#{labels.delete}">Delete</button>
             </form>

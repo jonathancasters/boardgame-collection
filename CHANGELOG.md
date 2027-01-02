@@ -2,6 +2,20 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.13.0 (not out yet)
+
+**New**
+
+- Five more mechanics, so fewer games end up in “Other”: route building, set collection, clues and deduction, dexterity, adventure and story
+- “Good for” now says with whom and for what evening, and tells you what it means: see “Mechanics” at the bottom of each page
+
+**Better**
+
+- Some mechanics and “good for” labels have a clearer name. What you changed yourself stays
+- “Two players” is now “Just the two of us”, for games that are really good with two, and “Children” is now “Small children”, from about 4. Check which games have them
+- “Experts”, “Big group” and “Tableau building” are gone, unless a game has them
+- Two games no longer look alike because both are in “Other”
+
 ## 1.12.0 (2 January 2027)
 
 **New**

@@ -49,7 +49,7 @@ class MyStatistics(me: Person, counted: Counted, matches: List<TasteMatch>, bggS
     val ratedGames = scores.size
     val highestScore: Int? = scores.values.maxOrNull()
     val favourites: List<Game> = scores.filterValues { it == highestScore }.keys.sortedBy { it.name.lowercase() }
-    val mechanic: Favourite<Long>? = favourite { it.details.mechanicId }
+    val mechanic: Favourite<Long>? = favourite { it.kind }
     val level: Favourite<ComplexityLevel>? = favourite { it.level }
 
     val compared: List<Compared> = compared(me, matches)

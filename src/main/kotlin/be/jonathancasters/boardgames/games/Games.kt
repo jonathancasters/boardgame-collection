@@ -160,6 +160,7 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
                 description = row.getString("description"),
                 extraMechanicIds = row.ids("extra_mechanic_ids"),
             ),
+            isUnlikeOthers = row.getBoolean("is_other"),
         )
     }
 
@@ -167,7 +168,8 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         const val SELECT_GAMES = """
             select g.*, c.status,
                 array(select tag_id from game_tags t where t.game_id = g.id) as tag_ids,
-                array(select mechanic_id from game_extra_mechanics e where e.game_id = g.id) as extra_mechanic_ids
+                array(select mechanic_id from game_extra_mechanics e where e.game_id = g.id) as extra_mechanic_ids,
+                exists (select from mechanics m where m.id = g.mechanic_id and m.code = 'OTHER') as is_other
             from games g join collection_items c on c.game_id = g.id
         """
     }
