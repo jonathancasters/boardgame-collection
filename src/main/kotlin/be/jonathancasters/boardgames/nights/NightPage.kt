@@ -29,7 +29,6 @@ import java.util.Locale
 import org.springframework.stereotype.Component
 import org.springframework.ui.Model
 import org.springframework.web.util.UriComponentsBuilder
-import org.springframework.web.util.UriUtils
 
 /** Fills the page of one game night. What is on it depends on who looks. */
 @Component
@@ -112,7 +111,7 @@ class NightPage(
             isMine = me.id in night.votes.getValue(game.id),
             isChosen = game.id in night.chosen,
             expansion = needed?.name,
-            playAddress = (if (broughtBy == null) UriComponentsBuilder.fromPath("/games/${game.id}/plays/new") else UriComponentsBuilder.fromPath("/plays/new").queryParam("game", UriUtils.encode(game.name, Charsets.UTF_8)))
+            playAddress = (if (broughtBy == null) UriComponentsBuilder.fromPath("/games/${game.id}/plays/new") else UriComponentsBuilder.fromPath("/plays/new").queryParam("game", "{name}").encode().uriVariables(mapOf("name" to game.name)))
                 .queryParam("date", night.date).with(players, needed),
             timeAddress = if (broughtBy == null) UriComponentsBuilder.fromPath("/stopwatch").queryParam("game", game.id).with(players, needed) else null,
             minutes = minutes?.let(::rangeText),

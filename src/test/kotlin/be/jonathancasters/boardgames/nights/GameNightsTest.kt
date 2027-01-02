@@ -391,7 +391,8 @@ class GameNightsTest : AppTest() {
 
         clock.forward(Duration.ofDays(5))
         val link = Regex("href=\"(/plays/new[^\"]*)\"").find(me.see(address))!!.groupValues[1].replace("&amp;", "&")
-        assertContains(link, "game=Heat%20%26%20Dust&date=2027-01-15&players=${bram.id}&players=${owner.id}")
+        assertEquals("/plays/new?game=Heat%20%26%20Dust&date=2027-01-15&players=${bram.id}&players=${owner.id}", link)
+        assertContains(me.see(link), "value=\"Heat &amp; Dust\"")
         me.post("/plays/new", "game" to "Heat & Dust", "date" to "2027-01-15")
         me.post("$address/delete")
         assertEquals(heat, plays.all().single().gameId, "still in the journal after the evening is gone")
