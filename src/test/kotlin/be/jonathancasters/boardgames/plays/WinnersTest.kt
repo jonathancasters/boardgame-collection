@@ -49,12 +49,22 @@ class WinnersTest {
     }
 
     @Test
-    fun `the best score names only who won with it`() {
+    @Covers("play-results / Better score, but not first")
+    fun `the best score is one that somebody won with`() {
         val first = won(anna, 98, 98)
         assertEquals(Winners.BestScore(98, setOf(anna), first.details.date, emptySet()), winners(first, won(bram, 98, 12), won(anna, 97, 3)).best)
-        assertEquals(emptySet(), winners(won(anna, 50, 60)).best?.people)
-        assertEquals(-3, winners(won(anna, -3, 60), lowestWins = true).best?.points)
-        assertEquals(21, winners(won(anna, 98, 2), play(Together(Ending.SCORED, 21)), play(Together(Ending.LOST))).best?.points)
+        assertEquals(65, winners(won(anna, 65, 70)).best?.points)
+        assertEquals(-3, winners(won(anna, -3, 60), won(anna, 5, 60), lowestWins = true).best?.points)
+        assertEquals(21 to emptySet(), winners(won(anna, 98, 2), play(Together(Ending.SCORED, 21)), play(Together(Ending.LOST))).best?.let { it.points to it.people })
         assertNull(winners(won(anna)).best)
+    }
+
+    @Test
+    @Covers("play-results / Alone at the table")
+    fun `playing alone is no win over other people`() {
+        val alone = Play(99, 7, PlayDetails(LocalDate.of(2027, 3, 1), playerIds = setOf(anna)), result = Together(Ending.WON, 95))
+        assertEquals(87, winners(won(anna, 87, 2), alone).best?.points)
+        assertNull(winners(alone).beaten)
+        assertEquals(Winners.Beaten(1, 1), winners(alone.copy(others = 1)).beaten)
     }
 }

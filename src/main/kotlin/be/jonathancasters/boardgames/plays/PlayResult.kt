@@ -15,59 +15,50 @@ data class Competed(val standings: Map<Long, Standing>, val othersWon: Int = 0) 
 
     /** The first one first, with who has no place at the end. */
     val inOrder: List<Map.Entry<Long, Standing>> get() = standings.entries.sortedWith(compareBy(nullsLast()) { it.value.place })
-
-    val hasAllPoints get() = standings.isNotEmpty() && standings.values.all { it.points != null }
-
-    /** Then the lowest score is the best one in this game. */
-    val isWonByLowest get() = hasAllPoints && winners.isNotEmpty() && standings.filterKeys { it !in winners }.values.let { rest -> rest.isNotEmpty() && rest.all { it.points!! > winners.maxOf { winner -> standings.getValue(winner).points!! } } }
 }
 
-data class Standing(val place: Int? = null, val points: Int? = null)
+/** A place that was not given by the owner followed from the points. */
+data class Standing(val place: Int? = null, val points: Int? = null, val isGiven: Boolean = false)
 
-/** Against the game. */
+/** Against the game. The points are those of everyone together. */
 data class Together(val ending: Ending, val points: Int? = null) : PlayResult
 
 enum class Ending { WON, LOST, SCORED }
 
-enum class ResultProblem { NO_WINNER, ALONE, PLACE_INVALID, POINTS_INVALID, OTHERS_INVALID }
+enum class ResultProblem { NO_WINNER, ALONE, BEST_UNKNOWN, PLACE_INVALID, POINTS_INVALID, OTHERS_INVALID }
 
-/** What is left of it after a correction of who played. */
-fun PlayResult.among(players: Set<Long>, others: Int): PlayResult? = when (this) {
-    is Together -> this
-    is Competed -> copy(standings = players.associateWith { standings[it] ?: Standing() })
-        .takeIf { (it.winners.isNotEmpty() || othersWon > 0) && players.size + others > 1 }
-}
-
-/** Makes places from scores. What the owner said goes first, and the scores fill in the rest. */
+/** Makes places from points. What the owner gave goes first, and the points fill in the rest. */
 class Ranking(private val lowestWins: Boolean) {
-    private val byPoints: Comparator<Standing> = compareBy<Standing> { it.points }.let { if (lowestWins) it else it.reversed() }
 
-    fun rank(typed: Competed): Either<ResultProblem, Competed> = either {
-        val crowned = if (typed.winners.isEmpty() && typed.othersWon == 0) typed.crownBest() else typed
+    /** The others are not in the app, so nobody knows their points. */
+    fun rank(competed: Competed, others: Int): Either<ResultProblem, Competed> = either {
+        val given = competed.copy(standings = competed.standings.mapValues { (_, standing) -> if (standing.isGiven) standing else standing.copy(place = null) })
+        val hasAllPoints = given.standings.values.all { it.points != null }
+        val crowned = if (given.winners.isEmpty() && given.othersWon == 0 && others == 0 && hasAllPoints) given.crownBest() else given
         ensure(crowned.winners.isNotEmpty() || crowned.othersWon > 0) { ResultProblem.NO_WINNER }
-        if (crowned.hasAllPoints) crowned.fillIn() else crowned
+        if (hasAllPoints && others == given.othersWon) crowned.fillIn() else crowned
     }
 
-    /** Places that only followed from the scores follow them again when something is corrected. */
-    fun rankAgain(typed: Competed, before: Competed, wasLowest: Boolean): Either<ResultProblem, Competed> {
-        fun followsFrom(given: Competed) = Ranking(wasLowest).rank(given).getOrNull() == before
-        val crownsStay = typed.winners != before.winners || typed.othersWon != before.othersWon || !followsFrom(before.withoutPlaces { _, _ -> true })
-        val placesStay = !followsFrom(before.withoutPlaces { _, place -> place > 1 })
-        return rank(typed.withoutPlaces { player, place -> place == before.standings[player]?.place && !(if (place == 1) crownsStay else placesStay) })
+    /** After a correction of who played. Null when nobody won any more. */
+    fun among(players: Set<Long>, competed: Competed, others: Int): Competed? {
+        val left = players.associateWith { competed.standings[it] ?: Standing() }
+        fun movedUp(standing: Standing) = standing.copy(place = standing.place?.let { place -> competed.othersWon + left.values.count { it.place != null && it.place < place } + 1 })
+        val closed = competed.copy(standings = if (others == competed.othersWon) left.mapValues { movedUp(it.value) } else left)
+        return (rank(closed, others).getOrNull() ?: closed).takeIf { (it.winners.isNotEmpty() || it.othersWon > 0) && players.size + others > 1 }
     }
 
     private fun Competed.crownBest(): Competed {
-        if (!hasAllPoints) return this
-        val best = standings.values.minWith(byPoints).points
+        val best = standings.values.minWithOrNull(byPoints)?.points
         return copy(standings = standings.mapValues { (_, standing) -> if (standing.points == best) standing.copy(place = 1) else standing })
     }
 
+    /** Who shares a place takes as many places as there are of them. */
     private fun Competed.fillIn(): Competed {
-        val rest = standings.values.filter { it.place != 1 }
-        fun placeOf(standing: Standing) = winners.size + othersWon + rest.count { byPoints.compare(it, standing) < 0 } + 1
-        return copy(standings = standings.mapValues { (_, standing) -> standing.copy(place = standing.place ?: placeOf(standing)) })
+        val taken = standings.values.filter { it.place != null }.groupingBy { it.place!! }.eachCount().flatMap { (place, count) -> place until place + count }.toSet() + (1..othersWon + winners.size)
+        val free = generateSequence(1) { it + 1 }.filter { it !in taken }.iterator()
+        val placeOf = standings.values.filter { it.place == null }.sortedWith(byPoints).groupBy { it.points }.mapValues { (_, same) -> same.map { free.next() }.first() }
+        return copy(standings = standings.mapValues { (_, standing) -> standing.copy(place = standing.place ?: placeOf.getValue(standing.points)) })
     }
 
-    private fun Competed.withoutPlaces(isGone: (Long, Int) -> Boolean) =
-        copy(standings = standings.mapValues { (player, standing) -> if (standing.place != null && isGone(player, standing.place)) standing.copy(place = null) else standing })
+    private val byPoints: Comparator<Standing> = compareBy<Standing> { it.points }.let { if (lowestWins) it else it.reversed() }
 }

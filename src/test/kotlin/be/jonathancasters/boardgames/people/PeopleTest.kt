@@ -165,7 +165,7 @@ class PeopleTest : AppTest() {
         assertEquals(listOf(302, 200), phones.map { it.get("/").status })
         assertNull(people.find(anna.id))
         assertEquals(listOf("Mine 1"), db.sql("select name from games where name like 'Mine%'").query(String::class.java).list())
-        assertEquals(setOf(bram.id) to null, plays.find(play)!!.details.let { it.playerIds to it.minutes })
+        assertEquals(setOf(bram.id) to 2, plays.find(play)!!.let { it.details.playerIds to it.tableSize })
         // Also finds the tables that somebody adds later
         val tables = db.sql("select conrelid::regclass::text, attname from pg_constraint join pg_attribute on attrelid = conrelid and attnum = conkey[1] where confrelid = 'people'::regclass")
             .query { row, _ -> row.getString(1) to row.getString(2) }.list().toMap()

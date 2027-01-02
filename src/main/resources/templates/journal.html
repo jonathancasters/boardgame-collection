@@ -40,11 +40,11 @@
                         <div>
                             <strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.details.times > 1}" th:text="${play.details.times} + '×'">2×</span>
                             <p class="quiet" th:if="${play.details.place}" th:text="#{plays.at(${play.details.place})}">At Bram’s</p>
-                            <th:block th:if="${play.result}"><th:block th:replace="~{fragments :: result(${play.result})}"></th:block></th:block>
+                            <th:block th:if="${play.result}"><th:block th:replace="~{fragments :: result(${play})}"></th:block></th:block>
                             <p class="quiet" th:unless="${play.details.playerIds.isEmpty() or (play.result != null and !play.result.isTogether)}"><th:block th:each="player, row : ${play.details.playerIds}"><th:block th:text="${names.get(player)}">Anna</th:block><th:block th:unless="${row.last}">, </th:block></th:block></p>
                             <a th:href="${play.photoAddress}" th:if="${play.photoAddress}"><img class="table-photo" loading="lazy" th:alt="#{photos.alt(${entry.name}, ${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:src="${play.photoAddress}"></a>
                         </div>
-                        <div class="actions"><a th:href="@{/plays/{id}/result(id=${play.id})}" th:if="${play.details.canHaveResult and play.result == null}" th:text="#{result.add}">Who won?</a> <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a></div>
+                        <div class="actions"><a th:attr="aria-label=#{result.add.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}/result(id=${play.id})}" th:if="${play.details.canHaveResult and play.result == null}" th:text="#{result.add}">Who won?</a> <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a></div>
                     </li>
                 </ul>
             </details>

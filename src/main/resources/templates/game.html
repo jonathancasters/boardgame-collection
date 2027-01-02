@@ -66,7 +66,7 @@
             <details th:unless="${finishedWithMe.isEmpty()}">
                 <summary th:text="#{winners.with-you}">When you played along</summary>
                 <ul class="plays">
-                    <li th:each="play : ${finishedWithMe}"><div><strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong> <th:block th:replace="~{fragments :: result(${play.result})}"></th:block></div></li>
+                    <li th:each="play : ${finishedWithMe}"><div><strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong> <th:block th:replace="~{fragments :: result(${play})}"></th:block></div></li>
                 </ul>
             </details>
         </section>
@@ -105,13 +105,13 @@
                 <li th:each="view : ${plays}" th:with="play=${view.play}">
                     <div>
                         <strong th:text="${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)}">12 January 2027</strong><span class="label" th:if="${play.details.times > 1}" th:text="${play.details.times} + '×'">2×</span>
-                        <th:block th:if="${play.result}"><th:block th:replace="~{fragments :: result(${play.result})}"></th:block></th:block>
+                        <th:block th:if="${play.result}"><th:block th:replace="~{fragments :: result(${play})}"></th:block></th:block>
                         <p class="quiet" th:unless="${view.players.isEmpty() or (play.result != null and !play.result.isTogether)}" th:text="${#strings.listJoin(view.players, ', ')}">Anna, Bram</p>
                         <p class="quiet" th:if="${play.details.minutes}" th:text="#{game.minutes(${play.details.minutes})}">72 min</p>
                         <p class="quiet" th:if="${play.details.place}" th:text="#{plays.at(${play.details.place})}">At Bram’s</p>
                         <p class="quiet" th:unless="${view.expansions.isEmpty()}" th:text="#{plays.with(${#strings.listJoin(view.expansions, ', ')})}">With Pearlbrook</p>
                     </div>
-                    <div class="actions"><a th:href="@{/plays/{id}/result(id=${play.id})}" th:if="${play.details.canHaveResult and play.result == null}" th:text="#{result.add}">Who won?</a> <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a></div>
+                    <div class="actions"><a th:attr="aria-label=#{result.add.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}/result(id=${play.id})}" th:if="${play.details.canHaveResult and play.result == null}" th:text="#{result.add}">Who won?</a> <a th:attr="aria-label=#{plays.change.of(${#temporals.format(play.details.date, 'd MMMM yyyy', #locale)})}" th:href="@{/plays/{id}(id=${play.id})}" th:text="#{game.edit}">Change</a></div>
                 </li>
             </ul>
         </section>

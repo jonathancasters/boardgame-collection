@@ -47,7 +47,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         db.sql("select id from games where id = :game for update").param("game", gameId).query(Long::class.java).single()
         val justAdded = db.sql("$SELECT_PLAYS where p.game_id = :game and p.created_at > :recently order by p.id desc")
             .param("game", gameId).param("recently", (clock.instant() - DOUBLE_TAP).toDb())
-            .query { row, _ -> playFrom(row) }.list().find { it.details == details }
+            .query { row, _ -> playFrom(row) }.list().find { it.details == details && it.result == null }
         return justAdded?.id ?: insert(gameId, details)
     }
 
@@ -67,7 +67,8 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         db.sql("delete from play_expansions where play_id = :id").param("id", play.id).update()
         db.sql("delete from play_players where play_id = :id").param("id", play.id).update()
         saveExtras(play.id, play.gameId, details)
-        saveResult(play.id, play.result?.among(details.playerIds, play.others), play.others)
+        val result = play.result.let { if (it is Competed) Ranking(lowestWins(play.gameId) == true).among(details.playerIds, it, play.others) else it }
+        saveResult(play.id, result, play.others)
     }
 
     /** False when the highest score wins, and null when nobody said it yet. */
@@ -87,7 +88,14 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
     @Transactional
     fun finish(play: Play, ended: Ended) {
         saveResult(play.id, ended.result, ended.others)
-        ended.lowestWins?.let { db.sql("update games set lowest_wins = :lowest where id = :game").param("lowest", it).param("game", play.gameId).update() }
+        if (ended.lowestWins != null && ended.lowestWins != lowestWins(play.gameId)) {
+            db.sql("update games set lowest_wins = :lowest where id = :game").param("lowest", ended.lowestWins).param("game", play.gameId).update()
+            rankAgain(play.gameId, Ranking(ended.lowestWins))
+        }
+    }
+
+    private fun rankAgain(gameId: Long, ranking: Ranking) = of(gameId).forEach { play ->
+        (play.result as? Competed)?.let { ranking.rank(it, play.others).getOrNull() }?.let { saveResult(play.id, it, play.others) }
     }
 
     private fun saveResult(id: Long, result: PlayResult?, others: Int) {
@@ -95,10 +103,10 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
         db.sql("update plays set outcome = :outcome, shared_points = :points, others = :others, others_won = :won where id = :id").param("id", id)
             .param("outcome", competed?.let { COMPETED } ?: together?.let { "${it.ending}$TOGETHER" }, Types.VARCHAR)
             .param("points", together?.points, Types.INTEGER).param("others", others).param("won", competed?.othersWon ?: 0).update()
-        db.sql("update play_players set finish = null, points = null where play_id = :id").param("id", id).update()
+        db.sql("update play_players set finish = null, points = null, finish_given = false where play_id = :id").param("id", id).update()
         competed?.standings?.forEach { (player, standing) ->
-            db.sql("update play_players set finish = :place, points = :points where play_id = :id and person_id = :player").param("id", id).param("player", player)
-                .param("place", standing.place, Types.INTEGER).param("points", standing.points, Types.INTEGER).update()
+            db.sql("update play_players set finish = :place, points = :points, finish_given = :given where play_id = :id and person_id = :player").param("id", id).param("player", player)
+                .param("place", standing.place, Types.INTEGER).param("points", standing.points, Types.INTEGER).param("given", standing.isGiven).update()
         }
     }
 
@@ -157,7 +165,12 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
 
     private fun resultFrom(outcome: String, row: ResultSet): PlayResult =
         if (outcome != COMPETED) Together(Ending.valueOf(outcome.removeSuffix(TOGETHER)), row.intOrNull("shared_points"))
-        else Competed(row.ids("players").zip(row.numbersOrNull("finishes").zip(row.numbersOrNull("scores"), ::Standing)).toMap(), row.getInt("others_won"))
+        else Competed(row.ids("players").zip(standingsFrom(row)).toMap(), row.getInt("others_won"))
+
+    private fun standingsFrom(row: ResultSet): List<Standing> {
+        val given = row.ids("given")
+        return row.ids("players").zip(row.numbersOrNull("finishes").zip(row.numbersOrNull("scores"))) { player, (place, points) -> Standing(place, points, player in given) }
+    }
 
     private companion object {
         val DOUBLE_TAP: Duration = Duration.ofSeconds(10)
@@ -169,6 +182,7 @@ class Plays(private val db: JdbcClient, private val clock: Clock) {
                 array(select person_id from play_players pp where pp.play_id = p.id order by person_id) as players,
                 array(select finish from play_players pp where pp.play_id = p.id order by person_id) as finishes,
                 array(select points from play_players pp where pp.play_id = p.id order by person_id) as scores,
+                array(select person_id from play_players pp where pp.play_id = p.id and finish_given) as given,
                 (select added_at from play_photos f where f.play_id = p.id) as photo_added_at
             from plays p
         """

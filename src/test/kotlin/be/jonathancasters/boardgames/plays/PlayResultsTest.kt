@@ -28,7 +28,8 @@ class PlayResultsTest : AppTest() {
 
     private fun crown(vararg people: Person) = people.map { "winners" to "${it.id}" }.toTypedArray()
 
-    private fun points(vararg scores: Pair<Person, Int>) = scores.map { (person, points) -> "points[${person.id}]" to "$points" }.toTypedArray()
+    private fun points(vararg scores: Pair<Person, Int>, lowestWins: Boolean = false) =
+        arrayOf("lowestWins" to "$lowestWins", *scores.map { (person, points) -> "points[${person.id}]" to "$points" }.toTypedArray())
 
     private fun resultOf(play: Long) = plays.find(play)?.result
 
@@ -56,6 +57,9 @@ class PlayResultsTest : AppTest() {
 
         finish(play, *crown(anna, bram))
         assertEquals(setOf(anna.id, bram.id), winnersOf(play))
+
+        browser.post("/games/$skyjo/plays", "date" to "2027-01-09", "players" to "${anna.id}", "players" to "${bram.id}", "expansions" to "$pack")
+        assertEquals(listOf(null, setOf(anna.id, bram.id)), plays.of(skyjo).map { winnersOf(it.id) }, "quickly again is no double tap")
     }
 
     @Test
@@ -78,12 +82,13 @@ class PlayResultsTest : AppTest() {
         val azul = game()
         val play = log(azul, anna, bram)
         finish(play, "otherWon" to "true", "others" to "0")
-        assertEquals(Competed(mapOf(anna.id to Standing(), bram.id to Standing()), othersWon = 1) to 1, plays.find(play)!!.let { it.result to it.others })
+        assertEquals<Any?>(Competed(mapOf(anna.id to Standing(), bram.id to Standing()), othersWon = 1) to 1, plays.find(play)!!.let { it.result to it.others })
         assertContains(hallOfFame(azul, anna), "Won last somebody else")
 
         finish(play, "others" to "2")
         assertEquals(null to 2, plays.find(play)!!.let { it.result to it.others })
         assertEquals("", hallOfFame(azul, anna))
+        assertContains(browser.get("/plays/${log(azul, anna, bram)}/result").contentAsString, Regex("id=\"others\"[^>]*value=\"2\""), "the others are still there")
     }
 
     @Test
@@ -91,7 +96,7 @@ class PlayResultsTest : AppTest() {
     fun `a result can come later, and survives a correction`() {
         val azul = game()
         val play = log(azul, anna, bram)
-        assertContains(browser.get("/games/$azul").contentAsString, "/plays/$play/result\">Who won?")
+        assertContains(browser.get("/games/$azul").contentAsString, Regex("/plays/$play/result\"[^>]*>Who won?"))
         finish(play, *points(anna to 72, bram to 65))
         val result = resultOf(play)
 
@@ -106,7 +111,10 @@ class PlayResultsTest : AppTest() {
 
         correct(anna, bram, owner)
         assertEquals(mapOf(anna.id to Standing(1, 72), bram.id to Standing(2, 65), owner.id to Standing()), (resultOf(play) as Competed).standings)
-        correct(bram, owner)
+        finish(play, *crown(anna), *points(anna to 72, bram to 65))
+        assertEquals("/plays/$play/result?logged=false", correct(bram, owner).redirectedUrl)
+        assertEquals(setOf(bram.id), winnersOf(play))
+        correct(owner)
         assertNull(resultOf(play))
     }
 
@@ -123,19 +131,54 @@ class PlayResultsTest : AppTest() {
 
     @Test
     @Covers("play-results / Lowest wins")
-    fun `a game knows that its lowest score wins`() {
+    fun `the app asks once which score wins`() {
         val skyjo = game("Skyjo")
         val first = log(skyjo, anna, bram, day = 2)
-        finish(first, *points(anna to -3, bram to 30), "lowestWins" to "true")
-        assertEquals(setOf(anna.id), winnersOf(first))
-        assertContains(hallOfFame(skyjo, bram), "Best score -3, Anna")
-        assertContains(browser.get("/plays/${log(skyjo, anna, bram)}/result").contentAsString, Regex("name=\"lowestWins\"[^>]*checked"))
+        val scores = points(anna to -3, bram to 30).drop(1).toTypedArray()
+        assertContains(finish(first, *scores).contentAsString, "the highest or the lowest?")
+        finish(first, *points(anna to -3, bram to 30))
+        assertEquals(setOf(bram.id), winnersOf(first))
 
-        val golf = game("Golf")
-        finish(log(golf, anna, bram), *crown(anna), *points(anna to 12, bram to 30))
-        assertEquals(true, plays.lowestWins(golf), "the winner had the lowest score")
-        finish(log(golf, anna, bram, day = 9), *points(anna to 12, bram to 30))
-        assertEquals(false, plays.lowestWins(golf), "the owner unticked it")
+        val second = log(skyjo, anna, bram)
+        finish(second, *points(anna to 40, bram to 30, lowestWins = true))
+        assertEquals(listOf(setOf(anna.id), setOf(bram.id)), listOf(first, second).map(::winnersOf), "the first play follows")
+        assertContains(hallOfFame(skyjo, bram), "Best score -3, Anna")
+        assertContains(browser.get("/plays/${log(skyjo, anna, bram, day = 3)}/result").contentAsString, Regex("value=\"true\"[^>]*checked|checked[^>]*value=\"true\""))
+    }
+
+    @Test
+    @Covers("play-results / Corrected score")
+    fun `a corrected score moves the places that followed from the scores`() {
+        val azul = game()
+        val play = log(azul, anna, bram, owner)
+        fun correct(annas: Int, brams: Int, owners: Int, vararg winners: Person): List<Int?> {
+            val shown = (resultOf(play) as? Competed)?.standings.orEmpty().mapNotNull { (id, it) -> it.place?.takeIf { place -> place > 1 }?.let { place -> "places[$id]" to "$place" } }
+            finish(play, *crown(*winners), *points(anna to annas, bram to brams, owner to owners), *shown.toTypedArray())
+            return listOf(anna, bram, owner).map { (resultOf(play) as Competed).standings.getValue(it.id).place }
+        }
+        assertEquals(listOf<Int?>(1, 2, 3), correct(72, 65, 40))
+        assertEquals(listOf<Int?>(2, 1, 3), correct(72, 80, 40, anna))
+        assertEquals(listOf<Int?>(2, 3, 1), correct(72, 60, 40, owner), "a crown from the owner")
+        assertEquals(listOf<Int?>(3, 2, 1), correct(72, 90, 40, owner), "stays")
+        assertEquals(listOf<Int?>(1, 2, 1), correct(72, 90, 40, owner, anna).let { (annas, brams, owners) -> listOf(annas, brams?.minus(1), owners) })
+    }
+
+    @Test
+    fun `undo is only for a play that was just logged`() {
+        val play = log(game(), anna, bram)
+        assertFalse("Undo" in browser.get("/plays/$play/result").contentAsString)
+        val refused = finish(play, "points[${anna.id}]" to "many").contentAsString
+        assertFalse("Undo" in refused)
+        assertContains(refused, "together=true&amp;logged=false")
+        assertContains(browser.post("/plays/$play/result?logged=true", "points[${anna.id}]" to "many").contentAsString, "Undo")
+    }
+
+    @Test
+    @Covers("play-results / Scores without a winner")
+    fun `without all scores the app asks who won`() {
+        val play = log(game(), anna, bram)
+        assertContains(finish(play, "points[${bram.id}]" to "65", "lowestWins" to "false").contentAsString, "Who won? Tap a crown")
+        assertContains(finish(play, *points(anna to 72, bram to 65), "others" to "1").contentAsString, "Who won? Tap a crown")
     }
 
     @Test
@@ -147,11 +190,11 @@ class PlayResultsTest : AppTest() {
             assertContains(refused.contentAsString, "value=\"$typed\"")
         }
         finish(play, *crown(bram), "winners" to "${owner.id}", "points[${owner.id}]" to "5")
-        assertEquals(mapOf(anna.id to Standing(), bram.id to Standing(1)), (resultOf(play) as Competed).standings, "only who played")
+        assertEquals(mapOf(anna.id to Standing(), bram.id to Standing(1, isGiven = true)), (resultOf(play) as Competed).standings, "only who played")
     }
 
     @Test
-    @Covers("play-results / Pandemic", "play-results / Traitor", "play-results / Alone at the table")
+    @Covers("play-results / Pandemic", "play-results / Traitor")
     fun `against the game`() {
         val pandemic = game(GameDetails("Pandemic", extraMechanicIds = setOf(labels.all(LabelKind.MECHANICS).single { it.code == "COOPERATIVE" }.id)))
         fun ask(play: Long, more: String = "") = browser.get("/plays/$play/result$more").contentAsString
@@ -159,7 +202,7 @@ class PlayResultsTest : AppTest() {
         assertContains(ask(first), "Did you beat Pandemic?")
         finish(first, "together" to "true", "ending" to "WON", "sharedPoints" to "21")
         assertEquals(Together(Ending.WON, 21), resultOf(first))
-        assertContains(hallOfFame(pandemic, anna), "We beat it 1 of 1 Best score 21 2 Jan 2027")
+        assertContains(hallOfFame(pandemic, anna), "Beaten 1 of 1 Best score 21 2 Jan 2027")
 
         val traitor = log(pandemic, anna, bram, day = 3)
         assertContains(ask(traitor, "?together=false"), "Who won Pandemic?")
@@ -202,7 +245,7 @@ class PlayResultsTest : AppTest() {
         val everdell = game("Everdell")
         val pearlbrook = expansion(everdell, "Pearlbrook")
         finish(log(everdell, anna, bram, expansions = setOf(pearlbrook)), *points(anna to 98, bram to 60))
-        assertContains(hallOfFame(everdell, bram), "Best score 98, Anna 10 Jan 2027, with Pearlbrook")
+        assertContains(hallOfFame(everdell, friend("Cato")), "Best score 98, Anna 10 Jan 2027, with Pearlbrook")
     }
 
     @Test
@@ -213,6 +256,7 @@ class PlayResultsTest : AppTest() {
         finish(won, *crown(anna))
         finish(lost, *crown(bram))
         browser.post("/people/${anna.id}/forget")
+        assertContains(hallOfFame(azul, friend("Cato")), "Won last Bram")
         assertEquals(listOf(1 to 1, 1 to 0), listOf(won, lost).map { id -> plays.find(id)!!.let { it.others to (it.result as Competed).othersWon } })
         finish(won, "otherWon" to "true", "others" to "1")
         assertEquals(1, (resultOf(won) as Competed).othersWon)
@@ -222,7 +266,7 @@ class PlayResultsTest : AppTest() {
     fun `a game that comes home keeps which score wins`() {
         browser.post("/plays/new", "game" to "Skyjo", "date" to "2027-01-09", "players" to "${anna.id}")
         val elsewhere = db.sql("select id from games where name = 'Skyjo'").query(Long::class.java).single()
-        finish(plays.of(elsewhere).single().id, *points(anna to 3, owner to 30), "lowestWins" to "true")
+        finish(plays.of(elsewhere).single().id, *points(anna to 3, owner to 30, lowestWins = true))
         assertEquals(true, plays.lowestWins(game("Skyjo")))
     }
 }

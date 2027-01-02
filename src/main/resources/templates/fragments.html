@@ -104,7 +104,8 @@
             <label for="date" th:text="#{play-form.date}">Day</label>
             <input id="date" name="date" required th:max="${today}" th:min="${start}" th:value="${form.date}" type="date">
             <label for="times" th:text="#{play-form.times}">How many times?</label>
-            <input id="times" inputmode="numeric" max="20" min="1" name="times" th:value="${form.times}" type="number">
+            <input aria-describedby="times-help" id="times" inputmode="numeric" max="20" min="1" name="times" th:value="${form.times}" type="number">
+            <p class="quiet" id="times-help" th:text="#{play-form.times.help}">Keep who won? Then log each time apart.</p>
             <label for="minutes" th:text="#{play-form.minutes}">How long did it take? (minutes)</label>
             <input id="minutes" inputmode="numeric" max="1440" min="1" name="minutes" th:value="${form.minutes}" type="number">
         </div>
@@ -118,15 +119,17 @@
         <button class="link" th:text="#{plays.logged.undo}">Undo</button>
     </form>
     <p class="done" role="status" th:if="${#strings.equals(param.finished, play.id)}" th:with="again=${isOther} ? @{/plays/new(game=${name},players=${play.details.playerIds},date=${play.details.date})} : @{/games/{id}/plays/new(id=${id},players=${play.details.playerIds},expansions=${play.details.expansionIds},date=${play.details.date})}">
-        <span th:text="#{result.saved}">Saved!</span> <a th:href="${again}" th:text="#{result.again}">Played it again?</a>
+        <span th:text="#{result.saved}">Saved!</span> <span th:if="${play.result != null and !play.result.isTogether}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Winner:</span> <th:block th:replace="~{fragments :: won-by(${play.result.winners}, ${play.result.othersWon > 0})}">Anna</th:block></span>
+        <a th:href="${again}" th:text="#{result.again}">Played it again?</a>
     </p>
 </th:block>
 
 <!-- Who won, for who may see everyone that played -->
-<th:block th:fragment="result(result)">
+<th:block th:fragment="result(play)" th:with="result=${play.result}">
     <ol class="standings" th:if="${!result.isTogether}">
         <li th:if="${result.othersWon > 0}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Won:</span> <span th:text="#{winners.other}">somebody else</span></li>
         <li th:each="standing : ${result.inOrder}"><th:block th:if="${standing.value.place == 1}"><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg> <span class="hidden" th:text="#{result.first}">Won:</span></th:block><span th:if="${standing.value.place != null and standing.value.place > 1}" th:text="${standing.value.place} + '.'">2.</span> <span th:text="${names.get(standing.key)}">Anna</span> <b th:if="${standing.value.points != null}" th:text="${standing.value.points}">72</b></li>
+        <li class="quiet" th:if="${play.others > result.othersWon}" th:text="#{result.more(${play.others - result.othersWon})}">and 1 more</li>
     </ol>
     <p th:if="${result.isTogether}"><span th:text="#{result.ended.__${result.ending}__}">Won together</span> <b th:if="${result.points != null}" th:text="${result.points}">21</b></p>
 </th:block>

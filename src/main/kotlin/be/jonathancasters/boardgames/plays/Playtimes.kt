@@ -7,7 +7,7 @@ class Playtimes(plays: List<Play>) {
     private val measured: Map<Long, Map<Int, List<Int>>> = plays.groupBy { it.gameId }.mapValues { (_, ofGame) ->
         ofGame.sortedWith(compareBy({ it.details.date }, { it.id })).drop(1)
             .filter { it.details.playerIds.isNotEmpty() }
-            .mapNotNull { play -> play.details.minutes?.let { play.details.playerIds.size to (it / play.details.times).coerceAtLeast(1) } }
+            .mapNotNull { play -> play.details.minutes?.let { play.tableSize to (it / play.details.times).coerceAtLeast(1) } }
             .groupBy({ it.first }, { it.second })
     }
 

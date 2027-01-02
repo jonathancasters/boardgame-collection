@@ -4,6 +4,7 @@
 <main>
     <p th:if="${game}"><a th:href="${game.isOther} ? '/journal' : @{/games/{id}(id=${game.id})}" th:text="#{form.back(${game.name})}">Back to Everdell</a></p>
     <h1 th:text="${play == null} ? #{play-form.title} : #{play-form.change}">Log a play</h1>
+    <p th:if="${play != null and play.details.canHaveResult}"><a th:href="@{/plays/{id}/result(id=${play.id})}" th:text="${play.result == null} ? #{result.add} : #{result.change}">Who won?</a></p>
     <p class="notice" th:if="${countingStarts}" th:text="#{plays.start(${#temporals.format(countingStarts, 'd MMMM yyyy', #locale)})}">Counting starts on 1 January 2027.</p>
     <form class="tile" enctype="multipart/form-data" method="post" novalidate th:action="${game == null} ? @{/plays/new} : (${play == null} ? @{/games/{id}/plays(id=${game.id})} : @{/plays/{id}(id=${play.id})})">
         <p class="problem" role="alert" th:if="${problem}" th:text="#{play-form.problem.__${problem}__(${#temporals.format(start, 'd MMMM yyyy', #locale)})}">Choose a day.</p>
@@ -16,7 +17,6 @@
         <th:block th:replace="~{fragments :: play-fields(${form}, ${people}, ${expansions}, ${start}, ${today}, ${game != null or problem != null}, ${play?.photoAddress != null})}"></th:block>
         <button th:text="#{form.save}">Save</button>
     </form>
-    <p th:if="${play != null and play.details.canHaveResult}"><a th:href="@{/plays/{id}/result(id=${play.id})}" th:text="${play.result == null} ? #{result.add} : #{result.change}">Who won?</a></p>
     <form method="post" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${play != null}">
         <details>
             <summary th:text="#{play-form.delete}">Delete this play</summary>

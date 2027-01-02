@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Record who won
-The system SHALL ask the owner who won after a play is logged, with everyone who played to choose from. More than one person can win, which is a tie or a team. The owner can say how many others played who are not in the app, and that one of them won. Without a winner there is no result. It can be skipped, filled in later, and corrected. Only the owner can do this. A record of more than one play has no result, because one winner would not say which play was won.
+The system SHALL ask the owner who won after a play with at least two people is logged, with everyone who played to choose from. More than one person can win, which is a tie or a team. The owner can say how many others played who are not in the app, and that one of them won. Without a winner there is no result. It can be skipped, filled in later, and corrected. Only the owner can do this. A record of more than one play has no result, because one winner would not say which play was won.
 
 #### Scenario: One tap
 - **WHEN** the owner logs Azul with Anna and Bram, and taps the crown of Anna
@@ -25,7 +25,7 @@ The system SHALL ask the owner who won after a play is logged, with everyone who
 
 #### Scenario: Once more
 - **WHEN** the owner saved who won Skyjo, and plays it again with the same people
-- **THEN** one tap opens a new play with the same people, day and expansions
+- **THEN** one tap opens a new play with the same people, day and expansions, and the first play keeps its result
 
 #### Scenario: Twice in one record
 - **WHEN** a play has a winner, and the owner changes it to 2 times
@@ -37,25 +37,29 @@ The system SHALL ask the owner who won after a play is logged, with everyone who
 
 #### Scenario: Was not there
 - **WHEN** the owner takes the only winner off the players
-- **THEN** the play has no result any more
+- **THEN** the app asks again who won, and the best score of who is left wins when there are scores
 
 ### Requirement: Record places and scores
-The system SHALL let the owner add places and whole-number scores, also below zero, for everyone or for some. When everyone has a score, the app fills in the places that are empty. A crown or a place that the owner gave always goes before the scores. People with the same place share it, and the next place is skipped. The owner says once per game whether the highest or the lowest score wins.
+The system SHALL let the owner add places and whole-number scores, also below zero, for everyone or for some. When everyone has a score, also who is not in the app, the app fills in the places that are empty. A crown or a place that the owner gave always goes before the scores. People with the same place share it, and the next place is skipped. The app asks once per game whether the highest or the lowest score wins.
 
 #### Scenario: Scores make the places
 - **WHEN** Anna has 72, and Bram and the owner have 65
 - **THEN** Anna is first, and the other two share second place
 
 #### Scenario: Lowest wins
-- **WHEN** the lowest score wins in Skyjo, and Anna has -3 and Bram 30
-- **THEN** Anna is first, and the next play of Skyjo knows this too
+- **WHEN** the owner fills in the first scores of Skyjo, -3 for Anna and 30 for Bram
+- **THEN** the app asks which score wins, Anna is first when that is the lowest, and the next play knows this too
 
 #### Scenario: Tie-break
 - **WHEN** Anna and Bram both have 65, and the owner gives Anna the crown
 - **THEN** Anna is first and Bram second
 
+#### Scenario: Corrected score
+- **WHEN** Anna won with 72 against 65, without a crown from the owner, and 65 must be 80
+- **THEN** Bram has won, but with a crown from the owner Anna stays first
+
 #### Scenario: Scores without a winner
-- **WHEN** only Bram has a score, and nobody has the crown
+- **WHEN** not everyone has a score, or somebody who is not in the app played too, and nobody has the crown
 - **THEN** the app asks who won
 
 ### Requirement: Play against the game
@@ -70,8 +74,8 @@ The system SHALL let the owner say that everyone won or lost together, with one 
 - **THEN** the owner can switch, and give the crown to the traitor or to all others
 
 #### Scenario: Alone at the table
-- **WHEN** the owner played Wingspan alone and beat it
-- **THEN** that is no win over other people
+- **WHEN** the owner played Wingspan alone with 95 points, and the best score with others was 87
+- **THEN** the page of the game still shows 87, and nobody won more often
 
 #### Scenario: Three out of five
 - **WHEN** people lost Pandemic twice and won it three times
@@ -93,7 +97,11 @@ The system SHALL show on the page of a game who won last and when, and who won m
 - **THEN** the play stays with as many people at the table, and somebody who is not in the app won it
 
 ### Requirement: Show the best score
-The system SHALL show on the page of a game the best score ever with its day and the expansions. It only has a name when that person won that play. Of equal scores, the first one stays.
+The system SHALL show on the page of a game the best score that anyone won with, with their name, its day and the expansions. Of equal scores, the first one stays.
+
+#### Scenario: Better score, but not first
+- **WHEN** Anna won with the crown and 65 points, and Bram had 70
+- **THEN** the best score is 65, by Anna
 
 #### Scenario: High score
 - **WHEN** the best score in Everdell was 98, by Lore who won, with Pearlbrook

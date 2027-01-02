@@ -35,6 +35,9 @@ data class PlayDetails(
 
 data class Play(val id: Long, val gameId: Long, val details: PlayDetails, val photoAddedAt: Instant? = null, val wasWithoutOwner: Boolean = false, /** People who are not in the app. */ val others: Int = 0, val result: PlayResult? = null) {
 
+    /** Everyone who played, as far as the owner said. */
+    val tableSize get() = details.playerIds.size + others
+
     /** Changes with the photo, because phones keep pictures for a while. */
     val photoAddress get() = photoAddedAt?.let { "/plays/$id/photo?v=${it.toEpochMilli()}" }
 

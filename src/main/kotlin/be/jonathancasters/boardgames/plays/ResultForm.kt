@@ -17,11 +17,13 @@ data class ResultForm(
     val points: Map<Long, String> = emptyMap(),
     val others: String = "",
     val otherWon: Boolean = false,
-    val lowestWins: Boolean = false,
+    /** Which points are the best. Empty until somebody said it. */
+    val lowestWins: Boolean? = null,
     val ending: Ending? = null,
     val sharedPoints: String = "",
 ) {
-    val hasDetails get() = lowestWins || (places.values + points.values).any { it.isNotBlank() }
+    val hasPlaces get() = places.values.any { it.isNotBlank() }
+    val hasPoints get() = points.values.any { it.isNotBlank() }
 
     /** Nothing filled in is no result. */
     fun toEnded(play: Play, wasLowest: Boolean?): Either<ResultProblem, Ended> = either {
@@ -38,17 +40,19 @@ data class ResultForm(
         val typedOthers = optional(others, ResultProblem.OTHERS_INVALID) { text -> text.trim().toIntOrNull()?.takeIf { it in OTHERS } } ?: 0
         val othersThere = if (otherWon) maxOf(1, typedOthers) else typedOthers
         val othersWon = if (otherWon) (before?.othersWon ?: 0).coerceIn(1, othersThere) else 0
+        val hasSameWinners = before != null && before.winners == winners && before.othersWon == othersWon
         val standings = play.details.playerIds.associateWith { player ->
-            val place = optional(places[player].orEmpty(), ResultProblem.PLACE_INVALID) { text -> text.trim().toIntOrNull()?.takeIf { it in PLACES } }
-            Standing(if (player in winners) 1 else place, pointsFrom(points[player].orEmpty()))
+            val typed = optional(places[player].orEmpty(), ResultProblem.PLACE_INVALID) { text -> text.trim().toIntOrNull()?.takeIf { it in PLACES } }
+            val place = if (player in winners) 1 else typed
+            val followed = before?.standings[player]?.takeUnless { it.isGiven }?.place
+            val isGiven = place != null && (place != followed || (place == 1 && !hasSameWinners))
+            Standing(place, pointsFrom(points[player].orEmpty()), isGiven)
         }
         if (!otherWon && standings.values.all { it == Standing() }) return Ended(null, othersThere, wasLowest)
         ensure(standings.size + othersThere > 1) { ResultProblem.ALONE }
-        val typed = Competed(standings, othersWon)
-        val isLowest = lowestWins || (wasLowest == null && typed.isWonByLowest)
-        val ranking = Ranking(isLowest)
-        val result = if (before == null) ranking.rank(typed) else ranking.rankAgain(typed, before, wasLowest == true)
-        return Ended(result.bind(), othersThere, if (isLowest || standings.values.any { it.points != null }) isLowest else wasLowest)
+        val isLowest = lowestWins ?: wasLowest
+        ensure(isLowest != null || standings.values.all { it.points == null }) { ResultProblem.BEST_UNKNOWN }
+        return Ended(Ranking(isLowest == true).rank(Competed(standings, othersWon), othersThere).bind(), othersThere, isLowest)
     }
 
     private fun Raise<ResultProblem>.pointsFrom(typed: String): Int? =
@@ -59,7 +63,7 @@ data class ResultForm(
         private val PLACES = 1..40
         private val POINTS = -9_999_999..9_999_999
 
-        fun of(play: Play, together: Boolean, lowestWins: Boolean): ResultForm {
+        fun of(play: Play, together: Boolean, lowestWins: Boolean?, others: Int): ResultForm {
             val competed = play.result as? Competed
             val shared = play.result as? Together
             return ResultForm(
@@ -67,7 +71,7 @@ data class ResultForm(
                 winners = competed?.winners.orEmpty(),
                 places = competed?.standings.orEmpty().mapValues { (_, standing) -> standing.place?.takeIf { it > 1 }?.toString().orEmpty() },
                 points = competed?.standings.orEmpty().mapValues { (_, standing) -> standing.points?.toString().orEmpty() },
-                others = play.others.toString(),
+                others = others.toString(),
                 otherWon = competed != null && competed.othersWon > 0,
                 lowestWins = lowestWins,
                 ending = shared?.ending,

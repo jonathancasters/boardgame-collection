@@ -2,18 +2,18 @@ package be.jonathancasters.boardgames.plays
 
 import java.time.LocalDate
 
-/** Who won, out of some plays of one game. */
-class Winners(plays: List<Play>, lowestWins: Boolean) {
+/** Who won, out of some plays of one game. Playing alone is no win over other people. */
+class Winners(plays: List<Play>, private val lowestWins: Boolean) {
     data class Won(val people: Set<Long>, val others: Boolean, val date: LocalDate)
 
     data class Champions(val people: Set<Long>, val times: Int, val of: Int)
 
     data class Beaten(val times: Int, val of: Int)
 
-    /** The people are those who won with it. Who did not win stays private. */
+    /** With who won with it. Nobody is named when everyone played together. */
     data class BestScore(val points: Int, val people: Set<Long>, val date: LocalDate, val expansionIds: Set<Long>)
 
-    private val newestFirst = plays.filter { it.result != null }.sortedWith(compareByDescending<Play> { it.details.date }.thenByDescending { it.id })
+    private val newestFirst = plays.filter { it.result != null && it.tableSize > 1 }.sortedWith(compareByDescending<Play> { it.details.date }.thenByDescending { it.id })
     private val competed = newestFirst.mapNotNull { play -> (play.result as? Competed)?.let { play to it } }
 
     val last: Won? = competed.firstOrNull()?.let { (play, result) -> Won(result.winners, result.othersWon > 0, play.details.date) }
@@ -27,21 +27,22 @@ class Winners(plays: List<Play>, lowestWins: Boolean) {
     val beaten: Beaten? = newestFirst.mapNotNull { (it.result as? Together)?.ending }.filter { it != Ending.SCORED }
         .takeIf { it.isNotEmpty() }?.let { endings -> Beaten(endings.count { it == Ending.WON }, endings.size) }
 
-    /** Scores of everyone together are something else, so the last play decides which ones count. */
-    val best: BestScore? = newestFirst.firstOrNull()?.let { last ->
-        val scored = newestFirst.reversed().filter { it.result is Together == last.result is Together }.flatMap { play -> pointsOf(play.result).map { play to it } }
-        val points = scored.map { it.second }.let { if (lowestWins) it.minOrNull() else it.maxOrNull() }
-        scored.firstOrNull { it.second == points }?.let { (play, points) ->
-            val winners = (play.result as? Competed)?.let { result -> result.winners.filter { result.standings.getValue(it).points == points } }
-            BestScore(points, winners.orEmpty().toSet(), play.details.date, play.details.expansionIds)
+    /** Points of everyone together are something else, so the last ones decide which count. Of who lost with more, we say nothing. */
+    val best: BestScore? = newestFirst.filter { pointsOf(it.result) != null }.let { scored ->
+        val comparable = scored.filter { it.result?.isTogether == scored.first().result?.isTogether }.reversed()
+        val first = if (lowestWins) comparable.minByOrNull { pointsOf(it.result)!! } else comparable.maxByOrNull { pointsOf(it.result)!! }
+        first?.let { play ->
+            val points = pointsOf(play.result)!!
+            val people = (play.result as? Competed)?.let { result -> result.winners.filter { result.standings.getValue(it).points == points } }
+            BestScore(points, people.orEmpty().toSet(), play.details.date, play.details.expansionIds)
         }
     }
 
     val isEmpty = newestFirst.isEmpty()
 
-    private fun pointsOf(result: PlayResult?): List<Int> = when (result) {
-        is Competed -> result.standings.values.mapNotNull { it.points }
-        is Together -> listOfNotNull(result.points)
-        null -> emptyList()
+    private fun pointsOf(result: PlayResult?): Int? = when (result) {
+        is Competed -> result.winners.mapNotNull { result.standings.getValue(it).points }.let { if (lowestWins) it.minOrNull() else it.maxOrNull() }
+        is Together -> result.points
+        null -> null
     }
 }

@@ -88,7 +88,7 @@ class CollectionStatistics(
         missing = games.count { it.level == null || it.details.players == null },
     )
 
-    val tableSizes: TableSizes? = plays.map { it.details.playerIds.size }.filter { it > 0 }.takeIf { it.size >= PLAYS_TO_COMPARE }
+    val tableSizes: TableSizes? = plays.map { it.tableSize }.filter { it > 0 }.takeIf { it.size >= PLAYS_TO_COMPARE }
         ?.let { sizes -> TableSizes((1..MOST_PLAYERS).map { column -> sizes.count { it.coerceAtMost(MOST_PLAYERS) == column } }) }
 
     val suitingUsual: Int = tableSizes?.usual?.let { usual -> games.count { it.suits(usual) } } ?: 0

@@ -58,7 +58,7 @@ class GamePage(
             model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
             model.addAttribute("canTime", game.isInCollection && calendar.hasStarted() && stopwatch.now() == null)
             model.addAttribute("timed", stopwatch.view(games))
-            model.addAttribute("playForm", PlayForm(PlayDetails(calendar.today())))
+            model.addAttribute("playForm", PlayForm(PlayDetails(calendar.today(), playerIds = setOf(me.id))))
             model.addAttribute("people", everyone)
             model.addAttribute("loanForm", LoanForm(date = calendar.today().toString()))
             model.addAttribute("borrowers", everyone.filterIsInstance<Friend>())

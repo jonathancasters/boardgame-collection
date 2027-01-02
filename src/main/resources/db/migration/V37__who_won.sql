@@ -1,7 +1,9 @@
 -- "place" is where a play was, so the place somebody took is called "finish". The first one won.
 alter table play_players
     add column finish integer check (finish >= 1),
-    add column points integer;
+    add column points integer,
+    -- Otherwise it followed from the points, and follows them again after a correction
+    add column finish_given boolean not null default false;
 
 alter table plays
     add column outcome text check (outcome in ('COMPETED', 'WON_TOGETHER', 'LOST_TOGETHER', 'SCORED_TOGETHER')),

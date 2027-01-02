@@ -127,11 +127,14 @@ class PlaysController(
         val photo = file?.takeUnless { it.isEmpty }?.let { Photo.of(it.bytes).bind() }
         val (played, id) = save(details)
         if (photo != null) plays.addPhoto(id, photo)
-        goTo(if (play == null && details.canHaveResult) "/plays/$id/result?logged=true" else played.addressOfPlays(details, logged = id.takeIf { play == null }))
+        goTo(if (asksWhoWon(before = play, plays.find(id)!!)) "/plays/$id/result?logged=${play == null}" else played.addressOfPlays(details, logged = id.takeIf { play == null }))
     }.getOrElse { problem ->
         response.askForCorrection()
         showForm(form, game, play, problem, model)
     }
+
+    private fun asksWhoWon(before: Play?, saved: Play) =
+        saved.details.canHaveResult && if (before == null) saved.details.playerIds.size > 1 else before.result is Competed && before.details.playerIds != saved.details.playerIds
 
     private fun showForm(form: PlayForm, game: PlayedGame?, play: Play?, problem: PlayProblem?, model: Model): String {
         model.addAttribute("form", form)
