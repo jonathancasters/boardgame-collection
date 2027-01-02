@@ -39,11 +39,11 @@ class InterestTest : AppTest() {
         assertContains(anna.get("/games/$root").contentAsString, "I want to play this")
         assertEquals("/games/$root", anna.post("/games/$root/interest").redirectedUrl)
         assertContains(anna.get("/games/$root").contentAsString, "Jonathan sees it when choosing a game")
-        assertContains(anna.get("/statistics").contentAsString.substringAfter("Would like to play"), "Root</a>")
+        assertContains(anna.get("/statistics").contentAsString.substringAfter("You’d like to play"), "Root</a>")
 
         assertEquals("/games/$root", anna.post("/games/$root/interest/remove").redirectedUrl)
         assertContains(anna.get("/games/$root").contentAsString, "I want to play this")
-        assertFalse("Would like to play" in anna.get("/statistics").contentAsString)
+        assertFalse("You’d like to play" in anna.get("/statistics").contentAsString)
     }
 
     @Test

@@ -2,31 +2,40 @@ package be.jonathancasters.boardgames.statistics
 
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.people.Person
-import be.jonathancasters.boardgames.plays.Play
 import java.time.LocalDate
 
-/** What one person played this year. In a new year without plays, it is still about the year before. */
-class MyYear private constructor(val year: Int, mine: List<Play>, firstYear: Int, games: Map<Long, Game>) {
+private const val LONGEST_LIST = 5
+
+/** With fewer plays, a chart says less than the words next to it. */
+private const val PLAYS_FOR_A_CHART = 5
+
+/** What one person played in one year. */
+class MyYear private constructor(counted: Counted, me: Person, val year: Int, val years: List<Int>, today: LocalDate, firstYear: Int) {
+    private val mine = counted.plays.filter { it.includes(me) }
     private val plays = mine.filter { it.details.date.year == year }
     private val earlier = mine.filter { it.details.date.year < year }.map { it.gameId }.toSet()
+    private val timesPerGame: List<Count<Game>> = counted.timesPerGame(plays)
 
     val timesPlayed = plays.sumOf { it.details.times }
-    val differentGames = plays.distinctBy { it.gameId }.size
+    val differentGames = timesPerGame.size
 
     /** In the first year that plays were logged, every game would look new. */
-    val newGames: Int? = if (year == firstYear) null else plays.map { it.gameId }.filterNot { it in earlier }.distinct().size
+    val newGames: Int? = if (year == firstYear) null else timesPerGame.count { it.of.id !in earlier }
 
     /** Of the plays that somebody timed. */
     val minutes = plays.sumOf { it.details.minutes ?: 0 }
 
-    private val timesPerGame = plays.groupBy { it.gameId }.mapValues { (_, ofGame) -> ofGame.sumOf { it.details.times } }
-    val favourites: List<Game> = timesPerGame.filterValues { it > 1 && it == timesPerGame.values.max() }.keys.mapNotNull(games::get).sortedBy { it.name }
+    val mostPlayed = timesPerGame.take(LONGEST_LIST)
+    val moreGames = timesPerGame.size - mostPlayed.size
+
+    val hasBars = suitsBars(mostPlayed)
+    val months: Months? = if (timesPlayed < PLAYS_FOR_A_CHART) null else Months(year, plays, today)
 
     companion object {
-        fun of(me: Person, games: List<Game>, plays: List<Play>, today: LocalDate, firstYear: Int): MyYear? {
-            val mine = plays.filter { it.includes(me) }
-            val year = listOf(today.year, today.year - 1).find { year -> mine.any { it.details.date.year == year } } ?: return null
-            return MyYear(year, mine, firstYear, games.associateBy { it.id })
+        /** Null when this person never played. */
+        fun of(me: Person, counted: Counted, asked: Int?, today: LocalDate, firstYear: Int): MyYear? {
+            val years = yearsOf(counted.plays.filter { it.includes(me) })
+            return chosenYear(years, asked)?.let { MyYear(counted, me, it, years, today, firstYear) }
         }
     }
 }
