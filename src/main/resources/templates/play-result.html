@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{result.title__${form.together ? (isAlone ? '.alone' : '.together') : ''}__(${game.name})}, ~{::main})}">
+<body>
+<main>
+    <form class="done" method="post" role="status" th:action="@{/plays/{id}/delete(id=${play.id})}" th:if="${logged}">
+        <span th:text="#{plays.logged}">Logged.</span>
+        <button class="link" th:text="#{plays.logged.undo}">Undo</button>
+    </form>
+    <p th:unless="${logged}"><a th:href="${game.addressOfPlays(play.details, null, null)}" th:text="#{form.back(${game.name})}">Back to Azul</a></p>
+    <h1 th:text="#{result.title__${form.together ? (isAlone ? '.alone' : '.together') : ''}__(${game.name})}">Who won Azul?</h1>
+    <form class="tile" method="post" novalidate th:action="@{/plays/{id}/result(id=${play.id},logged=${logged})}">
+        <p class="problem" role="alert" th:if="${problem}" th:text="#{result.problem.__${problem}__}">Who won?</p>
+        <input name="together" th:value="${form.together}" type="hidden">
+        <th:block th:unless="${form.together}">
+            <p class="quiet" th:text="#{result.text}">Tap the crown. More than one is fine.</p>
+            <div class="choices-in-line">
+                <label class="check"><input id="with-points" th:checked="${withPoints}" type="checkbox"> <span th:text="#{result.with-points}">Scores</span></label>
+                <label class="check"><input id="with-places" th:checked="${withPlaces}" type="checkbox"> <span th:text="#{result.with-places}">Places</span></label>
+            </div>
+            <fieldset class="points">
+                <legend th:text="#{result.best}">Which score wins?</legend>
+                <label class="chip"><input name="lowestWins" th:checked="${form.lowestWins != null and !form.lowestWins}" type="radio" value="false"><span th:text="#{result.best.highest}">The highest</span></label>
+                <label class="chip"><input name="lowestWins" th:checked="${form.lowestWins}" type="radio" value="true"><span th:text="#{result.best.lowest}">The lowest</span></label>
+                <p class="quiet" th:text="#{result.points.help}">With a score for everyone, you don’t need the crown.</p>
+            </fieldset>
+            <ul class="ranking">
+                <li th:each="player : ${players}" th:with="name=${names.get(player.id)}">
+                    <th:block th:replace="~{fragments :: picture(${player.initials})}"></th:block>
+                    <span th:text="${name}">Anna</span>
+                    <label class="chip crown"><input name="winners" th:checked="${#sets.contains(form.winners, player.id)}" th:value="${player.id}" type="checkbox"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg><span class="hidden" th:text="#{result.won(${name})}">Anna won</span></span></label>
+                    <div class="scored">
+                        <span class="points"><label th:for="|points-${player.id}|"><th:block th:text="#{result.points}">Score</th:block> <span class="hidden" th:text="${name}">Anna</span></label>
+                        <input autocomplete="off" th:id="|points-${player.id}|" th:name="|points[${player.id}]|" th:value="${form.points.get(player.id)}" type="number"></span>
+                        <span class="places"><label th:for="|place-${player.id}|"><th:block th:text="#{result.place}">Place</th:block> <span class="hidden" th:text="${name}">Anna</span></label>
+                        <input autocomplete="off" inputmode="numeric" min="1" th:id="|place-${player.id}|" th:name="|places[${player.id}]|" th:value="${form.places.get(player.id)}" type="number"></span>
+                    </div>
+                </li>
+                <li>
+                    <label for="others" th:text="#{result.others}">How many others, who aren’t in the app?</label>
+                    <input autocomplete="off" id="others" inputmode="numeric" max="20" min="0" name="others" th:value="${form.others}" type="number">
+                    <label class="chip crown"><input name="otherWon" th:checked="${form.otherWon}" type="checkbox" value="true"><span><svg aria-hidden="true" class="icon"><use th:href="@{/img/icons.svg#crown}"/></svg><span class="hidden" th:text="#{result.won.other}">One of them won</span></span></label>
+                </li>
+            </ul>
+        </th:block>
+        <th:block th:if="${form.together}">
+            <fieldset>
+                <legend class="hidden" th:text="#{result.title.together(${game.name})}">Did you beat Pandemic?</legend>
+                <label class="chip" th:each="ending : ${ {'WON', 'LOST'} }"><input name="ending" th:checked="${form.ending?.name() == ending}" th:value="${ending}" type="radio"><span th:text="#{result.ending.__${ending}__}">Yes, won</span></label>
+            </fieldset>
+            <label for="shared-points" th:text="#{result.points.shared}">Your score together (you can skip this)</label>
+            <input autocomplete="off" id="shared-points" name="sharedPoints" th:value="${form.sharedPoints}" type="number">
+        </th:block>
+        <p><a th:href="@{/plays/{id}/result(id=${play.id},together=${!form.together},logged=${logged})}" th:text="${form.together} ? #{result.against-each-other} : #{result.against-the-game}">We played together against the game</a></p>
+        <div class="buttons">
+            <button th:text="#{form.save}">Save</button>
+            <a th:href="${game.addressOfPlays(play.details, play.id, null)}" th:if="${logged}" th:text="#{result.skip}">Skip</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -16,11 +16,20 @@ import be.jonathancasters.boardgames.people.Owner
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.util.UriComponentsBuilder
+import java.util.Optional
 
 /** What a play is about: a game on the shelf, or one of someone else. */
 data class PlayedGame(val id: Long, val name: String, val isOther: Boolean) {
     /** The owner logs plays of other people's games only when he was there. */
     fun playedBy(me: Owner, details: PlayDetails) = if (isOther) details.copy(playerIds = details.playerIds + me.id) else details
+
+    /** Where its plays are. The page tells what just happened to one of them. */
+    fun addressOfPlays(details: PlayDetails, logged: Long? = null, finished: Long? = null): String {
+        val address = if (isOther) UriComponentsBuilder.fromPath("/journal").queryParam("year", details.date.year)
+        else UriComponentsBuilder.fromPath("/games/$id").fragment("plays")
+        return address.queryParamIfPresent("logged", Optional.ofNullable(logged)).queryParamIfPresent("finished", Optional.ofNullable(finished)).toUriString()
+    }
 }
 
 @Component

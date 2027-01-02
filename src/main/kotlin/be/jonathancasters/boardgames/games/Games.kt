@@ -83,6 +83,7 @@ class Games(private val db: JdbcClient, private val otherGames: OtherGames, priv
         listOf(
             "insert into play_expansions (play_id, expansion_id) select p.id, g.id from plays p, games g where p.game_id = :elsewhere and g.id = :id and g.is_expansion",
             "update plays set game_id = (select coalesce(base_game_id, id) from games where id = :id) where game_id = :elsewhere",
+            "update games set lowest_wins = (select lowest_wins from games where id = :elsewhere) where id = (select coalesce(base_game_id, id) from games where id = :id) and lowest_wins is null",
             "update ratings set game_id = :id where game_id = :elsewhere and person_id not in (select person_id from ratings where game_id = :id)",
             "delete from ratings where game_id = :elsewhere",
             "insert into night_games (night_id, game_id, added_at, chosen) select night_id, :id, added_at, chosen from night_games where game_id = :elsewhere and exists (select from games where id = :id and not is_expansion) on conflict do nothing",

@@ -5,6 +5,7 @@ import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People
+import be.jonathancasters.boardgames.people.clearNames
 import be.jonathancasters.boardgames.ratings.RatingForm
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
@@ -37,7 +38,7 @@ class JournalController(
         val journal = Journal(year?.takeIf { it in calendar.start.year..thisYear } ?: thisYear, me, games.all(), others.all(), plays.all(), scores)
         val wished = wishes.all().map { it.details }
         model.addAttribute("journal", journal)
-        model.addAttribute("names", people.all().associate { it.id to it.firstName })
+        model.addAttribute("names", clearNames(people.all()))
         model.addAttribute("wished", journal.entries.filter { game -> wished.any { isSame(it.name, it.bggId, game.name, game.bggId) } }.map { it.id }.toSet())
         model.addAttribute("countingStarts", calendar.start.takeUnless { calendar.hasStarted() })
         return "journal"

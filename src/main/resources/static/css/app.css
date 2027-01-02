@@ -487,6 +487,26 @@ blockquote p { margin: 0; }
 .borrowed ul { margin: 0; padding: 0; list-style: none; }
 .borrowed a { display: inline-block; padding-block: .5rem; font-weight: 700; }
 form.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: .5rem 0 1rem; }
+.ranking { margin: 0 0 .5rem; padding: 0; list-style: none; }
+.ranking li { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; padding-block: .5rem; border-top: 2px solid var(--edge); }
+.ranking li > :is(span:not(.picture), label:not(.chip)) { flex: 1; min-width: 0; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ranking .crown { margin: 0; }
+.ranking .crown > span { justify-content: center; width: 3.5rem; padding: 0; }
+.ranking .crown .icon { width: 1.5rem; height: 1.5rem; }
+.ranking input[type="number"] { flex: none; width: 4.5rem; margin: 0; text-align: center; }
+.ranking div.scored { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: .375rem .75rem; padding-left: 2.625rem; }
+.ranking .scored > span { display: flex; align-items: center; gap: .5rem; }
+.ranking .scored label { margin: 0; color: var(--quiet); font-size: .9375rem; }
+form:not(:has(#with-points:checked)) .points, form:not(:has(#with-places:checked)) .places { display: none; }
+form:not(:has(#with-points:checked, #with-places:checked)) div.scored { display: none; }
+.choices-in-line { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-bottom: .5rem; }
+.winners { margin: 0; }
+.winners div { padding-block: .375rem; }
+.winners dt { color: var(--quiet); font-size: .9375rem; }
+.winners dd { margin: 0; }
+.standings { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
+.plays .standings li { display: block; padding: 0; border: 0; }
+.plays .actions { display: flex; flex-wrap: wrap; flex: none; justify-content: end; gap: 0 1rem; max-width: 45%; }
 .plays { margin: .75rem 0 0; padding: 0; list-style: none; }
 .plays li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .625rem; border-top: 2px solid var(--edge); }
 .plays p { margin: 0; }
@@ -750,12 +770,14 @@ dialog h2 { margin-bottom: .75rem; overflow-wrap: anywhere; }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
     .shelf .box { min-height: 9.5rem; }
 
-    main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 0 1.5rem; align-items: start; }
-    main.game > p, main.game > .cover, main.game > .about { grid-column: 1 / -1; }
-    main.game > aside { grid-column: 2; grid-row: 3 / span 2; }
+    main.game { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; grid-template-rows: repeat(12, auto) 1fr; --timed: 0; --lent: 0; --about: 0; gap: 0 1.5rem; align-items: start; }
+    main.game > :is(p:not(.rules), .night-soon, .cover, .lent, .about) { grid-column: 1 / -1; }
+    main.game:has(> .night-soon) { --timed: 1; }
+    main.game:has(> .lent) { --lent: 1; }
+    main.game:has(> .about) { --about: 1; }
+    main.game > aside { grid-column: 2; grid-row: calc(3 + var(--timed) + var(--lent) + var(--about)) / 14; }
     .about { max-width: 48rem; }
     .about .description { font-size: 1.125rem; }
-    main.game:has(> .about) > aside { grid-row: 4 / span 2; }
     main.game > div:last-child { grid-column: 1; }
     .known { margin-bottom: 1.25rem; padding: 1.125rem; border-radius: var(--radius); background: var(--tile); box-shadow: 0 var(--press) 0 var(--edge); }
     .known > :last-child { margin-bottom: 0; }

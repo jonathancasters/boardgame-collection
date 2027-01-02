@@ -2,6 +2,14 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.19.0 (not out yet)
+
+**New**
+
+- Who won? Tap the crown after logging a play, and add places and scores if you like
+- A hall of fame with each game: who won last, who wins most often, and the best score ever
+- Games where you play together count how often you beat them
+
 ## 1.18.0 (2 January 2027)
 
 **New**

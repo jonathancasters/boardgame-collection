@@ -26,3 +26,5 @@ fun ResultSet.ids(column: String): Set<Long> = (getArray(column).array as Array<
 fun ResultSet.texts(column: String): List<String> = (getArray(column).array as Array<*>).map { it as String }
 
 fun ResultSet.numbers(column: String): Set<Int> = (getArray(column).array as Array<*>).map { it as Int }.toSet()
+
+fun ResultSet.numbersOrNull(column: String): List<Int?> = (getArray(column).array as Array<*>).map { it as Int? }
