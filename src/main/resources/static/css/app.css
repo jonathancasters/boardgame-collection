@@ -504,6 +504,13 @@ form:not(:has(#with-points:checked, #with-places:checked)) div.scored { display:
 .winners div { padding-block: .375rem; }
 .winners dt { color: var(--quiet); font-size: .9375rem; }
 .winners dd { margin: 0; }
+.podium { margin: 0 0 1rem; padding: 0; list-style: none; }
+.podium li { display: flex; align-items: center; gap: .625rem; padding-block: .375rem; }
+.podium li + li { border-top: 2px solid var(--edge); }
+.podium .place, .podium > li > .icon { flex: none; width: 1.25rem; margin: 0; text-align: center; font-weight: 700; }
+.podium .place.hidden { width: 1px; }
+.podium li > span:not(.picture, .place) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.podium b { white-space: nowrap; }
 .standings { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
 .plays .standings li { display: block; padding: 0; border: 0; }
 .plays .actions { display: flex; flex-wrap: wrap; flex: none; justify-content: end; gap: 0 1rem; max-width: 45%; }

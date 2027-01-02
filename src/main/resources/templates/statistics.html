@@ -58,6 +58,32 @@
         <p class="quiet" th:if="${me.isOwner}"><th:block th:text="#{year.shelf}">These are games on your shelf.</th:block> <a th:href="@{/journal(year=${year.year})}" th:text="#{year.journal}">See everything you played</a></p>
     </section>
 
+    <section class="tile" id="wins" th:unless="${wins.isEmpty}">
+        <h2 th:text="#{wins.title}">Your wins</h2>
+        <dl class="numbers">
+            <div th:if="${wins.wins}"><dd th:text="#{winners.times(${wins.wins.won}, ${wins.wins.of})}">3 of 8</dd><dt th:text="#{wins.won}">plays won</dt></div>
+            <div th:if="${wins.againstTheGame > 0}"><dd th:text="#{winners.times(${wins.beaten}, ${wins.againstTheGame})}">3 of 5</dd><dt th:text="#{wins.together}">won against the game</dt></div>
+        </dl>
+        <p th:if="${wins.byLuck}" th:text="#{wins.luck(${numbers.one(wins.byLuck)})}">With luck alone, that would be about 2.0.</p>
+        <p th:if="${bestGame}"><th:block th:text="#{wins.best}">You win most often at</th:block> <b th:text="${bestGame}">Everdell</b> <span class="quiet" th:text="'(' + #{winners.times(${wins.bestGame.won}, ${wins.bestGame.of})} + ')'">(3 of 5)</span></p>
+    </section>
+
+    <section class="tile broad" id="ranking" th:unless="${rankings.isEmpty()}">
+        <h2 th:text="#{ranking.title}">Who wins most?</h2>
+        <th:block th:replace="~{fragments :: years('/statistics', ${rankingYears}, ${rankings.keySet().iterator().next()})}"></th:block>
+        <div class="columns">
+            <div th:each="ranking : ${rankings}" th:with="most=${ranking.value.mostWins(me)},best=${ranking.value.bestRatio(me)}">
+                <h3 th:text="${ranking.key} ?: #{ranking.all}">2027</h3>
+                <h4 th:text="#{ranking.most}">Most wins</h4>
+                <ol class="podium"><li th:each="ranked : ${most}" th:with="person=${ranked.wins.person}"><th:block th:insert="~{::ranked(${ranked}, #{winners.times(${ranked.wins.won}, ${ranked.wins.of})})}"></th:block></li></ol>
+                <h4 th:text="#{ranking.ratio}">Best ratio</h4>
+                <ol class="podium" th:unless="${best.isEmpty()}"><li th:each="ranked : ${best}"><th:block th:insert="~{::ranked(${ranked}, ${numbers.one(ranked.wins.ratio)} + '×')}"></th:block></li></ol>
+                <p class="quiet" th:if="${best.isEmpty()}" th:text="#{ranking.ratio.none}">Nobody yet. It counts from ten plays on.</p>
+            </div>
+        </div>
+        <p class="quiet" th:text="#{ranking.ratio.text}">1× is as often as with luck alone. At a big table, winning is harder.</p>
+    </section>
+
     <section class="tile taste-map full">
         <h2 th:text="#{statistics.map.title}">Who has the same taste?</h2>
         <p th:unless="${map}" th:text="#{statistics.map.empty}">As soon as two people rate the same game, a map appears.</p>
@@ -122,5 +148,6 @@
     </section>
     </div>
 </main>
+<th:block th:fragment="ranked(ranked, value)"><svg aria-hidden="true" class="icon" th:if="${ranked.place == 1}"><use th:href="@{/img/icons.svg#crown}"/></svg><span class="place" th:classappend="${ranked.place == 1} ? 'hidden'" th:text="${ranked.place}">2</span> <th:block th:replace="~{fragments :: picture(${ranked.wins.person.initials})}"></th:block> <span th:text="${ranked.wins.person.id == me.id} ? #{winners.you} : ${names.get(ranked.wins.person.id)}">Anna</span> <b th:text="${value}">5 of 20</b></th:block>
 </body>
 </html>
