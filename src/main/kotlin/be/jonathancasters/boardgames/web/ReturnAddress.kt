@@ -1,4 +1,4 @@
-package be.jonathancasters.boardgames.access
+package be.jonathancasters.boardgames.web
 
 private const val MAX_LENGTH = 500
 

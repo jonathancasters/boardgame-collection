@@ -8,9 +8,6 @@ import arrow.core.right
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.forSearch
-import be.jonathancasters.boardgames.games.BggPage
-import org.slf4j.LoggerFactory
-import org.springframework.stereotype.Component
 import java.io.IOException
 import java.io.InputStream
 import java.net.URI
@@ -25,6 +22,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
 
 enum class BggProblem { NO_ANSWER, UNREADABLE, TOKEN_REFUSED }
 

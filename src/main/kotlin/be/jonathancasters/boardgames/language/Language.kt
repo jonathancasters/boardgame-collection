@@ -2,19 +2,19 @@ package be.jonathancasters.boardgames.language
 
 import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.access.person
-import be.jonathancasters.boardgames.access.safeReturnAddress
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.rememberOnDevice
+import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import java.util.Locale
 import org.springframework.http.HttpHeaders
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.servlet.LocaleResolver
-import java.util.Locale
 
 enum class Language(val code: String) {
     ENGLISH("en"), DUTCH("nl");

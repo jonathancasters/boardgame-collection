@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.TestClock
+import be.jonathancasters.boardgames.web.safeReturnAddress
 import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals

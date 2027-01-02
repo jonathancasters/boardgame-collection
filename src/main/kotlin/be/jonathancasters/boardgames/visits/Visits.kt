@@ -1,12 +1,12 @@
 package be.jonathancasters.boardgames.visits
 
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.people.Person
-import be.jonathancasters.boardgames.plays.PlayCalendar
+import java.time.LocalDate
+import java.time.YearMonth
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
-import java.time.YearMonth
 
 private const val MONTHS = 12L
 
@@ -14,7 +14,7 @@ private const val MONTHS = 12L
 data class Visits(val personId: Long, val month: YearMonth, val days: Int)
 
 @Repository
-class VisitCounter(private val db: JdbcClient, private val calendar: PlayCalendar) {
+class VisitCounter(private val db: JdbcClient, private val calendar: HomeCalendar) {
 
     /** The same day counts once. */
     fun count(person: Person) {

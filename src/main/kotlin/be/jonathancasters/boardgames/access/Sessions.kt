@@ -1,21 +1,21 @@
 package be.jonathancasters.boardgames.access
 
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
-import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.toDb
 import be.jonathancasters.boardgames.visits.VisitCounter
-import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Service
 
 data class NewSession(val token: String, val person: Person, val duration: Duration)
 
 val Person.sessionDuration: Duration get() = Duration.ofDays(if (isOwner) 90 else 365)
 
 @Service
-class Sessions(private val db: JdbcClient, private val clock: Clock, private val visits: VisitCounter, private val calendar: PlayCalendar) {
+class Sessions(private val db: JdbcClient, private val clock: Clock, private val visits: VisitCounter, private val calendar: HomeCalendar) {
 
     fun start(person: Person): NewSession {
         val now = clock.instant()

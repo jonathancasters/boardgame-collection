@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.games
 
 import be.jonathancasters.boardgames.bgg.GameCovers
+import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.loans.Loan
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.people.Initials
@@ -98,8 +99,6 @@ class GameView(
     val friendRatings = ratings.friends.map { RatingView(it.person.name, it.person.initials, it.opinion.score, it.opinion.comment?.let(reading)) }
     val myRating = ratings.of(me)
 }
-
-fun bggAddress(bggId: Int, isExpansion: Boolean) = "https://boardgamegeek.com/${if (isExpansion) "boardgameexpansion" else "boardgame"}/$bggId"
 
 fun averageText(number: BigDecimal, locale: Locale): String = numberText(number.setScale(1, RoundingMode.HALF_UP), locale)
 

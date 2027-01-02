@@ -1,6 +1,6 @@
 package be.jonathancasters.boardgames.wishes
 
-import be.jonathancasters.boardgames.games.bggAddress
+import be.jonathancasters.boardgames.bgg.bggAddress
 import org.springframework.web.util.UriComponentsBuilder
 
 data class Shop(val name: String, val address: String)

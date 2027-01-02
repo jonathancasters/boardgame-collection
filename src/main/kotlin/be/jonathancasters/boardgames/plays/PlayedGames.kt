@@ -4,10 +4,13 @@ import arrow.core.Either
 import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.bgg.BggPage
 import be.jonathancasters.boardgames.cleanLine
-import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.OtherGame
+import be.jonathancasters.boardgames.games.OtherGames
+import be.jonathancasters.boardgames.games.isCalled
 import be.jonathancasters.boardgames.oneAtATime
 import be.jonathancasters.boardgames.people.Owner
 import org.springframework.jdbc.core.simple.JdbcClient

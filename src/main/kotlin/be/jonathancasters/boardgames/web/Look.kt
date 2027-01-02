@@ -1,15 +1,14 @@
 package be.jonathancasters.boardgames.web
 
 import be.jonathancasters.boardgames.AppSettings
-import be.jonathancasters.boardgames.access.safeReturnAddress
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import java.time.Duration
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseCookie
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.time.Duration
 
 enum class Look { LIGHT, DARK }
 

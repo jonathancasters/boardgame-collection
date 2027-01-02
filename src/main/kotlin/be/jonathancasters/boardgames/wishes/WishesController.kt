@@ -1,8 +1,9 @@
 package be.jonathancasters.boardgames.wishes
 
+import be.jonathancasters.boardgames.HomeCalendar
+import be.jonathancasters.boardgames.bgg.bggAddress
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
-import be.jonathancasters.boardgames.games.bggAddress
 import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.tips.Tip
 import be.jonathancasters.boardgames.tips.Tips
@@ -12,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
@@ -23,11 +23,16 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 
-private val home = ZoneId.of("Europe/Brussels")
-
 @Controller
 @RequestMapping("/wishes")
-class WishesController(private val wishes: Wishes, private val campaigns: Campaigns, private val games: Games, private val tips: Tips, private val clock: Clock) {
+class WishesController(
+    private val wishes: Wishes,
+    private val campaigns: Campaigns,
+    private val games: Games,
+    private val tips: Tips,
+    private val calendar: HomeCalendar,
+    private val clock: Clock,
+) {
     /** The last two are only there while the campaign runs. */
     data class CampaignView(
         val link: String,
@@ -166,8 +171,8 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
     }
 
     private fun view(address: CampaignAddress, campaign: Campaign?, typedEnd: LocalDate?): CampaignView {
-        val endsAt = campaign?.endsAt ?: typedEnd?.plusDays(1)?.atStartOfDay(home)?.toInstant()
-        val ends = if (campaign?.endsAt == null) typedEnd else campaign.endsAt.atZone(home).toLocalDate()
+        val endsAt = campaign?.endsAt ?: typedEnd?.plusDays(1)?.let(HomeCalendar::startOf)
+        val ends = if (campaign?.endsAt == null) typedEnd else calendar.dayOf(campaign.endsAt)
         val runsUntil = endsAt?.takeIf { it.isAfter(clock.instant()) }
         return CampaignView(
             link = address.link,
@@ -177,7 +182,7 @@ class WishesController(private val wishes: Wishes, private val campaigns: Campai
             isKnown = campaign != null,
             ends = ends,
             runsUntil = runsUntil,
-            daysLeft = runsUntil?.let { ChronoUnit.DAYS.between(LocalDate.now(clock.withZone(home)), ends) },
+            daysLeft = runsUntil?.let { ChronoUnit.DAYS.between(calendar.today(), ends) },
         )
     }
 

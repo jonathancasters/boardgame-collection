@@ -4,13 +4,12 @@ import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.Person
-import org.springframework.stereotype.Component
-import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
+import org.springframework.stereotype.Component
 
 /** What one group of people played of one game on one day. */
 data class PlayDetails(
@@ -43,17 +42,11 @@ data class PlaySummary(val count: Int, val last: LocalDate)
 
 enum class PlayProblem { GAME_MISSING, GAME_TOO_LONG, GAME_WITHOUT_NAME, PLACE_TOO_LONG, DATE_INVALID, TOO_EARLY, IN_FUTURE, TIMES_INVALID, MINUTES_INVALID, PHOTO_UNREADABLE }
 
-private val home = ZoneId.of("Europe/Brussels")
-
 @Component
-class PlayCalendar(private val clock: Clock, private val settings: AppSettings) {
+class PlayCalendar(private val home: HomeCalendar, private val settings: AppSettings) {
     val start: LocalDate get() = settings.playsCountFrom
 
-    fun today(): LocalDate = dayOf(clock.instant())
-
-    fun startOfToday(): Instant = today().atStartOfDay(home).toInstant()
-
-    fun dayOf(moment: Instant): LocalDate = LocalDate.ofInstant(moment, home)
+    fun today(): LocalDate = home.today()
 
     fun hasStarted() = !today().isBefore(start)
 

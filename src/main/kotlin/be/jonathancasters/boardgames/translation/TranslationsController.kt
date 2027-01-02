@@ -1,10 +1,11 @@
 package be.jonathancasters.boardgames.translation
 
-import be.jonathancasters.boardgames.access.safeReturnAddress
 import be.jonathancasters.boardgames.cleanText
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
+import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletResponse
+import java.util.Locale
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.util.Locale
 
 @Controller
 @RequestMapping("/translations/{id}")

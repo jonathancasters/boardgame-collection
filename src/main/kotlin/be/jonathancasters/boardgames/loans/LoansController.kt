@@ -1,10 +1,10 @@
 package be.jonathancasters.boardgames.loans
 
 import arrow.core.getOrElse
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.Plays
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 
 @Controller
-class LoansController(private val loans: Loans, private val games: Games, private val plays: Plays, private val calendar: PlayCalendar) {
+class LoansController(private val loans: Loans, private val games: Games, private val plays: Plays, private val calendar: HomeCalendar) {
     data class LentGame(val game: Game, val loan: Loan)
 
     @GetMapping("/loans")

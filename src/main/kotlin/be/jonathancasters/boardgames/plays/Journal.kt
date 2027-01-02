@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.plays
 
 import be.jonathancasters.boardgames.games.Game
+import be.jonathancasters.boardgames.games.OtherGame
 import be.jonathancasters.boardgames.people.Owner
 import java.time.LocalDate
 

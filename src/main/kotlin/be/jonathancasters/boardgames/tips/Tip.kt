@@ -3,9 +3,9 @@ package be.jonathancasters.boardgames.tips
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import be.jonathancasters.boardgames.bgg.BggPage
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
-import be.jonathancasters.boardgames.games.BggPage
 import be.jonathancasters.boardgames.games.Game
 import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.optional

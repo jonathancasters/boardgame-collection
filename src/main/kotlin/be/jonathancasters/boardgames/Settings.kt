@@ -35,6 +35,9 @@ data class AppSettings(
     fun linkTo(path: String) = publicUrl.trimEnd('/') + path
 }
 
+/** The only other website that a page loads something from. */
+const val CAMPAIGN_PICTURES = "https://imgcdn.gamefound.com"
+
 private val endingsAtHome = setOf("local", "localhost", "lan", "home", "internal", "arpa", "box")
 
 data class DeepLSettings(val key: String, val urls: List<String>, val timeout: Duration)

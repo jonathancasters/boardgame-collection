@@ -1,16 +1,16 @@
 package be.jonathancasters.boardgames.stopwatch
 
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.games.Games
 import be.jonathancasters.boardgames.ids
-import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.plays.PlayDetails
 import be.jonathancasters.boardgames.toDb
-import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
 
 /** The game on the table, with who plays as far as that is known. */
 data class Timing(val gameId: Long, val playerIds: Set<Long>, val expansionIds: Set<Long>, val startedAt: Instant, val endedAt: Instant?) {
@@ -20,7 +20,7 @@ data class Timing(val gameId: Long, val playerIds: Set<Long>, val expansionIds: 
 
 /** There is one stopwatch, because the owner plays one game at a time. */
 @Repository
-class Stopwatch(private val db: JdbcClient, private val clock: Clock, private val calendar: PlayCalendar) {
+class Stopwatch(private val db: JdbcClient, private val clock: Clock, private val calendar: HomeCalendar) {
 
     fun now(): Timing? = db.sql("select * from stopwatch").query { row, _ -> timingFrom(row) }.list().firstOrNull()
 

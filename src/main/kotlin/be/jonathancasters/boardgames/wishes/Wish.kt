@@ -5,11 +5,11 @@ import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.zipOrAccumulate
+import be.jonathancasters.boardgames.bgg.BggPage
+import be.jonathancasters.boardgames.bgg.bggIdFrom
+import be.jonathancasters.boardgames.bgg.readable
 import be.jonathancasters.boardgames.cleanLine
 import be.jonathancasters.boardgames.cleanText
-import be.jonathancasters.boardgames.games.BggPage
-import be.jonathancasters.boardgames.games.bggIdFrom
-import be.jonathancasters.boardgames.games.readable
 import be.jonathancasters.boardgames.optional
 import java.math.BigDecimal
 import java.math.RoundingMode

@@ -3,6 +3,7 @@ package be.jonathancasters.boardgames.people
 import arrow.core.Either
 import arrow.core.raise.either
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.access.Invite
 import be.jonathancasters.boardgames.access.Invites
 import be.jonathancasters.boardgames.qrcodes.QrCode
@@ -10,6 +11,7 @@ import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.web.goTo
 import be.jonathancasters.boardgames.web.notFound
 import jakarta.servlet.http.HttpServletResponse
+import java.time.ZonedDateTime
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -18,8 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 @Controller
 @RequestMapping("/people")
@@ -135,7 +135,7 @@ class PeopleController(
         initials = person.initials,
         isOwner = person.isOwner,
         link = invite?.let { settings.linkTo("/i/${it.token}") },
-        lastUsedAt = invite?.lastUsedAt?.atZone(ZoneId.of("Europe/Brussels")),
+        lastUsedAt = invite?.lastUsedAt?.let(HomeCalendar::atHome),
     )
 
     private fun existing(id: Long): Person = people.find(id) ?: notFound()

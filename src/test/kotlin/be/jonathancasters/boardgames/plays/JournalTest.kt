@@ -4,19 +4,20 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Browser
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.games.Status
 import be.jonathancasters.boardgames.ratings.Opinion
 import be.jonathancasters.boardgames.ratings.Ratings
 import be.jonathancasters.boardgames.wishes.Stage
 import be.jonathancasters.boardgames.wishes.Wishes
-import org.junit.jupiter.api.BeforeEach
-import org.springframework.beans.factory.annotation.Autowired
 import java.time.Duration
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
 
 /** The test clock starts on 10 January 2027 at 20:00 in Brussels. */
 class JournalTest : AppTest() {

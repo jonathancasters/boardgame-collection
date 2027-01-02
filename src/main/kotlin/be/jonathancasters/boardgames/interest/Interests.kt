@@ -1,16 +1,16 @@
 package be.jonathancasters.boardgames.interest
 
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.people.personMapper
-import be.jonathancasters.boardgames.plays.PlayCalendar
 import be.jonathancasters.boardgames.toDb
+import java.time.Clock
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.time.Clock
 
 /** Who would like to play which game, until they play it. */
 @Repository
-class Interests(private val db: JdbcClient, private val clock: Clock, private val calendar: PlayCalendar) {
+class Interests(private val db: JdbcClient, private val clock: Clock, private val calendar: HomeCalendar) {
 
     /** For each game, the one who asked first comes first. */
     fun perGame(): Map<Long, List<Person>> =

@@ -1,7 +1,8 @@
 package be.jonathancasters.boardgames.access
 
 import be.jonathancasters.boardgames.AppSettings
-import be.jonathancasters.boardgames.wishes.CAMPAIGN_PICTURES
+import be.jonathancasters.boardgames.CAMPAIGN_PICTURES
+import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletRequest
 import java.time.Duration
 import org.springframework.context.annotation.Bean

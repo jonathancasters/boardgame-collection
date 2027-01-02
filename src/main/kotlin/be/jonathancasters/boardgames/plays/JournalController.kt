@@ -1,6 +1,7 @@
 package be.jonathancasters.boardgames.plays
 
 import be.jonathancasters.boardgames.games.Games
+import be.jonathancasters.boardgames.games.OtherGames
 import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.people.Owner
 import be.jonathancasters.boardgames.people.People

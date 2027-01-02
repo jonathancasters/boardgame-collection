@@ -4,8 +4,10 @@ import be.jonathancasters.boardgames.AppSettings
 import be.jonathancasters.boardgames.language.languageOfDevice
 import be.jonathancasters.boardgames.people.People
 import be.jonathancasters.boardgames.web.goTo
+import be.jonathancasters.boardgames.web.safeReturnAddress
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import java.time.Duration
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -13,7 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
-import java.time.Duration
 
 @Controller
 class SignInController(

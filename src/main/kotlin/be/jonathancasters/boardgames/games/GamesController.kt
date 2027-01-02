@@ -2,14 +2,12 @@ package be.jonathancasters.boardgames.games
 
 import arrow.core.flatMap
 import arrow.core.toEitherNel
+import be.jonathancasters.boardgames.HomeCalendar
 import be.jonathancasters.boardgames.bgg.BggGame
 import be.jonathancasters.boardgames.bgg.BoardGameGeek
 import be.jonathancasters.boardgames.loans.Loans
 import be.jonathancasters.boardgames.nights.GameNights
 import be.jonathancasters.boardgames.people.Friend
-import be.jonathancasters.boardgames.plays.OtherGames
-import be.jonathancasters.boardgames.plays.PlayCalendar
-import be.jonathancasters.boardgames.plays.isCalled
 import be.jonathancasters.boardgames.people.Person
 import be.jonathancasters.boardgames.stopwatch.Stopwatch
 import be.jonathancasters.boardgames.tips.Tips
@@ -43,7 +41,7 @@ class GamesController(
     private val nights: GameNights,
     private val tips: Tips,
     private val stopwatch: Stopwatch,
-    private val calendar: PlayCalendar,
+    private val calendar: HomeCalendar,
     private val bgg: BoardGameGeek,
 ) {
     data class Borrowed(val game: Game, val since: LocalDate)

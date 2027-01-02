@@ -1,7 +1,5 @@
-package be.jonathancasters.boardgames.plays
+package be.jonathancasters.boardgames.games
 
-import be.jonathancasters.boardgames.games.Game
-import be.jonathancasters.boardgames.games.isSame
 import be.jonathancasters.boardgames.intOrNull
 import be.jonathancasters.boardgames.toDb
 import org.springframework.jdbc.core.RowMapper

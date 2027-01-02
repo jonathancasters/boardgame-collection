@@ -1,19 +1,18 @@
 package be.jonathancasters.boardgames.wishes
 
 import be.jonathancasters.boardgames.AppSettings
+import be.jonathancasters.boardgames.CAMPAIGN_PICTURES
 import be.jonathancasters.boardgames.cleanLine
+import java.net.http.HttpClient
+import java.time.Duration
+import java.time.Instant
 import org.slf4j.LoggerFactory
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
-import java.net.http.HttpClient
-import java.time.Duration
-import java.time.Instant
 
 private val believableDates = Instant.parse("2000-01-01T00:00:00Z")..Instant.parse("2100-01-01T00:00:00Z")
-
-const val CAMPAIGN_PICTURES = "https://imgcdn.gamefound.com"
 
 data class Campaign(val name: String, val maker: String?, val picture: String?, val endsAt: Instant?)
 
