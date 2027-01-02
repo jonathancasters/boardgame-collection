@@ -155,6 +155,7 @@ class PeopleTest : AppTest() {
             it.post("/games/$azul/interest")
             it.post("/nights/$night/answer", "answer" to "YES")
             it.post("/nights/$night/games/$azul/vote", "up" to "true")
+            it.post("/nights/$night/brought", "name" to "Mine $number")
             it.post("/tips", "name" to "Heat")
             it.post("/gifts/wishes/${gifts[number]}")
         }

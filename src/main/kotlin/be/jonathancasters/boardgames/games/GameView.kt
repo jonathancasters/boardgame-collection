@@ -82,9 +82,11 @@ class GameView(
     val tags = tags.values.filter { it.id in game.details.tagIds }.map { it.name(locale) }
     val fewestPlayers = game.details.players?.first
     val mostPlayers = game.details.players?.last
-    val bestWith = poll.best
-    val bestWithText = numbersText(poll.best)
-    val worstWithText = numbersText(poll.worst)
+
+    /** People also vote for numbers that the box does not allow. */
+    val bestWith = poll.best.filter { game.details.players?.contains(it) != false }.toSet()
+    val bestWithText = numbersText(bestWith)
+    val worstWithText = numbersText(poll.worst.filter { game.details.players?.contains(it) != false }.toSet())
     val playtime = game.details.playtime?.let(::rangeText)
     val complexity = game.details.complexity?.let { numberText(it, locale) }
     val level = game.level

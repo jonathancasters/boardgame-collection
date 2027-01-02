@@ -4,6 +4,7 @@ import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeBgg
 import be.jonathancasters.boardgames.games.GameDetails
+import be.jonathancasters.boardgames.games.numbersText
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Duration
 import kotlin.test.BeforeTest
@@ -40,7 +41,7 @@ class BggOpinionsTest : AppTest() {
     @Test
     @Covers("game-suggestions / Just the two of us", "game-collection / Box says two to four", "game-collection / Three at the table")
     fun `says with how many players a game is best, and remembers it when an answer fails`() {
-        FakeBgg.game(961, "Azul", poll = mapOf("2" to listOf(60, 30, 5), "3" to listOf(40, 30, 5), "4" to listOf(1, 5, 60)))
+        FakeBgg.game(961, "Azul", poll = mapOf("1" to listOf(0, 0, 70), "2" to listOf(60, 30, 5), "3" to listOf(40, 30, 5), "4" to listOf(1, 5, 60), "5" to listOf(50, 1, 1)))
         val azul = game(GameDetails("Azul", players = 2..4, bggId = 961))
         opinions.refresh()
         val anna = browserOf(friend("Anna"))
@@ -56,5 +57,10 @@ class BggOpinionsTest : AppTest() {
         opinions.refresh()
         assertEquals(1, FakeBgg.asked.size)
         onPage()
+    }
+
+    @Test
+    fun `writes numbers the short way`() {
+        assertEquals(listOf("2, 4–6", "3", null), listOf(setOf(6, 2, 4, 5), setOf(3), emptySet()).map(::numbersText))
     }
 }

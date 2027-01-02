@@ -43,6 +43,7 @@ class CollectionTest : AppTest() {
     fun `filters on the most time there is`() {
         listOf("Azul" to 30..45, "Root" to 60..90, "Dominion" to 30..30, "Coup" to null, "Everdell" to 40..60).forEach { (name, minutes) -> game(GameDetails(name, playtime = minutes)) }
         assertEquals(listOf("Azul", "Dominion", "Everdell"), friend.shelf("?minutes=60"))
+        assertContains(friend.get("/?minutes=60").contentAsString, Regex("<details open.*>[\\s\\S]*<option[^>]*selected[^>]*>Up to 60 min"))
         assertEquals(5, friend.shelf("?minutes=").size)
     }
 
