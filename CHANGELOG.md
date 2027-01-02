@@ -2,6 +2,13 @@
 
 What changed for the people who use the app. Everything else is in the commits.
 
+## 1.11.1 (2 January 2027)
+
+**Better**
+
+- A game that you logged twice under other names comes to your shelf as one, with all its plays
+- A play where you ticked nobody counts as yours everywhere
+
 ## 1.11.0 (2 January 2027)
 
 **New**
