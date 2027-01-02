@@ -126,6 +126,7 @@
             </nav>
             <ul class="expansions">
                 <li th:each="expansion : ${expansions}" th:id="'expansion-' + ${expansion.id}">
+                    <img alt="" class="preview" loading="lazy" th:if="${expansion.cover}" th:src="${expansion.cover}">
                     <strong th:text="${expansion.name}">Crystal Mosaic</strong>
                     <span class="label" th:if="${expansion.status}" th:text="#{status.__${expansion.status}__}">For sale</span>
                     <span class="quiet" th:if="${expansion.plays}" th:text="#{game.expansion.used(${expansion.plays.count})}">Used 2×</span>

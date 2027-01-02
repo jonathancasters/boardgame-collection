@@ -383,7 +383,7 @@ legend { margin-bottom: .375rem; padding: 0; font-weight: 700; }
 .choices .label { align-self: center; }
 .choices strong { overflow-wrap: anywhere; }
 .choices li:has(.preview) > strong { flex-basis: 4.5rem; }
-.choices .preview { width: 3rem; height: 3rem; border-radius: 6px; object-fit: cover; }
+.choices .preview, .expansions .preview { flex: none; width: 3rem; height: 3rem; border-radius: 6px; object-fit: cover; }
 .choices .vote { margin: .25rem 0; padding-inline: .75rem; }
 .choices .vote .icon { margin-right: .25rem; }
 .choices p { flex-basis: 100%; margin: 0; }
@@ -428,6 +428,7 @@ dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .expansions { margin: 0 0 1rem; padding: 0; list-style: none; }
 .expansions li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; padding-block: .625rem; border-bottom: 2px solid var(--edge); }
 .expansions strong { flex: 1 1 10rem; overflow-wrap: anywhere; }
+.expansions li:has(.preview) > strong { flex-basis: 7rem; }
 .expansions li:target { background: var(--field); }
 .expansions li > p { flex-basis: 100%; margin: 0; }
 .expansions li > .original { flex-basis: 100%; margin: 0; }

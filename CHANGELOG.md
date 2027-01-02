@@ -8,6 +8,7 @@ What changed for the people who use the app. Everything else is in the commits.
 
 - The list of a game night shows who of you won each game last, and who wins it most often
 - Statistics tell how often you won, and who wins most: each year starts again, with a ratio that is fair to who plays less or at big tables
+- Small pictures with expansions
 - After a game night, its page shows what you played and who won
 
 ## 1.19.0 (2 January 2027)
