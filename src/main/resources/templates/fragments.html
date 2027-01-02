@@ -252,8 +252,8 @@
 <g class="person" th:class="'person' + ${dot.person.isOwner ? '' : ' colour-' + dot.person.initials.number % 8}" th:fragment="dot(dot)"><circle r="19" th:cx="${dot.x}" th:cy="${dot.y}"/><image height="36" th:href="@{/img/owner/portrait.webp}" th:if="${dot.person.isOwner}" th:x="${dot.x - 18}" th:y="${dot.y - 18}" width="36"/><text class="inside" th:text="${dot.person.initials?.text}" th:unless="${dot.person.isOwner}" th:x="${dot.x}" th:y="${dot.y + 5}">AP</text><text th:text="${dot.name}" th:x="${dot.x}" th:y="${dot.y + 34}">Anna</text></g>
 
 <!-- Other years, when there are any -->
-<nav class="years" th:aria-label="#{journal.years}" th:fragment="years(page, years, chosen)" th:if="${years.size() > 1}">
-    <a th:aria-current="${year == chosen} ? 'page'" th:each="year : ${years}" th:href="@{${page}(year=${year})} + '#year'" th:text="${year}">2027</a>
+<nav class="years" th:aria-label="#{journal.years}" th:fragment="years(page, section, years, chosen)" th:if="${years.size() > 1}">
+    <a th:aria-current="${year == chosen} ? 'page'" th:each="year : ${years}" th:href="@{${page}(year=${year})} + '#' + ${section}" th:text="${year}">2027</a>
 </nav>
 
 <!-- January to December. Months that are still to come have no number. -->

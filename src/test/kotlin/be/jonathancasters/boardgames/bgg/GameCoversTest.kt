@@ -1,5 +1,6 @@
 package be.jonathancasters.boardgames.bgg
 
+import arrow.core.getOrElse
 import be.jonathancasters.boardgames.AppTest
 import be.jonathancasters.boardgames.Covers
 import be.jonathancasters.boardgames.FakeBgg
@@ -52,6 +53,20 @@ class GameCoversTest : AppTest() {
 
         games.setStatus(azul, Status.SOLD, withExpansions = false)
         assertEquals(404 to 200, friend.get("/games/$azul/cover").status to ownerBrowser().get("/games/$azul/cover").status)
+    }
+
+    @Test
+    @Covers("game-lookup / Two expansions")
+    fun `an expansion has its own cover`() {
+        FakeBgg.game(208, "Pearlbrook", cover = FakeBgg.picture("pearlbrook.png"))
+        val everdell = game("Everdell")
+        val pearlbrook = games.add(GameDetails("Pearlbrook", bggId = 208), everdell).getOrElse { error("$it") }
+        expansion(everdell, "Spirecrest")
+        covers.fetchMissing()
+        val friend = browserOf(friend())
+        val address = Regex("src=\"([^\"]*/cover[^\"]*)\"").findAll(friend.get("/games/$everdell").contentAsString).single().groupValues[1]
+        assertEquals("/games/$pearlbrook/cover?v=208", address)
+        assertEquals(200, friend.get(address).status)
     }
 
     @Test
